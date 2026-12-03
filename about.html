@@ -29,9 +29,13 @@ a{color:inherit;text-decoration:none}
 h1,h2,h3,p,ul{margin:0}
 .eyebrow{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 .serif{font-family:'Playfair Display',Georgia,serif;font-weight:700;letter-spacing:-.015em}
-.pillar{flex:1 1 300px;min-width:0;background:#FBF4F3;border:1.5px solid #EBD9D7;border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:14px}
+.pillar{flex:1 1 300px;min-width:0;background:#FFFFFF;border:1.5px solid #EBD9D7;border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:14px}
 .pillar p{font-size:17px;line-height:1.6;color:#5C4A4C}
 .pillar p.eyebrow{font-size:13px;line-height:1.4;color:var(--accent)}
+.basic{flex:1 1 220px;min-width:0;background:#FBF4F3;border:1.5px solid #EBD9D7;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:8px}
+.basic .num{font-size:13px;font-weight:600;letter-spacing:.12em;color:var(--accent)}
+.basic h3{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:24px;letter-spacing:-.01em}
+.basic p{font-size:15px;line-height:1.55;color:#5C4A4C}
 .value{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:10px}
 .value h3{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:22px;letter-spacing:-.01em}
 .value p{font-size:16px;line-height:1.55;color:#5C4A4C}
@@ -77,8 +81,26 @@ h1,h2,h3,p,ul{margin:0}
     <p style="font-size:19px; line-height:1.6; color:#5C4A4C; max-width:680px">Rea’maan Al Khaifi Personal Training exists for women who want to start lifting but do not know where to begin. No complicated routines, no intimidating jargon: just the basics, coached well, at a studio close to you and around your week, so training becomes something you enjoy and keep doing.</p>
   </section>
 
+  <!-- Approach -->
+  <section id="approach" style="background:#FFFFFF; border-top:1px solid #EBD9D7; border-bottom:1px solid #EBD9D7">
+    <div style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-direction:column; gap:40px">
+      <div style="display:flex; flex-direction:column; gap:16px; max-width:720px">
+        <p class="eyebrow">My approach</p>
+        <h2 class="serif" style="font-size:clamp(32px, 4vw, 44px); line-height:1.08">The basics, done well</h2>
+        <p style="font-size:18px; line-height:1.6; color:#5C4A4C">Walking into the weights area for the first time can feel intimidating, so I keep training simple. No complicated routines or fancy exercises. You learn how each movement should feel, how much to lift and how to progress safely, at a pace that suits you and around your schedule.</p>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:16px">
+        <div class="basic"><p class="num">01</p><h3>Squat</h3><p>Sitting down and standing up with control. Builds strong legs and hips.</p></div>
+        <div class="basic"><p class="num">02</p><h3>Hinge</h3><p>Bending at the hips to lift safely. Builds your glutes, hamstrings and back.</p></div>
+        <div class="basic"><p class="num">03</p><h3>Push</h3><p>Pressing weight away from you. Builds your chest, shoulders and arms.</p></div>
+        <div class="basic"><p class="num">04</p><h3>Pull</h3><p>Drawing weight towards you. Builds your upper back and posture.</p></div>
+      </div>
+      <p style="font-size:16px; line-height:1.6; color:#5C4A4C; max-width:720px">I’m a NASM Certified Personal Trainer and coach 1:1 at partner studios close to you, so you get expert guidance without the long drive to one specific gym.</p>
+    </div>
+  </section>
+
   <!-- Mission / Vision / Purpose -->
-  <section style="background:#FFFFFF; border-top:1px solid #EBD9D7; border-bottom:1px solid #EBD9D7">
+  <section style="background:#FBF4F3">
     <div style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-direction:column; gap:48px">
       <h2 class="serif" style="font-size:clamp(32px, 4vw, 44px); line-height:1.08">What drives this</h2>
       <div style="display:flex; flex-wrap:wrap; gap:24px; align-items:stretch">
@@ -102,7 +124,8 @@ h1,h2,h3,p,ul{margin:0}
   </section>
 
   <!-- Values -->
-  <section style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-direction:column; gap:48px">
+  <section style="background:#FFFFFF; border-top:1px solid #EBD9D7; border-bottom:1px solid #EBD9D7">
+    <div style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-direction:column; gap:48px">
     <h2 class="serif" style="font-size:clamp(32px, 4vw, 44px); line-height:1.08">What you can expect</h2>
     <div style="display:flex; flex-wrap:wrap; gap:32px">
       <div class="value">
@@ -122,10 +145,11 @@ h1,h2,h3,p,ul{margin:0}
         <p>Clear advice, realistic goals, and a free consult first so you know it is the right fit.</p>
       </div>
     </div>
+    </div>
   </section>
 
   <!-- CTA -->
-  <section data-sticky-stop style="max-width:1200px; margin:0 auto; padding:0 24px 88px">
+  <section data-sticky-stop style="max-width:1200px; margin:0 auto; padding:88px 24px">
     <div style="background:#141414; color:#FBF4F3; border-radius:28px; padding:48px 40px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:24px">
       <div style="display:flex; flex-direction:column; gap:10px; max-width:560px">
         <h2 class="serif" style="font-size:clamp(28px, 4vw, 40px); line-height:1.1">Ready to start?</h2>
