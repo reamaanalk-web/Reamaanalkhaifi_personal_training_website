@@ -22,6 +22,13 @@ h1,h2,h3,p,ul{margin:0}
 .value{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:10px}
 .value h3{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:22px;letter-spacing:-.01em}
 .value p{font-size:16px;line-height:1.55;color:#5C4A4C}
+.sticky-cta{display:none}
+@media (max-width:720px){
+  .sticky-cta{display:block;position:fixed;left:0;right:0;bottom:0;z-index:50;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(251,244,243,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid #EBD9D7;transform:translateY(110%);transition:transform .3s ease;visibility:hidden}
+  .sticky-cta.show{transform:none;visibility:visible}
+  .sticky-cta a{min-height:48px;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#FFFFFF;font-weight:600;font-size:16px;border-radius:999px}
+}
+@media (prefers-reduced-motion:reduce){.sticky-cta{transition:none}}
 </style>
 </head>
 <body>
@@ -39,7 +46,7 @@ h1,h2,h3,p,ul{margin:0}
   </header>
 
   <!-- Intro -->
-  <section style="max-width:1200px; margin:0 auto; padding:56px 24px 88px; display:flex; flex-direction:column; gap:24px">
+  <section data-sticky-start style="max-width:1200px; margin:0 auto; padding:56px 24px 88px; display:flex; flex-direction:column; gap:24px">
     <p class="eyebrow">About</p>
     <h1 class="serif" style="font-size:clamp(40px, 6vw, 64px); line-height:1.04; max-width:860px">Training that fits your life, <span style="font-style:italic; color:var(--accent)">not the other way around.</span></h1>
     <p style="font-size:19px; line-height:1.6; color:#5C4A4C; max-width:680px">Rea’maan Al Khaifi Personal Training started with a simple idea: good coaching should not depend on living near one particular gym or having a perfectly free schedule. Every plan is built around your week, your location and your goals, so training becomes something you keep doing.</p>
@@ -93,7 +100,7 @@ h1,h2,h3,p,ul{margin:0}
   </section>
 
   <!-- CTA -->
-  <section style="max-width:1200px; margin:0 auto; padding:0 24px 88px">
+  <section data-sticky-stop style="max-width:1200px; margin:0 auto; padding:0 24px 88px">
     <div style="background:#141414; color:#FBF4F3; border-radius:28px; padding:48px 40px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:24px">
       <div style="display:flex; flex-direction:column; gap:10px; max-width:560px">
         <h2 class="serif" style="font-size:clamp(28px, 4vw, 40px); line-height:1.1">Ready to start?</h2>
@@ -103,7 +110,7 @@ h1,h2,h3,p,ul{margin:0}
     </div>
   </section>
 
-  <footer id="contact" style="background:#141414; color:#FBF4F3">
+  <footer data-sticky-stop id="contact" style="background:#141414; color:#FBF4F3">
     <div style="max-width:1200px; margin:0 auto; padding:72px 24px 40px; display:flex; flex-direction:column; gap:40px">
       <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:24px">
         <h2 class="serif" style="font-size:clamp(28px, 4vw, 40px); line-height:1.1; max-width:560px">Not sure which plan is right? Message me.</h2>
@@ -117,5 +124,17 @@ h1,h2,h3,p,ul{margin:0}
   </footer>
 
 </div>
+<div class="sticky-cta" aria-hidden="true"><a href="index.html#consult" tabindex="-1">Book a free consult</a></div>
+<script>
+(function(){
+  var bar=document.querySelector('.sticky-cta'), start=document.querySelector('[data-sticky-start]'), stops=document.querySelectorAll('[data-sticky-stop]');
+  if(!bar||!start||!('IntersectionObserver' in window)) return;
+  var pastStart=false, stopVisible=new Set();
+  function update(){ var on=pastStart&&stopVisible.size===0; bar.classList.toggle('show',on); bar.setAttribute('aria-hidden',on?'false':'true'); bar.querySelector('a').tabIndex=on?0:-1; }
+  new IntersectionObserver(function(es){ es.forEach(function(e){ pastStart=!e.isIntersecting && e.boundingClientRect.top<0; }); update(); }).observe(start);
+  var so=new IntersectionObserver(function(es){ es.forEach(function(e){ e.isIntersecting?stopVisible.add(e.target):stopVisible.delete(e.target); }); update(); });
+  stops.forEach(function(s){ so.observe(s); });
+})();
+</script>
 </body>
 </html>

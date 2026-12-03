@@ -20,6 +20,13 @@ input,select,textarea{font:inherit;color:#141414}
 .field textarea{min-height:120px;resize:vertical}
 .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(200,16,46,.15)}
 .opt{font-weight:400;color:#5C4A4C}
+.sticky-cta{display:none}
+@media (max-width:720px){
+  .sticky-cta{display:block;position:fixed;left:0;right:0;bottom:0;z-index:50;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(251,244,243,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid #EBD9D7;transform:translateY(110%);transition:transform .3s ease;visibility:hidden}
+  .sticky-cta.show{transform:none;visibility:visible}
+  .sticky-cta a{min-height:48px;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#FFFFFF;font-weight:600;font-size:16px;border-radius:999px}
+}
+@media (prefers-reduced-motion:reduce){.sticky-cta{transition:none}}
 </style>
 </head>
 <body>
@@ -36,7 +43,7 @@ input,select,textarea{font:inherit;color:#141414}
     </nav>
   </header>
 
-  <section style="max-width:1200px; margin:0 auto; padding:56px 24px 88px; display:flex; flex-wrap:wrap; align-items:center; gap:48px">
+  <section data-sticky-start style="max-width:1200px; margin:0 auto; padding:56px 24px 88px; display:flex; flex-wrap:wrap; align-items:center; gap:48px">
     <div style="flex:1 1 460px; min-width:0; display:flex; flex-direction:column; gap:24px">
       <p style="font-size:13px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent)">Personal training · Online and in studio</p>
       <h1 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(40px, 6vw, 68px); line-height:1.02; letter-spacing:-0.015em">Coaching that fits <span style="font-style:italic; color:var(--accent)">your week.</span></h1>
@@ -279,7 +286,7 @@ input,select,textarea{font:inherit;color:#141414}
     </div>
   </section>
 
-  <section id="consult" style="background:#F7E6E4; border-top:1px solid #EBD9D7">
+  <section data-sticky-stop id="consult" style="background:#F7E6E4; border-top:1px solid #EBD9D7">
     <div style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-wrap:wrap; gap:48px; align-items:flex-start">
       <div style="flex:1 1 280px; min-width:0; display:flex; flex-direction:column; gap:12px">
         <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(32px, 4vw, 44px); letter-spacing:-0.015em; line-height:1.08">Book a free consult</h2>
@@ -338,7 +345,7 @@ input,select,textarea{font:inherit;color:#141414}
     </div>
   </section>
 
-  <footer id="contact" style="background:#141414; color:#FBF4F3">
+  <footer data-sticky-stop id="contact" style="background:#141414; color:#FBF4F3">
     <div style="max-width:1200px; margin:0 auto; padding:72px 24px 40px; display:flex; flex-direction:column; gap:40px">
       <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:24px">
         <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(28px, 4vw, 40px); letter-spacing:-0.015em; line-height:1.1; max-width:560px">Not sure which plan is right? Message me.</h2>
@@ -364,6 +371,18 @@ input,select,textarea{font:inherit;color:#141414}
       .catch(function(){ st.style.color='#C8102E'; st.textContent='Sorry, something went wrong. Please try again or message me on WhatsApp.'; })
       .finally(function(){ b.disabled=false; b.textContent='Send request'; });
   });
+})();
+</script>
+<div class="sticky-cta" aria-hidden="true"><a href="#consult" tabindex="-1">Book a free consult</a></div>
+<script>
+(function(){
+  var bar=document.querySelector('.sticky-cta'), start=document.querySelector('[data-sticky-start]'), stops=document.querySelectorAll('[data-sticky-stop]');
+  if(!bar||!start||!('IntersectionObserver' in window)) return;
+  var pastStart=false, stopVisible=new Set();
+  function update(){ var on=pastStart&&stopVisible.size===0; bar.classList.toggle('show',on); bar.setAttribute('aria-hidden',on?'false':'true'); bar.querySelector('a').tabIndex=on?0:-1; }
+  new IntersectionObserver(function(es){ es.forEach(function(e){ pastStart=!e.isIntersecting && e.boundingClientRect.top<0; }); update(); }).observe(start);
+  var so=new IntersectionObserver(function(es){ es.forEach(function(e){ e.isIntersecting?stopVisible.add(e.target):stopVisible.delete(e.target); }); update(); });
+  stops.forEach(function(s){ so.observe(s); });
 })();
 </script>
 </body>
