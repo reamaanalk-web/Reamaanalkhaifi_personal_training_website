@@ -113,8 +113,8 @@ input,select,textarea{font:inherit;color:#141414}
 .reveal-ready .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
 .reveal-ready .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.reveal-ready .reveal{opacity:1;transform:none;transition:none}}
-.why{display:flex;flex-direction:column;gap:12px;padding:20px;background:#FFFFFF;border:1px solid #EBD9D7;border-radius:20px;max-width:540px}
-.why-q{font-size:14px;font-weight:600}
+.why{display:flex;flex-direction:column;gap:10px;padding:0;border:0;max-width:520px}
+.why-q{font-size:14px;font-weight:600;color:#5C4A4C}
 .why-opts{display:flex;flex-wrap:wrap;gap:8px}
 .why-opt{position:relative}
 .why-opt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
@@ -144,42 +144,32 @@ input,select,textarea{font:inherit;color:#141414}
     <div style="flex:1 1 460px; min-width:0; display:flex; flex-direction:column; gap:24px">
       <p style="font-size:13px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent)"><span id="hello">Strength coaching for women</span></p>
       <h1 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(40px, 6vw, 68px); line-height:1.02; letter-spacing:-0.015em">Strong starts <span style="font-style:italic; color:var(--accent)">simple.</span></h1>
-      <p style="font-size:19px; line-height:1.55; color:#5C4A4C; max-width:520px">For women who are new to lifting. Simple, effective basics, coached 1:1 at a partner studio near you and built around your goals and your schedule.</p>
+      <p style="font-size:19px; line-height:1.55; color:#5C4A4C; max-width:520px">1:1 strength coaching for women who are new to lifting, at a studio near you.</p>
       <fieldset class="why" id="why" style="margin:0">
         <legend class="sr-only">What brings you here?</legend>
         <p class="why-q" aria-hidden="true">What brings you here?</p>
         <div class="why-opts">
-          <label class="why-opt"><input type="radio" name="why" value="new"><span>I’m new to lifting</span></label>
-          <label class="why-opt"><input type="radio" name="why" value="strong"><span>I want to get stronger</span></label>
-          <label class="why-opt"><input type="radio" name="why" value="shape"><span>I want to lose fat and tone up</span></label>
-          <label class="why-opt"><input type="radio" name="why" value="back"><span>I’m coming back after a break</span></label>
+          <label class="why-opt"><input type="radio" name="why" value="new"><span>New to lifting</span></label>
+          <label class="why-opt"><input type="radio" name="why" value="strong"><span>Get stronger</span></label>
+          <label class="why-opt"><input type="radio" name="why" value="shape"><span>Lose fat</span></label>
+          <label class="why-opt"><input type="radio" name="why" value="back"><span>Back after a break</span></label>
         </div>
         <p class="why-msg" id="why-msg" aria-live="polite" hidden></p>
       </fieldset>
       <div style="display:flex; flex-wrap:wrap; gap:12px">
         <a href="#plans" style="min-height:52px; padding:0 28px; display:flex; align-items:center; background:var(--accent); color:#FFFFFF; font-weight:600; font-size:16px; border-radius:999px">Explore training</a>
       </div>
-      <ul aria-label="Credentials" style="list-style:none; padding:0; display:flex; flex-wrap:wrap; gap:8px 20px; font-size:14px; font-weight:500; color:#5C4A4C"><li style="display:flex; align-items:center; gap:6px; white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>NASM-CPT certified</li><li style="display:flex; align-items:center; gap:6px; white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>CPR/AED certified</li><li style="display:flex; align-items:center; gap:6px; white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Studios near you</li></ul>
     </div>
     <div style="flex:1 1 340px; min-width:0; position:relative; min-height:540px">
       <div style="position:absolute; top:28px; left:28px; right:0; bottom:0; background:var(--accent); border-radius:240px 240px 28px 28px"></div>
       <div style="position:absolute; top:0; left:0; right:28px; bottom:28px; border-radius:240px 240px 28px 28px; overflow:hidden; background:#141414">
         <img src="hero.jpg" alt="Your coach smiling with arms crossed in the gym" style="width:100%; height:100%; object-fit:cover; object-position:50% 12%; display:block">
-        <div style="position:absolute; top:0; left:0; right:0; bottom:0; background:linear-gradient(180deg, rgba(20,20,20,0) 50%, rgba(20,20,20,0.82) 100%)"></div>
-        <div style="position:absolute; left:24px; right:24px; bottom:24px; display:flex; flex-direction:column; gap:10px">
-          <p style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:18px; color:#FBF4F3; letter-spacing:-0.01em">Strength coaching for women</p>
-          <div style="display:flex; flex-wrap:wrap; gap:8px">
-            <span style="background:#FBF4F3; color:#141414; font-size:14px; font-weight:600; padding:8px 16px; border-radius:999px">60 min sessions</span>
-            <span style="background:#FBF4F3; color:#141414; font-size:14px; font-weight:600; padding:8px 16px; border-radius:999px">Partner studios</span>
-            <span style="background:#FBF4F3; color:#141414; font-size:14px; font-weight:600; padding:8px 16px; border-radius:999px">Free consult</span>
-          </div>
-        </div>
       </div>
     </div>
   </section>
 
   <section id="about" style="background:#FFFFFF; border-top:1px solid #EBD9D7; border-bottom:1px solid #EBD9D7">
-    <div class="reveal" style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-wrap:wrap; gap:48px; align-items:flex-start">
+    <div class="reveal" style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-wrap:wrap; gap:48px; align-items:flex-end">
       <div style="flex:1 1 280px; min-width:0; display:flex; flex-direction:column; gap:28px">
         <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(32px, 4vw, 44px); letter-spacing:-0.015em; line-height:1.08">Meet your coach</h2>
         <div style="position:relative; max-width:360px; padding:0 16px 16px 0">
@@ -187,20 +177,14 @@ input,select,textarea{font:inherit;color:#141414}
           <img src="coach.jpg" alt="Rea’maan doing a dumbbell bench press in the gym" loading="lazy" width="960" height="1200" style="position:relative; display:block; width:100%; height:auto; aspect-ratio:4/5; object-fit:cover; border-radius:24px">
         </div>
       </div>
-      <div style="flex:2 1 460px; min-width:0; border:1.5px solid #EBD9D7; border-radius:24px; padding:32px; display:flex; flex-direction:column; gap:16px; background:#FBF4F3">
-        <p style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:24px; line-height:1.35; letter-spacing:-0.01em; color:#141414">Hi, I’m Rea’maan. I help women who are new to lifting feel strong, confident and at home in the gym.</p>
-        <p style="font-size:17px; line-height:1.65; color:#5C4A4C">I’m a NASM Certified Personal Trainer, and I coach 1:1 at partner studios close to you, so you get expert guidance without the long drive to one specific gym.</p>
-        <p style="font-size:17px; line-height:1.65; color:#5C4A4C">Walking into the weights area for the first time can feel intimidating, so I keep training simple. No complicated routines or fancy exercises, just the basics done well: squatting, hinging, pushing and pulling. You will learn how each movement should feel, how much to lift and how to progress safely, at a pace that suits you and around your schedule.</p>
-        <p style="font-size:17px; line-height:1.65; color:#5C4A4C">My goal is simple: that you leave every session feeling stronger and more capable than when you walked in.</p>
-        <div style="height:4px"></div>
-        <div style="display:flex; flex-direction:column; gap:12px; padding-top:12px; border-top:1px solid #EBD9D7">
-          <p style="font-size:13px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent)">Certifications</p>
-          <ul style="list-style:none; padding:0; display:flex; flex-direction:column; gap:12px; font-size:16px; line-height:1.4">
-            <li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>NASM Certified Personal Trainer (NASM-CPT)</span></li>
-            <li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>CPR/AED Certification</span></li>
-          </ul>
-        </div>
-        <a href="about.html" style="align-self:flex-start; min-height:44px; display:flex; align-items:center; gap:6px; font-size:15px; font-weight:600; color:var(--accent)">Read my mission and approach <span aria-hidden="true">→</span></a>
+      <div style="flex:2 1 460px; min-width:0; display:flex; flex-direction:column; gap:20px; max-width:600px; padding-top:8px">
+        <p style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:clamp(24px, 3vw, 30px); line-height:1.3; letter-spacing:-0.01em; color:#141414">Hi, I’m Rea’maan. I help women who are new to lifting feel strong and confident in the gym.</p>
+        <p style="font-size:17px; line-height:1.65; color:#5C4A4C">I keep training simple: no complicated routines, just the basics done well, coached 1:1 at your pace. My goal is that you leave every session feeling stronger than when you walked in.</p>
+        <ul aria-label="Certifications" style="list-style:none; padding:0; display:flex; flex-wrap:wrap; gap:8px">
+          <li style="display:inline-flex; align-items:center; gap:8px; min-height:36px; padding:0 14px; background:#FBF4F3; border:1px solid #EBD9D7; border-radius:999px; font-size:14px; font-weight:600"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>NASM Certified Personal Trainer</li>
+          <li style="display:inline-flex; align-items:center; gap:8px; min-height:36px; padding:0 14px; background:#FBF4F3; border:1px solid #EBD9D7; border-radius:999px; font-size:14px; font-weight:600"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>CPR/AED certified</li>
+        </ul>
+        <a href="about.html" style="align-self:flex-start; min-height:44px; display:flex; align-items:center; gap:6px; font-size:15px; font-weight:600; color:var(--accent)">Read my approach <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
