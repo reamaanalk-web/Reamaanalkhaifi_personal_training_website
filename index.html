@@ -447,9 +447,9 @@ input,select,textarea{font:inherit;color:#141414}
 <script>
 (function(){
   /* ===== Booking settings: edit these to match your availability ===== */
-  var SLOTS = ['9 – 10 am', '12 – 1 pm', '4 – 5 pm', '7 – 8 pm'];
+  var SLOTS = ['10:00 am', '1:00 pm', '5:00 pm', '8:00 pm'];
   var DAYS_AHEAD = 14;                     // how many days ahead clients can pick
-  var DAYS_OFF = [];                       // days you never take bookings: 0=Sun 1=Mon 2=Tue 3=Wed 4=Thu 5=Fri 6=Sat, e.g. [5]
+  var DAYS_OFF = [5];                      // days you never take bookings: 0=Sun 1=Mon 2=Tue 3=Wed 4=Thu 5=Fri 6=Sat, e.g. [5]
   var WEEK_STARTS = 0;                     // 0 = calendar weeks start on Sunday
   /* ==================================================================== */
 
