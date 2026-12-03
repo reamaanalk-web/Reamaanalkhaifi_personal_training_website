@@ -4,6 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rea’maan Al Khaifi Personal Training</title>
+<meta name="description" content="1:1 personal training with a NASM certified coach at partner studios near you. Book a free consult.">
+<meta name="theme-color" content="#FBF4F3">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rea’maan Al Khaifi Personal Training">
+<meta property="og:title" content="Rea’maan Al Khaifi Personal Training">
+<meta property="og:description" content="1:1 personal training with a NASM certified coach at partner studios near you. Book a free consult.">
+<meta property="og:url" content="https://reamaanalk-web.github.io/Reamaanalkhaifi_personal_training_website/">
+<meta property="og:image" content="https://reamaanalk-web.github.io/Reamaanalkhaifi_personal_training_website/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rea’maan Al Khaifi, personal trainer, in the gym">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,600;0,700;1,600&amp;display=swap" rel="stylesheet">
 <style>
@@ -27,30 +41,50 @@ input,select,textarea{font:inherit;color:#141414}
   .sticky-cta a{min-height:48px;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#FFFFFF;font-weight:600;font-size:16px;border-radius:999px}
 }
 @media (prefers-reduced-motion:reduce){.sticky-cta{transition:none}}
+.site-nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.site-nav a{min-height:44px;padding:0 14px;display:flex;align-items:center;font-size:15px;font-weight:500}
+.site-nav a[aria-current]{color:var(--accent)}
+.menu-btn{display:none}
+@media (max-width:720px){
+  .menu-btn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1.5px solid #E6CFCC;border-radius:999px;background:transparent;color:#141414;cursor:pointer}
+  .site-nav{display:none;position:absolute;top:calc(100% - 8px);left:16px;right:16px;z-index:60;flex-direction:column;align-items:stretch;gap:0;background:#FFFFFF;border:1px solid #EBD9D7;border-radius:20px;padding:8px;box-shadow:0 12px 32px rgba(20,20,20,.12)}
+  .site-nav.open{display:flex}
+  .site-nav a{min-height:48px;padding:0 16px;font-size:17px;border-radius:12px}
+  .site-nav a:active{background:#FBF4F3}
+}
+@media (max-width:420px){.brand-sub{display:none}}
+.faq{border-top:1px solid #E6CFCC}
+.faq summary{list-style:none;cursor:pointer;min-height:44px;padding:22px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:20px;line-height:1.3}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:12px;height:12px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(45deg) translate(-3px,-3px);transition:transform .2s ease}
+.faq[open] summary::after{transform:rotate(-135deg) translate(-3px,-3px)}
+.faq p{font-size:16px;line-height:1.55;color:#5C4A4C;padding:0 0 24px;max-width:640px}
+@media (prefers-reduced-motion:reduce){.faq summary::after{transition:none}}
 </style>
 </head>
 <body>
 <div id="top" style="background:#FBF4F3; color:#141414; font-family:'DM Sans',system-ui,sans-serif; width:100%">
 
-  <header style="max-width:1200px; margin:0 auto; padding:20px 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px">
-    <a href="#top" style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:22px; letter-spacing:-0.01em; min-height:44px; display:flex; flex-wrap:wrap; align-items:center">Rea’maan Al Khaifi<span style="font-family:'DM Sans',sans-serif; font-weight:500; font-size:14px; letter-spacing:0; color:#5C4A4C; margin-left:8px">Personal Training</span></a>
-    <nav style="display:flex; flex-wrap:wrap; align-items:center; gap:4px">
-      <a href="about.html" style="min-height:44px; padding:0 14px; display:flex; align-items:center; font-size:15px; font-weight:500">About</a>
-      <a href="#plans" style="min-height:44px; padding:0 14px; display:flex; align-items:center; font-size:15px; font-weight:500">Plans</a>
-      <a href="#how" style="min-height:44px; padding:0 14px; display:flex; align-items:center; font-size:15px; font-weight:500">How it works</a>
-      <a href="#faq" style="min-height:44px; padding:0 14px; display:flex; align-items:center; font-size:15px; font-weight:500">FAQ</a>
+  <header style="position:relative; max-width:1200px; margin:0 auto; padding:20px 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px">
+    <a href="#top" style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:22px; letter-spacing:-0.01em; min-height:44px; display:flex; flex-wrap:wrap; align-items:center">Rea’maan Al Khaifi<span class="brand-sub" style="font-family:'DM Sans',sans-serif; font-weight:500; font-size:14px; letter-spacing:0; color:#5C4A4C; margin-left:8px">Personal Training</span></a>
+    <button type="button" class="menu-btn" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav id="site-nav" class="site-nav" aria-label="Main">
+      <a href="about.html">About</a>
+      <a href="#plans">Plans</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
     </nav>
   </header>
 
   <section data-sticky-start style="max-width:1200px; margin:0 auto; padding:56px 24px 88px; display:flex; flex-wrap:wrap; align-items:center; gap:48px">
     <div style="flex:1 1 460px; min-width:0; display:flex; flex-direction:column; gap:24px">
-      <p style="font-size:13px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent)">Personal training · Online and in studio</p>
+      <p style="font-size:13px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent)">Personal training · 1:1 in studio</p>
       <h1 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(40px, 6vw, 68px); line-height:1.02; letter-spacing:-0.015em">Coaching that fits <span style="font-style:italic; color:var(--accent)">your week.</span></h1>
-      <p style="font-size:19px; line-height:1.55; color:#5C4A4C; max-width:520px">Online plans from 30 to 60 minutes, or 1:1 sessions with me at studios near you. Pick a plan, pay securely, and get your onboarding form straight away.</p>
+      <p style="font-size:19px; line-height:1.55; color:#5C4A4C; max-width:520px">1:1 coaching with me at partner studios near you, built around your goals and your schedule. Start with a free consult and we will find the right fit together.</p>
       <div style="display:flex; flex-wrap:wrap; gap:12px; padding-top:8px">
         <a href="#plans" style="min-height:52px; padding:0 28px; display:flex; align-items:center; background:var(--accent); color:#FFFFFF; font-weight:600; font-size:16px; border-radius:999px">See plans</a>
       </div>
-      <p style="font-size:14px; color:#5C4A4C">Secure checkout &nbsp;·&nbsp; Instant onboarding form &nbsp;·&nbsp; WhatsApp support</p>
+      <p style="font-size:14px; color:#5C4A4C">NASM-CPT certified &nbsp;·&nbsp; CPR/AED certified &nbsp;·&nbsp; Studios near you</p>
     </div>
     <div style="flex:1 1 340px; min-width:0; position:relative; min-height:540px">
       <div style="position:absolute; top:28px; left:28px; right:0; bottom:0; background:var(--accent); border-radius:240px 240px 28px 28px"></div>
@@ -58,11 +92,11 @@ input,select,textarea{font:inherit;color:#141414}
         <img src="hero.jpg" alt="Your coach smiling with arms crossed in the gym" style="width:100%; height:100%; object-fit:cover; object-position:50% 12%; display:block">
         <div style="position:absolute; top:0; left:0; right:0; bottom:0; background:linear-gradient(180deg, rgba(20,20,20,0) 50%, rgba(20,20,20,0.82) 100%)"></div>
         <div style="position:absolute; left:24px; right:24px; bottom:24px; display:flex; flex-direction:column; gap:10px">
-          <p style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:18px; color:#FBF4F3; letter-spacing:-0.01em">Plans built around your week</p>
+          <p style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:18px; color:#FBF4F3; letter-spacing:-0.01em">1:1 coaching near you</p>
           <div style="display:flex; flex-wrap:wrap; gap:8px">
-            <span style="background:#FBF4F3; color:#141414; font-size:14px; font-weight:600; padding:8px 16px; border-radius:999px">30 min</span>
-            <span style="background:#FBF4F3; color:#141414; font-size:14px; font-weight:600; padding:8px 16px; border-radius:999px">45 min</span>
-            <span style="background:#FBF4F3; color:#141414; font-size:14px; font-weight:600; padding:8px 16px; border-radius:999px">60 min</span>
+            <span style="background:#FBF4F3; color:#141414; font-size:14px; font-weight:600; padding:8px 16px; border-radius:999px">60 min sessions</span>
+            <span style="background:#FBF4F3; color:#141414; font-size:14px; font-weight:600; padding:8px 16px; border-radius:999px">Partner studios</span>
+            <span style="background:#FBF4F3; color:#141414; font-size:14px; font-weight:600; padding:8px 16px; border-radius:999px">Free consult</span>
           </div>
         </div>
       </div>
@@ -122,7 +156,7 @@ input,select,textarea{font:inherit;color:#141414}
     <div style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-direction:column; gap:64px">
       <div style="display:flex; flex-direction:column; gap:12px; max-width:640px">
         <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(32px, 4vw, 44px); letter-spacing:-0.015em; line-height:1.08">Choose your plan</h2>
-        <p style="font-size:18px; line-height:1.55; color:#5C4A4C">Train online on your own schedule, or book 1:1 sessions with me at a studio near you.</p>
+        <p style="font-size:18px; line-height:1.55; color:#5C4A4C">Train 1:1 with me at the partner studio that is easiest for you.</p>
       </div>
 
       <!-- Online coaching: hidden for now. To show it again, change "display:none;" to "display:flex;" on the next line. -->
@@ -235,18 +269,18 @@ input,select,textarea{font:inherit;color:#141414}
       <div style="display:flex; flex-wrap:wrap; gap:32px">
         <div style="flex:1 1 260px; min-width:0; display:flex; flex-direction:column; gap:14px">
           <span style="width:48px; height:48px; border-radius:50%; background:var(--accent); color:#FFFFFF; display:flex; align-items:center; justify-content:center; font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:20px">1</span>
-          <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:22px; letter-spacing:-0.01em">Pick your plan</h3>
-          <p style="font-size:16px; line-height:1.55; color:#5C4A4C">Choose the number of sessions and session length that fit your week, or book a free consult for 1:1 Premium.</p>
+          <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:22px; letter-spacing:-0.01em">Book a free consult</h3>
+          <p style="font-size:16px; line-height:1.55; color:#5C4A4C">Fill in the short form below and tell me what you want to work on.</p>
         </div>
         <div style="flex:1 1 260px; min-width:0; display:flex; flex-direction:column; gap:14px">
           <span style="width:48px; height:48px; border-radius:50%; background:var(--accent); color:#FFFFFF; display:flex; align-items:center; justify-content:center; font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:20px">2</span>
-          <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:22px; letter-spacing:-0.01em">Pay securely</h3>
-          <p style="font-size:16px; line-height:1.55; color:#5C4A4C">One tap takes you to a secure checkout. No account to create.</p>
+          <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:22px; letter-spacing:-0.01em">We chat</h3>
+          <p style="font-size:16px; line-height:1.55; color:#5C4A4C">I message you on WhatsApp to talk through your goals, schedule and the studio that suits you.</p>
         </div>
         <div style="flex:1 1 260px; min-width:0; display:flex; flex-direction:column; gap:14px">
           <span style="width:48px; height:48px; border-radius:50%; background:var(--accent); color:#FFFFFF; display:flex; align-items:center; justify-content:center; font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:20px">3</span>
-          <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:22px; letter-spacing:-0.01em">Fill in your intake form</h3>
-          <p style="font-size:16px; line-height:1.55; color:#5C4A4C">Tell me your goals, schedule and equipment, and I build your plan from there.</p>
+          <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:22px; letter-spacing:-0.01em">Start training</h3>
+          <p style="font-size:16px; line-height:1.55; color:#5C4A4C">When it feels right, we book your sessions and get started.</p>
         </div>
       </div>
     </div>
@@ -256,31 +290,14 @@ input,select,textarea{font:inherit;color:#141414}
     <div style="flex:1 1 280px; min-width:0">
       <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(32px, 4vw, 44px); letter-spacing:-0.015em; line-height:1.08">Questions</h2>
     </div>
-    <div style="flex:2 1 460px; min-width:0; display:flex; flex-direction:column">
-      <div style="padding:24px 0; border-top:1px solid #E6CFCC; display:flex; flex-direction:column; gap:8px">
-        <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:20px">How are my online plans put together?</h3>
-        <p style="font-size:16px; line-height:1.55; color:#5C4A4C">Your plan is built from three things: how many sessions you want each week, how long each session lasts, and the equipment you have. For example, 30 minutes five times a week, 45 minutes four times, or 60 minutes three times.</p>
-      </div>
-      <div style="padding:24px 0; border-top:1px solid #E6CFCC; display:flex; flex-direction:column; gap:8px">
-        <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:20px">What equipment do I need?</h3>
-        <p style="font-size:16px; line-height:1.55; color:#5C4A4C">Whatever you have access to. Tell me your equipment in the intake form and your plan is built around it.</p>
-      </div>
-      <div style="padding:24px 0; border-top:1px solid #E6CFCC; display:flex; flex-direction:column; gap:8px">
-        <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:20px">When do I start after paying?</h3>
-        <p style="font-size:16px; line-height:1.55; color:#5C4A4C">[Your answer, e.g. you get the intake form right away and your plan within X days.]</p>
-      </div>
-      <div style="padding:24px 0; border-top:1px solid #E6CFCC; display:flex; flex-direction:column; gap:8px">
-        <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:20px">Where do 1:1 Premium sessions happen?</h3>
-        <p style="font-size:16px; line-height:1.55; color:#5C4A4C">At partner studios, so you can train at the location that is easiest for you instead of travelling to one specific gym. Every session is 60 minutes. [List your studios and areas.]</p>
-      </div>
-      <div style="padding:24px 0; border-top:1px solid #E6CFCC; display:flex; flex-direction:column; gap:8px">
-        <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:20px">Can I change or cancel my plan?</h3>
-        <p style="font-size:16px; line-height:1.55; color:#5C4A4C">[Your policy on upgrades, pausing and cancelling.]</p>
-      </div>
-      <div style="padding:24px 0; border-top:1px solid #E6CFCC; border-bottom:1px solid #E6CFCC; display:flex; flex-direction:column; gap:8px">
-        <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:20px">What payment methods do you accept?</h3>
-        <p style="font-size:16px; line-height:1.55; color:#5C4A4C">[List the cards and wallets your gateway supports.]</p>
-      </div>
+    <div style="flex:2 1 460px; min-width:0; display:flex; flex-direction:column; border-bottom:1px solid #E6CFCC">
+      <details class="faq"><summary>What happens after I book a consult?</summary><p>I message you on WhatsApp to arrange a short chat about your goals, your schedule and the studio that suits you best. There is no obligation to sign up.</p></details>
+      <details class="faq"><summary>Where do 1:1 Premium sessions happen?</summary><p>At partner studios, so you can train at the location that is easiest for you instead of travelling to one specific gym. Every session is 60 minutes. [List your studios and areas.]</p></details>
+      <details class="faq"><summary>Can I change or cancel my plan?</summary><p>[Your policy on upgrades, pausing and cancelling.]</p></details>
+      <details class="faq"><summary>What payment methods do you accept?</summary><p>[List the cards and wallets your gateway supports.]</p></details>
+      <!-- Online coaching questions: hidden for now. Delete style="display:none" to show them again. -->
+      <details class="faq" style="display:none"><summary>How are my online plans put together?</summary><p>Your plan is built from three things: how many sessions you want each week, how long each session lasts, and the equipment you have. For example, 30 minutes five times a week, 45 minutes four times, or 60 minutes three times.</p></details>
+      <details class="faq" style="display:none"><summary>What equipment do I need?</summary><p>Whatever you have access to. Tell me your equipment in the intake form and your plan is built around it.</p></details>
     </div>
   </section>
 
@@ -288,55 +305,24 @@ input,select,textarea{font:inherit;color:#141414}
     <div style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-wrap:wrap; gap:48px; align-items:flex-start">
       <div style="flex:1 1 280px; min-width:0; display:flex; flex-direction:column; gap:12px">
         <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(32px, 4vw, 44px); letter-spacing:-0.015em; line-height:1.08">Book a free consult</h2>
-        <p style="font-size:18px; line-height:1.55; color:#5C4A4C">Tell me a little about you and your goals. I will get back to you on WhatsApp to set up a time to chat.</p>
+        <p style="font-size:18px; line-height:1.55; color:#5C4A4C">It takes under a minute. Tell me a little about your goals and I will message you on WhatsApp to set up a time to chat.</p>
       </div>
       <form id="consult-form" action="https://formspree.io/f/xljnrnpd" method="POST" style="flex:2 1 460px; min-width:0; background:#FBF4F3; border:1.5px solid #EBD9D7; border-radius:24px; padding:32px; display:flex; flex-direction:column; gap:20px">
         <input type="hidden" name="_subject" value="New consultation request">
         <div style="display:flex; flex-wrap:wrap; gap:20px">
           <div class="field"><label for="c-name">Full name</label><input id="c-name" name="name" type="text" autocomplete="name" required></div>
-          <div class="field"><label for="c-phone">WhatsApp number</label><input id="c-phone" name="whatsapp" type="tel" autocomplete="tel" placeholder="+968" required></div>
+          <div class="field"><label for="c-phone">WhatsApp number</label><input id="c-phone" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" placeholder="+968" required></div>
         </div>
-        <div style="display:flex; flex-wrap:wrap; gap:20px">
-          <div class="field"><label for="c-email">Email <span class="opt">(optional)</span></label><input id="c-email" name="email" type="email" autocomplete="email"></div>
-          <div class="field"><label for="c-plan">Interested in</label>
-            <select id="c-plan" name="interested_in" required>
-              <option value="">Choose one</option>
-              <option>1:1 Premium (in studio)</option>
-              <option>Online: 30 min × 5</option>
-              <option>Online: 45 min × 4</option>
-              <option>Online: 60 min × 3</option>
-              <option>Not sure yet</option>
-            </select></div>
-        </div>
-        <div style="display:flex; flex-wrap:wrap; gap:20px">
-          <div class="field"><label for="c-goal">Main goal</label>
-            <select id="c-goal" name="goal" required>
-              <option value="">Choose one</option>
-              <option>Lose fat</option>
-              <option>Build muscle and strength</option>
-              <option>Get fitter and more active</option>
-              <option>Return after injury or a break</option>
-              <option>Other</option>
-            </select></div>
-          <div class="field"><label for="c-exp">Training experience</label>
-            <select id="c-exp" name="experience" required>
-              <option value="">Choose one</option>
-              <option>New to training</option>
-              <option>Some experience</option>
-              <option>Train regularly</option>
-            </select></div>
-        </div>
-        <div style="display:flex; flex-wrap:wrap; gap:20px">
-          <div class="field"><label for="c-area">Your area <span class="opt">(for 1:1 sessions)</span></label><input id="c-area" name="area" type="text"></div>
-          <div class="field"><label for="c-time">Best time to reach you</label>
-            <select id="c-time" name="best_time">
-              <option>Any time</option>
-              <option>Morning</option>
-              <option>Afternoon</option>
-              <option>Evening</option>
-            </select></div>
-        </div>
-        <div class="field" style="flex:none"><label for="c-msg">Anything else I should know? <span class="opt">(injuries, schedule, questions)</span></label><textarea id="c-msg" name="message"></textarea></div>
+        <div class="field" style="flex:none"><label for="c-goal">Main goal</label>
+          <select id="c-goal" name="goal" required>
+            <option value="">Choose one</option>
+            <option>Lose fat</option>
+            <option>Build muscle and strength</option>
+            <option>Get fitter and more active</option>
+            <option>Return after injury or a break</option>
+            <option>Other</option>
+          </select></div>
+        <div class="field" style="flex:none"><label for="c-msg">Anything I should know? <span class="opt">(optional: injuries, schedule, preferred area)</span></label><textarea id="c-msg" name="message"></textarea></div>
         <button type="submit" style="min-height:52px; padding:0 28px; border:0; cursor:pointer; background:var(--accent); color:#FFFFFF; font:inherit; font-weight:600; font-size:16px; border-radius:999px; align-self:flex-start">Send request</button>
         <p id="consult-status" role="status" aria-live="polite" style="font-size:15px; line-height:1.5; margin-top:-8px"></p>
       </form>
@@ -346,10 +332,10 @@ input,select,textarea{font:inherit;color:#141414}
   <footer data-sticky-stop id="contact" style="background:#141414; color:#FBF4F3">
     <div style="max-width:1200px; margin:0 auto; padding:72px 24px 40px; display:flex; flex-direction:column; gap:40px">
       <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:24px">
-        <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(28px, 4vw, 40px); letter-spacing:-0.015em; line-height:1.1; max-width:560px">Not sure which plan is right? Message me.</h2>
+        <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(28px, 4vw, 40px); letter-spacing:-0.015em; line-height:1.1; max-width:560px">Have a question first? Message me.</h2>
         <div style="display:flex; flex-wrap:wrap; gap:12px">
           <a href="https://wa.me/qr/QPI6DS2YJDSGP1" target="_blank" rel="noopener" style="min-height:52px; padding:0 28px; display:flex; align-items:center; background:var(--accent); color:#FFFFFF; font-weight:600; font-size:16px; border-radius:999px">WhatsApp</a>
-          <a href="https://instagram.com/barbellbyra2maan" style="min-height:52px; padding:0 28px; display:flex; align-items:center; border:1.5px solid #FBF4F3; font-weight:600; font-size:16px; border-radius:999px">Instagram</a>
+          <a href="https://instagram.com/barbellbyra2maan" target="_blank" rel="noopener" style="min-height:52px; padding:0 28px; display:flex; align-items:center; border:1.5px solid #FBF4F3; font-weight:600; font-size:16px; border-radius:999px">Instagram</a>
         </div>
       </div>
       <p style="font-size:14px; color:#D6BFBD; border-top:1px solid #4A3335; padding-top:24px">© Rea’maan Al Khaifi Personal Training &nbsp;·&nbsp; [Terms] &nbsp;·&nbsp; [Privacy]</p>
@@ -381,6 +367,17 @@ input,select,textarea{font:inherit;color:#141414}
   new IntersectionObserver(function(es){ es.forEach(function(e){ pastStart=!e.isIntersecting && e.boundingClientRect.top<0; }); update(); }).observe(start);
   var so=new IntersectionObserver(function(es){ es.forEach(function(e){ e.isIntersecting?stopVisible.add(e.target):stopVisible.delete(e.target); }); update(); });
   stops.forEach(function(s){ so.observe(s); });
+})();
+</script>
+<script>
+(function(){
+  var b=document.querySelector('.menu-btn'), n=document.getElementById('site-nav');
+  if(!b||!n) return;
+  function set(o){ n.classList.toggle('open',o); b.setAttribute('aria-expanded',o?'true':'false'); b.setAttribute('aria-label',o?'Close menu':'Open menu'); }
+  b.addEventListener('click',function(e){ e.stopPropagation(); set(!n.classList.contains('open')); });
+  n.addEventListener('click',function(e){ if(e.target.closest('a')) set(false); });
+  document.addEventListener('click',function(e){ if(!n.contains(e.target)) set(false); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&n.classList.contains('open')){ set(false); b.focus(); } });
 })();
 </script>
 </body>

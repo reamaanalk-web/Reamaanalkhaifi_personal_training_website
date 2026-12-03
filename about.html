@@ -4,6 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About · Rea’maan Al Khaifi Personal Training</title>
+<meta name="description" content="The mission, vision and purpose behind Rea’maan Al Khaifi Personal Training: expert 1:1 coaching at studios close to you.">
+<meta name="theme-color" content="#FBF4F3">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rea’maan Al Khaifi Personal Training">
+<meta property="og:title" content="About · Rea’maan Al Khaifi Personal Training">
+<meta property="og:description" content="The mission, vision and purpose behind Rea’maan Al Khaifi Personal Training: expert 1:1 coaching at studios close to you.">
+<meta property="og:url" content="https://reamaanalk-web.github.io/Reamaanalkhaifi_personal_training_website/about.html">
+<meta property="og:image" content="https://reamaanalk-web.github.io/Reamaanalkhaifi_personal_training_website/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rea’maan Al Khaifi, personal trainer, in the gym">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,600;0,700;1,600&amp;display=swap" rel="stylesheet">
 <style>
@@ -13,7 +27,6 @@ body{margin:0;font-family:'DM Sans',system-ui,sans-serif;background:#FBF4F3;colo
 *{box-sizing:border-box}
 a{color:inherit;text-decoration:none}
 h1,h2,h3,p,ul{margin:0}
-.navlink{min-height:44px;padding:0 14px;display:flex;align-items:center;font-size:15px;font-weight:500}
 .eyebrow{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 .serif{font-family:'Playfair Display',Georgia,serif;font-weight:700;letter-spacing:-.015em}
 .pillar{flex:1 1 300px;min-width:0;background:#FBF4F3;border:1.5px solid #EBD9D7;border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:14px}
@@ -29,18 +42,31 @@ h1,h2,h3,p,ul{margin:0}
   .sticky-cta a{min-height:48px;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#FFFFFF;font-weight:600;font-size:16px;border-radius:999px}
 }
 @media (prefers-reduced-motion:reduce){.sticky-cta{transition:none}}
+.site-nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.site-nav a{min-height:44px;padding:0 14px;display:flex;align-items:center;font-size:15px;font-weight:500}
+.site-nav a[aria-current]{color:var(--accent)}
+.menu-btn{display:none}
+@media (max-width:720px){
+  .menu-btn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1.5px solid #E6CFCC;border-radius:999px;background:transparent;color:#141414;cursor:pointer}
+  .site-nav{display:none;position:absolute;top:calc(100% - 8px);left:16px;right:16px;z-index:60;flex-direction:column;align-items:stretch;gap:0;background:#FFFFFF;border:1px solid #EBD9D7;border-radius:20px;padding:8px;box-shadow:0 12px 32px rgba(20,20,20,.12)}
+  .site-nav.open{display:flex}
+  .site-nav a{min-height:48px;padding:0 16px;font-size:17px;border-radius:12px}
+  .site-nav a:active{background:#FBF4F3}
+}
+@media (max-width:420px){.brand-sub{display:none}}
 </style>
 </head>
 <body>
 <div id="top" style="background:#FBF4F3; color:#141414; width:100%">
 
-  <header style="max-width:1200px; margin:0 auto; padding:20px 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px">
-    <a href="index.html" style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:22px; letter-spacing:-0.01em; min-height:44px; display:flex; flex-wrap:wrap; align-items:center">Rea’maan Al Khaifi<span style="font-family:'DM Sans',sans-serif; font-weight:500; font-size:14px; letter-spacing:0; color:#5C4A4C; margin-left:8px">Personal Training</span></a>
-    <nav style="display:flex; flex-wrap:wrap; align-items:center; gap:4px">
-      <a href="about.html" class="navlink" aria-current="page" style="color:var(--accent)">About</a>
-      <a href="index.html#plans" class="navlink">Plans</a>
-      <a href="index.html#how" class="navlink">How it works</a>
-      <a href="index.html#faq" class="navlink">FAQ</a>
+  <header style="position:relative; max-width:1200px; margin:0 auto; padding:20px 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px">
+    <a href="index.html" style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:22px; letter-spacing:-0.01em; min-height:44px; display:flex; flex-wrap:wrap; align-items:center">Rea’maan Al Khaifi<span class="brand-sub" style="font-family:'DM Sans',sans-serif; font-weight:500; font-size:14px; letter-spacing:0; color:#5C4A4C; margin-left:8px">Personal Training</span></a>
+    <button type="button" class="menu-btn" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav id="site-nav" class="site-nav" aria-label="Main">
+      <a href="about.html" aria-current="page">About</a>
+      <a href="index.html#plans">Plans</a>
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#faq">FAQ</a>
     </nav>
   </header>
 
@@ -112,10 +138,10 @@ h1,h2,h3,p,ul{margin:0}
   <footer data-sticky-stop id="contact" style="background:#141414; color:#FBF4F3">
     <div style="max-width:1200px; margin:0 auto; padding:72px 24px 40px; display:flex; flex-direction:column; gap:40px">
       <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:24px">
-        <h2 class="serif" style="font-size:clamp(28px, 4vw, 40px); line-height:1.1; max-width:560px">Not sure which plan is right? Message me.</h2>
+        <h2 class="serif" style="font-size:clamp(28px, 4vw, 40px); line-height:1.1; max-width:560px">Have a question first? Message me.</h2>
         <div style="display:flex; flex-wrap:wrap; gap:12px">
           <a href="https://wa.me/qr/QPI6DS2YJDSGP1" target="_blank" rel="noopener" style="min-height:52px; padding:0 28px; display:flex; align-items:center; background:var(--accent); color:#FFFFFF; font-weight:600; font-size:16px; border-radius:999px">WhatsApp</a>
-          <a href="https://instagram.com/barbellbyra2maan" style="min-height:52px; padding:0 28px; display:flex; align-items:center; border:1.5px solid #FBF4F3; font-weight:600; font-size:16px; border-radius:999px">Instagram</a>
+          <a href="https://instagram.com/barbellbyra2maan" target="_blank" rel="noopener" style="min-height:52px; padding:0 28px; display:flex; align-items:center; border:1.5px solid #FBF4F3; font-weight:600; font-size:16px; border-radius:999px">Instagram</a>
         </div>
       </div>
       <p style="font-size:14px; color:#D6BFBD; border-top:1px solid #4A3335; padding-top:24px">© Rea’maan Al Khaifi Personal Training &nbsp;·&nbsp; [Terms] &nbsp;·&nbsp; [Privacy]</p>
@@ -133,6 +159,17 @@ h1,h2,h3,p,ul{margin:0}
   new IntersectionObserver(function(es){ es.forEach(function(e){ pastStart=!e.isIntersecting && e.boundingClientRect.top<0; }); update(); }).observe(start);
   var so=new IntersectionObserver(function(es){ es.forEach(function(e){ e.isIntersecting?stopVisible.add(e.target):stopVisible.delete(e.target); }); update(); });
   stops.forEach(function(s){ so.observe(s); });
+})();
+</script>
+<script>
+(function(){
+  var b=document.querySelector('.menu-btn'), n=document.getElementById('site-nav');
+  if(!b||!n) return;
+  function set(o){ n.classList.toggle('open',o); b.setAttribute('aria-expanded',o?'true':'false'); b.setAttribute('aria-label',o?'Close menu':'Open menu'); }
+  b.addEventListener('click',function(e){ e.stopPropagation(); set(!n.classList.contains('open')); });
+  n.addEventListener('click',function(e){ if(e.target.closest('a')) set(false); });
+  document.addEventListener('click',function(e){ if(!n.contains(e.target)) set(false); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&n.classList.contains('open')){ set(false); b.focus(); } });
 })();
 </script>
 </body>
