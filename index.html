@@ -120,7 +120,7 @@ input,select,textarea{font:inherit;color:#141414}
     <button type="button" class="menu-btn" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <nav id="site-nav" class="site-nav" aria-label="Main">
       <a href="about.html">About</a>
-      <a href="#plans">Plans</a>
+      <a href="#plans">Training</a>
       <a href="#how">How it works</a>
       <a href="#faq">FAQ</a>
     </nav>
@@ -132,9 +132,9 @@ input,select,textarea{font:inherit;color:#141414}
       <h1 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(40px, 6vw, 68px); line-height:1.02; letter-spacing:-0.015em">Coaching that fits <span style="font-style:italic; color:var(--accent)">your week.</span></h1>
       <p style="font-size:19px; line-height:1.55; color:#5C4A4C; max-width:520px">1:1 coaching with me at partner studios near you, built around your goals and your schedule. Start with a free consult and we will find the right fit together.</p>
       <div style="display:flex; flex-wrap:wrap; gap:12px; padding-top:8px">
-        <a href="#plans" style="min-height:52px; padding:0 28px; display:flex; align-items:center; background:var(--accent); color:#FFFFFF; font-weight:600; font-size:16px; border-radius:999px">See plans</a>
+        <a href="#plans" style="min-height:52px; padding:0 28px; display:flex; align-items:center; background:var(--accent); color:#FFFFFF; font-weight:600; font-size:16px; border-radius:999px">Explore training</a>
       </div>
-      <p style="font-size:14px; color:#5C4A4C">NASM-CPT certified &nbsp;·&nbsp; CPR/AED certified &nbsp;·&nbsp; Studios near you</p>
+      <ul aria-label="Credentials" style="list-style:none; padding:0; display:flex; flex-wrap:wrap; gap:8px 20px; font-size:14px; font-weight:500; color:#5C4A4C"><li style="display:flex; align-items:center; gap:6px; white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>NASM-CPT certified</li><li style="display:flex; align-items:center; gap:6px; white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>CPR/AED certified</li><li style="display:flex; align-items:center; gap:6px; white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Studios near you</li></ul>
     </div>
     <div style="flex:1 1 340px; min-width:0; position:relative; min-height:540px">
       <div style="position:absolute; top:28px; left:28px; right:0; bottom:0; background:var(--accent); border-radius:240px 240px 28px 28px"></div>
@@ -205,8 +205,8 @@ input,select,textarea{font:inherit;color:#141414}
   <section id="plans" style="background:#FBF4F3">
     <div style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-direction:column; gap:64px">
       <div style="display:flex; flex-direction:column; gap:12px; max-width:640px">
-        <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(32px, 4vw, 44px); letter-spacing:-0.015em; line-height:1.08">Choose your plan</h2>
-        <p style="font-size:18px; line-height:1.55; color:#5C4A4C">Train 1:1 with me at the partner studio that is easiest for you.</p>
+        <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(32px, 4vw, 44px); letter-spacing:-0.015em; line-height:1.08">Train with me</h2>
+        <p style="font-size:18px; line-height:1.55; color:#5C4A4C">Face-to-face coaching at the partner studio that is easiest for you, with the same coach every session.</p>
       </div>
 
       <!-- Online coaching: hidden for now. To show it again, change "display:none;" to "display:flex;" on the next line. -->
@@ -436,6 +436,7 @@ input,select,textarea{font:inherit;color:#141414}
           <button type="submit" class="btn btn-primary" id="step-submit" data-show="3">Send request</button>
         </div>
         <p id="consult-status" role="status" aria-live="polite" style="font-size:15px; line-height:1.5; margin-top:-8px"></p>
+        <p style="display:flex; gap:8px; align-items:flex-start; font-size:13px; line-height:1.5; color:#5C4A4C; border-top:1px solid #EBD9D7; padding-top:16px; margin-top:-4px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5C4A4C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Your details are private and only used to contact you about your training. They are never shared or sold.</span></p>
       </form>
       <dialog class="thanks" id="thanks" aria-labelledby="thanks-title">
         <div class="thanks-card">
