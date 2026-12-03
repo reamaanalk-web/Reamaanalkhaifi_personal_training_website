@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rea’maan Al Khaifi Personal Training</title>
-<meta name="description" content="1:1 personal training with a NASM certified coach at partner studios near you. Book a free consult.">
+<meta name="description" content="1:1 strength coaching for women who are new to lifting. Simple, effective basics with a NASM certified coach at partner studios near you. Book a free consult.">
 <meta name="theme-color" content="#FBF4F3">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rea’maan Al Khaifi Personal Training">
 <meta property="og:title" content="Rea’maan Al Khaifi Personal Training">
-<meta property="og:description" content="1:1 personal training with a NASM certified coach at partner studios near you. Book a free consult.">
+<meta property="og:description" content="1:1 strength coaching for women who are new to lifting. Simple, effective basics with a NASM certified coach at partner studios near you. Book a free consult.">
 <meta property="og:url" content="https://reamaanalk-web.github.io/Reamaanalkhaifi_personal_training_website/">
 <meta property="og:image" content="https://reamaanalk-web.github.io/Reamaanalkhaifi_personal_training_website/og-image.jpg">
 <meta property="og:image:width" content="1200">
@@ -110,7 +110,21 @@ input,select,textarea{font:inherit;color:#141414}
 .faq[open] summary::after{transform:rotate(-135deg) translate(-3px,-3px)}
 .faq p{font-size:16px;line-height:1.55;color:#5C4A4C;padding:0 0 24px;max-width:640px}
 @media (prefers-reduced-motion:reduce){.faq summary::after{transition:none}}
+.reveal-ready .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal-ready .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal-ready .reveal{opacity:1;transform:none;transition:none}}
+.why{display:flex;flex-direction:column;gap:12px;padding:20px;background:#FFFFFF;border:1px solid #EBD9D7;border-radius:20px;max-width:540px}
+.why-q{font-size:14px;font-weight:600}
+.why-opts{display:flex;flex-wrap:wrap;gap:8px}
+.why-opt{position:relative}
+.why-opt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.why-opt span{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1.5px solid #E6CFCC;border-radius:999px;font-size:14px;font-weight:600;background:#FBF4F3;transition:background .15s,border-color .15s,color .15s}
+.why-opt input:checked+span{background:var(--accent);border-color:var(--accent);color:#FFFFFF}
+.why-opt input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.why-msg{font-size:15px;line-height:1.55;color:#141414}
+.why-msg a{color:var(--accent);font-weight:600;white-space:nowrap}
 </style>
+<script>try{document.documentElement.classList.add('reveal-ready')}catch(e){}</script>
 </head>
 <body>
 <div id="top" style="background:#FBF4F3; color:#141414; font-family:'DM Sans',system-ui,sans-serif; width:100%">
@@ -128,10 +142,21 @@ input,select,textarea{font:inherit;color:#141414}
 
   <section data-sticky-start style="max-width:1200px; margin:0 auto; padding:56px 24px 88px; display:flex; flex-wrap:wrap; align-items:center; gap:48px">
     <div style="flex:1 1 460px; min-width:0; display:flex; flex-direction:column; gap:24px">
-      <p style="font-size:13px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent)">Personal training · 1:1 in studio</p>
+      <p style="font-size:13px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent)"><span id="hello">Strength coaching for women</span></p>
       <h1 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(40px, 6vw, 68px); line-height:1.02; letter-spacing:-0.015em">Coaching that fits <span style="font-style:italic; color:var(--accent)">your week.</span></h1>
-      <p style="font-size:19px; line-height:1.55; color:#5C4A4C; max-width:520px">1:1 coaching with me at partner studios near you, built around your goals and your schedule. Start with a free consult and we will find the right fit together.</p>
-      <div style="display:flex; flex-wrap:wrap; gap:12px; padding-top:8px">
+      <p style="font-size:19px; line-height:1.55; color:#5C4A4C; max-width:520px">For women who are new to lifting. Simple, effective basics, coached 1:1 at a partner studio near you and built around your goals and your schedule.</p>
+      <fieldset class="why" id="why" style="margin:0">
+        <legend class="sr-only">What brings you here?</legend>
+        <p class="why-q" aria-hidden="true">What brings you here?</p>
+        <div class="why-opts">
+          <label class="why-opt"><input type="radio" name="why" value="new"><span>I’m new to lifting</span></label>
+          <label class="why-opt"><input type="radio" name="why" value="strong"><span>I want to get stronger</span></label>
+          <label class="why-opt"><input type="radio" name="why" value="shape"><span>I want to lose fat and tone up</span></label>
+          <label class="why-opt"><input type="radio" name="why" value="back"><span>I’m coming back after a break</span></label>
+        </div>
+        <p class="why-msg" id="why-msg" aria-live="polite" hidden></p>
+      </fieldset>
+      <div style="display:flex; flex-wrap:wrap; gap:12px">
         <a href="#plans" style="min-height:52px; padding:0 28px; display:flex; align-items:center; background:var(--accent); color:#FFFFFF; font-weight:600; font-size:16px; border-radius:999px">Explore training</a>
       </div>
       <ul aria-label="Credentials" style="list-style:none; padding:0; display:flex; flex-wrap:wrap; gap:8px 20px; font-size:14px; font-weight:500; color:#5C4A4C"><li style="display:flex; align-items:center; gap:6px; white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>NASM-CPT certified</li><li style="display:flex; align-items:center; gap:6px; white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>CPR/AED certified</li><li style="display:flex; align-items:center; gap:6px; white-space:nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Studios near you</li></ul>
@@ -142,7 +167,7 @@ input,select,textarea{font:inherit;color:#141414}
         <img src="hero.jpg" alt="Your coach smiling with arms crossed in the gym" style="width:100%; height:100%; object-fit:cover; object-position:50% 12%; display:block">
         <div style="position:absolute; top:0; left:0; right:0; bottom:0; background:linear-gradient(180deg, rgba(20,20,20,0) 50%, rgba(20,20,20,0.82) 100%)"></div>
         <div style="position:absolute; left:24px; right:24px; bottom:24px; display:flex; flex-direction:column; gap:10px">
-          <p style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:18px; color:#FBF4F3; letter-spacing:-0.01em">1:1 coaching near you</p>
+          <p style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:18px; color:#FBF4F3; letter-spacing:-0.01em">Strength coaching for women</p>
           <div style="display:flex; flex-wrap:wrap; gap:8px">
             <span style="background:#FBF4F3; color:#141414; font-size:14px; font-weight:600; padding:8px 16px; border-radius:999px">60 min sessions</span>
             <span style="background:#FBF4F3; color:#141414; font-size:14px; font-weight:600; padding:8px 16px; border-radius:999px">Partner studios</span>
@@ -154,7 +179,7 @@ input,select,textarea{font:inherit;color:#141414}
   </section>
 
   <section id="about" style="background:#FFFFFF; border-top:1px solid #EBD9D7; border-bottom:1px solid #EBD9D7">
-    <div style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-wrap:wrap; gap:48px; align-items:flex-start">
+    <div class="reveal" style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-wrap:wrap; gap:48px; align-items:flex-start">
       <div style="flex:1 1 280px; min-width:0; display:flex; flex-direction:column; gap:28px">
         <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(32px, 4vw, 44px); letter-spacing:-0.015em; line-height:1.08">Meet your coach</h2>
         <div style="position:relative; max-width:360px; padding:0 16px 16px 0">
@@ -211,10 +236,10 @@ input,select,textarea{font:inherit;color:#141414}
   </section>
 
   <section id="plans" style="background:#FBF4F3">
-    <div style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-direction:column; gap:64px">
+    <div class="reveal" style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-direction:column; gap:64px">
       <div style="display:flex; flex-direction:column; gap:12px; max-width:640px">
         <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(32px, 4vw, 44px); letter-spacing:-0.015em; line-height:1.08">Train with me</h2>
-        <p style="font-size:18px; line-height:1.55; color:#5C4A4C">Face-to-face coaching at the partner studio that is easiest for you, with the same coach every session.</p>
+        <p style="font-size:18px; line-height:1.55; color:#5C4A4C">Face-to-face coaching for women, at the partner studio that is easiest for you, with the same coach every session.</p>
       </div>
 
       <!-- Online coaching: hidden for now. To show it again, change "display:none;" to "display:flex;" on the next line. -->
@@ -322,7 +347,7 @@ input,select,textarea{font:inherit;color:#141414}
   </section>
 
   <section id="how" style="background:#FFFFFF; border-top:1px solid #EBD9D7; border-bottom:1px solid #EBD9D7">
-    <div style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-direction:column; gap:48px">
+    <div class="reveal" style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-direction:column; gap:48px">
       <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(32px, 4vw, 44px); letter-spacing:-0.015em; line-height:1.08">How it works</h2>
       <div style="display:flex; flex-wrap:wrap; gap:32px">
         <div style="flex:1 1 260px; min-width:0; display:flex; flex-direction:column; gap:14px">
@@ -345,10 +370,11 @@ input,select,textarea{font:inherit;color:#141414}
   </section>
 
   <section id="faq" style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-wrap:wrap; gap:48px">
-    <div style="flex:1 1 280px; min-width:0">
+    <div class="reveal" style="flex:1 1 280px; min-width:0">
       <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(32px, 4vw, 44px); letter-spacing:-0.015em; line-height:1.08">Questions</h2>
     </div>
     <div style="flex:2 1 460px; min-width:0; display:flex; flex-direction:column; border-bottom:1px solid #E6CFCC">
+      <details class="faq"><summary>I’ve never lifted weights before. Is this for me?</summary><p>Yes, this is exactly who I work with. We keep it simple and start with the basics: how each movement should feel, how much to lift and how to progress safely. You will never be thrown into anything complicated, and we move at your pace.</p></details>
       <details class="faq"><summary>What happens after I book a consult?</summary><p>I message you on WhatsApp to arrange a short chat about your goals, your schedule and the studio that suits you best. There is no obligation to sign up.</p></details>
       <details class="faq"><summary>Where do 1:1 Premium sessions happen?</summary><p>At partner studios, so you can train at the location that is easiest for you instead of travelling to one specific gym. Every session is 60 minutes. [List your studios and areas.]</p></details>
       <details class="faq"><summary>Can I change or cancel my plan?</summary><p>[Your policy on upgrades, pausing and cancelling.]</p></details>
@@ -360,7 +386,7 @@ input,select,textarea{font:inherit;color:#141414}
   </section>
 
   <section data-sticky-stop id="consult" style="background:#F7E6E4; border-top:1px solid #EBD9D7">
-    <div style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-wrap:wrap; gap:48px; align-items:flex-start">
+    <div class="reveal" style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-wrap:wrap; gap:48px; align-items:flex-start">
       <div style="flex:1 1 280px; min-width:0; display:flex; flex-direction:column; gap:12px">
         <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(32px, 4vw, 44px); letter-spacing:-0.015em; line-height:1.08">Book a free consult</h2>
         <p style="font-size:18px; line-height:1.55; color:#5C4A4C">Three quick steps, about a minute in total. Tell me a little about you and your goals, and I will message you on WhatsApp to set up a time to chat.</p>
@@ -381,10 +407,10 @@ input,select,textarea{font:inherit;color:#141414}
           <div class="field" style="flex:none"><label for="c-goal">Main goal</label>
             <select id="c-goal" name="goal" required>
               <option value="">Choose one</option>
-              <option>Lose fat</option>
-              <option>Build muscle and strength</option>
-              <option>Get fitter and more active</option>
-              <option>Return after injury or a break</option>
+              <option>Learn to lift with confidence</option>
+              <option>Get stronger</option>
+              <option>Lose fat and tone up</option>
+              <option>Come back after a break</option>
               <option>Other</option>
             </select></div>
         </fieldset>
@@ -587,6 +613,40 @@ input,select,textarea{font:inherit;color:#141414}
   n.addEventListener('click',function(e){ if(e.target.closest('a')) set(false); });
   document.addEventListener('click',function(e){ if(!n.contains(e.target)) set(false); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&n.classList.contains('open')){ set(false); b.focus(); } });
+})();
+</script>
+<script>
+(function(){
+  var store={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  // --- "What brings you here?"
+  var MSG={
+    'new':   ['You are in the right place. We start with the basics and build your confidence one session at a time.','Learn to lift with confidence'],
+    'strong':['We focus on a few simple lifts and add strength steadily, week by week.','Get stronger'],
+    'shape': ['Lifting is one of the best ways to change how your body looks and feels. We keep it simple and sustainable.','Lose fat and tone up'],
+    'back':  ['We rebuild gently and at your pace, so you feel strong again without overdoing it.','Come back after a break']
+  };
+  var why=document.getElementById('why'), msg=document.getElementById('why-msg'), goal=document.getElementById('c-goal');
+  function pick(v,save){
+    var m=MSG[v]; if(!m) return;
+    msg.hidden=false; msg.innerHTML=m[0]+' <a href="#consult">Book a free consult →</a>';
+    if(goal && (!goal.value || save)) goal.value=m[1];
+    if(save) store.set('rk_why',v);
+  }
+  if(why){
+    why.addEventListener('change',function(e){ if(e.target.name==='why') pick(e.target.value,true); });
+    var saved=store.get('rk_why'), r=saved&&why.querySelector('input[value="'+saved+'"]');
+    if(r){ r.checked=true; pick(saved,false); }
+  }
+  // --- Welcome back
+  var name=store.get('rk_name'), hello=document.getElementById('hello');
+  if(name && hello) hello.textContent='Welcome back, '+name;
+  var f=document.getElementById('consult-form');
+  if(f) f.addEventListener('submit',function(){ var n=(f.elements.name.value||'').trim().split(/\s+/)[0]; if(n) store.set('rk_name',n.slice(0,30)); },true);
+  // --- Gentle fade-in
+  var els=document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){ els.forEach(function(e){e.classList.add('in')}); return; }
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); },{rootMargin:'0px 0px -8% 0px'});
+  els.forEach(function(e){ io.observe(e); });
 })();
 </script>
 </body>
