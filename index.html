@@ -34,6 +34,20 @@ input,select,textarea{font:inherit;color:#141414}
 .field textarea{min-height:120px;resize:vertical}
 .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(200,16,46,.15)}
 .opt{font-weight:400;color:#5C4A4C}
+.step{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:20px}
+.step legend{padding:0;margin-bottom:12px;font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:22px;letter-spacing:-.01em}
+.step-meta{display:none}
+.js-steps .step-meta{display:flex;flex-direction:column;gap:10px}
+.step-bar{height:4px;border-radius:999px;background:#EBD9D7;overflow:hidden}
+.step-bar span{display:block;height:100%;width:50%;background:var(--accent);border-radius:999px;transition:width .3s ease}
+.js-steps .step[hidden]{display:none}
+.js-steps .step2-only{display:none}
+.js-steps.on-step2 .step1-only{display:none}
+.js-steps.on-step2 .step2-only{display:flex}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border:0;cursor:pointer;font:inherit;font-weight:600;font-size:16px;border-radius:999px}
+.btn-primary{background:var(--accent);color:#FFFFFF}
+.btn-ghost{background:transparent;color:#141414;border:1.5px solid #141414}
+@media (prefers-reduced-motion:reduce){.step-bar span{transition:none}}
 .sticky-cta{display:none}
 @media (max-width:720px){
   .sticky-cta{display:block;position:fixed;left:0;right:0;bottom:0;z-index:50;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(251,244,243,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid #EBD9D7;transform:translateY(110%);transition:transform .3s ease;visibility:hidden}
@@ -305,25 +319,68 @@ input,select,textarea{font:inherit;color:#141414}
     <div style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-wrap:wrap; gap:48px; align-items:flex-start">
       <div style="flex:1 1 280px; min-width:0; display:flex; flex-direction:column; gap:12px">
         <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(32px, 4vw, 44px); letter-spacing:-0.015em; line-height:1.08">Book a free consult</h2>
-        <p style="font-size:18px; line-height:1.55; color:#5C4A4C">It takes under a minute. Tell me a little about your goals and I will message you on WhatsApp to set up a time to chat.</p>
+        <p style="font-size:18px; line-height:1.55; color:#5C4A4C">Two quick steps, about a minute in total. Tell me a little about you and your goals, and I will message you on WhatsApp to set up a time to chat.</p>
       </div>
-      <form id="consult-form" action="https://formspree.io/f/xljnrnpd" method="POST" style="flex:2 1 460px; min-width:0; background:#FBF4F3; border:1.5px solid #EBD9D7; border-radius:24px; padding:32px; display:flex; flex-direction:column; gap:20px">
+      <form id="consult-form" action="https://formspree.io/f/xljnrnpd" method="POST" style="flex:2 1 460px; min-width:0; background:#FBF4F3; border:1.5px solid #EBD9D7; border-radius:24px; padding:32px; display:flex; flex-direction:column; gap:24px">
         <input type="hidden" name="_subject" value="New consultation request">
-        <div style="display:flex; flex-wrap:wrap; gap:20px">
-          <div class="field"><label for="c-name">Full name</label><input id="c-name" name="name" type="text" autocomplete="name" required></div>
-          <div class="field"><label for="c-phone">WhatsApp number</label><input id="c-phone" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" placeholder="+968" required></div>
+        <div class="step-meta">
+          <p id="step-label" style="font-size:13px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:#5C4A4C">Step 1 of 2</p>
+          <div class="step-bar" aria-hidden="true"><span></span></div>
         </div>
-        <div class="field" style="flex:none"><label for="c-goal">Main goal</label>
-          <select id="c-goal" name="goal" required>
-            <option value="">Choose one</option>
-            <option>Lose fat</option>
-            <option>Build muscle and strength</option>
-            <option>Get fitter and more active</option>
-            <option>Return after injury or a break</option>
-            <option>Other</option>
-          </select></div>
-        <div class="field" style="flex:none"><label for="c-msg">Anything I should know? <span class="opt">(optional: injuries, schedule, preferred area)</span></label><textarea id="c-msg" name="message"></textarea></div>
-        <button type="submit" style="min-height:52px; padding:0 28px; border:0; cursor:pointer; background:var(--accent); color:#FFFFFF; font:inherit; font-weight:600; font-size:16px; border-radius:999px; align-self:flex-start">Send request</button>
+
+        <fieldset class="step" id="step-1">
+          <legend>About you</legend>
+          <div style="display:flex; flex-wrap:wrap; gap:20px">
+            <div class="field"><label for="c-name">Full name</label><input id="c-name" name="name" type="text" autocomplete="name" required></div>
+            <div class="field"><label for="c-phone">WhatsApp number</label><input id="c-phone" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" placeholder="+968" required></div>
+          </div>
+          <div class="field" style="flex:none"><label for="c-goal">Main goal</label>
+            <select id="c-goal" name="goal" required>
+              <option value="">Choose one</option>
+              <option>Lose fat</option>
+              <option>Build muscle and strength</option>
+              <option>Get fitter and more active</option>
+              <option>Return after injury or a break</option>
+              <option>Other</option>
+            </select></div>
+        </fieldset>
+
+        <fieldset class="step" id="step-2">
+          <legend>A few more details</legend>
+          <div style="display:flex; flex-wrap:wrap; gap:20px">
+            <div class="field"><label for="c-plan">Interested in</label>
+              <select id="c-plan" name="interested_in" required>
+                <option value="">Choose one</option>
+                <option>1:1 Premium (in studio)</option>
+                <option>Not sure yet</option>
+              </select></div>
+            <div class="field"><label for="c-exp">Training experience</label>
+              <select id="c-exp" name="experience" required>
+                <option value="">Choose one</option>
+                <option>New to training</option>
+                <option>Some experience</option>
+                <option>Train regularly</option>
+              </select></div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:20px">
+            <div class="field"><label for="c-area">Your area</label><input id="c-area" name="area" type="text" placeholder="Neighbourhood or city" required></div>
+            <div class="field"><label for="c-time">Best time to reach you</label>
+              <select id="c-time" name="best_time">
+                <option>Any time</option>
+                <option>Morning</option>
+                <option>Afternoon</option>
+                <option>Evening</option>
+              </select></div>
+          </div>
+          <div class="field" style="flex:none"><label for="c-email">Email <span class="opt">(optional)</span></label><input id="c-email" name="email" type="email" autocomplete="email"></div>
+          <div class="field" style="flex:none"><label for="c-msg">Anything else I should know? <span class="opt">(optional: injuries, schedule, questions)</span></label><textarea id="c-msg" name="message"></textarea></div>
+        </fieldset>
+
+        <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center">
+          <button type="button" class="btn btn-ghost step2-only" id="step-back">Back</button>
+          <button type="button" class="btn btn-primary step1-only" id="step-next" style="display:none">Next</button>
+          <button type="submit" class="btn btn-primary step2-only" id="step-submit">Send request</button>
+        </div>
         <p id="consult-status" role="status" aria-live="polite" style="font-size:15px; line-height:1.5; margin-top:-8px"></p>
       </form>
     </div>
@@ -346,14 +403,38 @@ input,select,textarea{font:inherit;color:#141414}
 <script>
 (function(){
   var f=document.getElementById('consult-form'), st=document.getElementById('consult-status');
-  if(!f||!window.fetch) return;
+  if(!f) return;
+  var s1=document.getElementById('step-1'), s2=document.getElementById('step-2'),
+      next=document.getElementById('step-next'), back=document.getElementById('step-back'), submit=document.getElementById('step-submit'),
+      label=document.getElementById('step-label'), bar=f.querySelector('.step-bar span');
+  function valid(scope){
+    var els=scope.querySelectorAll('input,select,textarea');
+    for(var i=0;i<els.length;i++){ if(!els[i].checkValidity()){ els[i].reportValidity(); els[i].focus(); return false; } }
+    return true;
+  }
+  function go(n){
+    var two=n===2;
+    s1.hidden=two; s2.hidden=!two;
+    f.classList.toggle('on-step2',two);
+    label.textContent='Step '+n+' of 2'; bar.style.width=two?'100%':'50%';
+    (two?s2:s1).querySelector('input,select').focus({preventScroll:true});
+    var top=f.getBoundingClientRect().top; if(top<0) f.scrollIntoView({block:'start'});
+  }
+  // Step mode only when JavaScript runs; otherwise both steps show as one long form.
+  f.noValidate=true; f.classList.add('js-steps'); next.style.display=''; s2.hidden=true;
+  next.addEventListener('click',function(){ if(valid(s1)) go(2); });
+  back.addEventListener('click',function(){ go(1); });
+  s1.addEventListener('keydown',function(e){ if(e.key==='Enter'&&e.target.tagName==='INPUT'){ e.preventDefault(); next.click(); } });
   f.addEventListener('submit',function(e){
     e.preventDefault();
-    var b=f.querySelector('button[type=submit]'); b.disabled=true; b.textContent='Sending...'; st.textContent=''; st.style.color='#141414';
+    if(!valid(s1)){ go(1); valid(s1); return; }
+    if(!valid(s2)) return;
+    if(!window.fetch){ f.submit(); return; }
+    submit.disabled=true; submit.textContent='Sending...'; st.textContent=''; st.style.color='#141414';
     fetch(f.action,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}})
-      .then(function(r){ if(!r.ok) throw 0; f.reset(); st.textContent='Thank you! Your request was sent. I will message you on WhatsApp soon.'; })
+      .then(function(r){ if(!r.ok) throw 0; f.reset(); go(1); st.textContent='Thank you! Your request was sent. I will message you on WhatsApp soon.'; })
       .catch(function(){ st.style.color='#C8102E'; st.textContent='Sorry, something went wrong. Please try again or message me on WhatsApp.'; })
-      .finally(function(){ b.disabled=false; b.textContent='Send request'; });
+      .finally(function(){ submit.disabled=false; submit.textContent='Send request'; });
   });
 })();
 </script>
