@@ -39,11 +39,37 @@ input,select,textarea{font:inherit;color:#141414}
 .step-meta{display:none}
 .js-steps .step-meta{display:flex;flex-direction:column;gap:10px}
 .step-bar{height:4px;border-radius:999px;background:#EBD9D7;overflow:hidden}
-.step-bar span{display:block;height:100%;width:50%;background:var(--accent);border-radius:999px;transition:width .3s ease}
+.step-bar span{display:block;height:100%;width:33.34%;background:var(--accent);border-radius:999px;transition:width .3s ease}
 .js-steps .step[hidden]{display:none}
-.js-steps .step2-only{display:none}
-.js-steps.on-step2 .step1-only{display:none}
-.js-steps.on-step2 .step2-only{display:flex}
+.js-steps [data-show]{display:none}
+.js-steps[data-step="1"] [data-show~="1"],.js-steps[data-step="2"] [data-show~="2"],.js-steps[data-step="3"] [data-show~="3"]{display:inline-flex}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.choice-group{display:flex;flex-wrap:wrap;gap:10px}
+.choice{position:relative;flex:1 1 200px;min-width:0}
+.choice input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.choice span{display:flex;flex-direction:column;gap:2px;min-height:52px;justify-content:center;padding:12px 16px;background:#FFFFFF;border:1.5px solid #E6CFCC;border-radius:14px;font-size:15px;font-weight:600;line-height:1.3}
+.choice small{font-size:13px;font-weight:400;color:#5C4A4C}
+.choice input:checked+span{border-color:var(--accent);box-shadow:0 0 0 3px rgba(200,16,46,.15)}
+.choice input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cal-month{font-size:15px;font-weight:600}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal-dow{text-align:center;font-size:12px;font-weight:600;color:#5C4A4C;padding-bottom:2px}
+.day{position:relative}
+.day input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.day span{display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1/1;min-height:40px;background:#FFFFFF;border:1.5px solid #E6CFCC;border-radius:12px;font-size:15px;font-weight:600;line-height:1}
+.day span small{font-size:10px;font-weight:500;color:#5C4A4C;margin-top:2px}
+.day input:checked+span{background:var(--accent);border-color:var(--accent);color:#FFFFFF}
+.day input:checked+span small{color:#FFFFFF}
+.day input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.day input:disabled+span{background:transparent;border-color:transparent;color:#C9B3B1;cursor:default}
+.day input:disabled{cursor:default}
+.day.blank span{visibility:hidden}
+.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.slots .choice span{align-items:center;text-align:center}
+.picked{font-size:15px;line-height:1.5;color:#141414;background:#FFFFFF;border:1px dashed #E6CFCC;border-radius:12px;padding:12px 16px}
+.cal-note{font-size:13px;line-height:1.5;color:#5C4A4C}
+@media (max-width:420px){#consult-form{padding:24px 18px !important}.cal{gap:4px}.slots{grid-template-columns:1fr 1fr}}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border:0;cursor:pointer;font:inherit;font-weight:600;font-size:16px;border-radius:999px}
 .btn-primary{background:var(--accent);color:#FFFFFF}
 .btn-ghost{background:transparent;color:#141414;border:1.5px solid #141414}
@@ -319,12 +345,12 @@ input,select,textarea{font:inherit;color:#141414}
     <div style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-wrap:wrap; gap:48px; align-items:flex-start">
       <div style="flex:1 1 280px; min-width:0; display:flex; flex-direction:column; gap:12px">
         <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(32px, 4vw, 44px); letter-spacing:-0.015em; line-height:1.08">Book a free consult</h2>
-        <p style="font-size:18px; line-height:1.55; color:#5C4A4C">Two quick steps, about a minute in total. Tell me a little about you and your goals, and I will message you on WhatsApp to set up a time to chat.</p>
+        <p style="font-size:18px; line-height:1.55; color:#5C4A4C">Three quick steps, about a minute in total. Tell me a little about you and your goals, and I will message you on WhatsApp to set up a time to chat.</p>
       </div>
       <form id="consult-form" action="https://formspree.io/f/xljnrnpd" method="POST" style="flex:2 1 460px; min-width:0; background:#FBF4F3; border:1.5px solid #EBD9D7; border-radius:24px; padding:32px; display:flex; flex-direction:column; gap:24px">
         <input type="hidden" name="_subject" value="New consultation request">
         <div class="step-meta">
-          <p id="step-label" style="font-size:13px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:#5C4A4C">Step 1 of 2</p>
+          <p id="step-label" style="font-size:13px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:#5C4A4C">Step 1 of 3</p>
           <div class="step-bar" aria-hidden="true"><span></span></div>
         </div>
 
@@ -362,24 +388,42 @@ input,select,textarea{font:inherit;color:#141414}
                 <option>Train regularly</option>
               </select></div>
           </div>
-          <div style="display:flex; flex-wrap:wrap; gap:20px">
-            <div class="field"><label for="c-area">Your area</label><input id="c-area" name="area" type="text" placeholder="Neighbourhood or city" required></div>
-            <div class="field"><label for="c-time">Best time to reach you</label>
-              <select id="c-time" name="best_time">
-                <option>Any time</option>
-                <option>Morning</option>
-                <option>Afternoon</option>
-                <option>Evening</option>
-              </select></div>
-          </div>
+          <div class="field" style="flex:none"><label for="c-area">Your area</label><input id="c-area" name="area" type="text" placeholder="Neighbourhood or city" required></div>
           <div class="field" style="flex:none"><label for="c-email">Email <span class="opt">(optional)</span></label><input id="c-email" name="email" type="email" autocomplete="email"></div>
           <div class="field" style="flex:none"><label for="c-msg">Anything else I should know? <span class="opt">(optional: injuries, schedule, questions)</span></label><textarea id="c-msg" name="message"></textarea></div>
         </fieldset>
 
+        <fieldset class="step" id="step-3">
+          <legend>Pick a time</legend>
+          <div style="display:flex; flex-direction:column; gap:10px">
+            <p style="font-size:14px; font-weight:600">What would you like to book?</p>
+            <div class="choice-group">
+              <label class="choice"><input type="radio" name="booking" value="WhatsApp me first" required><span>WhatsApp me first<small>A quick message to get in touch</small></span></label>
+              <label class="choice"><input type="radio" name="booking" value="Consultation session"><span>Consultation session<small>Our free consult to plan your training</small></span></label>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px">
+            <div class="cal-head"><p style="font-size:14px; font-weight:600">Choose a day</p><p class="cal-month" id="cal-month"></p></div>
+            <div id="cal" role="radiogroup" aria-label="Choose a day">
+              <!-- Shown only if JavaScript is off -->
+              <input type="date" name="preferred_date" aria-label="Preferred date" required style="width:100%; min-height:48px; padding:12px 16px; border:1.5px solid #E6CFCC; border-radius:14px">
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px">
+            <p style="font-size:14px; font-weight:600">Choose a time</p>
+            <div class="slots" id="slots" role="radiogroup" aria-label="Choose a time">
+              <!-- Shown only if JavaScript is off -->
+              <select name="preferred_time" aria-label="Preferred time" required style="grid-column:1/-1; width:100%; min-height:48px; padding:12px 16px; border:1.5px solid #E6CFCC; border-radius:14px"><option value="">Choose one</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select>
+            </div>
+          </div>
+          <p class="picked" id="picked" hidden></p>
+          <p class="cal-note">This is your preferred time. I will confirm it with you on WhatsApp.</p>
+        </fieldset>
+
         <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center">
-          <button type="button" class="btn btn-ghost step2-only" id="step-back">Back</button>
-          <button type="button" class="btn btn-primary step1-only" id="step-next" style="display:none">Next</button>
-          <button type="submit" class="btn btn-primary step2-only" id="step-submit">Send request</button>
+          <button type="button" class="btn btn-ghost" id="step-back" data-show="2 3">Back</button>
+          <button type="button" class="btn btn-primary" id="step-next" data-show="1 2">Next</button>
+          <button type="submit" class="btn btn-primary" id="step-submit" data-show="3">Send request</button>
         </div>
         <p id="consult-status" role="status" aria-live="polite" style="font-size:15px; line-height:1.5; margin-top:-8px"></p>
       </form>
@@ -402,37 +446,77 @@ input,select,textarea{font:inherit;color:#141414}
 </div>
 <script>
 (function(){
+  /* ===== Booking settings: edit these to match your availability ===== */
+  var SLOTS = ['9 – 10 am', '12 – 1 pm', '4 – 5 pm', '7 – 8 pm'];
+  var DAYS_AHEAD = 14;                     // how many days ahead clients can pick
+  var DAYS_OFF = [];                       // days you never take bookings: 0=Sun 1=Mon 2=Tue 3=Wed 4=Thu 5=Fri 6=Sat, e.g. [5]
+  var WEEK_STARTS = 0;                     // 0 = calendar weeks start on Sunday
+  /* ==================================================================== */
+
   var f=document.getElementById('consult-form'), st=document.getElementById('consult-status');
   if(!f) return;
-  var s1=document.getElementById('step-1'), s2=document.getElementById('step-2'),
+  var steps=[1,2,3].map(function(n){ return document.getElementById('step-'+n); }),
       next=document.getElementById('step-next'), back=document.getElementById('step-back'), submit=document.getElementById('step-submit'),
-      label=document.getElementById('step-label'), bar=f.querySelector('.step-bar span');
+      label=document.getElementById('step-label'), bar=f.querySelector('.step-bar span'), picked=document.getElementById('picked'), cur=1;
+
+  // ---- Calendar
+  var cal=document.getElementById('cal'), slots=document.getElementById('slots'), monthEl=document.getElementById('cal-month');
+  var DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  function fmt(d,o){ try{ return d.toLocaleDateString('en-GB',o); }catch(e){ return d.toDateString(); } }
+  function buildCalendar(){
+    var today=new Date(); today.setHours(0,0,0,0);
+    var first=new Date(today); first.setDate(today.getDate()+1);
+    var last=new Date(today); last.setDate(today.getDate()+DAYS_AHEAD);
+    var start=new Date(first); start.setDate(first.getDate()-((first.getDay()-WEEK_STARTS+7)%7));
+    var html='<div class="cal">';
+    for(var i=0;i<7;i++) html+='<div class="cal-dow" aria-hidden="true">'+DOW[(WEEK_STARTS+i)%7]+'</div>';
+    var d=new Date(start), firstReq=true, months={};
+    while(d<=last || (d.getDay()-WEEK_STARTS+7)%7!==0){
+      if(d<first || d>last){ html+='<div class="day blank"><span></span></div>'; }
+      else{
+        months[fmt(d,{month:'long',year:'numeric'})]=1;
+        var off=DAYS_OFF.indexOf(d.getDay())>-1, val=fmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+        html+='<label class="day"><input type="radio" name="preferred_date" value="'+val+'" aria-label="'+val+'"'+(off?' disabled':'')+(!off&&firstReq?' required':'')+'><span>'+d.getDate()+(d.getDate()===1||+d===+first?'<small>'+fmt(d,{month:'short'})+'</small>':'')+'</span></label>';
+        if(!off) firstReq=false;
+      }
+      d.setDate(d.getDate()+1);
+    }
+    cal.innerHTML=html+'</div>';
+    monthEl.textContent=Object.keys(months).join(' – ');
+    slots.innerHTML=SLOTS.map(function(t,i){ return '<label class="choice"><input type="radio" name="preferred_time" value="'+t+'"'+(i===0?' required':'')+'><span>'+t+'</span></label>'; }).join('');
+  }
+  function showPicked(){
+    var b=f.querySelector('input[name=booking]:checked'), d=f.querySelector('input[name=preferred_date]:checked'), t=f.querySelector('input[name=preferred_time]:checked');
+    if(b&&d&&t){ picked.hidden=false; picked.textContent=b.value+': '+d.value+', '+t.value; } else picked.hidden=true;
+  }
+
+  // ---- Steps
   function valid(scope){
     var els=scope.querySelectorAll('input,select,textarea');
     for(var i=0;i<els.length;i++){ if(!els[i].checkValidity()){ els[i].reportValidity(); els[i].focus(); return false; } }
     return true;
   }
-  function go(n){
-    var two=n===2;
-    s1.hidden=two; s2.hidden=!two;
-    f.classList.toggle('on-step2',two);
-    label.textContent='Step '+n+' of 2'; bar.style.width=two?'100%':'50%';
-    (two?s2:s1).querySelector('input,select').focus({preventScroll:true});
-    var top=f.getBoundingClientRect().top; if(top<0) f.scrollIntoView({block:'start'});
+  function go(n,focus){
+    cur=n; steps.forEach(function(s,i){ s.hidden=(i+1)!==n; });
+    f.setAttribute('data-step',n);
+    label.textContent='Step '+n+' of 3'; bar.style.width=(n*100/3)+'%';
+    if(focus!==false){ var el=steps[n-1].querySelector('input,select'); if(el) el.focus({preventScroll:true}); }
+    if(f.getBoundingClientRect().top<0) f.scrollIntoView({block:'start'});
   }
-  // Step mode only when JavaScript runs; otherwise both steps show as one long form.
-  f.noValidate=true; f.classList.add('js-steps'); next.style.display=''; s2.hidden=true;
-  next.addEventListener('click',function(){ if(valid(s1)) go(2); });
-  back.addEventListener('click',function(){ go(1); });
-  s1.addEventListener('keydown',function(e){ if(e.key==='Enter'&&e.target.tagName==='INPUT'){ e.preventDefault(); next.click(); } });
+  // Step mode only when JavaScript runs; otherwise all fields show as one long form.
+  buildCalendar();
+  f.noValidate=true; f.classList.add('js-steps'); go(1,false);
+  f.addEventListener('change',showPicked);
+  next.addEventListener('click',function(){ if(valid(steps[cur-1])) go(cur+1); });
+  back.addEventListener('click',function(){ go(cur-1); });
+  f.addEventListener('keydown',function(e){ if(e.key==='Enter'&&e.target.tagName==='INPUT'&&cur<3){ e.preventDefault(); next.click(); } });
   f.addEventListener('submit',function(e){
     e.preventDefault();
-    if(!valid(s1)){ go(1); valid(s1); return; }
-    if(!valid(s2)) return;
+    for(var i=0;i<3;i++){ if(!valid(steps[i])){ if(cur!==i+1){ go(i+1); valid(steps[i]); } return; } }
     if(!window.fetch){ f.submit(); return; }
     submit.disabled=true; submit.textContent='Sending...'; st.textContent=''; st.style.color='#141414';
     fetch(f.action,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}})
-      .then(function(r){ if(!r.ok) throw 0; f.reset(); go(1); st.textContent='Thank you! Your request was sent. I will message you on WhatsApp soon.'; })
+      .then(function(r){ if(!r.ok) throw 0; f.reset(); showPicked(); go(1,false); st.textContent='Thank you! Your request was sent. I will confirm your time on WhatsApp soon.'; })
       .catch(function(){ st.style.color='#C8102E'; st.textContent='Sorry, something went wrong. Please try again or message me on WhatsApp.'; })
       .finally(function(){ submit.disabled=false; submit.textContent='Send request'; });
   });
