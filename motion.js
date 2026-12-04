@@ -29,6 +29,9 @@ css.textContent = [
   '.btn:active,.lang-btn:active,.menu-btn:active,a[style*="border-radius:999px"]:active,.sticky-cta a:active{transform:scale(.97)}',
   '.why-opt input:active+span,.choice input:active+span,.day input:not(:disabled):active+span{transform:scale(.97)}',
   '@media (hover:hover){.btn-primary:hover,a[style*="background:var(--accent)"]:hover,.sticky-cta a:hover{filter:brightness(.9)}.btn-ghost:hover{background:#141414;color:#FFFFFF}.site-nav a:hover{color:var(--accent)}}',
+  /* Instagram button turns red on hover (and on tap on phones) */
+  '@media (hover:hover){a[href*="instagram.com"]:hover{background:var(--accent);border-color:var(--accent) !important;color:#FFFFFF}}',
+  'a[href*="instagram.com"]:active{background:var(--accent);border-color:var(--accent) !important;color:#FFFFFF}',
   /* Form steps and FAQ answers fade in */
   '.js-steps .step:not([hidden]){animation:rk-step .4s ease both}',
   '.faq[open]>:not(summary){animation:rk-step .35s ease both}',
