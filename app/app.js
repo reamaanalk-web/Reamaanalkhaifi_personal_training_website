@@ -3,6 +3,8 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const S = { me: null, lang: 'en', tok: 0 };
+// Arabic is switched off for now. The translations are kept in strings.js; set this to true to bring the language switch back.
+const ARABIC = false;
 let api;
 
 // ───────── storage, language ─────────
@@ -278,7 +280,7 @@ function render(v, tab) {
 function vLogin(msg) {
   S.me = null;
   const app = $('#app'); app.className = 'notabs';
-  const langBtn = `<button type="button" class="lang" id="lang">${S.lang === 'ar' ? 'English' : 'العربية'}</button>`;
+  const langBtn = !ARABIC ? '' : `<button type="button" class="lang" id="lang">${S.lang === 'ar' ? 'English' : 'العربية'}</button>`;
   const logo = `<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="27" fill="#C8102E"/><text x="60" y="86" text-anchor="middle" font-family="'Playfair Display',Georgia,serif" font-weight="700" font-size="78" fill="#FBF4F3">R</text></svg>`;
   const body = api.demo
     ? `<p class="sub">${t('demo_login')}</p>
@@ -292,7 +294,7 @@ function vLogin(msg) {
         <button class="btn" type="submit">${t('log_in')}</button>
         <button class="link" type="button" id="other">${t('other_email')}</button></form>`;
   app.innerHTML = `<main class="main login">${langBtn}${logo}<h1>${t('app_name')}</h1><p class="sub">${api.demo ? '' : t('login_sub')}</p>${msg ? `<p class="err">${esc(msg)}</p>` : ''}${body}</main>`;
-  $('#lang').onclick = () => { S.lang = S.lang === 'ar' ? 'en' : 'ar'; store.set('lang', S.lang); applyLang(); vLogin(msg); };
+  if (ARABIC) $('#lang').onclick = () => { S.lang = S.lang === 'ar' ? 'en' : 'ar'; store.set('lang', S.lang); applyLang(); vLogin(msg); };
   $$('[data-demo]').forEach(b => b.onclick = () => busy(b, async () => { await api.demoLogin(b.dataset.demo); await loadMe(); }));
   if (api.demo) return;
   let email = '';
@@ -519,8 +521,8 @@ async function vProfile() {
     <form id="pf"><label class="lbl" for="pn">${t('your_name')}</label><input class="fld" id="pn" value="${esc(me.full_name)}" maxlength="80" required>
     ${coach ? '' : `<label class="lbl" for="pg">${t('your_goal')}</label><input class="fld" id="pg" value="${esc(me.goal || '')}" maxlength="200" placeholder="${t('goal_ph')}">`}
     <button class="btn" type="submit">${t('save')}</button></form>
-    <div class="lbl">${t('language')}</div>
-    <div class="seg"><button type="button" data-l="en" class="${S.lang === 'en' ? 'on' : ''}">English</button><button type="button" data-l="ar" class="${S.lang === 'ar' ? 'on' : ''}">العربية</button></div>
+    ${ARABIC ? `<div class="lbl">${t('language')}</div>
+    <div class="seg"><button type="button" data-l="en" class="${S.lang === 'en' ? 'on' : ''}">English</button><button type="button" data-l="ar" class="${S.lang === 'ar' ? 'on' : ''}">العربية</button></div>` : ''}
     <details class="help"><summary>${t('install_title')}</summary><p>${t('install_ios')}</p><p>${t('install_android')}</p></details>
     ${api.demo ? `<button type="button" class="btn ghost" id="reset">${t('reset_demo')}</button>` : ''}
     <button type="button" class="btn ghost" id="out">${t('sign_out')}</button>`;
@@ -786,7 +788,7 @@ async function vAssign(wid, q) {
 
 // ───────── start ─────────
 async function boot() {
-  S.lang = store.get('lang') || ((navigator.language || '').startsWith('ar') ? 'ar' : 'en');
+  S.lang = !ARABIC ? 'en' : store.get('lang') || ((navigator.language || '').startsWith('ar') ? 'ar' : 'en');
   applyLang();
   api = window.makeApi(window.APP_CONFIG || {});
   if (!api) {
