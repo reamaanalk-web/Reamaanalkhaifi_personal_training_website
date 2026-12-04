@@ -4,6 +4,7 @@
 (function(){
 var AR = {
   /* ---- Header, menu, footer (both pages) ---- */
+  'Rea’maan Al Khaifi': 'رِئمان الخايفي',
   'Personal Training': 'تدريب شخصي',
   'About': 'عنّي',
   'Training': 'التدريب',
@@ -15,7 +16,7 @@ var AR = {
   'Have a question first? Message me.': 'لديكِ سؤال أولاً؟ راسليني.',
   'WhatsApp': 'واتساب',
   'Instagram': 'إنستغرام',
-  '© Rea’maan Al Khaifi Personal Training · [Terms] · [Privacy]': '© Rea’maan Al Khaifi للتدريب الشخصي · [الشروط] · [الخصوصية]',
+  '© Rea’maan Al Khaifi Personal Training · [Terms] · [Privacy]': '© رِئمان الخايفي للتدريب الشخصي · [الشروط] · [الخصوصية]',
   'Book a free consult': 'احجزي استشارة مجانية',
   '→': '←',
 
@@ -179,8 +180,8 @@ var AR = {
   'Book a free consult and we will find the plan and studio that fit you.': 'احجزي استشارة مجانية وسنجد معاً الخطة والاستوديو المناسبين لكِ.',
 
   /* ---- Browser tab titles ---- */
-  'Rea’maan Al Khaifi Personal Training': 'Rea’maan Al Khaifi | تدريب شخصي',
-  'About · Rea’maan Al Khaifi Personal Training': 'عنّي · Rea’maan Al Khaifi'
+  'Rea’maan Al Khaifi Personal Training': 'رِئمان الخايفي | تدريب شخصي',
+  'About · Rea’maan Al Khaifi Personal Training': 'عنّي · رِئمان الخايفي'
 };
 
 /* ===== Engine (no need to edit below) ===== */
@@ -231,7 +232,6 @@ css.textContent = [
   'html[lang=ar] body,html[lang=ar] body *{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif !important;letter-spacing:0 !important;font-style:normal !important}',
   'html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3,html[lang=ar] legend,html[lang=ar] .serif,html[lang=ar] .faq summary,html[lang=ar] [style*="Playfair"]{font-family:"Amiri","IBM Plex Sans Arabic",serif !important}',
   'html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3{line-height:1.35 !important}',
-  'html[lang=ar] header>a:first-child{font-family:"Playfair Display",Georgia,serif !important}',
   'html[lang=ar] .lang-btn{font-family:"DM Sans",system-ui,sans-serif !important}',
   'html[lang=en] .lang-btn{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}',
   /* Right-to-left fixes */
