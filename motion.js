@@ -18,11 +18,11 @@ css.textContent = [
   'body>div>header.rk-scrolled::before{border-bottom-color:#EBD9D7}',
   'html{scroll-padding-top:84px}',
   /* Back to top button */
-  '.to-top{position:fixed;inset-inline-end:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:55;width:48px;height:48px;border-radius:50%;border:1.5px solid #E6CFCC;background:#FFFFFF;color:var(--accent);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 10px 26px rgba(20,20,20,.14);opacity:0;visibility:hidden;transform:translateY(12px) scale(.9);transition:opacity .25s ease,transform .25s ease,visibility 0s .25s,bottom .3s ease,background-color .2s ease,color .2s ease}',
+  '.to-top{position:fixed;inset-inline-end:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:55;width:48px;height:48px;border-radius:50%;border:0;background:var(--accent);color:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 10px 26px rgba(200,16,46,.28);opacity:0;visibility:hidden;transform:translateY(12px) scale(.9);transition:opacity .25s ease,transform .25s ease,visibility 0s .25s,bottom .3s ease,background-color .2s ease,color .2s ease}',
   '.to-top.on{opacity:1;visibility:visible;transform:none;transition:opacity .25s ease,transform .25s ease,visibility 0s,bottom .3s ease,background-color .2s ease,color .2s ease}',
   '.to-top.on:active{transform:scale(.94)}',
   '.to-top:focus-visible{outline:2px solid var(--accent);outline-offset:3px}',
-  '@media (hover:hover){.to-top:hover{background:var(--accent);border-color:var(--accent);color:#FFFFFF}}',
+  '@media (hover:hover){.to-top:hover{background:#A50D26}}',
   '@media (max-width:720px){.to-top{inset-inline-end:16px}.to-top.lift{bottom:calc(84px + env(safe-area-inset-bottom))}}',
   /* Buttons: soft colour change and a small press */
   '.btn,.lang-btn,.menu-btn,.site-nav a,a[style*="border-radius:999px"],.sticky-cta a,.why-opt span,.choice span,.day span{transition:transform .18s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease,color .2s ease,filter .2s ease}',
