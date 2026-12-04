@@ -79,10 +79,64 @@ const estMin = ex => Math.max(10, Math.round(ex.reduce((s, e) => s + e.sets * (4
 const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : null;
 const waLink = (phone, text) => { const d = String(phone || '').replace(/\D/g, ''); return d ? `https://wa.me/${d}?text=${encodeURIComponent(text || '')}` : null; };
 
+// ───────── timer (rest after each set, or timed holds like planks) ─────────
+const holdSecs = reps => { const s = String(reps || ''); let m = s.match(/(\d+)\s*(?:s|sec|secs|seconds|ث)\b/i); if (m) return +m[1]; m = s.match(/(\d+)\s*min/i); return m ? +m[1] * 60 : 0; };
+const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const Timer = (() => {
+  let el = null, end = 0, total = 1, iv = null, mode = 'rest', ctx = null, hideT = null;
+  const C = 2 * Math.PI * 52;
+  function ensure() {
+    if (el) return;
+    el = document.createElement('div'); el.className = 'timer'; el.hidden = true; el.setAttribute('role', 'timer');
+    document.body.appendChild(el);
+    el.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.t === 'skip') return stop();
+      end = Math.max(Date.now(), end) + +b.dataset.t * 1000;
+      total = Math.max(total, Math.ceil((end - Date.now()) / 1000)); clearTimeout(hideT);
+      if (!iv) iv = setInterval(tick, 250);
+      tick();
+    });
+  }
+  function audio() { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) { ctx = null; } }
+  function beep() {
+    try {
+      audio(); if (ctx) [0, .3, .6].forEach(d => {
+        const o = ctx.createOscillator(), g = ctx.createGain(), at = ctx.currentTime + d;
+        o.frequency.value = d === .6 ? 1320 : 880; g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.35, at + .02); g.gain.exponentialRampToValueAtTime(.0001, at + .22);
+        o.connect(g); g.connect(ctx.destination); o.start(at); o.stop(at + .25);
+      });
+    } catch (e) {}
+    try { navigator.vibrate?.([250, 120, 250]); } catch (e) {}
+  }
+  function start(sec, label, next, m) {
+    if (!sec) return;
+    ensure(); audio(); clearInterval(iv); clearTimeout(hideT);
+    mode = m; total = sec; end = Date.now() + sec * 1000;
+    el.innerHTML = `<div class="tsheet ${m}"><div class="tdial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="tbg"/><circle cx="60" cy="60" r="52" class="tfg" stroke-dasharray="${C}" transform="rotate(-90 60 60)"/></svg><span class="tnum"></span></div>
+      <div class="tinfo"><b class="tl">${esc(label)}</b><small>${esc(next || '')}</small>
+      <div class="tbtns"><button type="button" data-t="-15">−15</button><button type="button" data-t="15">+15</button><button type="button" data-t="skip" class="tskip">${t(m === 'rest' ? 'skip' : 'stop')}</button></div></div></div>`;
+    el.hidden = false; el.classList.remove('over');
+    iv = setInterval(tick, 250); tick();
+  }
+  function tick() {
+    const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    $('.tnum', el).textContent = mmss(left);
+    $('.tfg', el).style.strokeDashoffset = C * (1 - left / total);
+    if (left > 0) return;
+    clearInterval(iv); iv = null; beep();
+    el.classList.add('over');
+    $('.tl', el).textContent = t(mode === 'rest' ? 'rest_over' : 'hold_over');
+    hideT = setTimeout(stop, 4000);
+  }
+  function stop() { clearInterval(iv); iv = null; clearTimeout(hideT); if (el) el.hidden = true; }
+  return { rest: (s, next) => start(s, t('rest'), next, 'rest'), hold: (s, label) => start(s, label, t('hold_go'), 'hold'), stop };
+})();
+
 // ───────── routing ─────────
-const routes = { today: vToday, do: vDo, progress: vProgress, profile: vProfile, clients: vClients, client: vClient, invite: vInvite, workouts: vWorkouts, edit: vEdit, assign: vAssign };
-const TAB_OF = { today: 'today', do: 'today', progress: 'progress', profile: 'profile', clients: 'clients', client: 'clients', invite: 'clients', workouts: 'workouts', edit: 'workouts', assign: 'workouts' };
-const CLIENT_ONLY = ['today', 'do', 'progress'], COACH_ONLY = ['clients', 'client', 'invite', 'workouts', 'edit', 'assign'];
+const routes = { today: vToday, do: vDo, progress: vProgress, profile: vProfile, clients: vClients, client: vClient, invite: vInvite, workouts: vWorkouts, lib: vLib, edit: vEdit, assign: vAssign };
+const TAB_OF = { today: 'today', do: 'today', progress: 'progress', profile: 'profile', clients: 'clients', client: 'clients', invite: 'clients', workouts: 'workouts', lib: 'workouts', edit: 'workouts', assign: 'workouts' };
+const CLIENT_ONLY = ['today', 'do', 'progress'], COACH_ONLY = ['clients', 'client', 'invite', 'workouts', 'lib', 'edit', 'assign'];
 const TABS = { client: [['today', 'home'], ['progress', 'hist'], ['profile', 'me']], coach: [['clients', 'ppl'], ['workouts', 'lib'], ['profile', 'me']] };
 
 async function route() {
@@ -94,6 +148,7 @@ async function route() {
   let r = routes[name] ? name : home;
   if ((coach && CLIENT_ONLY.includes(r)) || (!coach && COACH_ONLY.includes(r))) r = home;
   if (r !== name) history.replaceState(null, '', `#/${r}`);
+  Timer.stop();
   const tok = ++S.tok;
   const slow = setTimeout(() => { const m = $('.main'); if (m && tok === S.tok) m.insertAdjacentHTML('afterbegin', `<div class="loading" role="status">${t('loading')}</div>`); }, 250);
   try {
@@ -196,7 +251,6 @@ async function vDo(id, q) {
     last[e.name] = {}; prev.filter(l => l.assignment_id === aid).forEach(l => { last[e.name][l.set_no] = l; });
   });
   let i = Math.min(Math.max(+q.get('e') || 0, 0), ex.length);
-  let timer = null;
   const total = ex.reduce((s, e) => s + e.sets, 0);
   const doneCount = () => Object.values(L).filter(l => l.done && ex.some(e => e.id === l.workout_exercise_id && l.set_no <= e.sets)).length;
 
@@ -217,11 +271,12 @@ async function vDo(id, q) {
       ${url ? `<a class="vid" href="${esc(url)}" target="_blank" rel="noopener" ${yt ? `style="background-image:url('https://i.ytimg.com/vi/${yt}/hqdefault.jpg')"` : ''}><span class="play">▶</span><span class="vt">${t('watch_how')}</span></a>` : ''}
       <h1 class="h" style="margin-bottom:4px">${esc(e.name)}</h1>
       <p class="hi" style="margin:0">${t('sets_meta', { s: e.sets, r: e.reps, rest: e.rest_sec })}</p>
+      ${holdSecs(e.reps) ? `<button type="button" class="btn ghost hold" id="hold">▶ ${t('hold_timer', { t: mmss(holdSecs(e.reps)) })}</button>` : ''}
       ${e.note ? `<div class="note"><b>${t('coach_note')}</b> ${esc(e.note)}</div>` : '<div style="height:12px"></div>'}
       <table class="sets"><thead><tr><th>${t('set')}</th><th>${t('last_time')}</th><th>${t('kg')}</th><th>${t('reps')}</th><th></th></tr></thead><tbody>${rows}</tbody></table>
       <div class="navr">${i > 0 ? `<button type="button" class="btn ghost" data-go="${i - 1}">‹ ${t('prev')}</button>` : ''}
         <button type="button" class="btn" data-go="${i + 1}">${i + 1 < ex.length ? t('next_ex', { name: ex[i + 1].name }) : t('finish')}</button></div>
-      <div id="rest" class="restbar" hidden><span id="rt"></span><button type="button" id="skip">${t('skip')}</button></div>`;
+`;
   }
   function finishView() {
     const n = doneCount();
@@ -239,20 +294,10 @@ async function vDo(id, q) {
     history.replaceState(null, '', `#/do/${id}?e=${i}`);
     bind(m);
   }
-  function startRest(sec) {
-    clearInterval(timer);
-    const bar = $('#rest'); if (!bar || !sec) return;
-    let left = sec; bar.hidden = false;
-    const tick = () => {
-      $('#rt').textContent = t('rest_left', { t: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` });
-      if (left-- <= 0) { clearInterval(timer); bar.hidden = true; try { navigator.vibrate?.(300); } catch (e) {} }
-    };
-    tick(); timer = setInterval(tick, 1000);
-  }
   function bind(m) {
-    $$('[data-go]', m).forEach(b => b.onclick = () => { clearInterval(timer); i = +b.dataset.go; paint($('#app')); window.scrollTo(0, 0); });
-    $('#skip', m)?.addEventListener('click', () => { clearInterval(timer); $('#rest').hidden = true; });
+    $$('[data-go]', m).forEach(b => b.onclick = () => { i = +b.dataset.go; if (i >= ex.length) Timer.stop(); paint($('#app')); window.scrollTo(0, 0); });
     const e = ex[i];
+    $('#hold', m)?.addEventListener('click', () => Timer.hold(holdSecs(e.reps), e.name));
     $$('tr[data-n]', m).forEach(tr => {
       const n = +tr.dataset.n, key = `${e.id}:${n}`, btn = $('.ck', tr);
       const read = () => {
@@ -268,7 +313,15 @@ async function vDo(id, q) {
           L[key] = prev; tr.classList.toggle('dn', !!prev?.done); btn.classList.toggle('on', !!prev?.done); toast(niceErr(err));
         }
       };
-      btn.onclick = () => { const d = !L[key]?.done; persist(d); if (d) startRest(e.rest_sec); };
+      btn.onclick = () => {
+        const d = !L[key]?.done; persist(d);
+        if (!d) return;
+        const allDone = Array.from({ length: e.sets }, (_, s) => L[`${e.id}:${s + 1}`]?.done).every(Boolean);
+        const nextUp = !allDone ? t('next_set', { n: Array.from({ length: e.sets }, (_, s) => s + 1).find(s => !L[`${e.id}:${s}`]?.done), of: e.sets })
+          : i + 1 < ex.length ? t('next_ex', { name: ex[i + 1].name }) : t('last_set_done');
+        if (allDone && i + 1 >= ex.length) return toast(t('last_set_done'));
+        Timer.rest(e.rest_sec, nextUp);
+      };
       $$('input', tr).forEach(inp => inp.onchange = () => { if (L[key]?.done) persist(true); });
     });
     $('#fin', m)?.addEventListener('click', ev => busy(ev.currentTarget, async () => {
@@ -476,19 +529,49 @@ async function vInvite() {
 }
 
 // ───────── COACH: workouts ─────────
-async function vWorkouts() {
+const libName = L => L.name[S.lang] || L.name.en;
+const libWorkout = L => ({ id: null, name: libName(L), notes: L.notes[S.lang] || L.notes.en, exercises: L.ex.map(([name, sets, reps, rest_sec, note]) => ({ name, sets, reps, rest_sec, video_url: '', note })) });
+async function vWorkouts(_, q) {
+  const seg = tab => `<div class="seg wseg"><a href="#/workouts" class="${tab === 'mine' ? 'on' : ''}">${t('my_workouts')}</a><a href="#/workouts?tab=lib" class="${tab === 'lib' ? 'on' : ''}">${t('library')}</a></div>`;
+  if (q.get('tab') === 'lib') {
+    const cat = window.LIBRARY_CATS.includes(q.get('c')) ? q.get('c') : 'all';
+    const items = window.LIBRARY.filter(L => cat === 'all' || L.cat === cat);
+    const body = `<h1 class="h">${t('tab_workouts')}</h1>${seg('lib')}
+      <p class="hi" style="margin:0 0 10px">${t('library_sub')}</p>
+      <div class="chips scroll">${['all', ...window.LIBRARY_CATS].map(c => `<a class="chip ${c === cat ? 'on' : ''}" href="#/workouts?tab=lib${c === 'all' ? '' : '&c=' + c}">${t('cat_' + c)}</a>`).join('')}</div>
+      ${items.map(L => `<a class="lcard" href="#/lib/${L.id}"><span class="lcat">${t('cat_' + L.cat)} · ${t('lvl_' + L.level)}</span><b>${esc(libName(L))}</b><small>${esc(L.desc[S.lang] || L.desc.en)}</small><small class="lmeta">${t('n_exercises', { n: L.ex.length })} · ${t('about_min', { n: estMin(libWorkout(L).exercises) })} · ${t('eq_' + L.equip)}</small></a>`).join('')}`;
+    return { body, keepScroll: !!q.get('c') };
+  }
   const ws = await api.workouts();
-  const body = `<h1 class="h">${t('tab_workouts')}</h1>
-    <a class="btn" href="#/edit/new">+ ${t('new_workout')}</a>
+  const body = `<h1 class="h">${t('tab_workouts')}</h1>${seg('mine')}
+    <div class="two"><a class="btn" href="#/edit/new">+ ${t('new_workout')}</a><a class="btn ghost" href="#/workouts?tab=lib">${t('from_library')}</a></div>
     ${ws.length ? ws.map(w => `<div class="wcard"><a href="#/edit/${w.id}"><b>${esc(w.name)}</b><small>${t('n_exercises', { n: w.exercises.length })} · ${esc(w.exercises.slice(0, 3).map(e => e.name).join(', '))}${w.exercises.length > 3 ? '…' : ''}</small></a><a class="chip on" href="#/assign/${w.id}">${t('assign')}</a></div>`).join('')
       : `<div class="empty"><p>${t('no_workouts')}</p></div>`}`;
   return { body };
 }
 
+// ───────── COACH: one library workout ─────────
+async function vLib(id) {
+  const L = window.LIBRARY.find(x => x.id === id);
+  if (!L) throw new Error(t('not_found'));
+  const w = libWorkout(L);
+  const body = `<div class="top"><a href="#/workouts?tab=lib">‹ ${t('library')}</a><span></span></div>
+    <span class="lcat">${t('cat_' + L.cat)} · ${t('lvl_' + L.level)} · ${t('eq_' + L.equip)}</span>
+    <h1 class="h" style="margin-top:4px">${esc(w.name)}</h1>
+    <p class="sub">${esc(L.desc[S.lang] || L.desc.en)}</p>
+    <div class="st"><div><b>${w.exercises.length}</b>${t('exercises')}</div><div><b>${w.exercises.reduce((s, e) => s + e.sets, 0)}</b>${t('sets')}</div><div><b>~${estMin(w.exercises)}</b>${t('minutes')}</div></div>
+    <div class="note"><b>${t('notes_label')}</b> ${esc(w.notes)}</div>
+    ${w.exercises.map((e, k) => `<div class="ex lex"><div class="n">${k + 1}</div><span>${esc(e.name)}${e.note ? `<small>${esc(e.note)}</small>` : ''}</span><em>${esc(e.sets)} × ${esc(e.reps)}${e.rest_sec ? `<br>${t('rest')} ${e.rest_sec} s` : ''}</em></div>`).join('')}
+    <div class="savebar"><a class="btn ghost" href="#/edit/new?lib=${L.id}">${t('use_edit')}</a><button type="button" class="btn" id="la">${t('add_assign')}</button></div>`;
+  return { body, after: el => { $('#la', el).onclick = () => busy($('#la', el), async () => { const wid = await api.saveWorkout(w); toast(t('added')); go(`#/assign/${wid}`); }); } };
+}
+
 // ───────── COACH: build / edit a workout ─────────
 const COMMON = ['Back squat', 'Goblet squat', 'Front squat', 'Bulgarian split squat', 'Walking lunge', 'Reverse lunge', 'Step-up', 'Leg press', 'Leg extension', 'Leg curl', 'Romanian deadlift', 'Deadlift', 'Kettlebell deadlift', 'Hip thrust', 'Glute bridge', 'Cable kickback', 'Calf raise', 'Bench press', 'Dumbbell bench press', 'Incline dumbbell press', 'Push-up', 'Seated shoulder press', 'Lateral raise', 'Triceps rope pushdown', 'Overhead triceps extension', 'Lat pulldown', 'Seated cable row', 'Dumbbell row', 'Pull-up', 'Assisted pull-up', 'Face pull', 'Biceps curl', 'Hammer curl', 'Plank', 'Side plank', 'Dead bug', 'Bird dog', 'Russian twist', 'Mountain climber', 'Farmer carry', 'Kettlebell swing', 'Burpee', 'Jump rope', 'Rowing machine', 'Treadmill incline walk'];
-async function vEdit(id) {
+async function vEdit(id, q) {
   let w = { id: null, name: '', notes: '', exercises: [{ name: '', sets: 3, reps: '10', rest_sec: 60, video_url: '', note: '' }] };
+  const fromLib = id === 'new' && window.LIBRARY.find(x => x.id === q.get('lib'));
+  if (fromLib) w = libWorkout(fromLib);
   if (id && id !== 'new') { const f = (await api.workouts()).find(x => x.id === id); if (!f) throw new Error(t('not_found')); w = f; }
   const rests = [0, 30, 45, 60, 90, 120, 180];
   const exCard = (e, k, n) => `<div class="exc" data-k="${k}" data-id="${esc(e.id || '')}">
@@ -510,7 +593,7 @@ async function vEdit(id) {
     <label class="lbl" for="wo">${t('workout_notes')}</label><input class="fld" id="wo" value="${esc(w.notes || '')}" maxlength="300" placeholder="${t('workout_notes_ph')}">
     <div class="lbl">${t('exercises')}</div><div id="exl">${list()}</div>
     <button type="button" class="link add" id="addx">+ ${t('add_exercise')}</button>
-    <datalist id="exnames">${COMMON.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+    <datalist id="exnames">${[...new Set([...COMMON, ...window.LIBRARY.flatMap(L => L.ex.map(x => x[0]))])].sort().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
     <div class="savebar"><button type="button" class="btn ghost" id="sv">${t('save')}</button><button type="button" class="btn" id="sva">${t('save_assign')}</button></div>
     ${w.id ? `<button type="button" class="link danger" id="arc">${t('delete_workout')}</button>` : ''}`;
   return { body, after: el => {

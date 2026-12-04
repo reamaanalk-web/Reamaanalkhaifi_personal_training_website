@@ -25,7 +25,7 @@ window.STRINGS = {
     coming_up: 'Coming up',
     x_of_y: '{x} of {y}', watch_how: 'Watch how', sets_meta: '{s} sets · {r} reps · rest {rest} s',
     coach_note: 'Coach note:', set: 'Set', last_time: 'Last time', kg: 'kg', reps: 'Reps', mark_done: 'Mark set {n} done',
-    prev: 'Back', next_ex: 'Next: {name}', finish: 'Finish', skip: 'Skip', rest_left: 'Rest {t}',
+    prev: 'Back', next_ex: 'Next: {name}', finish: 'Finish', skip: 'Skip',
     sets_logged: 'sets logged', completed_on: 'Completed {d}', note_for_coach: 'Anything to tell your coach?',
     note_ph: 'How did it feel? Any pain or problems?', save_note: 'Save note', finish_workout: 'Finish workout',
     back_to_ex: 'Back to the exercises', great_work: 'Great work! Workout saved.', saved: 'Saved',
@@ -61,7 +61,15 @@ window.STRINGS = {
     need_name: 'Give the workout a name', need_exercise: 'Add at least one exercise',
     back: 'Back', workout: 'Workout', send_to: 'Send to', on: 'Starting', other_date: 'Other date', repeat: 'Repeat',
     everyone: 'Everyone', just_once: 'Just once', weekly_x: 'Weekly × {n}', send_n: 'Send to {n}', pick_client: 'Pick at least one client',
-    summary: '{n} workouts will be scheduled, first on {d}.', sent: 'Sent!'
+    summary: '{n} workouts will be scheduled, first on {d}.', sent: 'Sent!',
+    rest_over: "Time's up! Next set", hold_over: 'Done! Tick off the set', hold_go: 'Hold it!', stop: 'Stop',
+    hold_timer: 'Start {t} timer', next_set: 'Next: set {n} of {of}', last_set_done: 'Last set done! Tap Finish.',
+    my_workouts: 'My workouts', library: 'Library', from_library: 'From the library',
+    library_sub: 'Ready-made workouts. Use them as they are, or copy one and adjust it.',
+    cat_all: 'All', cat_lower: 'Lower body', cat_upper: 'Upper body', cat_full: 'Full body', cat_home: 'At home', cat_core: 'Core', cat_cardio: 'Cardio', cat_mobility: 'Mobility',
+    lvl_beginner: 'Beginner', lvl_intermediate: 'Intermediate', lvl_all: 'All levels',
+    eq_gym: 'Gym', eq_none: 'No equipment', eq_dumbbells: 'Dumbbells',
+    minutes: 'Minutes', notes_label: 'Notes:', use_edit: 'Copy & adjust', add_assign: 'Use as is & assign', added: 'Added to your workouts'
   },
   ar: {
     app_name: 'تدريب ريعان',
@@ -88,7 +96,7 @@ window.STRINGS = {
     coming_up: 'القادم',
     x_of_y: '{x} من {y}', watch_how: 'شاهدي الطريقة', sets_meta: '{s} جولات · {r} تكرار · راحة {rest} ث',
     coach_note: 'ملاحظة المدرب:', set: 'الجولة', last_time: 'المرة السابقة', kg: 'كغ', reps: 'تكرار', mark_done: 'تم إنهاء الجولة {n}',
-    prev: 'رجوع', next_ex: 'التالي: {name}', finish: 'إنهاء', skip: 'تخطٍّ', rest_left: 'راحة {t}',
+    prev: 'رجوع', next_ex: 'التالي: {name}', finish: 'إنهاء', skip: 'تخطٍّ',
     sets_logged: 'جولات مسجّلة', completed_on: 'اكتمل {d}', note_for_coach: 'هل تودين إخبار المدرب بشيء؟',
     note_ph: 'كيف كان التمرين؟ أي ألم أو مشكلة؟', save_note: 'حفظ الملاحظة', finish_workout: 'إنهاء التمرين',
     back_to_ex: 'العودة إلى التمارين', great_work: 'عمل رائع! تم حفظ التمرين.', saved: 'تم الحفظ',
@@ -124,6 +132,14 @@ window.STRINGS = {
     need_name: 'أعطِ التمرين اسمًا', need_exercise: 'أضف تمرينًا واحدًا على الأقل',
     back: 'رجوع', workout: 'التمرين', send_to: 'إرسال إلى', on: 'يبدأ', other_date: 'تاريخ آخر', repeat: 'التكرار',
     everyone: 'الجميع', just_once: 'مرة واحدة', weekly_x: 'أسبوعيًا × {n}', send_n: 'إرسال إلى {n}', pick_client: 'اختر متدربًا واحدًا على الأقل',
-    summary: 'سيتم جدولة {n} تمارين، أولها {d}.', sent: 'تم الإرسال!'
+    summary: 'سيتم جدولة {n} تمارين، أولها {d}.', sent: 'تم الإرسال!',
+    rest_over: 'انتهى الوقت! الجولة التالية', hold_over: 'تم! سجّلي الجولة', hold_go: 'اثبتي!', stop: 'إيقاف',
+    hold_timer: 'ابدئي مؤقت {t}', next_set: 'التالي: الجولة {n} من {of}', last_set_done: 'آخر جولة تمت! اضغطي إنهاء.',
+    my_workouts: 'تماريني', library: 'المكتبة', from_library: 'من المكتبة',
+    library_sub: 'تمارين جاهزة. استخدمها كما هي، أو انسخها وعدّلها.',
+    cat_all: 'الكل', cat_lower: 'الجزء السفلي', cat_upper: 'الجزء العلوي', cat_full: 'الجسم كامل', cat_home: 'في المنزل', cat_core: 'البطن', cat_cardio: 'كارديو', cat_mobility: 'مرونة',
+    lvl_beginner: 'مبتدئ', lvl_intermediate: 'متوسط', lvl_all: 'كل المستويات',
+    eq_gym: 'نادي', eq_none: 'بدون أدوات', eq_dumbbells: 'دمبل',
+    minutes: 'دقائق', notes_label: 'ملاحظات:', use_edit: 'نسخ وتعديل', add_assign: 'استخدام كما هو وإسناد', added: 'أُضيف إلى تمارينك'
   }
 };
