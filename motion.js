@@ -28,10 +28,11 @@ css.textContent = [
   '.btn,.lang-btn,.menu-btn,.site-nav a,a[style*="border-radius:999px"],.sticky-cta a,.why-opt span,.choice span,.day span{transition:transform .18s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease,color .2s ease,filter .2s ease}',
   '.btn:active,.lang-btn:active,.menu-btn:active,a[style*="border-radius:999px"]:active,.sticky-cta a:active{transform:scale(.97)}',
   '.why-opt input:active+span,.choice input:active+span,.day input:not(:disabled):active+span{transform:scale(.97)}',
-  '@media (hover:hover){.btn-primary:hover,a[style*="background:var(--accent)"]:hover,.sticky-cta a:hover{filter:brightness(.9)}.btn-ghost:hover{background:#141414;color:#FFFFFF}.site-nav a:hover{color:var(--accent)}}',
+  '@media (hover:hover){.btn-primary:hover,a[style*="background:var(--accent)"]:hover,.sticky-cta a:hover{background:#A50D26 !important}.btn-ghost:hover{background:#141414;color:#FFFFFF}.site-nav a:hover{color:var(--accent)}}',
   /* WhatsApp button turns a deeper red on hover (and on tap on phones) */
   '@media (hover:hover){a[href*="wa.me"]:hover{background:#A50D26 !important;filter:none}}',
   'a[href*="wa.me"]:active{background:#A50D26 !important;filter:none}',
+  '.btn-primary:active,a[style*="background:var(--accent)"]:active,.sticky-cta a:active{background:#A50D26 !important}',
   /* Instagram button turns red on hover (and on tap on phones) */
   '@media (hover:hover){a[href*="instagram.com"]:hover{background:var(--accent);border-color:var(--accent) !important;color:#FFFFFF}}',
   'a[href*="instagram.com"]:active{background:var(--accent);border-color:var(--accent) !important;color:#FFFFFF}',
