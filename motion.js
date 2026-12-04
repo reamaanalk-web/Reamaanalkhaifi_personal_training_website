@@ -8,6 +8,13 @@ var html = document.documentElement;
 var css = document.createElement('style');
 css.textContent = [
   '@view-transition{navigation:auto}',
+  /* Header stays at the top; full-width background without widening the page */
+  'html,body{overflow-x:clip}',
+  'body>div>header{position:sticky !important;top:0;z-index:70;transition:padding .25s ease}',
+  'body>div>header::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;margin-left:-50vw;background:#FBF4F3;border-bottom:1px solid transparent;transition:border-color .25s ease}',
+  'body>div>header.rk-scrolled{padding-top:10px !important;padding-bottom:10px !important}',
+  'body>div>header.rk-scrolled::before{border-bottom-color:#EBD9D7}',
+  'html{scroll-padding-top:84px}',
   /* Buttons: soft colour change and a small press */
   '.btn,.lang-btn,.menu-btn,.site-nav a,a[style*="border-radius:999px"],.sticky-cta a,.why-opt span,.choice span,.day span{transition:transform .18s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease,color .2s ease,filter .2s ease}',
   '.btn:active,.lang-btn:active,.menu-btn:active,a[style*="border-radius:999px"]:active,.sticky-cta a:active{transform:scale(.97)}',
@@ -27,7 +34,9 @@ var raf = null;
 function ease(t){ return t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
 function stop(){ if (raf) { cancelAnimationFrame(raf); raf = null; html.style.scrollBehavior = ''; } }
 ['wheel','touchstart','keydown'].forEach(function(ev){ addEventListener(ev, stop, {passive:true}); });
-function targetY(el){ return el === document.body ? 0 : Math.max(0, el.getBoundingClientRect().top + scrollY - 8); }
+var header = null;
+function headerH(){ header = header || document.querySelector('body>div>header'); return header ? header.offsetHeight : 0; }
+function targetY(el){ return el === document.body ? 0 : Math.max(0, el.getBoundingClientRect().top + scrollY - headerH() - 8); }
 function glide(el, done){
   stop();
   var start = scrollY, dist = targetY(el) - start;
@@ -56,6 +65,11 @@ function find(hash){
   return id === 'top' ? document.body : document.getElementById(id);
 }
 window.rkGlide = glide;
+
+/* Compact header with a thin line once the page is scrolled */
+function onScroll(){ var h = document.querySelector('body>div>header'); if (h) h.classList.toggle('rk-scrolled', scrollY > 8); }
+addEventListener('scroll', onScroll, {passive:true});
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onScroll); else onScroll();
 
 function page(p){ return p.replace(/\/index\.html$/, '/'); }
 document.addEventListener('click', function(e){
