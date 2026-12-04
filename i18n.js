@@ -5,7 +5,7 @@
 var AR = {
   /* ---- Header, menu, footer (both pages) ---- */
   'Rea’maan Al Khaifi': 'رِئمان الخايفي',
-  'Personal Training': 'تدريب شخصي',
+  'Personal Training': 'للتدريب الشخصي',
   'About': 'عنّي',
   'Training': 'التدريب',
   'How it works': 'طريقة العمل',
