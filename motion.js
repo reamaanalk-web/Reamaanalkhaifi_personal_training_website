@@ -29,6 +29,9 @@ css.textContent = [
   '.btn:active,.lang-btn:active,.menu-btn:active,a[style*="border-radius:999px"]:active,.sticky-cta a:active{transform:scale(.97)}',
   '.why-opt input:active+span,.choice input:active+span,.day input:not(:disabled):active+span{transform:scale(.97)}',
   '@media (hover:hover){.btn-primary:hover,a[style*="background:var(--accent)"]:hover,.sticky-cta a:hover{filter:brightness(.9)}.btn-ghost:hover{background:#141414;color:#FFFFFF}.site-nav a:hover{color:var(--accent)}}',
+  /* WhatsApp button turns a deeper red on hover (and on tap on phones) */
+  '@media (hover:hover){a[href*="wa.me"]:hover{background:#A50D26 !important;filter:none}}',
+  'a[href*="wa.me"]:active{background:#A50D26 !important;filter:none}',
   /* Instagram button turns red on hover (and on tap on phones) */
   '@media (hover:hover){a[href*="instagram.com"]:hover{background:var(--accent);border-color:var(--accent) !important;color:#FFFFFF}}',
   'a[href*="instagram.com"]:active{background:var(--accent);border-color:var(--accent) !important;color:#FFFFFF}',
