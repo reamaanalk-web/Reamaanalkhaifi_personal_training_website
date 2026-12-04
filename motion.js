@@ -23,7 +23,7 @@ css.textContent = [
   '.to-top.on:active{transform:scale(.94)}',
   '.to-top:focus-visible{outline:2px solid var(--accent);outline-offset:3px}',
   '@media (hover:hover){.to-top:hover{background:#A50D26}}',
-  '@media (max-width:720px){.to-top{inset-inline-end:16px}.to-top.lift{bottom:calc(84px + env(safe-area-inset-bottom))}}',
+  '@media (max-width:720px){.to-top{inset-inline-end:16px;width:42px;height:42px}.to-top svg{width:17px;height:17px}.to-top.lift{bottom:calc(84px + env(safe-area-inset-bottom))}}',
   /* Buttons: soft colour change and a small press */
   '.btn,.lang-btn,.menu-btn,.site-nav a,a[style*="border-radius:999px"],.sticky-cta a,.why-opt span,.choice span,.day span{transition:transform .18s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease,color .2s ease,filter .2s ease}',
   '.btn:active,.lang-btn:active,.menu-btn:active,a[style*="border-radius:999px"]:active,.sticky-cta a:active{transform:scale(.97)}',
