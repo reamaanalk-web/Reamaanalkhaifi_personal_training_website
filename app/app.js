@@ -87,23 +87,28 @@ const waLink = (phone, text) => { const d = String(phone || '').replace(/\D/g, '
 let AUDIO = null;
 function getAudio() { try { AUDIO = AUDIO || new (window.AudioContext || window.webkitAudioContext)(); if (AUDIO.state === 'suspended') AUDIO.resume(); } catch (e) { AUDIO = null; } return AUDIO; }
 const soundAllowed = () => store.get('timer-sound') !== 'off';
-// applause: lots of short, filtered noise bursts at random times, swelling then fading
-function applause(sec = 3.2) {
+// prize jingle: quick rising chime, then a bright held chord with sparkles on top
+function prize() {
   if (!soundAllowed()) return;
   const ac = getAudio(); if (!ac) return;
   try {
-    const len = Math.floor(ac.sampleRate * .05), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
-    for (let k = 0; k < len; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / len, 3);
-    const out = ac.createGain(); out.gain.value = .9; out.connect(ac.destination);
-    const t0 = ac.currentTime + .05, N = Math.round(sec * 55);
-    for (let k = 0; k < N; k++) {
-      const x = Math.random(), at = t0 + x * sec;
-      const swell = Math.sin(Math.PI * Math.min(1, x * 1.4)) * (x > .7 ? (1 - x) / .3 : 1);
-      const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-      src.buffer = buf; src.playbackRate.value = .8 + Math.random() * .5;
-      f.type = 'bandpass'; f.frequency.value = 900 + Math.random() * 1800; f.Q.value = .9 + Math.random();
-      g.gain.value = (.25 + Math.random() * .5) * Math.max(.15, swell);
-      src.connect(f); f.connect(g); g.connect(out); src.start(at);
+    const out = ac.createGain(); out.gain.value = .55; out.connect(ac.destination);
+    const note = (freq, at, dur, vol, type = 'triangle') => {
+      [[1, 1, type], [2, .22, 'sine'], [3, .08, 'sine']].forEach(([m, amp, ty]) => {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = ty; o.frequency.value = freq * m;
+        g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(vol * amp, at + .012);
+        g.gain.exponentialRampToValueAtTime(.0001, at + dur);
+        o.connect(g); g.connect(out); o.start(at); o.stop(at + dur + .05);
+      });
+    };
+    const t0 = ac.currentTime + .05, C5 = 523.25, E5 = 659.25, G5 = 783.99, C6 = 1046.5, E6 = 1318.5, G6 = 1568;
+    [C5, E5, G5, C6].forEach((f, k) => note(f, t0 + k * .085, .35, .5));          // ta-da-da-DING
+    [C5, E5, G5, C6, E6].forEach(f => note(f, t0 + .38, 1.6, .28));                 // held chord
+    note(G6, t0 + .38, 1.2, .18, 'sine');
+    for (let k = 0; k < 14; k++) {                                                   // sparkles
+      const f = [C6, E6, G6, 2093][k % 4] * (k % 3 ? 1 : 2), at = t0 + .45 + k * .07 + Math.random() * .04;
+      note(f, at, .25, .07 + Math.random() * .05, 'sine');
     }
   } catch (e) {}
 }
@@ -147,7 +152,7 @@ function celebrate({ name, sets, total, volume, bests, onDone }) {
   document.body.appendChild(ov);
   requestAnimationFrame(() => ov.classList.add('in'));
   if (!calm) confetti($('canvas', ov));
-  applause();
+  prize();
   try { navigator.vibrate?.([60, 60, 60, 60, 120]); } catch (e) {}
   const close = () => { ov.classList.remove('in'); setTimeout(() => ov.remove(), 250); onDone?.(); };
   $('button', ov).onclick = close; $('button', ov).focus();
