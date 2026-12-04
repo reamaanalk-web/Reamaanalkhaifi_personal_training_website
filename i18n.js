@@ -10,6 +10,7 @@ var AR = {
   'Training': 'التدريب',
   'How it works': 'طريقة العمل',
   'FAQ': 'الأسئلة الشائعة',
+  'Client login': 'دخول العملاء',
   'Open menu': 'فتح القائمة',
   'Close menu': 'إغلاق القائمة',
   'Back to top': 'العودة إلى الأعلى',
