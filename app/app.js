@@ -381,7 +381,7 @@ async function vDo(id, q) {
       <h1 class="h" style="margin-bottom:4px">${esc(e.name)}</h1>
       <p class="hi" style="margin:0">${t('sets_meta', { s: e.sets, r: e.reps, rest: e.rest_sec })}${e.target_rpe ? ` · <b class="aim">${t('aim_rpe', { n: +e.target_rpe })}</b>` : ''}</p>
       ${holdSecs(e.reps) ? `<button type="button" class="btn ghost hold" id="hold">▶ ${t('hold_timer', { t: mmss(holdSecs(e.reps)) })}</button>` : ''}
-      ${e.note ? `<details class="note cnote" ${store.get('coach-note') === 'closed' ? '' : 'open'}><summary>${t('coach_note')}</summary><p>${esc(e.note)}</p></details>` : '<div style="height:12px"></div>'}
+      ${e.note ? `<div class="note cnote ${store.get('coach-note') === 'closed' ? '' : 'open'}" role="button" tabindex="0" aria-expanded="${store.get('coach-note') !== 'closed'}"><div class="cnh">${t('coach_note')}</div><p>${esc(e.note)}</p></div>` : '<div style="height:12px"></div>'}
       <table class="sets"><thead><tr><th>${t('set')}</th><th>${t('last_time')}</th><th>${t('kg')}</th><th>${t('reps')}</th><th>RPE</th><th></th></tr></thead><tbody>${rows}</tbody></table>
       <details class="rpehelp"><summary>${t('rpe_what')}</summary><p>${t('rpe_help')}</p></details>
       <div class="navr">${i > 0 ? `<button type="button" class="btn ghost" data-go="${i - 1}">‹ ${t('prev')}</button>` : ''}
@@ -408,7 +408,10 @@ async function vDo(id, q) {
     $$('[data-go]', m).forEach(b => b.onclick = () => { i = +b.dataset.go; if (i >= ex.length) Timer.stop(); paint($('#app')); window.scrollTo(0, 0); });
     const e = ex[i];
     // remember whether the client likes the coach note open or closed
-    $('.cnote', m)?.addEventListener('toggle', ev => store.set('coach-note', ev.currentTarget.open ? 'open' : 'closed'));
+    const cn = $('.cnote', m);
+    const flip = () => { const o = cn.classList.toggle('open'); cn.setAttribute('aria-expanded', o); store.set('coach-note', o ? 'open' : 'closed'); };
+    cn?.addEventListener('click', flip);
+    cn?.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); flip(); } });
     $('#hold', m)?.addEventListener('click', () => Timer.hold(holdSecs(e.reps), e.name));
     $$('tr[data-n]', m).forEach(tr => {
       const n = +tr.dataset.n, key = `${e.id}:${n}`, btn = $('.ck', tr);
