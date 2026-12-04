@@ -29,6 +29,10 @@ css.textContent = [
   '.btn:active,.lang-btn:active,.menu-btn:active,a[style*="border-radius:999px"]:active,.sticky-cta a:active{transform:scale(.97)}',
   '.why-opt input:active+span,.choice input:active+span,.day input:not(:disabled):active+span{transform:scale(.97)}',
   '@media (hover:hover){.btn-primary:hover,a[style*="background:var(--accent)"]:hover,.sticky-cta a:hover{background:#A50D26 !important}.btn-ghost:hover{background:#141414;color:#FFFFFF}.site-nav a:hover{color:var(--accent)}}',
+  /* Name in the header turns red on hover */
+  'body>div>header>a:first-child{transition:color .2s ease}',
+  '@media (hover:hover){body>div>header>a:first-child:hover{color:var(--accent)}}',
+  'body>div>header>a:first-child:active{color:var(--accent)}',
   /* Menu links: thin red underline slides in on hover; the current page stays underlined */
   '@media (min-width:721px){.site-nav a{position:relative}.site-nav a::after{content:"";position:absolute;left:14px;right:14px;bottom:7px;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);transform-origin:left center;transition:transform .28s ease}[dir=rtl] .site-nav a::after{transform-origin:right center}.site-nav a[aria-current]::after{transform:scaleX(1)}}',
   '@media (min-width:721px) and (hover:hover){.site-nav a:hover::after{transform:scaleX(1)}}',
