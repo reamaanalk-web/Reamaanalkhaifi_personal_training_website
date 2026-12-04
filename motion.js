@@ -29,6 +29,9 @@ css.textContent = [
   '.btn:active,.lang-btn:active,.menu-btn:active,a[style*="border-radius:999px"]:active,.sticky-cta a:active{transform:scale(.97)}',
   '.why-opt input:active+span,.choice input:active+span,.day input:not(:disabled):active+span{transform:scale(.97)}',
   '@media (hover:hover){.btn-primary:hover,a[style*="background:var(--accent)"]:hover,.sticky-cta a:hover{background:#A50D26 !important}.btn-ghost:hover{background:#141414;color:#FFFFFF}.site-nav a:hover{color:var(--accent)}}',
+  /* Menu button turns red on hover (and on tap on phones) */
+  '@media (hover:hover){.menu-btn:hover{background:var(--accent);border-color:var(--accent) !important;color:#FFFFFF !important}}',
+  '.menu-btn:active{background:var(--accent);border-color:var(--accent) !important;color:#FFFFFF !important}',
   /* Name in the header turns red on hover */
   'body>div>header>a:first-child{transition:color .2s ease}',
   '@media (hover:hover){body>div>header>a:first-child:hover{color:var(--accent)}}',
