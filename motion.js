@@ -10,7 +10,8 @@ css.textContent = [
   '@view-transition{navigation:auto}',
   /* Header stays at the top; full-width background without widening the page */
   'html,body{overflow-x:clip}',
-  'body>div>header{position:sticky !important;top:0;z-index:70;transition:padding .25s ease}',
+  'body>div>header{position:sticky !important;top:0;z-index:70;transition:padding .25s ease,transform .3s ease}',
+  'body>div>header.rk-hide{transform:translateY(-100%)}',
   'body>div>header::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;margin-left:-50vw;background:#FBF4F3;border-bottom:1px solid transparent;transition:border-color .25s ease}',
   'body>div>header.rk-scrolled{padding-top:10px !important;padding-bottom:10px !important}',
   'body>div>header.rk-scrolled::before{border-bottom-color:#EBD9D7}',
@@ -36,7 +37,12 @@ function stop(){ if (raf) { cancelAnimationFrame(raf); raf = null; html.style.sc
 ['wheel','touchstart','keydown'].forEach(function(ev){ addEventListener(ev, stop, {passive:true}); });
 var header = null;
 function headerH(){ header = header || document.querySelector('body>div>header'); return header ? header.offsetHeight : 0; }
-function targetY(el){ return el === document.body ? 0 : Math.max(0, el.getBoundingClientRect().top + scrollY - headerH() - 8); }
+// Going down, the header slides away, so sections can sit right at the top; going up, leave room for it.
+function targetY(el){
+  if (el === document.body) return 0;
+  var y = el.getBoundingClientRect().top + scrollY;
+  return Math.max(0, y - (y > scrollY + headerH() ? 0 : headerH()) - 8);
+}
 function glide(el, done){
   stop();
   var start = scrollY, dist = targetY(el) - start;
@@ -67,7 +73,19 @@ function find(hash){
 window.rkGlide = glide;
 
 /* Compact header with a thin line once the page is scrolled */
-function onScroll(){ var h = document.querySelector('body>div>header'); if (h) h.classList.toggle('rk-scrolled', scrollY > 8); }
+/* Hide the header while scrolling down, bring it back as soon as the visitor scrolls up */
+var lastY = scrollY;
+function onScroll(){
+  var h = document.querySelector('body>div>header'); if (!h) return;
+  var y = Math.max(0, scrollY), d = y - lastY;
+  h.classList.toggle('rk-scrolled', y > 8);
+  var menuOpen = !!h.querySelector('.site-nav.open'), focused = h.contains(document.activeElement) && document.activeElement !== document.body;
+  if (y <= h.offsetHeight || menuOpen) h.classList.remove('rk-hide');
+  else if (d > 6 && !focused) h.classList.add('rk-hide');
+  else if (d < -6) h.classList.remove('rk-hide');
+  if (Math.abs(d) > 6 || y <= h.offsetHeight) lastY = y;
+}
+document.addEventListener('focusin', function(e){ var h = document.querySelector('body>div>header'); if (h && h.contains(e.target)) h.classList.remove('rk-hide'); });
 addEventListener('scroll', onScroll, {passive:true});
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onScroll); else onScroll();
 
