@@ -367,7 +367,7 @@ async function vDo(id, q) {
     const rows = Array.from({ length: e.sets }, (_, k) => {
       const n = k + 1, l = L[`${e.id}:${n}`], p = last[e.name]?.[n];
       const w = l?.weight ?? p?.weight ?? '', r = l?.reps ?? p?.reps ?? (parseInt(e.reps) || ''), rp = l?.rpe ?? '';
-      const lastTxt = p ? (p.weight != null ? `${+p.weight}×${p.reps ?? '–'}` : `${p.reps ?? '–'}`) : '–';
+      const lastTxt = p ? (p.weight != null ? `${+p.weight} ${t('kg')} × ${p.reps ?? '–'}` : `${p.reps ?? '–'}`) : '–';
       return `<tr class="${l?.done ? 'dn' : ''}" data-n="${n}"><td><b>${n}</b></td><td class="last">${esc(lastTxt)}${p?.rpe != null ? `<small>@${+p.rpe}</small>` : ''}</td>
         <td><input class="kg" inputmode="decimal" value="${esc(w)}" aria-label="${t('set')} ${n} ${t('kg')}"></td>
         <td><input class="rp" inputmode="numeric" value="${esc(r)}" aria-label="${t('set')} ${n} ${t('reps')}"></td>
@@ -381,7 +381,7 @@ async function vDo(id, q) {
       <h1 class="h" style="margin-bottom:4px">${esc(e.name)}</h1>
       <p class="hi" style="margin:0">${t('sets_meta', { s: e.sets, r: e.reps, rest: e.rest_sec })}${e.target_rpe ? ` · <b class="aim">${t('aim_rpe', { n: +e.target_rpe })}</b>` : ''}</p>
       ${holdSecs(e.reps) ? `<button type="button" class="btn ghost hold" id="hold">▶ ${t('hold_timer', { t: mmss(holdSecs(e.reps)) })}</button>` : ''}
-      ${e.note ? `<div class="note"><b>${t('coach_note')}</b> ${esc(e.note)}</div>` : '<div style="height:12px"></div>'}
+      ${e.note ? `<details class="note cnote" ${store.get('coach-note') === 'closed' ? '' : 'open'}><summary>${t('coach_note')}</summary><p>${esc(e.note)}</p></details>` : '<div style="height:12px"></div>'}
       <table class="sets"><thead><tr><th>${t('set')}</th><th>${t('last_time')}</th><th>${t('kg')}</th><th>${t('reps')}</th><th>RPE</th><th></th></tr></thead><tbody>${rows}</tbody></table>
       <details class="rpehelp"><summary>${t('rpe_what')}</summary><p>${t('rpe_help')}</p></details>
       <div class="navr">${i > 0 ? `<button type="button" class="btn ghost" data-go="${i - 1}">‹ ${t('prev')}</button>` : ''}
@@ -407,6 +407,8 @@ async function vDo(id, q) {
   function bind(m) {
     $$('[data-go]', m).forEach(b => b.onclick = () => { i = +b.dataset.go; if (i >= ex.length) Timer.stop(); paint($('#app')); window.scrollTo(0, 0); });
     const e = ex[i];
+    // remember whether the client likes the coach note open or closed
+    $('.cnote', m)?.addEventListener('toggle', ev => store.set('coach-note', ev.currentTarget.open ? 'open' : 'closed'));
     $('#hold', m)?.addEventListener('click', () => Timer.hold(holdSecs(e.reps), e.name));
     $$('tr[data-n]', m).forEach(tr => {
       const n = +tr.dataset.n, key = `${e.id}:${n}`, btn = $('.ck', tr);
