@@ -1,0 +1,81 @@
+# Rea'maan Training app: setup
+
+The app lives at **https://reamaanalkhaifipersonaltrainingwebs.vercel.app/app/**.
+
+Until it's connected to a database it runs in **demo mode** with sample clients, so you can click around as a client or as the coach. Demo data stays on the device you're using.
+
+To go live, do the steps below once. It takes about 15 minutes.
+
+---
+
+## 1. Create a free Supabase project
+1. Go to supabase.com, sign up, and click **New project**.
+2. Name it `reamaan-training`, choose a strong database password and save it somewhere safe, then pick the region closest to you (for example Frankfurt or Mumbai for the Gulf).
+3. Turn on **two-factor authentication** for your Supabase account (Account → Security).
+
+## 2. Create the database and security rules
+1. In your project open **SQL Editor → New query**.
+2. Copy everything in `supabase/schema.sql`, paste it, and click **Run**.
+3. Make yourself the coach. Run this one line, with **your** email:
+   ```sql
+   insert into public.invites (email, full_name, role) values ('you@example.com', 'Rea''maan', 'coach');
+   ```
+
+## 3. Login settings
+In **Authentication**:
+- **Sign In / Providers → Email**: keep it on, and keep "Allow new users to sign up" **on**. That sounds open, but the database turns away any email you haven't invited.
+- **Emails → Magic Link**: replace the template body so it sends the 6-digit code:
+  ```html
+  <h2>Your login code</h2>
+  <p>Enter this code in the app: <strong>{{ .Token }}</strong></p>
+  <p>It expires in 1 hour. If you didn't ask for it, ignore this email.</p>
+  ```
+  Also set the subject to `Your Rea'maan Training code`.
+- **URL Configuration**: set **Site URL** to `https://reamaanalkhaifipersonaltrainingwebs.vercel.app/app/` and add that same address under **Redirect URLs**.
+
+## 4. Connect the app
+1. Open **Project Settings → API** (or **Data API**).
+2. Copy the **Project URL** and the **anon public** key into `app/config.js`:
+   ```js
+   window.APP_CONFIG = {
+     supabaseUrl: 'https://xxxx.supabase.co',
+     supabaseAnonKey: 'eyJ...'
+   };
+   ```
+   The anon key is meant to be public. **Never** put the `service_role` key in the app.
+3. Commit and push. Vercel puts it live within a minute.
+
+## 5. Try it
+1. Open the app, enter your email, and type in the code from your inbox. You'll land on **Your clients**.
+2. Build a workout, invite yourself as a client using a second email, assign the workout, and log in on your phone as that client.
+
+## 6. Before you invite lots of clients: use a proper email sender
+Supabase's built-in email is only for testing. It sends just a few login emails per hour. For real clients, connect a free email service:
+1. Sign up at resend.com (free for up to 3,000 emails a month) and verify a domain, or use any email provider with SMTP.
+2. In Supabase go to **Authentication → Emails → SMTP Settings**, turn on custom SMTP, and paste the details from Resend.
+
+---
+
+## How clients get the app
+1. In the app go to **Clients → Invite a client** and enter their name, email, and optionally WhatsApp number.
+2. Tap **Send on WhatsApp**. They get the link and the email to log in with.
+3. They open the link, enter their email and code, then add it to their home screen: Safari → Share → *Add to Home Screen* on iPhone, or Chrome → ⋮ → *Install app* on Android. It opens full-screen with the red R icon.
+
+## Security, in short
+- Login uses emailed one-time codes, so there are no passwords to leak.
+- Only invited emails can create an account.
+- The database rules (in `supabase/schema.sql`) mean each client can only read and write **their own** workouts and logs. Only the coach account can see everyone, build workouts and assign them. This is enforced on the server, not just hidden in the app.
+- **Remove client** (on a client's page) blocks their access immediately and keeps their history.
+- Keep health details minimal (no medical records or body photos in the app).
+
+## Files
+| File | What it is |
+|---|---|
+| `app/index.html` | The app page |
+| `app/app.js` | All the screens |
+| `app/api.js` | Talking to the database (plus demo mode) |
+| `app/strings.js` | Every piece of text, in English and Arabic |
+| `app/style.css` | Look and feel |
+| `app/config.js` | Your Supabase address and public key |
+| `app/sw.js`, `app/manifest.webmanifest`, `app/icons/` | Home-screen install and offline support |
+| `supabase/schema.sql` | Database tables and security rules |

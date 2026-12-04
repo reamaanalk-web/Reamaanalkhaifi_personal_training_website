@@ -1,0 +1,200 @@
+-- Rea'maan Training app: database schema and security rules.
+-- Paste this whole file into Supabase → SQL Editor → New query → Run.
+-- Then run the last line (at the bottom) with YOUR email to make yourself the coach.
+
+create extension if not exists pgcrypto;
+
+-- ───────────────────────── Tables ─────────────────────────
+
+-- Only emails on this list can create an account (invite-only).
+create table if not exists public.invites (
+  email      text primary key check (email = lower(email)),
+  full_name  text not null,
+  phone      text,
+  role       text not null default 'client' check (role in ('client', 'coach')),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.profiles (
+  id         uuid primary key references auth.users (id) on delete cascade,
+  email      text not null unique,
+  full_name  text not null default '',
+  phone      text,
+  goal       text,
+  role       text not null default 'client' check (role in ('client', 'coach')),
+  active     boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.workouts (
+  id         uuid primary key default gen_random_uuid(),
+  name       text not null check (length(name) between 1 and 120),
+  notes      text,
+  archived   boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.workout_exercises (
+  id         uuid primary key default gen_random_uuid(),
+  workout_id uuid not null references public.workouts (id) on delete cascade,
+  position   int  not null default 0,
+  name       text not null check (length(name) between 1 and 120),
+  sets       int  not null default 3 check (sets between 1 and 20),
+  reps       text not null default '10',
+  rest_sec   int  not null default 90 check (rest_sec between 0 and 900),
+  video_url  text,
+  note       text
+);
+create index if not exists workout_exercises_workout_idx on public.workout_exercises (workout_id, position);
+
+create table if not exists public.assignments (
+  id           uuid primary key default gen_random_uuid(),
+  workout_id   uuid not null references public.workouts (id) on delete cascade,
+  client_id    uuid not null references public.profiles (id) on delete cascade,
+  scheduled_on date not null,
+  completed_at timestamptz,
+  client_note  text,
+  created_at   timestamptz not null default now()
+);
+create index if not exists assignments_client_idx on public.assignments (client_id, scheduled_on);
+create index if not exists assignments_date_idx on public.assignments (scheduled_on);
+
+create table if not exists public.set_logs (
+  id                  uuid primary key default gen_random_uuid(),
+  assignment_id       uuid not null references public.assignments (id) on delete cascade,
+  client_id           uuid not null references public.profiles (id) on delete cascade,
+  workout_exercise_id uuid references public.workout_exercises (id) on delete set null,
+  exercise_name       text not null,
+  set_no              int  not null check (set_no between 1 and 20),
+  weight              numeric check (weight >= 0 and weight < 1000),
+  reps                int check (reps >= 0 and reps < 1000),
+  done                boolean not null default false,
+  updated_at          timestamptz not null default now(),
+  unique (assignment_id, workout_exercise_id, set_no)
+);
+create index if not exists set_logs_client_idx on public.set_logs (client_id, exercise_name, updated_at desc);
+
+-- ───────────────────────── Helpers ─────────────────────────
+
+create or replace function public.is_coach() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles where id = auth.uid() and role = 'coach' and active);
+$$;
+
+create or replace function public.is_active() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles where id = auth.uid() and active);
+$$;
+
+-- When someone signs in for the first time: allow it only if their email was invited.
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare inv public.invites;
+begin
+  select * into inv from public.invites where email = lower(new.email);
+  if not found then
+    raise exception 'not_invited';
+  end if;
+  insert into public.profiles (id, email, full_name, phone, role)
+  values (new.id, lower(new.email), inv.full_name, inv.phone, inv.role);
+  return new;
+end $$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Client marks a workout finished (and can leave a note for the coach).
+create or replace function public.complete_assignment(p_id uuid, p_note text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_active() then raise exception 'not_allowed'; end if;
+  update public.assignments
+     set completed_at = coalesce(completed_at, now()),
+         client_note  = nullif(left(trim(coalesce(p_note, '')), 1000), '')
+   where id = p_id and client_id = auth.uid();
+  if not found then raise exception 'not_found'; end if;
+end $$;
+
+-- Client edits their own name and goal (but never their role).
+create or replace function public.update_my_profile(p_name text, p_goal text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  update public.profiles
+     set full_name = left(trim(p_name), 80),
+         goal      = nullif(left(trim(coalesce(p_goal, '')), 200), '')
+   where id = auth.uid() and active;
+end $$;
+
+revoke execute on function public.complete_assignment(uuid, text) from public, anon;
+revoke execute on function public.update_my_profile(text, text) from public, anon;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+grant execute on function public.complete_assignment(uuid, text) to authenticated;
+grant execute on function public.update_my_profile(text, text) to authenticated;
+
+-- ───────────────────────── Security rules (Row Level Security) ─────────────────────────
+-- Nobody who is logged out can read anything. Clients only ever see their own data.
+
+alter table public.invites           enable row level security;
+alter table public.profiles          enable row level security;
+alter table public.workouts          enable row level security;
+alter table public.workout_exercises enable row level security;
+alter table public.assignments       enable row level security;
+alter table public.set_logs          enable row level security;
+
+drop policy if exists "coach manages invites" on public.invites;
+create policy "coach manages invites" on public.invites
+  for all to authenticated using (public.is_coach()) with check (public.is_coach());
+
+drop policy if exists "see own profile, coach sees all" on public.profiles;
+create policy "see own profile, coach sees all" on public.profiles
+  for select to authenticated using (id = auth.uid() or public.is_coach());
+
+drop policy if exists "coach edits profiles" on public.profiles;
+create policy "coach edits profiles" on public.profiles
+  for update to authenticated using (public.is_coach()) with check (public.is_coach());
+
+drop policy if exists "coach manages workouts" on public.workouts;
+create policy "coach manages workouts" on public.workouts
+  for all to authenticated using (public.is_coach()) with check (public.is_coach());
+
+drop policy if exists "client reads assigned workouts" on public.workouts;
+create policy "client reads assigned workouts" on public.workouts
+  for select to authenticated using (
+    public.is_active() and exists (
+      select 1 from public.assignments a where a.workout_id = workouts.id and a.client_id = auth.uid()));
+
+drop policy if exists "coach manages exercises" on public.workout_exercises;
+create policy "coach manages exercises" on public.workout_exercises
+  for all to authenticated using (public.is_coach()) with check (public.is_coach());
+
+drop policy if exists "client reads assigned exercises" on public.workout_exercises;
+create policy "client reads assigned exercises" on public.workout_exercises
+  for select to authenticated using (
+    public.is_active() and exists (
+      select 1 from public.assignments a where a.workout_id = workout_exercises.workout_id and a.client_id = auth.uid()));
+
+drop policy if exists "coach manages assignments" on public.assignments;
+create policy "coach manages assignments" on public.assignments
+  for all to authenticated using (public.is_coach()) with check (public.is_coach());
+
+drop policy if exists "client reads own assignments" on public.assignments;
+create policy "client reads own assignments" on public.assignments
+  for select to authenticated using (client_id = auth.uid() and public.is_active());
+
+drop policy if exists "coach reads logs" on public.set_logs;
+create policy "coach reads logs" on public.set_logs
+  for select to authenticated using (public.is_coach());
+
+drop policy if exists "client manages own logs" on public.set_logs;
+create policy "client manages own logs" on public.set_logs
+  for all to authenticated
+  using (client_id = auth.uid() and public.is_active())
+  with check (
+    client_id = auth.uid() and public.is_active() and exists (
+      select 1 from public.assignments a where a.id = set_logs.assignment_id and a.client_id = auth.uid()));
+
+-- ───────────────────────── Make yourself the coach ─────────────────────────
+-- Change the email below to the one YOU will log in with, then run just this line:
+-- insert into public.invites (email, full_name, role) values ('you@example.com', 'Rea''maan', 'coach');

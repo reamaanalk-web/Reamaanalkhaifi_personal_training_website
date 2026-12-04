@@ -1,0 +1,605 @@
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const S = { me: null, lang: 'en', tok: 0 };
+let api;
+
+// ───────── storage, language ─────────
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+const t = (k, v = {}) => String(STRINGS[S.lang][k] ?? STRINGS.en[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
+function applyLang() {
+  document.documentElement.lang = S.lang;
+  document.documentElement.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
+}
+
+// ───────── dates ─────────
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const weekStart = d => addDays(d, -d.getDay());
+const loc = () => S.lang === 'ar' ? 'ar-u-nu-latn' : 'en-GB';
+const fmt = (d, o) => new Intl.DateTimeFormat(loc(), o).format(typeof d === 'string' ? parse(d) : d);
+const dayOf = iso => { const d = new Date(iso); d.setHours(0, 0, 0, 0); return d; };
+const dayDiff = (a, b) => Math.round((b - a) / 864e5);
+function relDay(s) {
+  const n = dayDiff(today(), parse(s));
+  if (n === 0) return t('today'); if (n === 1) return t('tomorrow'); if (n === -1) return t('yesterday');
+  return fmt(s, { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+// ───────── small UI helpers ─────────
+const ICONS = {
+  home: '<path d="M3 10l9-7 9 7v10h-6v-6H9v6H3z"/>', hist: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>', ppl: '<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c1-5 13-5 14 0M15 15c3 0 6 1 7 5"/>',
+  lib: '<path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l4 1-3 15-4-1z"/>'
+};
+const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[k]}</svg>`;
+const COLORS = ['#C8102E', '#5C4A4C', '#A50D26', '#7A5457', '#141414', '#9C5A60'];
+const initials = n => (n || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+const avatar = p => { let h = 0; for (const c of p.id || p.email || '') h = (h * 31 + c.charCodeAt(0)) >>> 0; return `<div class="av" style="background:${COLORS[h % COLORS.length]}">${esc(initials(p.full_name))}</div>`; };
+function ring(d, tot) {
+  const c = 2 * Math.PI * 14, p = tot ? d / tot : 0;
+  return `<svg class="rg" viewBox="0 0 34 34" aria-label="${d}/${tot}"><circle cx="17" cy="17" r="14" fill="none" stroke="var(--soft)" stroke-width="4"/>${p ? `<circle cx="17" cy="17" r="14" fill="none" stroke="${p >= 1 ? 'var(--ink)' : 'var(--red)'}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c * Math.min(p, 1)} ${c}" transform="rotate(-90 17 17)"/>` : ''}<text x="17" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">${d}/${tot}</text></svg>`;
+}
+const kg = w => w == null || w === '' ? '' : `${+w} ${t('kg')}`;
+const setText = l => l.weight != null && l.weight !== '' ? `${kg(l.weight)} × ${l.reps ?? '–'}` : `${l.reps ?? '–'}`;
+function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 2800); }
+function niceErr(e) {
+  const m = String(e?.message || e || '');
+  if (/not_invited|database error saving new user/i.test(m)) return t('err_not_invited');
+  if (/rate limit|security purposes|seconds/i.test(m)) return t('err_rate');
+  if (/expired|invalid/i.test(m) && /otp|token|code/i.test(m)) return t('err_code');
+  if (/duplicate key/i.test(m)) return t('err_duplicate');
+  if (/failed to fetch|network/i.test(m)) return t('err_offline');
+  return m || t('error_title');
+}
+async function busy(btn, fn) { if (btn.disabled) return; btn.disabled = true; try { await fn(); } catch (e) { console.error(e); toast(niceErr(e)); } finally { btn.disabled = false; } }
+function armed(btn, fn) {
+  btn.addEventListener('click', () => {
+    if (!btn.dataset.armed) {
+      btn.dataset.armed = '1'; const old = btn.textContent; btn.textContent = t('tap_again');
+      setTimeout(() => { delete btn.dataset.armed; btn.textContent = old; }, 3000); return;
+    }
+    busy(btn, fn);
+  });
+}
+const go = h => { if (location.hash === h) route(); else location.hash = h; };
+const weekStrip = (sel, marks, link) => {
+  const ws = weekStart(today());
+  return `<div class="wk">${[0, 1, 2, 3, 4, 5, 6].map(i => {
+    const d = addDays(ws, i), s = ymd(d), m = marks[s] || '';
+    const tag = link ? 'a' : 'div';
+    return `<${tag} ${link ? `href="${link(s)}"` : ''} class="${s === sel ? 'td' : ''} ${m}">${esc(fmt(d, { weekday: 'short' }))}<b>${d.getDate()}</b></${tag}>`;
+  }).join('')}</div>`;
+};
+const ytId = u => { const m = String(u || '').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/); return m ? m[1] : null; };
+const estMin = ex => Math.max(10, Math.round(ex.reduce((s, e) => s + e.sets * (45 + (e.rest_sec || 0)), 0) / 60 / 5) * 5);
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : null;
+const waLink = (phone, text) => { const d = String(phone || '').replace(/\D/g, ''); return d ? `https://wa.me/${d}?text=${encodeURIComponent(text || '')}` : null; };
+
+// ───────── routing ─────────
+const routes = { today: vToday, do: vDo, progress: vProgress, profile: vProfile, clients: vClients, client: vClient, invite: vInvite, workouts: vWorkouts, edit: vEdit, assign: vAssign };
+const TAB_OF = { today: 'today', do: 'today', progress: 'progress', profile: 'profile', clients: 'clients', client: 'clients', invite: 'clients', workouts: 'workouts', edit: 'workouts', assign: 'workouts' };
+const CLIENT_ONLY = ['today', 'do', 'progress'], COACH_ONLY = ['clients', 'client', 'invite', 'workouts', 'edit', 'assign'];
+const TABS = { client: [['today', 'home'], ['progress', 'hist'], ['profile', 'me']], coach: [['clients', 'ppl'], ['workouts', 'lib'], ['profile', 'me']] };
+
+async function route() {
+  if (!S.me) return;
+  const [path, qs] = location.hash.replace(/^#\/?/, '').split('?');
+  const [name, arg] = path.split('/');
+  const q = new URLSearchParams(qs || '');
+  const coach = S.me.role === 'coach', home = coach ? 'clients' : 'today';
+  let r = routes[name] ? name : home;
+  if ((coach && CLIENT_ONLY.includes(r)) || (!coach && COACH_ONLY.includes(r))) r = home;
+  if (r !== name) history.replaceState(null, '', `#/${r}`);
+  const tok = ++S.tok;
+  const slow = setTimeout(() => { const m = $('.main'); if (m && tok === S.tok) m.insertAdjacentHTML('afterbegin', `<div class="loading" role="status">${t('loading')}</div>`); }, 250);
+  try {
+    const v = await routes[r](arg ? decodeURIComponent(arg) : undefined, q);
+    if (tok !== S.tok || !v) return;
+    render(v, TAB_OF[r]);
+  } catch (e) {
+    console.error(e);
+    if (tok === S.tok) render({ body: `<div class="empty"><h2>${t('error_title')}</h2><p>${esc(niceErr(e))}</p><button class="btn" type="button" id="retry">${t('retry')}</button></div>`, after: el => { $('#retry', el).onclick = route; } }, TAB_OF[r]);
+  } finally { clearTimeout(slow); }
+}
+function render(v, tab) {
+  const tabs = v.tabs === false ? '' : `<nav class="tb">${TABS[S.me.role].map(([r, ic]) => `<a href="#/${r}" class="${r === tab ? 'on' : ''}">${icon(ic)}<span>${t('tab_' + r)}</span></a>`).join('')}</nav>`;
+  const app = $('#app');
+  app.className = v.tabs === false ? 'notabs' : '';
+  app.innerHTML = `<main class="main">${api.demo ? `<div class="demo">${t('demo_banner')}</div>` : ''}${v.body}</main>${tabs}`;
+  if (!v.keepScroll) window.scrollTo(0, 0);
+  v.after?.(app);
+}
+
+// ───────── login ─────────
+function vLogin(msg) {
+  S.me = null;
+  const app = $('#app'); app.className = 'notabs';
+  const langBtn = `<button type="button" class="lang" id="lang">${S.lang === 'ar' ? 'English' : 'العربية'}</button>`;
+  const logo = `<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="27" fill="#C8102E"/><text x="60" y="86" text-anchor="middle" font-family="'Playfair Display',Georgia,serif" font-weight="700" font-size="78" fill="#FBF4F3">R</text></svg>`;
+  const body = api.demo
+    ? `<p class="sub">${t('demo_login')}</p>
+       <button class="btn" type="button" data-demo="client">${t('try_client')}</button>
+       <button class="btn ghost" type="button" data-demo="coach">${t('try_coach')}</button>`
+    : `<form id="f1"><label class="lbl" for="email">${t('email')}</label>
+        <input class="fld" id="email" type="email" autocomplete="email" inputmode="email" required placeholder="name@example.com">
+        <button class="btn" type="submit">${t('send_code')}</button></form>
+       <form id="f2" hidden><p class="sub" id="sent"></p><label class="lbl" for="code">${t('code')}</label>
+        <input class="fld code" id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" required>
+        <button class="btn" type="submit">${t('log_in')}</button>
+        <button class="link" type="button" id="other">${t('other_email')}</button></form>`;
+  app.innerHTML = `<main class="main login">${langBtn}${logo}<h1>${t('app_name')}</h1><p class="sub">${api.demo ? '' : t('login_sub')}</p>${msg ? `<p class="err">${esc(msg)}</p>` : ''}${body}</main>`;
+  $('#lang').onclick = () => { S.lang = S.lang === 'ar' ? 'en' : 'ar'; store.set('lang', S.lang); applyLang(); vLogin(msg); };
+  $$('[data-demo]').forEach(b => b.onclick = () => busy(b, async () => { await api.demoLogin(b.dataset.demo); await loadMe(); }));
+  if (api.demo) return;
+  let email = '';
+  $('#f1').onsubmit = e => { e.preventDefault(); const b = $('#f1 button'); busy(b, async () => {
+    email = $('#email').value.trim().toLowerCase();
+    await api.sendCode(email);
+    $('#f1').hidden = true; $('#f2').hidden = false; $('#sent').textContent = t('code_sent', { email }); $('#code').focus();
+  }); };
+  $('#f2').onsubmit = e => { e.preventDefault(); const b = $('#f2 button[type=submit]'); busy(b, async () => { await api.verifyCode(email, $('#code').value.trim()); await loadMe(); }); };
+  $('#other').onclick = () => { $('#f2').hidden = true; $('#f1').hidden = false; };
+}
+async function loadMe() {
+  const me = await api.me();
+  if (!me || !me.active) { await api.signOut(); return vLogin(t(me ? 'err_removed' : 'err_not_invited')); }
+  S.me = me;
+  route();
+}
+
+// ───────── CLIENT: today ─────────
+async function vToday(_, q) {
+  const t0 = today(), ws = weekStart(t0), sel = q.get('d') || ymd(t0);
+  const list = await api.myAssignments(ymd(addDays(ws, -7)), ymd(addDays(t0, 28)));
+  const marks = {};
+  list.forEach(a => { marks[a.scheduled_on] = a.completed_at ? 'dn' : (marks[a.scheduled_on] || 'has'); });
+  const items = list.filter(a => a.scheduled_on === sel);
+  const h = new Date().getHours(), first = (S.me.full_name || '').split(' ')[0];
+  const greet = t(h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening', { name: first });
+  const card = a => {
+    const ex = a.workout.exercises, past = a.scheduled_on < ymd(t0);
+    return `<div class="card"><small>${esc(relDay(a.scheduled_on))} · ${t('from_coach')}</small>
+      <h3>${esc(a.workout.name)}</h3>
+      <p>${t('n_exercises', { n: ex.length })} · ${t('about_min', { n: estMin(ex) })}</p>
+      ${a.workout.notes ? `<p class="cnote">${esc(a.workout.notes)}</p>` : ''}
+      ${a.completed_at ? `<a class="btn ghost" href="#/do/${a.id}">${t('done_view')}</a>`
+        : `${past ? `<p class="miss">${t('missed_can_do')}</p>` : ''}<a class="btn" href="#/do/${a.id}">${t('start')}</a>`}</div>`;
+  };
+  const exList = items[0] ? `<div class="lbl">${t('in_this_workout')}</div>${items[0].workout.exercises.map((e, i) => `<div class="ex"><div class="n">${i + 1}</div><span>${esc(e.name)}</span><em>${esc(e.sets)} × ${esc(e.reps)}</em></div>`).join('')}` : '';
+  const next = list.filter(a => a.scheduled_on > sel && !a.completed_at).slice(0, 3);
+  const body = `<p class="hi">${esc(fmt(t0, { weekday: 'long', day: 'numeric', month: 'short' }))}</p>
+    <h1 class="h">${esc(greet)}</h1>
+    ${weekStrip(sel, marks, s => `#/today?d=${s}`)}
+    ${items.length ? items.map(card).join('') : `<div class="rest"><b>${t('rest_day')}</b><p>${t('rest_day_sub')}</p></div>`}
+    ${exList}
+    ${next.length ? `<div class="lbl">${t('coming_up')}</div>${next.map(a => `<a class="row" href="#/today?d=${a.scheduled_on}"><span>${esc(a.workout.name)}</span><em>${esc(relDay(a.scheduled_on))}</em></a>`).join('')}` : ''}`;
+  return { body };
+}
+
+// ───────── CLIENT: do a workout ─────────
+async function vDo(id, q) {
+  const [a, logs, all] = await Promise.all([api.assignment(id), api.logsFor(id), api.myLogs()]);
+  if (!a) throw new Error(t('not_found'));
+  const ex = a.workout.exercises;
+  const L = {}; logs.forEach(l => { L[`${l.workout_exercise_id}:${l.set_no}`] = l; });
+  // last time: most recent other session of the same exercise
+  const last = {};
+  ex.forEach(e => {
+    const prev = all.filter(l => l.exercise_name === e.name && l.assignment_id !== id && l.done);
+    if (!prev.length) return;
+    prev.sort((x, y) => (y.scheduled_on || '').localeCompare(x.scheduled_on || '') || y.updated_at.localeCompare(x.updated_at));
+    const aid = prev[0].assignment_id;
+    last[e.name] = {}; prev.filter(l => l.assignment_id === aid).forEach(l => { last[e.name][l.set_no] = l; });
+  });
+  let i = Math.min(Math.max(+q.get('e') || 0, 0), ex.length);
+  let timer = null;
+  const total = ex.reduce((s, e) => s + e.sets, 0);
+  const doneCount = () => Object.values(L).filter(l => l.done && ex.some(e => e.id === l.workout_exercise_id && l.set_no <= e.sets)).length;
+
+  function view() {
+    if (i >= ex.length || !ex.length) return finishView();
+    const e = ex[i], yt = ytId(e.video_url), url = safeUrl(e.video_url);
+    const rows = Array.from({ length: e.sets }, (_, k) => {
+      const n = k + 1, l = L[`${e.id}:${n}`], p = last[e.name]?.[n];
+      const w = l?.weight ?? p?.weight ?? '', r = l?.reps ?? p?.reps ?? (parseInt(e.reps) || '');
+      return `<tr class="${l?.done ? 'dn' : ''}" data-n="${n}"><td><b>${n}</b></td><td class="last">${p ? esc(setText(p)) : '–'}</td>
+        <td><input class="kg" inputmode="decimal" value="${esc(w)}" aria-label="${t('set')} ${n} ${t('kg')}"></td>
+        <td><input class="rp" inputmode="numeric" value="${esc(r)}" aria-label="${t('set')} ${n} ${t('reps')}"></td>
+        <td><button type="button" class="ck ${l?.done ? 'on' : ''}" aria-pressed="${!!l?.done}" aria-label="${t('mark_done', { n })}">✓</button></td></tr>`;
+    }).join('');
+    return `<div class="top"><a href="#/today">‹ ${esc(a.workout.name)}</a><span>${t('x_of_y', { x: i + 1, y: ex.length })}</span></div>
+      <div class="pg"><i style="width:${total ? doneCount() / total * 100 : 0}%"></i></div>
+      <div class="pills">${ex.map((x, k) => `<button type="button" data-go="${k}" class="${k === i ? 'on' : ''} ${x.sets && Array.from({ length: x.sets }, (_, s) => L[`${x.id}:${s + 1}`]?.done).every(Boolean) ? 'ok' : ''}">${k + 1}</button>`).join('')}<button type="button" data-go="${ex.length}" aria-label="${t('finish')}">✓</button></div>
+      ${url ? `<a class="vid" href="${esc(url)}" target="_blank" rel="noopener" ${yt ? `style="background-image:url('https://i.ytimg.com/vi/${yt}/hqdefault.jpg')"` : ''}><span class="play">▶</span><span class="vt">${t('watch_how')}</span></a>` : ''}
+      <h1 class="h" style="margin-bottom:4px">${esc(e.name)}</h1>
+      <p class="hi" style="margin:0">${t('sets_meta', { s: e.sets, r: e.reps, rest: e.rest_sec })}</p>
+      ${e.note ? `<div class="note"><b>${t('coach_note')}</b> ${esc(e.note)}</div>` : '<div style="height:12px"></div>'}
+      <table class="sets"><thead><tr><th>${t('set')}</th><th>${t('last_time')}</th><th>${t('kg')}</th><th>${t('reps')}</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="navr">${i > 0 ? `<button type="button" class="btn ghost" data-go="${i - 1}">‹ ${t('prev')}</button>` : ''}
+        <button type="button" class="btn" data-go="${i + 1}">${i + 1 < ex.length ? t('next_ex', { name: ex[i + 1].name }) : t('finish')}</button></div>
+      <div id="rest" class="restbar" hidden><span id="rt"></span><button type="button" id="skip">${t('skip')}</button></div>`;
+  }
+  function finishView() {
+    const n = doneCount();
+    return `<div class="top"><a href="#/today">‹ ${esc(a.workout.name)}</a><span></span></div>
+      <div class="pg"><i style="width:${total ? n / total * 100 : 0}%"></i></div>
+      <div class="finish"><div class="big">${n}/${total}</div><p>${t('sets_logged')}</p>
+      ${a.completed_at ? `<p class="ok">${t('completed_on', { d: relDay(ymd(dayOf(a.completed_at))) })}</p>` : ''}
+      <label class="lbl" for="note">${t('note_for_coach')}</label>
+      <textarea class="fld" id="note" rows="3" maxlength="1000" placeholder="${t('note_ph')}">${esc(a.client_note || '')}</textarea>
+      <button type="button" class="btn" id="fin">${a.completed_at ? t('save_note') : t('finish_workout')}</button>
+      ${ex.length ? `<button type="button" class="link" data-go="0">${t('back_to_ex')}</button>` : ''}</div>`;
+  }
+  function paint(el) {
+    const m = $('.main', el); m.innerHTML = (api.demo ? `<div class="demo">${t('demo_banner')}</div>` : '') + view();
+    history.replaceState(null, '', `#/do/${id}?e=${i}`);
+    bind(m);
+  }
+  function startRest(sec) {
+    clearInterval(timer);
+    const bar = $('#rest'); if (!bar || !sec) return;
+    let left = sec; bar.hidden = false;
+    const tick = () => {
+      $('#rt').textContent = t('rest_left', { t: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` });
+      if (left-- <= 0) { clearInterval(timer); bar.hidden = true; try { navigator.vibrate?.(300); } catch (e) {} }
+    };
+    tick(); timer = setInterval(tick, 1000);
+  }
+  function bind(m) {
+    $$('[data-go]', m).forEach(b => b.onclick = () => { clearInterval(timer); i = +b.dataset.go; paint($('#app')); window.scrollTo(0, 0); });
+    $('#skip', m)?.addEventListener('click', () => { clearInterval(timer); $('#rest').hidden = true; });
+    const e = ex[i];
+    $$('tr[data-n]', m).forEach(tr => {
+      const n = +tr.dataset.n, key = `${e.id}:${n}`, btn = $('.ck', tr);
+      const read = () => {
+        const w = $('.kg', tr).value.replace(',', '.').trim(), r = $('.rp', tr).value.trim();
+        return { weight: w === '' || isNaN(+w) ? null : +w, reps: r === '' || isNaN(parseInt(r)) ? null : parseInt(r) };
+      };
+      const persist = async done => {
+        const row = { assignment_id: id, workout_exercise_id: e.id, exercise_name: e.name, set_no: n, ...read(), done };
+        const prev = L[key]; L[key] = row;
+        tr.classList.toggle('dn', done); btn.classList.toggle('on', done); btn.setAttribute('aria-pressed', done);
+        $('.pg i', m).style.width = `${total ? doneCount() / total * 100 : 0}%`;
+        try { await api.saveSet(row); } catch (err) {
+          L[key] = prev; tr.classList.toggle('dn', !!prev?.done); btn.classList.toggle('on', !!prev?.done); toast(niceErr(err));
+        }
+      };
+      btn.onclick = () => { const d = !L[key]?.done; persist(d); if (d) startRest(e.rest_sec); };
+      $$('input', tr).forEach(inp => inp.onchange = () => { if (L[key]?.done) persist(true); });
+    });
+    $('#fin', m)?.addEventListener('click', ev => busy(ev.currentTarget, async () => {
+      await api.complete(id, $('#note').value);
+      toast(a.completed_at ? t('saved') : t('great_work'));
+      go('#/today');
+    }));
+  }
+  return { tabs: false, body: view(), after: el => bind($('.main', el)) };
+}
+
+// ───────── CLIENT: progress ─────────
+async function vProgress(_, q) {
+  const [logs, asg] = await Promise.all([api.myLogs(), api.myAssignments('2000-01-01', ymd(today()))]);
+  const done = asg.filter(a => a.completed_at).sort((x, y) => y.scheduled_on.localeCompare(x.scheduled_on));
+  const { series, bestIn, bests } = analyse(logs);
+  const names = Object.keys(series).filter(n => series[n].length).sort((a, b) => series[b].length - series[a].length);
+  const pick = names.includes(q.get('x')) ? q.get('x') : names[0];
+  // week streak
+  const weeks = new Set(done.map(a => ymd(weekStart(parse(a.scheduled_on)))));
+  let w = weekStart(today()), streak = 0;
+  if (!weeks.has(ymd(w))) w = addDays(w, -7);
+  while (weeks.has(ymd(w))) { streak++; w = addDays(w, -7); }
+  if (!done.length) return { body: `<h1 class="h">${t('your_progress')}</h1><div class="empty"><p>${t('no_progress')}</p><a class="btn" href="#/today">${t('tab_today')}</a></div>` };
+  const s = pick ? series[pick] : [];
+  const gain = s.length > 1 ? s[s.length - 1].w - s[0].w : 0;
+  const body = `<p class="hi">${t('since', { d: fmt(done[done.length - 1].scheduled_on, { day: 'numeric', month: 'short' }) })}</p>
+    <h1 class="h">${t('your_progress')}</h1>
+    <div class="st"><div><b>${done.length}</b>${t('workouts')}</div><div><b>${streak}</b>${t('week_streak')}</div><div><b>${bests}</b>${t('new_bests')}</div></div>
+    ${names.length ? `<div class="chips scroll">${names.map(n => `<a class="chip ${n === pick ? 'on' : ''}" href="#/progress?x=${encodeURIComponent(n)}">${esc(n)}</a>`).join('')}</div>
+    <div class="chart"><b>${esc(pick)}</b>${gain ? `<span class="gain">${gain > 0 ? '+' : ''}${+gain.toFixed(1)} ${t('kg')}</span>` : ''}<div id="ch" class="chbox"></div></div>` : ''}
+    <div class="lbl">${t('recent_workouts')}</div>
+    ${done.slice(0, 12).map(a => `<a class="row" href="#/do/${a.id}"><span>${esc(a.workout.name)}<small>${esc(relDay(a.scheduled_on))}</small></span>${bestIn.has(a.id) ? `<em class="best">${t('new_best')}</em>` : ''}</a>`).join('')}`;
+  return { body, keepScroll: !!q.get('x'), after: el => { const box = $('#ch', el); if (box && s.length) { const ro = new ResizeObserver(() => drawChart(box, s)); ro.observe(box); } } };
+}
+// per exercise: heaviest weight per session, in date order; count new personal bests
+function analyse(logs) {
+  const per = {};
+  logs.filter(l => l.done && l.weight != null).forEach(l => {
+    const k = l.exercise_name, d = l.scheduled_on || l.updated_at.slice(0, 10);
+    per[k] = per[k] || {}; const cur = per[k][l.assignment_id];
+    if (!cur || l.weight > cur.w || (l.weight === cur.w && (l.reps || 0) > cur.r)) per[k][l.assignment_id] = { a: l.assignment_id, d, w: +l.weight, r: l.reps || 0 };
+  });
+  const series = {}, bestIn = new Set(), bestSet = {}; let bests = 0;
+  Object.entries(per).forEach(([k, m]) => {
+    const arr = Object.values(m).sort((x, y) => x.d.localeCompare(y.d));
+    let top = -1;
+    arr.forEach((p, idx) => { if (idx > 0 && p.w > top) { bests++; bestIn.add(p.a); bestSet[`${p.a}:${k}`] = true; } top = Math.max(top, p.w); });
+    series[k] = arr;
+  });
+  return { series, bestIn, bests, bestSet };
+}
+function drawChart(box, s) {
+  const W = box.clientWidth, H = 150, L = 40, R = 14, T = 16, B = 26;
+  if (!W) return;
+  const ws = s.map(p => p.w); let lo = Math.min(...ws), hi = Math.max(...ws);
+  if (hi === lo) { lo = Math.max(0, lo - 2); hi = hi + 2; }
+  const step = Math.max(1, Math.ceil((hi - lo) / 3)); lo = Math.floor(lo / step) * step; hi = lo + step * 3;
+  const x = k => s.length === 1 ? (L + W - R) / 2 : L + k * (W - L - R) / (s.length - 1);
+  const y = v => H - B - (v - lo) / (hi - lo) * (H - B - T);
+  const path = s.map((p, k) => k ? `H${x(k)}V${y(p.w)}` : `M${x(0)} ${y(p.w)}`).join('');
+  const ticks = [0, 1, 2, 3].map(k => lo + k * step);
+  const end = s[s.length - 1];
+  box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(t('chart_label'))}">
+    ${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" class="ax">${v}</text>`).join('')}
+    <path d="${path}V${H - B}H${x(0)}Z" fill="var(--red)" opacity=".12"/>
+    <path d="${path}" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="${x(s.length - 1)}" cy="${y(end.w)}" r="4.5" fill="var(--red)"/>
+    <text x="${L}" y="${H - 6}" class="ax">${esc(fmt(s[0].d, { day: 'numeric', month: 'short' }))}</text>
+    <text x="${W - R}" y="${H - 6}" text-anchor="end" class="ax">${esc(fmt(end.d, { day: 'numeric', month: 'short' }))}</text></svg>`;
+}
+
+// ───────── profile (both) ─────────
+async function vProfile() {
+  const me = S.me, coach = me.role === 'coach';
+  const body = `<h1 class="h">${t('tab_profile')}</h1>
+    <div class="prof">${avatar(me)}<div>${esc(me.full_name)}<small>${esc(me.email)}</small></div></div>
+    <form id="pf"><label class="lbl" for="pn">${t('your_name')}</label><input class="fld" id="pn" value="${esc(me.full_name)}" maxlength="80" required>
+    ${coach ? '' : `<label class="lbl" for="pg">${t('your_goal')}</label><input class="fld" id="pg" value="${esc(me.goal || '')}" maxlength="200" placeholder="${t('goal_ph')}">`}
+    <button class="btn" type="submit">${t('save')}</button></form>
+    <div class="lbl">${t('language')}</div>
+    <div class="seg"><button type="button" data-l="en" class="${S.lang === 'en' ? 'on' : ''}">English</button><button type="button" data-l="ar" class="${S.lang === 'ar' ? 'on' : ''}">العربية</button></div>
+    <details class="help"><summary>${t('install_title')}</summary><p>${t('install_ios')}</p><p>${t('install_android')}</p></details>
+    ${api.demo ? `<button type="button" class="btn ghost" id="reset">${t('reset_demo')}</button>` : ''}
+    <button type="button" class="btn ghost" id="out">${t('sign_out')}</button>`;
+  return { body, after: el => {
+    $('#pf', el).onsubmit = e => { e.preventDefault(); busy($('#pf button', el), async () => {
+      await api.updateMe($('#pn', el).value, coach ? null : $('#pg', el).value);
+      S.me = await api.me(); toast(t('saved')); route();
+    }); };
+    $$('[data-l]', el).forEach(b => b.onclick = () => { S.lang = b.dataset.l; store.set('lang', S.lang); applyLang(); route(); });
+    $('#out', el).onclick = () => busy($('#out', el), async () => { await api.signOut(); location.hash = ''; vLogin(); });
+    $('#reset', el)?.addEventListener('click', () => busy($('#reset', el), async () => { await api.resetDemo(); toast(t('saved')); route(); }));
+  } };
+}
+
+// ───────── COACH: clients ─────────
+function clientStatus(c, asg) {
+  const t0 = ymd(today()), ws = ymd(weekStart(today())), we = ymd(addDays(weekStart(today()), 6));
+  const mine = asg.filter(a => a.client_id === c.id);
+  const wk = mine.filter(a => a.scheduled_on >= ws && a.scheduled_on <= we);
+  const wkDone = wk.filter(a => a.completed_at).length;
+  const lastDone = mine.filter(a => a.completed_at).sort((x, y) => y.completed_at.localeCompare(x.completed_at))[0];
+  const missed = wk.filter(a => !a.completed_at && a.scheduled_on < t0).pop();
+  let txt, warn = false;
+  if (wk.length && wkDone === wk.length) txt = t('finished_week');
+  else if (missed) { txt = t('missed_day', { d: fmt(missed.scheduled_on, { weekday: 'long' }) }); warn = true; }
+  else if (lastDone) {
+    const n = dayDiff(dayOf(lastDone.completed_at), today());
+    if (n >= 5) { txt = t('no_workouts_days', { n }); warn = true; }
+    else txt = `${n === 0 ? t('today') : n === 1 ? t('yesterday') : t('days_ago', { n })} · ${lastDone.workout.name}`;
+  } else { txt = mine.length ? t('no_workouts_yet') : t('nothing_assigned'); warn = true; }
+  if (!mine.some(a => a.scheduled_on >= t0) && !warn) { txt += ` · ${t('nothing_upcoming')}`; }
+  return { wk: wk.length, wkDone, txt, warn, due: wk.filter(a => a.scheduled_on <= t0).length, dueDone: wk.filter(a => a.scheduled_on <= t0 && a.completed_at).length };
+}
+async function vClients() {
+  const ws = weekStart(today());
+  const [clients, invites, asg] = await Promise.all([api.clients(), api.invites(), api.assignmentsRange(ymd(addDays(today(), -90)), ymd(addDays(ws, 6)))]);
+  const active = clients.filter(c => c.active), gone = clients.filter(c => !c.active);
+  const emails = new Set(clients.map(c => c.email));
+  const pending = invites.filter(i => !emails.has(i.email));
+  const rows = active.map(c => ({ c, s: clientStatus(c, asg) })).sort((a, b) => (b.s.warn - a.s.warn) || a.c.full_name.localeCompare(b.c.full_name));
+  const due = rows.reduce((n, r) => n + r.s.due, 0), dd = rows.reduce((n, r) => n + r.s.dueDone, 0);
+  const body = `<p class="hi">${t('this_week')}</p><h1 class="h">${t('your_clients')}</h1>
+    <div class="st"><div><b>${active.length}</b>${t('active')}</div><div><b>${due ? Math.round(dd / due * 100) + '%' : '–'}</b>${t('workouts_done')}</div><div><b>${rows.filter(r => r.s.warn).length}</b>${t('need_nudge')}</div></div>
+    <a class="btn" href="#/invite">+ ${t('invite_client')}</a>
+    ${rows.length ? rows.map(({ c, s }) => `<a class="cl" href="#/client/${c.id}">${avatar(c)}<div>${esc(c.full_name)}<small class="${s.warn ? 'w' : ''}">${esc(s.txt)}</small></div>${ring(s.wkDone, s.wk)}</a>`).join('')
+      : `<div class="empty"><p>${t('no_clients')}</p></div>`}
+    ${pending.length ? `<div class="lbl">${t('waiting_login')}</div>${pending.map(i => `<div class="cl pend"><div class="av ghost">${esc(initials(i.full_name))}</div><div>${esc(i.full_name)}<small>${esc(i.email)}</small></div><button type="button" class="x" data-rm="${esc(i.email)}" aria-label="${t('remove')}">✕</button></div>`).join('')}` : ''}
+    ${gone.length ? `<details class="help"><summary>${t('removed_clients', { n: gone.length })}</summary>${gone.map(c => `<a class="cl" href="#/client/${c.id}">${avatar(c)}<div>${esc(c.full_name)}<small>${esc(c.email)}</small></div></a>`).join('')}</details>` : ''}`;
+  return { body, after: el => $$('[data-rm]', el).forEach(b => armed(b, async () => { await api.removeInvite(b.dataset.rm); route(); })) };
+}
+
+// ───────── COACH: one client ─────────
+async function vClient(id) {
+  const t0 = today();
+  const [c, asg, logs] = await Promise.all([api.client(id), api.assignmentsRange(ymd(addDays(t0, -60)), ymd(addDays(t0, 60)), id), api.logsForClient(id)]);
+  if (!c) throw new Error(t('not_found'));
+  const { bestSet } = analyse(logs);
+  const marks = {}; asg.forEach(a => { marks[a.scheduled_on] = a.completed_at ? 'dn' : (marks[a.scheduled_on] || 'has'); });
+  const upcoming = asg.filter(a => a.scheduled_on > ymd(t0) && !a.completed_at);
+  const recent = asg.filter(a => a.scheduled_on <= ymd(t0) || a.completed_at).sort((x, y) => y.scheduled_on.localeCompare(x.scheduled_on)).slice(0, 10);
+  const block = a => {
+    const al = logs.filter(l => l.assignment_id === a.id);
+    const lines = a.workout.exercises.map(e => {
+      const ls = al.filter(l => (l.workout_exercise_id === e.id || (!l.workout_exercise_id && l.exercise_name === e.name)) && l.done);
+      const top = ls.filter(l => l.weight != null).sort((x, y) => y.weight - x.weight || (y.reps || 0) - (x.reps || 0))[0] || ls[0];
+      return `<div class="lg"><span>${esc(e.name)}</span><b>${top ? esc(setText(top)) : '—'}${top && bestSet[`${a.id}:${e.name}`] ? `<span class="pb">${t('best')}</span>` : ''}</b><em>${ls.length}/${e.sets}</em></div>`;
+    }).join('');
+    const status = a.completed_at ? `<span class="tag ok">${t('done')}</span>` : a.scheduled_on < ymd(t0) ? `<span class="tag w">${t('missed')}</span>` : al.length ? `<span class="tag">${t('in_progress')}</span>` : `<span class="tag">${t('today')}</span>`;
+    return `<div class="blk"><div class="blkh"><b>${esc(a.workout.name)}</b>${status}</div><small class="hi">${esc(relDay(a.scheduled_on))}</small>${al.length || a.completed_at ? lines : ''}
+      ${a.client_note ? `<div class="note"><b>${esc((c.full_name || '').split(' ')[0])}:</b> ${esc(a.client_note)}</div>` : ''}</div>`;
+  };
+  const wa = waLink(c.phone, t('wa_hello', { name: (c.full_name || '').split(' ')[0] }));
+  const body = `<div class="top"><a href="#/clients">‹ ${t('tab_clients')}</a><span></span></div>
+    <div class="prof">${avatar(c)}<div>${esc(c.full_name)}<small>${c.goal ? esc(t('goal_x', { g: c.goal })) : esc(c.email)}</small></div></div>
+    ${c.active ? '' : `<p class="err">${t('client_removed')}</p>`}
+    ${weekStrip(ymd(t0), marks)}
+    <div class="two">${wa ? `<a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">${t('whatsapp')}</a>` : ''}<a class="btn ${wa ? 'ghost' : ''}" href="#/assign?client=${c.id}">${t('assign_workout')}</a></div>
+    ${upcoming.length ? `<div class="lbl">${t('coming_up')}</div>${upcoming.map(a => `<div class="row"><span>${esc(a.workout.name)}<small>${esc(relDay(a.scheduled_on))}</small></span><button type="button" class="x" data-del="${a.id}" aria-label="${t('remove')}">✕</button></div>`).join('')}` : `<p class="miss">${t('nothing_upcoming_long')}</p>`}
+    <div class="lbl">${t('recent_workouts')}</div>
+    ${recent.length ? recent.map(block).join('') : `<p class="hi">${t('no_workouts_yet')}</p>`}
+    <details class="help"><summary>${t('edit_details')}</summary>
+      <form id="cf"><label class="lbl" for="cn">${t('name')}</label><input class="fld" id="cn" value="${esc(c.full_name)}" maxlength="80" required>
+      <label class="lbl" for="cp">${t('phone')}</label><input class="fld" id="cp" type="tel" value="${esc(c.phone || '')}" placeholder="+966 5…">
+      <label class="lbl" for="cg">${t('goal')}</label><input class="fld" id="cg" value="${esc(c.goal || '')}" maxlength="200">
+      <button class="btn" type="submit">${t('save')}</button></form>
+      <button type="button" class="btn ghost" id="act">${c.active ? t('remove_client') : t('restore_client')}</button>
+      <p class="hi">${t('remove_explain')}</p></details>`;
+  return { body, after: el => {
+    $$('[data-del]', el).forEach(b => armed(b, async () => { await api.deleteAssignment(b.dataset.del); toast(t('removed')); route(); }));
+    $('#cf', el).onsubmit = e => { e.preventDefault(); busy($('#cf button', el), async () => {
+      await api.updateClient(id, { full_name: $('#cn', el).value.trim(), phone: $('#cp', el).value.trim() || null, goal: $('#cg', el).value.trim() || null });
+      toast(t('saved')); route();
+    }); };
+    armed($('#act', el), async () => { await api.updateClient(id, { active: !c.active }); toast(t('saved')); route(); });
+  } };
+}
+
+// ───────── COACH: invite ─────────
+async function vInvite() {
+  const link = location.origin + location.pathname;
+  const body = `<div class="top"><a href="#/clients">‹ ${t('tab_clients')}</a><span></span></div>
+    <h1 class="h">${t('invite_client')}</h1><p class="hi" style="margin-bottom:12px">${t('invite_sub')}</p>
+    <form id="inv"><label class="lbl" for="in">${t('name')}</label><input class="fld" id="in" required maxlength="80" autocomplete="off">
+      <label class="lbl" for="ie">${t('email')}</label><input class="fld" id="ie" type="email" required inputmode="email" autocomplete="off">
+      <label class="lbl" for="ip">${t('phone_optional')}</label><input class="fld" id="ip" type="tel" placeholder="+966 5…" autocomplete="off">
+      <button class="btn" type="submit">${t('save_invite')}</button></form>
+    <div id="done" hidden></div>`;
+  return { body, after: el => {
+    $('#inv', el).onsubmit = e => { e.preventDefault(); busy($('#inv button', el), async () => {
+      const f = { full_name: $('#in', el).value.trim(), email: $('#ie', el).value.trim().toLowerCase(), phone: $('#ip', el).value.trim() || null };
+      await api.invite(f);
+      const msg = t('invite_msg', { name: f.full_name.split(' ')[0], link, email: f.email });
+      const wa = waLink(f.phone, msg);
+      $('#inv', el).hidden = true;
+      const d = $('#done', el); d.hidden = false;
+      d.innerHTML = `<div class="rest"><b>${t('invite_saved')}</b><p>${t('invite_next')}</p></div>
+        <textarea class="fld" rows="5" readonly id="msg">${esc(msg)}</textarea>
+        <div class="two">${wa ? `<a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">${t('send_whatsapp')}</a>` : ''}<button type="button" class="btn ${wa ? 'ghost' : ''}" id="copy">${t('copy_msg')}</button></div>
+        <a class="link" href="#/clients">${t('done')}</a>`;
+      $('#copy', d).onclick = async () => { try { await navigator.clipboard.writeText(msg); toast(t('copied')); } catch (er) { $('#msg', d).select(); toast(t('copy_manual')); } };
+    }); };
+  } };
+}
+
+// ───────── COACH: workouts ─────────
+async function vWorkouts() {
+  const ws = await api.workouts();
+  const body = `<h1 class="h">${t('tab_workouts')}</h1>
+    <a class="btn" href="#/edit/new">+ ${t('new_workout')}</a>
+    ${ws.length ? ws.map(w => `<div class="wcard"><a href="#/edit/${w.id}"><b>${esc(w.name)}</b><small>${t('n_exercises', { n: w.exercises.length })} · ${esc(w.exercises.slice(0, 3).map(e => e.name).join(', '))}${w.exercises.length > 3 ? '…' : ''}</small></a><a class="chip on" href="#/assign/${w.id}">${t('assign')}</a></div>`).join('')
+      : `<div class="empty"><p>${t('no_workouts')}</p></div>`}`;
+  return { body };
+}
+
+// ───────── COACH: build / edit a workout ─────────
+const COMMON = ['Back squat', 'Goblet squat', 'Front squat', 'Bulgarian split squat', 'Walking lunge', 'Reverse lunge', 'Step-up', 'Leg press', 'Leg extension', 'Leg curl', 'Romanian deadlift', 'Deadlift', 'Kettlebell deadlift', 'Hip thrust', 'Glute bridge', 'Cable kickback', 'Calf raise', 'Bench press', 'Dumbbell bench press', 'Incline dumbbell press', 'Push-up', 'Seated shoulder press', 'Lateral raise', 'Triceps rope pushdown', 'Overhead triceps extension', 'Lat pulldown', 'Seated cable row', 'Dumbbell row', 'Pull-up', 'Assisted pull-up', 'Face pull', 'Biceps curl', 'Hammer curl', 'Plank', 'Side plank', 'Dead bug', 'Bird dog', 'Russian twist', 'Mountain climber', 'Farmer carry', 'Kettlebell swing', 'Burpee', 'Jump rope', 'Rowing machine', 'Treadmill incline walk'];
+async function vEdit(id) {
+  let w = { id: null, name: '', notes: '', exercises: [{ name: '', sets: 3, reps: '10', rest_sec: 60, video_url: '', note: '' }] };
+  if (id && id !== 'new') { const f = (await api.workouts()).find(x => x.id === id); if (!f) throw new Error(t('not_found')); w = f; }
+  const rests = [0, 30, 45, 60, 90, 120, 180];
+  const exCard = (e, k, n) => `<div class="exc" data-k="${k}" data-id="${esc(e.id || '')}">
+      <div class="exh"><b>${k + 1}</b><input class="fld en" list="exnames" value="${esc(e.name)}" placeholder="${t('exercise_name')}" aria-label="${t('exercise_name')}" maxlength="120">
+        <button type="button" class="x" data-mv="-1" ${k ? '' : 'disabled'} aria-label="${t('move_up')}">↑</button><button type="button" class="x" data-mv="1" ${k < n - 1 ? '' : 'disabled'} aria-label="${t('move_down')}">↓</button><button type="button" class="x" data-rmx aria-label="${t('remove')}">✕</button></div>
+      <div class="exg"><label>${t('sets')}<input class="fld es" type="number" min="1" max="20" inputmode="numeric" value="${esc(e.sets)}"></label>
+        <label>${t('reps')}<input class="fld er" value="${esc(e.reps)}" maxlength="20" placeholder="10"></label>
+        <label>${t('rest')}<select class="fld et">${rests.map(r => `<option value="${r}" ${+e.rest_sec === r ? 'selected' : ''}>${r ? r + ' s' : '–'}</option>`).join('')}${rests.includes(+e.rest_sec) ? '' : `<option value="${+e.rest_sec}" selected>${+e.rest_sec} s</option>`}</select></label></div>
+      <input class="fld ev" type="url" value="${esc(e.video_url || '')}" placeholder="${t('video_ph')}" aria-label="${t('video_ph')}">
+      <input class="fld eo" value="${esc(e.note || '')}" placeholder="${t('note_ex_ph')}" aria-label="${t('note_ex_ph')}" maxlength="300"></div>`;
+  const collect = el => ({
+    ...w, name: $('#wn', el).value.trim(), notes: $('#wo', el).value.trim(),
+    exercises: $$('.exc', el).map(c => ({ id: c.dataset.id || undefined, name: $('.en', c).value.trim(), sets: Math.min(20, Math.max(1, parseInt($('.es', c).value) || 3)), reps: $('.er', c).value.trim() || '10', rest_sec: +$('.et', c).value, video_url: $('.ev', c).value.trim(), note: $('.eo', c).value.trim() }))
+  });
+  const list = () => w.exercises.map((e, k) => exCard(e, k, w.exercises.length)).join('');
+  const body = `<div class="top"><a href="#/workouts">‹ ${t('tab_workouts')}</a><span></span></div>
+    <h1 class="h">${w.id ? t('edit_workout') : t('new_workout')}</h1>
+    <label class="lbl" for="wn">${t('workout_name')}</label><input class="fld" id="wn" value="${esc(w.name)}" maxlength="120" placeholder="${t('workout_name_ph')}">
+    <label class="lbl" for="wo">${t('workout_notes')}</label><input class="fld" id="wo" value="${esc(w.notes || '')}" maxlength="300" placeholder="${t('workout_notes_ph')}">
+    <div class="lbl">${t('exercises')}</div><div id="exl">${list()}</div>
+    <button type="button" class="link add" id="addx">+ ${t('add_exercise')}</button>
+    <datalist id="exnames">${COMMON.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+    <div class="savebar"><button type="button" class="btn ghost" id="sv">${t('save')}</button><button type="button" class="btn" id="sva">${t('save_assign')}</button></div>
+    ${w.id ? `<button type="button" class="link danger" id="arc">${t('delete_workout')}</button>` : ''}`;
+  return { body, after: el => {
+    const redraw = () => { $('#exl', el).innerHTML = list(); };
+    $('#exl', el).addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      w = collect(el); const k = +b.closest('.exc').dataset.k;
+      if (b.dataset.mv) { const j = k + +b.dataset.mv; [w.exercises[k], w.exercises[j]] = [w.exercises[j], w.exercises[k]]; }
+      if (b.hasAttribute('data-rmx')) w.exercises.splice(k, 1);
+      redraw();
+    });
+    $('#addx', el).onclick = () => { w = collect(el); const prev = w.exercises[w.exercises.length - 1]; w.exercises.push({ name: '', sets: prev?.sets || 3, reps: prev?.reps || '10', rest_sec: prev?.rest_sec ?? 60, video_url: '', note: '' }); redraw(); $$('.en', el).pop().focus(); };
+    const doSave = async then => {
+      const d = collect(el); d.exercises = d.exercises.filter(e => e.name);
+      if (!d.name) { $('#wn', el).focus(); return toast(t('need_name')); }
+      if (!d.exercises.length) return toast(t('need_exercise'));
+      const wid = await api.saveWorkout(d);
+      toast(t('saved'));
+      go(then ? `#/assign/${wid}` : '#/workouts');
+    };
+    $('#sv', el).onclick = () => busy($('#sv', el), () => doSave(false));
+    $('#sva', el).onclick = () => busy($('#sva', el), () => doSave(true));
+    if (w.id) armed($('#arc', el), async () => { await api.archiveWorkout(w.id); toast(t('removed')); go('#/workouts'); });
+  } };
+}
+
+// ───────── COACH: assign ─────────
+async function vAssign(wid, q) {
+  const [ws, clients] = await Promise.all([api.workouts(), api.clients()]);
+  const active = clients.filter(c => c.active);
+  if (!ws.length) return { body: `<h1 class="h">${t('assign_workout')}</h1><div class="empty"><p>${t('no_workouts')}</p><a class="btn" href="#/edit/new">+ ${t('new_workout')}</a></div>` };
+  let sel = ws.find(w => w.id === wid)?.id || ws[0].id;
+  const picked = new Set(q.get('client') ? [q.get('client')] : []);
+  let date = ymd(today()), repeat = 1;
+  const days = Array.from({ length: 7 }, (_, k) => ymd(addDays(today(), k)));
+  const back = q.get('client') ? `#/client/${q.get('client')}` : '#/workouts';
+  const body = `<div class="top"><a href="${back}">‹ ${t('back')}</a><span></span></div>
+    <h1 class="h">${t('assign_workout')}</h1>
+    <label class="lbl" for="aw">${t('workout')}</label>
+    <select class="fld" id="aw">${ws.map(w => `<option value="${w.id}" ${w.id === sel ? 'selected' : ''}>${esc(w.name)} (${w.exercises.length})</option>`).join('')}</select>
+    <div class="lbl">${t('send_to')}</div><div class="chips" id="who"></div>
+    <div class="lbl">${t('on')}</div><div class="chips" id="day"></div>
+    <input class="fld" type="date" id="other" value="${date}" aria-label="${t('other_date')}" style="margin-top:8px">
+    <div class="lbl">${t('repeat')}</div><div class="chips" id="rep"></div>
+    <p class="hi" id="sum"></p>
+    <button type="button" class="btn" id="send"></button>`;
+  return { body, after: el => {
+    const draw = () => {
+      $('#who', el).innerHTML = active.length ? active.map(c => `<button type="button" class="chip ${picked.has(c.id) ? 'on' : ''}" data-c="${c.id}" aria-pressed="${picked.has(c.id)}">${esc(c.full_name)}</button>`).join('') + (active.length > 1 ? `<button type="button" class="chip" data-all>${t('everyone')}</button>` : '') : `<p class="hi">${t('no_clients')}</p>`;
+      $('#day', el).innerHTML = days.map(d => `<button type="button" class="chip ${d === date ? 'on' : ''}" data-d="${d}">${esc(relDay(d))}</button>`).join('');
+      $('#rep', el).innerHTML = [1, 4, 8].map(n => `<button type="button" class="chip ${n === repeat ? 'on' : ''}" data-r="${n}">${n === 1 ? t('just_once') : t('weekly_x', { n })}</button>`).join('');
+      $('#other', el).value = date;
+      const k = picked.size;
+      $('#send', el).textContent = k ? t('send_n', { n: k }) : t('pick_client');
+      $('#send', el).disabled = !k;
+      $('#sum', el).textContent = k ? t('summary', { n: k * repeat, d: relDay(date) }) : '';
+    };
+    draw();
+    $('#aw', el).onchange = e => { sel = e.target.value; };
+    $('#who', el).onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-all')) { const all = picked.size === active.length; picked.clear(); if (!all) active.forEach(c => picked.add(c.id)); } else picked.has(b.dataset.c) ? picked.delete(b.dataset.c) : picked.add(b.dataset.c); draw(); };
+    $('#day', el).onclick = e => { const b = e.target.closest('button'); if (!b) return; date = b.dataset.d; draw(); };
+    $('#rep', el).onclick = e => { const b = e.target.closest('button'); if (!b) return; repeat = +b.dataset.r; draw(); };
+    $('#other', el).onchange = e => { if (e.target.value) { date = e.target.value; draw(); } };
+    $('#send', el).onclick = () => busy($('#send', el), async () => {
+      const dates = Array.from({ length: repeat }, (_, k) => ymd(addDays(parse(date), k * 7)));
+      await api.assign(sel, [...picked], dates);
+      toast(t('sent'));
+      go(q.get('client') ? `#/client/${q.get('client')}` : '#/clients');
+    });
+  } };
+}
+
+// ───────── start ─────────
+async function boot() {
+  S.lang = store.get('lang') || ((navigator.language || '').startsWith('ar') ? 'ar' : 'en');
+  applyLang();
+  api = window.makeApi(window.APP_CONFIG || {});
+  if (!api) {
+    $('#app').innerHTML = `<main class="main"><div class="empty"><h2>${t('error_title')}</h2><p>${t('err_offline')}</p><button class="btn" type="button" onclick="location.reload()">${t('retry')}</button></div></main>`;
+    return;
+  }
+  api.onSignOut(() => { if (S.me) vLogin(); });
+  window.addEventListener('hashchange', route);
+  try {
+    const session = await api.session();
+    if (!session) return vLogin();
+    await loadMe();
+  } catch (e) { console.error(e); vLogin(niceErr(e)); }
+}
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+boot();
+})();

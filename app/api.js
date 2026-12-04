@@ -1,0 +1,205 @@
+// Data layer. Two versions with the same functions:
+//  - supaApi: the real one, talks to your Supabase database
+//  - demoApi: sample data kept on this device, used until Supabase is set up (or with ?demo in the address)
+(() => {
+  const ymdL = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const sortEx = w => ({ ...w, exercises: [...(w.exercises || [])].sort((a, b) => a.position - b.position) });
+
+  window.makeApi = cfg => {
+    let forceDemo = false;
+    try { forceDemo = new URLSearchParams(location.search).has('demo'); } catch (e) {}
+    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || forceDemo) return demoApi();
+    return window.supabase ? supaApi(cfg) : null; // null = the database library didn't load (offline)
+  };
+
+  // ─────────────── Real database (Supabase) ───────────────
+  function supaApi(cfg) {
+    const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+    let uid = null;
+    const chk = ({ data, error }) => { if (error) throw error; return data; };
+    const AS = 'id,client_id,scheduled_on,completed_at,client_note,workout:workouts(id,name,notes,exercises:workout_exercises(id,position,name,sets,reps,rest_sec,video_url,note))';
+    const norm = a => a && ({ ...a, workout: a.workout ? sortEx(a.workout) : { name: '—', exercises: [] } });
+    const normLog = l => ({ ...l, scheduled_on: l.assignment?.scheduled_on });
+
+    return {
+      demo: false,
+      async session() { const { data } = await sb.auth.getSession(); uid = data.session?.user?.id || null; return data.session; },
+      onSignOut(fn) { sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') fn(); }); },
+      async sendCode(email) {
+        const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
+        if (error) throw error;
+      },
+      async verifyCode(email, token) {
+        const { data, error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
+        if (error) throw error;
+        uid = data.user.id;
+      },
+      async signOut() { try { await sb.auth.signOut(); } finally { uid = null; } },
+      async me() { return chk(await sb.from('profiles').select('*').eq('id', uid).maybeSingle()); },
+      async updateMe(name, goal) { chk(await sb.rpc('update_my_profile', { p_name: name, p_goal: goal })); },
+
+      // client
+      async myAssignments(from, to) { return chk(await sb.from('assignments').select(AS).eq('client_id', uid).gte('scheduled_on', from).lte('scheduled_on', to).order('scheduled_on')).map(norm); },
+      async assignment(id) { return norm(chk(await sb.from('assignments').select(AS).eq('id', id).maybeSingle())); },
+      async logsFor(id) { return chk(await sb.from('set_logs').select('*').eq('assignment_id', id)); },
+      async myLogs() { return chk(await sb.from('set_logs').select('*,assignment:assignments(scheduled_on)').eq('client_id', uid).order('updated_at', { ascending: false }).limit(5000)).map(normLog); },
+      async saveSet(row) { chk(await sb.from('set_logs').upsert({ ...row, client_id: uid, updated_at: new Date().toISOString() }, { onConflict: 'assignment_id,workout_exercise_id,set_no' })); },
+      async complete(id, note) { chk(await sb.rpc('complete_assignment', { p_id: id, p_note: note })); },
+
+      // coach
+      async clients() { return chk(await sb.from('profiles').select('*').eq('role', 'client').order('full_name')); },
+      async client(id) { return chk(await sb.from('profiles').select('*').eq('id', id).maybeSingle()); },
+      async updateClient(id, f) { chk(await sb.from('profiles').update(f).eq('id', id)); },
+      async invites() { return chk(await sb.from('invites').select('*').eq('role', 'client').order('created_at', { ascending: false })); },
+      async invite(f) { chk(await sb.from('invites').insert({ ...f, email: f.email.toLowerCase().trim(), role: 'client' })); },
+      async removeInvite(email) { chk(await sb.from('invites').delete().eq('email', email)); },
+      async assignmentsRange(from, to, clientId) {
+        let q = sb.from('assignments').select(AS).gte('scheduled_on', from).lte('scheduled_on', to).order('scheduled_on');
+        if (clientId) q = q.eq('client_id', clientId);
+        return chk(await q).map(norm);
+      },
+      async logsForClient(id) { return chk(await sb.from('set_logs').select('*,assignment:assignments(scheduled_on)').eq('client_id', id).limit(5000)).map(normLog); },
+      async workouts() { return chk(await sb.from('workouts').select('id,name,notes,exercises:workout_exercises(*)').eq('archived', false).order('created_at', { ascending: false })).map(sortEx); },
+      async saveWorkout(w) {
+        let id = w.id;
+        if (id) chk(await sb.from('workouts').update({ name: w.name, notes: w.notes || null }).eq('id', id));
+        else id = chk(await sb.from('workouts').insert({ name: w.name, notes: w.notes || null }).select('id').single()).id;
+        const old = chk(await sb.from('workout_exercises').select('id').eq('workout_id', id)).map(r => r.id);
+        const keep = w.exercises.filter(e => e.id).map(e => e.id);
+        const gone = old.filter(x => !keep.includes(x));
+        if (gone.length) chk(await sb.from('workout_exercises').delete().in('id', gone));
+        const rows = w.exercises.map((e, i) => ({ workout_id: id, position: i, name: e.name, sets: e.sets, reps: e.reps, rest_sec: e.rest_sec, video_url: e.video_url || null, note: e.note || null, ...(e.id ? { id: e.id } : {}) }));
+        const upd = rows.filter(r => r.id), ins = rows.filter(r => !r.id);
+        if (upd.length) chk(await sb.from('workout_exercises').upsert(upd));
+        if (ins.length) chk(await sb.from('workout_exercises').insert(ins));
+        return id;
+      },
+      async archiveWorkout(id) { chk(await sb.from('workouts').update({ archived: true }).eq('id', id)); },
+      async assign(workoutId, clientIds, dates) {
+        const rows = clientIds.flatMap(c => dates.map(d => ({ workout_id: workoutId, client_id: c, scheduled_on: d })));
+        chk(await sb.from('assignments').insert(rows));
+      },
+      async deleteAssignment(id) { chk(await sb.from('assignments').delete().eq('id', id)); }
+    };
+  }
+
+  // ─────────────── Demo (sample data on this device) ───────────────
+  function demoApi() {
+    const KEY = 'rt-demo-db-v2', UKEY = 'rt-demo-uid';
+    let D = null, uid = null;
+    try { D = JSON.parse(localStorage.getItem(KEY) || 'null'); uid = localStorage.getItem(UKEY); } catch (e) {}
+    if (!D) D = seed();
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); if (uid) localStorage.setItem(UKEY, uid); else localStorage.removeItem(UKEY); } catch (e) {} };
+    const clone = v => v === undefined ? v : JSON.parse(JSON.stringify(v));
+    const wait = v => new Promise(r => setTimeout(() => r(clone(v)), 80));
+    const id = () => (crypto.randomUUID ? crypto.randomUUID() : 'x' + Math.random().toString(36).slice(2));
+    const wo = wid => { const w = D.workouts.find(w => w.id === wid); return w ? sortEx({ ...w, exercises: D.exercises.filter(e => e.workout_id === wid) }) : { name: '—', exercises: [] }; };
+    const asg = a => ({ ...a, workout: wo(a.workout_id) });
+    const withDate = l => ({ ...l, scheduled_on: D.assignments.find(a => a.id === l.assignment_id)?.scheduled_on });
+    const byDate = (a, b) => a.scheduled_on < b.scheduled_on ? -1 : a.scheduled_on > b.scheduled_on ? 1 : 0;
+    const fail = m => { const e = new Error(m); throw e; };
+
+    return {
+      demo: true,
+      async session() { return uid && D.profiles.some(p => p.id === uid) ? { demo: true } : null; },
+      onSignOut() {},
+      async demoLogin(role) { uid = role === 'coach' ? 'coach' : 'sara'; save(); },
+      async resetDemo() { D = seed(); save(); },
+      async signOut() { uid = null; save(); },
+      async me() { return wait(D.profiles.find(p => p.id === uid) || null); },
+      async updateMe(name, goal) { const p = D.profiles.find(p => p.id === uid); p.full_name = name.trim().slice(0, 80); p.goal = (goal || '').trim() || null; save(); return wait(); },
+      async myAssignments(from, to) { return wait(D.assignments.filter(a => a.client_id === uid && a.scheduled_on >= from && a.scheduled_on <= to).sort(byDate).map(asg)); },
+      async assignment(aid) { const a = D.assignments.find(a => a.id === aid && (a.client_id === uid || uid === 'coach')); return wait(a ? asg(a) : null); },
+      async logsFor(aid) { return wait(D.logs.filter(l => l.assignment_id === aid)); },
+      async myLogs() { return wait(D.logs.filter(l => l.client_id === uid).map(withDate)); },
+      async saveSet(row) {
+        const i = D.logs.findIndex(l => l.assignment_id === row.assignment_id && l.workout_exercise_id === row.workout_exercise_id && l.set_no === row.set_no);
+        const r = { ...row, client_id: uid, updated_at: new Date().toISOString() };
+        if (i >= 0) D.logs[i] = { ...D.logs[i], ...r }; else D.logs.push({ id: id(), ...r });
+        save(); return wait();
+      },
+      async complete(aid, note) { const a = D.assignments.find(a => a.id === aid && a.client_id === uid); if (!a) fail('not_found'); a.completed_at = a.completed_at || new Date().toISOString(); a.client_note = (note || '').trim() || null; save(); return wait(); },
+      async clients() { return wait(D.profiles.filter(p => p.role === 'client').sort((a, b) => a.full_name.localeCompare(b.full_name))); },
+      async client(cid) { return wait(D.profiles.find(p => p.id === cid) || null); },
+      async updateClient(cid, f) { Object.assign(D.profiles.find(p => p.id === cid), f); save(); return wait(); },
+      async invites() { return wait(D.invites); },
+      async invite(f) {
+        const email = f.email.toLowerCase().trim();
+        if (D.invites.some(i => i.email === email) || D.profiles.some(p => p.email === email)) fail('duplicate key');
+        D.invites.unshift({ ...f, email, role: 'client', created_at: new Date().toISOString() }); save(); return wait();
+      },
+      async removeInvite(email) { D.invites = D.invites.filter(i => i.email !== email); save(); return wait(); },
+      async assignmentsRange(from, to, cid) { return wait(D.assignments.filter(a => a.scheduled_on >= from && a.scheduled_on <= to && (!cid || a.client_id === cid)).sort(byDate).map(asg)); },
+      async logsForClient(cid) { return wait(D.logs.filter(l => l.client_id === cid).map(withDate)); },
+      async workouts() { return wait(D.workouts.filter(w => !w.archived).map(w => wo(w.id))); },
+      async saveWorkout(w) {
+        let wid = w.id;
+        if (wid) Object.assign(D.workouts.find(x => x.id === wid), { name: w.name, notes: w.notes || null });
+        else { wid = id(); D.workouts.unshift({ id: wid, name: w.name, notes: w.notes || null, archived: false }); }
+        const keep = w.exercises.filter(e => e.id).map(e => e.id);
+        D.exercises.filter(e => e.workout_id === wid && !keep.includes(e.id)).forEach(e => D.logs.forEach(l => { if (l.workout_exercise_id === e.id) l.workout_exercise_id = null; }));
+        D.exercises = D.exercises.filter(e => e.workout_id !== wid || keep.includes(e.id));
+        w.exercises.forEach((e, i) => {
+          const row = { workout_id: wid, position: i, name: e.name, sets: e.sets, reps: e.reps, rest_sec: e.rest_sec, video_url: e.video_url || null, note: e.note || null };
+          const ex = e.id && D.exercises.find(x => x.id === e.id);
+          if (ex) Object.assign(ex, row); else D.exercises.push({ id: id(), ...row });
+        });
+        save(); return wait(wid);
+      },
+      async archiveWorkout(wid) { D.workouts.find(w => w.id === wid).archived = true; save(); return wait(); },
+      async assign(wid, cids, dates) { cids.forEach(c => dates.forEach(d => D.assignments.push({ id: id(), workout_id: wid, client_id: c, scheduled_on: d, completed_at: null, client_note: null }))); save(); return wait(); },
+      async deleteAssignment(aid) { D.assignments = D.assignments.filter(a => a.id !== aid); D.logs = D.logs.filter(l => l.assignment_id !== aid); save(); return wait(); }
+    };
+  }
+
+  function seed() {
+    const T = new Date(); T.setHours(0, 0, 0, 0);
+    const day = n => { const x = new Date(T); x.setDate(x.getDate() + n); return x; };
+    const P = (id, full_name, phone, goal) => ({ id, email: id + '@example.com', full_name, phone, goal, role: 'client', active: true });
+    const profiles = [
+      { id: 'coach', email: 'coach@example.com', full_name: "Rea'maan", phone: null, goal: null, role: 'coach', active: true },
+      P('sara', 'Sara A.', '+966 555 0101', 'Build strength'), P('noura', 'Noura K.', '+966 555 0102', 'Lose fat, tone up'),
+      P('maha', 'Maha S.', null, 'Get back into training'), P('hessa', 'Hessa M.', '+966 555 0104', 'Strong back, better posture'),
+      P('dana', 'Dana R.', null, 'Run a 10 km'), P('lulwa', 'Lulwa T.', null, 'Build strength')
+    ];
+    // name, sets, reps, rest, start kg (null = bodyweight), kg added every 2 weeks
+    const W = {
+      w1: ['Lower body strength', 'Warm up 5 min on the bike first.', [['Goblet squat', 4, '10', 90, 12, 1, 'Chest up, sit between your heels. Add 2 kg if the last set feels easy.'], ['Romanian deadlift', 4, '8', 90, 20, 2.5, 'Soft knees, push your hips back.'], ['Walking lunge', 3, '12 each', 60, 6, 1, ''], ['Hip thrust', 3, '10', 90, 30, 5, 'Pause 1 second at the top.'], ['Plank', 3, '40 s', 45, null, 0, '']]],
+      w2: ['Upper body push', '', [['Dumbbell bench press', 4, '10', 90, 8, 1, ''], ['Seated shoulder press', 3, '10', 90, 6, 1, 'Don\'t arch your lower back.'], ['Push-up', 3, 'max', 60, null, 0, 'Knees down is fine.'], ['Triceps rope pushdown', 3, '12', 60, 10, 2.5, '']]],
+      w3: ['Full body + core', '', [['Kettlebell deadlift', 4, '10', 90, 16, 2, ''], ['Dumbbell row', 3, '10 each', 60, 10, 1, ''], ['Step-up', 3, '10 each', 60, 6, 1, ''], ['Dead bug', 3, '10 each', 45, null, 0, 'Lower back stays on the floor.']]]
+    };
+    const workouts = [], exercises = [];
+    Object.entries(W).forEach(([wid, [name, notes, ex]]) => {
+      workouts.push({ id: wid, name, notes: notes || null, archived: false });
+      ex.forEach(([n, sets, reps, rest, kg, inc, note], i) => exercises.push({ id: wid + 'e' + i, workout_id: wid, position: i, name: n, sets, reps, rest_sec: rest, video_url: null, note: note || null, _kg: kg, _inc: inc }));
+    });
+    // three workouts a week, the latest one always today, so the demo has something to start
+    const plan = [[-4, 'w3'], [-2, 'w2'], [0, 'w1']];
+    const who = { sara: [7, a => true, 2], noura: [2, a => true, 0], maha: [2, o => o !== -2, 0], hessa: [2, o => o < -6, -1], dana: [2, o => o !== -4, 1], lulwa: [2, a => true, 1] };
+    const assignments = [], logs = [];
+    let n = 0;
+    Object.entries(who).forEach(([cid, [weeks, didIt, bonus]]) => {
+      for (let wk = -weeks + 1; wk <= 1; wk++) plan.forEach(([d0, wid]) => {
+        const off = wk * 7 + d0;
+        const done = off < 0 && didIt(off);
+        const a = { id: 'a' + (++n), workout_id: wid, client_id: cid, scheduled_on: ymdL(day(off)), completed_at: done ? new Date(day(off).getTime() + 18 * 3600e3).toISOString() : null, client_note: null };
+        assignments.push(a);
+        if (!done) return;
+        const level = Math.floor((wk + weeks) / 2) + bonus;
+        exercises.filter(e => e.workout_id === wid).forEach(e => {
+          for (let s = 1; s <= e.sets; s++) {
+            const kg = e._kg == null ? null : Math.max(2, e._kg + e._inc * level + (s > 2 && e._inc ? e._inc : 0) * (wk === 0 ? 1 : 0));
+            const reps = parseInt(e.reps) || (e.reps === 'max' ? 12 : 10);
+            logs.push({ id: 'l' + (++n), assignment_id: a.id, client_id: cid, workout_exercise_id: e.id, exercise_name: e.name, set_no: s, weight: kg, reps, done: true, updated_at: a.completed_at });
+          }
+        });
+      });
+    });
+    const lastSara = assignments.filter(a => a.client_id === 'sara' && a.completed_at).pop();
+    if (lastSara) lastSara.client_note = 'Knee felt a bit tight on the lunges, took them lighter.';
+    exercises.forEach(e => { delete e._kg; delete e._inc; });
+    return { profiles, workouts, exercises, assignments, logs, invites: [{ email: 'reem@example.com', full_name: 'Reem H.', phone: null, role: 'client', created_at: new Date().toISOString() }] };
+  }
+})();
