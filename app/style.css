@@ -190,5 +190,18 @@ textarea.fld{resize:vertical;line-height:1.4}
 .lcat{font-size:12px;font-weight:700;color:var(--red)}
 .lex{align-items:flex-start}.lex span small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
 .lex em{text-align:end;line-height:1.5}
+/* RPE + compact set table */
+.sets td{padding:6px 3px}.sets th{padding:4px 3px}
+.sets td.last{font-size:12px;line-height:1.2}.sets td.last small{display:block;color:var(--red);font-weight:600}
+.sets input.kg{width:52px}.sets input.rp{width:44px}
+.sets select.rpe{width:50px;font-weight:600;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:7px 2px;background:var(--bg);color:var(--ink);text-align:center;text-align-last:center;-webkit-appearance:none;appearance:none}
+.sets select.rpe:focus{outline:2px solid var(--red);outline-offset:-1px}
+.ck{width:36px;height:36px}
+.aim{color:var(--red);font-weight:700}
+.rpehelp{margin-top:8px}.rpehelp summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--red);padding:6px 0}
+.rpehelp p{font-size:13px;color:var(--mut);margin:2px 0 6px}
+.exg{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tbtns .tsnd{flex:0 0 44px;display:grid;place-items:center}.tbtns .tsnd svg{width:20px;height:20px}
+.tbtns .tsnd.off{opacity:.55}
 @media (prefers-reduced-motion:reduce){.pg i,.btn{transition:none}}
 @media (min-width:600px){body{padding:24px 0}#app{border-radius:28px;min-height:calc(100vh - 48px);box-shadow:0 20px 50px -30px rgba(60,20,25,.4);overflow:hidden}.tb{bottom:24px;border-radius:0 0 28px 28px}}

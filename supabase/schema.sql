@@ -43,7 +43,8 @@ create table if not exists public.workout_exercises (
   reps       text not null default '10',
   rest_sec   int  not null default 90 check (rest_sec between 0 and 900),
   video_url  text,
-  note       text
+  note       text,
+  target_rpe numeric check (target_rpe between 1 and 10)
 );
 create index if not exists workout_exercises_workout_idx on public.workout_exercises (workout_id, position);
 
@@ -68,11 +69,16 @@ create table if not exists public.set_logs (
   set_no              int  not null check (set_no between 1 and 20),
   weight              numeric check (weight >= 0 and weight < 1000),
   reps                int check (reps >= 0 and reps < 1000),
+  rpe                 numeric check (rpe between 1 and 10),
   done                boolean not null default false,
   updated_at          timestamptz not null default now(),
   unique (assignment_id, workout_exercise_id, set_no)
 );
 create index if not exists set_logs_client_idx on public.set_logs (client_id, exercise_name, updated_at desc);
+
+-- Upgrades for databases created before RPE was added (safe to run again)
+alter table public.workout_exercises add column if not exists target_rpe numeric check (target_rpe between 1 and 10);
+alter table public.set_logs          add column if not exists rpe        numeric check (rpe between 1 and 10);
 
 -- ───────────────────────── Helpers ─────────────────────────
 

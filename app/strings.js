@@ -69,7 +69,10 @@ window.STRINGS = {
     cat_all: 'All', cat_lower: 'Lower body', cat_upper: 'Upper body', cat_full: 'Full body', cat_home: 'At home', cat_core: 'Core', cat_cardio: 'Cardio', cat_mobility: 'Mobility',
     lvl_beginner: 'Beginner', lvl_intermediate: 'Intermediate', lvl_all: 'All levels',
     eq_gym: 'Gym', eq_none: 'No equipment', eq_dumbbells: 'Dumbbells',
-    minutes: 'Minutes', notes_label: 'Notes:', use_edit: 'Copy & adjust', add_assign: 'Use as is & assign', added: 'Added to your workouts'
+    minutes: 'Minutes', notes_label: 'Notes:', use_edit: 'Copy & adjust', add_assign: 'Use as is & assign', added: 'Added to your workouts',
+    rpe_what: 'What is RPE?', aim_rpe: 'aim for RPE {n}', target_rpe: 'RPE',
+    rpe_help: 'RPE is how hard the set felt, from 1 to 10. 10 = you couldn\'t do one more rep. 9 = 1 rep left. 8 = 2 reps left. 7 = 3 reps left. Pick it after each set.',
+    sound_on: 'Turn timer sound on', sound_off: 'Turn timer sound off'
   },
   ar: {
     app_name: 'تدريب ريعان',
@@ -140,6 +143,9 @@ window.STRINGS = {
     cat_all: 'الكل', cat_lower: 'الجزء السفلي', cat_upper: 'الجزء العلوي', cat_full: 'الجسم كامل', cat_home: 'في المنزل', cat_core: 'البطن', cat_cardio: 'كارديو', cat_mobility: 'مرونة',
     lvl_beginner: 'مبتدئ', lvl_intermediate: 'متوسط', lvl_all: 'كل المستويات',
     eq_gym: 'نادي', eq_none: 'بدون أدوات', eq_dumbbells: 'دمبل',
-    minutes: 'دقائق', notes_label: 'ملاحظات:', use_edit: 'نسخ وتعديل', add_assign: 'استخدام كما هو وإسناد', added: 'أُضيف إلى تمارينك'
+    minutes: 'دقائق', notes_label: 'ملاحظات:', use_edit: 'نسخ وتعديل', add_assign: 'استخدام كما هو وإسناد', added: 'أُضيف إلى تمارينك',
+    rpe_what: 'ما هو RPE؟', aim_rpe: 'الهدف RPE {n}', target_rpe: 'RPE',
+    rpe_help: 'RPE هو مدى صعوبة الجولة من 1 إلى 10. ‏10 = لا تستطيعين تكرارًا إضافيًا. ‏9 = بقي تكرار واحد. ‏8 = بقي تكراران. ‏7 = بقيت 3 تكرارات. اختاريه بعد كل جولة.',
+    sound_on: 'تشغيل صوت المؤقت', sound_off: 'إيقاف صوت المؤقت'
   }
 };

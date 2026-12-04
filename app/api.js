@@ -19,7 +19,7 @@
     });
     let uid = null;
     const chk = ({ data, error }) => { if (error) throw error; return data; };
-    const AS = 'id,client_id,scheduled_on,completed_at,client_note,workout:workouts(id,name,notes,exercises:workout_exercises(id,position,name,sets,reps,rest_sec,video_url,note))';
+    const AS = 'id,client_id,scheduled_on,completed_at,client_note,workout:workouts(id,name,notes,exercises:workout_exercises(id,position,name,sets,reps,rest_sec,video_url,note,target_rpe))';
     const norm = a => a && ({ ...a, workout: a.workout ? sortEx(a.workout) : { name: '—', exercises: [] } });
     const normLog = l => ({ ...l, scheduled_on: l.assignment?.scheduled_on });
 
@@ -70,7 +70,7 @@
         const keep = w.exercises.filter(e => e.id).map(e => e.id);
         const gone = old.filter(x => !keep.includes(x));
         if (gone.length) chk(await sb.from('workout_exercises').delete().in('id', gone));
-        const rows = w.exercises.map((e, i) => ({ workout_id: id, position: i, name: e.name, sets: e.sets, reps: e.reps, rest_sec: e.rest_sec, video_url: e.video_url || null, note: e.note || null, ...(e.id ? { id: e.id } : {}) }));
+        const rows = w.exercises.map((e, i) => ({ workout_id: id, position: i, name: e.name, sets: e.sets, reps: e.reps, rest_sec: e.rest_sec, video_url: e.video_url || null, note: e.note || null, target_rpe: e.target_rpe || null, ...(e.id ? { id: e.id } : {}) }));
         const upd = rows.filter(r => r.id), ins = rows.filter(r => !r.id);
         if (upd.length) chk(await sb.from('workout_exercises').upsert(upd));
         if (ins.length) chk(await sb.from('workout_exercises').insert(ins));
@@ -87,7 +87,7 @@
 
   // ─────────────── Demo (sample data on this device) ───────────────
   function demoApi() {
-    const KEY = 'rt-demo-db-v2', UKEY = 'rt-demo-uid';
+    const KEY = 'rt-demo-db-v3', UKEY = 'rt-demo-uid';
     let D = null, uid = null;
     try { D = JSON.parse(localStorage.getItem(KEY) || 'null'); uid = localStorage.getItem(UKEY); } catch (e) {}
     if (!D) D = seed();
@@ -142,7 +142,7 @@
         D.exercises.filter(e => e.workout_id === wid && !keep.includes(e.id)).forEach(e => D.logs.forEach(l => { if (l.workout_exercise_id === e.id) l.workout_exercise_id = null; }));
         D.exercises = D.exercises.filter(e => e.workout_id !== wid || keep.includes(e.id));
         w.exercises.forEach((e, i) => {
-          const row = { workout_id: wid, position: i, name: e.name, sets: e.sets, reps: e.reps, rest_sec: e.rest_sec, video_url: e.video_url || null, note: e.note || null };
+          const row = { workout_id: wid, position: i, name: e.name, sets: e.sets, reps: e.reps, rest_sec: e.rest_sec, video_url: e.video_url || null, note: e.note || null, target_rpe: e.target_rpe || null };
           const ex = e.id && D.exercises.find(x => x.id === e.id);
           if (ex) Object.assign(ex, row); else D.exercises.push({ id: id(), ...row });
         });
@@ -173,7 +173,7 @@
     const workouts = [], exercises = [];
     Object.entries(W).forEach(([wid, [name, notes, ex]]) => {
       workouts.push({ id: wid, name, notes: notes || null, archived: false });
-      ex.forEach(([n, sets, reps, rest, kg, inc, note], i) => exercises.push({ id: wid + 'e' + i, workout_id: wid, position: i, name: n, sets, reps, rest_sec: rest, video_url: null, note: note || null, _kg: kg, _inc: inc }));
+      ex.forEach(([n, sets, reps, rest, kg, inc, note], i) => exercises.push({ id: wid + 'e' + i, workout_id: wid, position: i, name: n, sets, reps, rest_sec: rest, video_url: null, note: note || null, target_rpe: i < 2 ? 8 : null, _kg: kg, _inc: inc }));
     });
     // three workouts a week, the latest one always today, so the demo has something to start
     const plan = [[-4, 'w3'], [-2, 'w2'], [0, 'w1']];
@@ -192,7 +192,7 @@
           for (let s = 1; s <= e.sets; s++) {
             const kg = e._kg == null ? null : Math.max(2, e._kg + e._inc * level + (s > 2 && e._inc ? e._inc : 0) * (wk === 0 ? 1 : 0));
             const reps = parseInt(e.reps) || (e.reps === 'max' ? 12 : 10);
-            logs.push({ id: 'l' + (++n), assignment_id: a.id, client_id: cid, workout_exercise_id: e.id, exercise_name: e.name, set_no: s, weight: kg, reps, done: true, updated_at: a.completed_at });
+            logs.push({ id: 'l' + (++n), assignment_id: a.id, client_id: cid, workout_exercise_id: e.id, exercise_name: e.name, set_no: s, weight: kg, reps, rpe: Math.min(10, 6.5 + s * 0.5 + (n % 3 === 0 ? 0.5 : 0)), done: true, updated_at: a.completed_at });
           }
         });
       });

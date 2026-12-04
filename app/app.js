@@ -33,7 +33,9 @@ function relDay(s) {
 const ICONS = {
   home: '<path d="M3 10l9-7 9 7v10h-6v-6H9v6H3z"/>', hist: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>', ppl: '<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c1-5 13-5 14 0M15 15c3 0 6 1 7 5"/>',
-  lib: '<path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l4 1-3 15-4-1z"/>'
+  lib: '<path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l4 1-3 15-4-1z"/>',
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/>',
+  bellOff: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0M3 3l18 18"/>'
 };
 const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[k]}</svg>`;
 const COLORS = ['#C8102E', '#5C4A4C', '#A50D26', '#7A5457', '#141414', '#9C5A60'];
@@ -44,6 +46,8 @@ function ring(d, tot) {
   return `<svg class="rg" viewBox="0 0 34 34" aria-label="${d}/${tot}"><circle cx="17" cy="17" r="14" fill="none" stroke="var(--soft)" stroke-width="4"/>${p ? `<circle cx="17" cy="17" r="14" fill="none" stroke="${p >= 1 ? 'var(--ink)' : 'var(--red)'}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c * Math.min(p, 1)} ${c}" transform="rotate(-90 17 17)"/>` : ''}<text x="17" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">${d}/${tot}</text></svg>`;
 }
 const kg = w => w == null || w === '' ? '' : `${+w} ${t('kg')}`;
+const rpeTag = r => r != null && r !== '' ? ` @${+r}` : '';
+const RPES = [5, 6, 7, 7.5, 8, 8.5, 9, 9.5, 10];
 const setText = l => l.weight != null && l.weight !== '' ? `${kg(l.weight)} × ${l.reps ?? '–'}` : `${l.reps ?? '–'}`;
 function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 2800); }
 function niceErr(e) {
@@ -83,7 +87,7 @@ const waLink = (phone, text) => { const d = String(phone || '').replace(/\D/g, '
 const holdSecs = reps => { const s = String(reps || ''); let m = s.match(/(\d+)\s*(?:s|sec|secs|seconds|ث)\b/i); if (m) return +m[1]; m = s.match(/(\d+)\s*min/i); return m ? +m[1] * 60 : 0; };
 const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const Timer = (() => {
-  let el = null, end = 0, total = 1, iv = null, mode = 'rest', ctx = null, hideT = null;
+  let el = null, end = 0, total = 1, iv = null, mode = 'rest', ctx = null, hideT = null, last = 0;
   const C = 2 * Math.PI * 52;
   function ensure() {
     if (el) return;
@@ -92,6 +96,7 @@ const Timer = (() => {
     el.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.t === 'skip') return stop();
+      if (b.dataset.t === 'snd') { store.set('timer-sound', soundOn() ? 'off' : 'on'); paintSnd(); if (soundOn()) bell(0, .4); return; }
       end = Math.max(Date.now(), end) + +b.dataset.t * 1000;
       total = Math.max(total, Math.ceil((end - Date.now()) / 1000)); clearTimeout(hideT);
       if (!iv) iv = setInterval(tick, 250);
@@ -99,32 +104,48 @@ const Timer = (() => {
     });
   }
   function audio() { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) { ctx = null; } }
-  function beep() {
+  const soundOn = () => store.get('timer-sound') !== 'off';
+  // a struck bell: a few out-of-tune partials that fade out
+  function bell(delay = 0, vol = .5, pitch = 880) {
+    if (!soundOn()) return;
     try {
-      audio(); if (ctx) [0, .3, .6].forEach(d => {
-        const o = ctx.createOscillator(), g = ctx.createGain(), at = ctx.currentTime + d;
-        o.frequency.value = d === .6 ? 1320 : 880; g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(.35, at + .02); g.gain.exponentialRampToValueAtTime(.0001, at + .22);
-        o.connect(g); g.connect(ctx.destination); o.start(at); o.stop(at + .25);
+      audio(); if (!ctx) return;
+      const at = ctx.currentTime + delay;
+      [[1, 1], [2, .5], [2.76, .35], [5.4, .15]].forEach(([mult, amp]) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = pitch * mult;
+        g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(vol * amp, at + .01);
+        g.gain.exponentialRampToValueAtTime(.0001, at + 1.6 / mult + .3);
+        o.connect(g); g.connect(ctx.destination); o.start(at); o.stop(at + 2);
       });
     } catch (e) {}
-    try { navigator.vibrate?.([250, 120, 250]); } catch (e) {}
   }
+  function tickSound() {
+    if (!soundOn()) return;
+    try { audio(); if (!ctx) return; const o = ctx.createOscillator(), g = ctx.createGain(), at = ctx.currentTime; o.frequency.value = 1500; g.gain.setValueAtTime(.18, at); g.gain.exponentialRampToValueAtTime(.0001, at + .08); o.connect(g); g.connect(ctx.destination); o.start(at); o.stop(at + .1); } catch (e) {}
+  }
+  function buzz(p) { try { navigator.vibrate?.(p); } catch (e) {} }
+  function ring() { bell(0, .6, 880); bell(.45, .6, 880); bell(.9, .7, 1175); buzz([300, 150, 300]); }
   function start(sec, label, next, m) {
     if (!sec) return;
     ensure(); audio(); clearInterval(iv); clearTimeout(hideT);
     mode = m; total = sec; end = Date.now() + sec * 1000;
     el.innerHTML = `<div class="tsheet ${m}"><div class="tdial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="tbg"/><circle cx="60" cy="60" r="52" class="tfg" stroke-dasharray="${C}" transform="rotate(-90 60 60)"/></svg><span class="tnum"></span></div>
       <div class="tinfo"><b class="tl">${esc(label)}</b><small>${esc(next || '')}</small>
-      <div class="tbtns"><button type="button" data-t="-15">−15</button><button type="button" data-t="15">+15</button><button type="button" data-t="skip" class="tskip">${t(m === 'rest' ? 'skip' : 'stop')}</button></div></div></div>`;
-    el.hidden = false; el.classList.remove('over');
+      <div class="tbtns"><button type="button" data-t="snd" class="tsnd"></button><button type="button" data-t="-15">−15</button><button type="button" data-t="15">+15</button><button type="button" data-t="skip" class="tskip">${t(m === 'rest' ? 'skip' : 'stop')}</button></div></div></div>`;
+    el.hidden = false; el.classList.remove('over'); last = sec; paintSnd();
+    bell(0, .35, m === 'rest' ? 660 : 990); buzz(80);
     iv = setInterval(tick, 250); tick();
   }
+  function paintSnd() { const b = $('.tsnd', el); if (!b) return; b.innerHTML = icon(soundOn() ? 'bell' : 'bellOff'); b.setAttribute('aria-label', t(soundOn() ? 'sound_off' : 'sound_on')); b.classList.toggle('off', !soundOn()); }
   function tick() {
     const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
     $('.tnum', el).textContent = mmss(left);
     $('.tfg', el).style.strokeDashoffset = C * (1 - left / total);
+    if (left > 0 && left <= 3 && left < last) tickSound();
+    last = left;
     if (left > 0) return;
-    clearInterval(iv); iv = null; beep();
+    clearInterval(iv); iv = null; ring();
     el.classList.add('over');
     $('.tl', el).textContent = t(mode === 'rest' ? 'rest_over' : 'hold_over');
     hideT = setTimeout(stop, 4000);
@@ -132,6 +153,14 @@ const Timer = (() => {
   function stop() { clearInterval(iv); iv = null; clearTimeout(hideT); if (el) el.hidden = true; }
   return { rest: (s, next) => start(s, t('rest'), next, 'rest'), hold: (s, label) => start(s, label, t('hold_go'), 'hold'), stop };
 })();
+
+// keep the phone screen on during a workout so the timer bell can ring
+const Wake = {
+  lock: null,
+  async on() { try { if ('wakeLock' in navigator && !this.lock) { this.lock = await navigator.wakeLock.request('screen'); this.lock.addEventListener?.('release', () => { this.lock = null; }); } } catch (e) {} },
+  off() { try { this.lock?.release(); } catch (e) {} this.lock = null; }
+};
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.route === 'do') Wake.on(); });
 
 // ───────── routing ─────────
 const routes = { today: vToday, do: vDo, progress: vProgress, profile: vProfile, clients: vClients, client: vClient, invite: vInvite, workouts: vWorkouts, lib: vLib, edit: vEdit, assign: vAssign };
@@ -148,7 +177,8 @@ async function route() {
   let r = routes[name] ? name : home;
   if ((coach && CLIENT_ONLY.includes(r)) || (!coach && COACH_ONLY.includes(r))) r = home;
   if (r !== name) history.replaceState(null, '', `#/${r}`);
-  Timer.stop();
+  Timer.stop(); Wake.off();
+  S.route = r;
   const tok = ++S.tok;
   const slow = setTimeout(() => { const m = $('.main'); if (m && tok === S.tok) m.insertAdjacentHTML('afterbegin', `<div class="loading" role="status">${t('loading')}</div>`); }, 250);
   try {
@@ -259,10 +289,12 @@ async function vDo(id, q) {
     const e = ex[i], yt = ytId(e.video_url), url = safeUrl(e.video_url);
     const rows = Array.from({ length: e.sets }, (_, k) => {
       const n = k + 1, l = L[`${e.id}:${n}`], p = last[e.name]?.[n];
-      const w = l?.weight ?? p?.weight ?? '', r = l?.reps ?? p?.reps ?? (parseInt(e.reps) || '');
-      return `<tr class="${l?.done ? 'dn' : ''}" data-n="${n}"><td><b>${n}</b></td><td class="last">${p ? esc(setText(p)) : '–'}</td>
+      const w = l?.weight ?? p?.weight ?? '', r = l?.reps ?? p?.reps ?? (parseInt(e.reps) || ''), rp = l?.rpe ?? '';
+      const lastTxt = p ? (p.weight != null ? `${+p.weight}×${p.reps ?? '–'}` : `${p.reps ?? '–'}`) : '–';
+      return `<tr class="${l?.done ? 'dn' : ''}" data-n="${n}"><td><b>${n}</b></td><td class="last">${esc(lastTxt)}${p?.rpe != null ? `<small>@${+p.rpe}</small>` : ''}</td>
         <td><input class="kg" inputmode="decimal" value="${esc(w)}" aria-label="${t('set')} ${n} ${t('kg')}"></td>
         <td><input class="rp" inputmode="numeric" value="${esc(r)}" aria-label="${t('set')} ${n} ${t('reps')}"></td>
+        <td><select class="rpe" aria-label="${t('set')} ${n} RPE"><option value="">–</option>${RPES.map(v => `<option value="${v}" ${+rp === v ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
         <td><button type="button" class="ck ${l?.done ? 'on' : ''}" aria-pressed="${!!l?.done}" aria-label="${t('mark_done', { n })}">✓</button></td></tr>`;
     }).join('');
     return `<div class="top"><a href="#/today">‹ ${esc(a.workout.name)}</a><span>${t('x_of_y', { x: i + 1, y: ex.length })}</span></div>
@@ -270,10 +302,11 @@ async function vDo(id, q) {
       <div class="pills">${ex.map((x, k) => `<button type="button" data-go="${k}" class="${k === i ? 'on' : ''} ${x.sets && Array.from({ length: x.sets }, (_, s) => L[`${x.id}:${s + 1}`]?.done).every(Boolean) ? 'ok' : ''}">${k + 1}</button>`).join('')}<button type="button" data-go="${ex.length}" aria-label="${t('finish')}">✓</button></div>
       ${url ? `<a class="vid" href="${esc(url)}" target="_blank" rel="noopener" ${yt ? `style="background-image:url('https://i.ytimg.com/vi/${yt}/hqdefault.jpg')"` : ''}><span class="play">▶</span><span class="vt">${t('watch_how')}</span></a>` : ''}
       <h1 class="h" style="margin-bottom:4px">${esc(e.name)}</h1>
-      <p class="hi" style="margin:0">${t('sets_meta', { s: e.sets, r: e.reps, rest: e.rest_sec })}</p>
+      <p class="hi" style="margin:0">${t('sets_meta', { s: e.sets, r: e.reps, rest: e.rest_sec })}${e.target_rpe ? ` · <b class="aim">${t('aim_rpe', { n: +e.target_rpe })}</b>` : ''}</p>
       ${holdSecs(e.reps) ? `<button type="button" class="btn ghost hold" id="hold">▶ ${t('hold_timer', { t: mmss(holdSecs(e.reps)) })}</button>` : ''}
       ${e.note ? `<div class="note"><b>${t('coach_note')}</b> ${esc(e.note)}</div>` : '<div style="height:12px"></div>'}
-      <table class="sets"><thead><tr><th>${t('set')}</th><th>${t('last_time')}</th><th>${t('kg')}</th><th>${t('reps')}</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+      <table class="sets"><thead><tr><th>${t('set')}</th><th>${t('last_time')}</th><th>${t('kg')}</th><th>${t('reps')}</th><th>RPE</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+      <details class="rpehelp"><summary>${t('rpe_what')}</summary><p>${t('rpe_help')}</p></details>
       <div class="navr">${i > 0 ? `<button type="button" class="btn ghost" data-go="${i - 1}">‹ ${t('prev')}</button>` : ''}
         <button type="button" class="btn" data-go="${i + 1}">${i + 1 < ex.length ? t('next_ex', { name: ex[i + 1].name }) : t('finish')}</button></div>
 `;
@@ -302,7 +335,8 @@ async function vDo(id, q) {
       const n = +tr.dataset.n, key = `${e.id}:${n}`, btn = $('.ck', tr);
       const read = () => {
         const w = $('.kg', tr).value.replace(',', '.').trim(), r = $('.rp', tr).value.trim();
-        return { weight: w === '' || isNaN(+w) ? null : +w, reps: r === '' || isNaN(parseInt(r)) ? null : parseInt(r) };
+        const rp = $('.rpe', tr).value;
+        return { weight: w === '' || isNaN(+w) ? null : +w, reps: r === '' || isNaN(parseInt(r)) ? null : parseInt(r), rpe: rp === '' ? null : +rp };
       };
       const persist = async done => {
         const row = { assignment_id: id, workout_exercise_id: e.id, exercise_name: e.name, set_no: n, ...read(), done };
@@ -322,7 +356,7 @@ async function vDo(id, q) {
         if (allDone && i + 1 >= ex.length) return toast(t('last_set_done'));
         Timer.rest(e.rest_sec, nextUp);
       };
-      $$('input', tr).forEach(inp => inp.onchange = () => { if (L[key]?.done) persist(true); });
+      $$('input,select', tr).forEach(inp => inp.onchange = () => { if (L[key]?.done) persist(true); });
     });
     $('#fin', m)?.addEventListener('click', ev => busy(ev.currentTarget, async () => {
       await api.complete(id, $('#note').value);
@@ -330,7 +364,7 @@ async function vDo(id, q) {
       go('#/today');
     }));
   }
-  return { tabs: false, body: view(), after: el => bind($('.main', el)) };
+  return { tabs: false, body: view(), after: el => { bind($('.main', el)); Wake.on(); } };
 }
 
 // ───────── CLIENT: progress ─────────
@@ -469,7 +503,7 @@ async function vClient(id) {
     const lines = a.workout.exercises.map(e => {
       const ls = al.filter(l => (l.workout_exercise_id === e.id || (!l.workout_exercise_id && l.exercise_name === e.name)) && l.done);
       const top = ls.filter(l => l.weight != null).sort((x, y) => y.weight - x.weight || (y.reps || 0) - (x.reps || 0))[0] || ls[0];
-      return `<div class="lg"><span>${esc(e.name)}</span><b>${top ? esc(setText(top)) : '—'}${top && bestSet[`${a.id}:${e.name}`] ? `<span class="pb">${t('best')}</span>` : ''}</b><em>${ls.length}/${e.sets}</em></div>`;
+      return `<div class="lg"><span>${esc(e.name)}</span><b>${top ? esc(setText(top) + rpeTag(top.rpe)) : '—'}${top && bestSet[`${a.id}:${e.name}`] ? `<span class="pb">${t('best')}</span>` : ''}</b><em>${ls.length}/${e.sets}</em></div>`;
     }).join('');
     const status = a.completed_at ? `<span class="tag ok">${t('done')}</span>` : a.scheduled_on < ymd(t0) ? `<span class="tag w">${t('missed')}</span>` : al.length ? `<span class="tag">${t('in_progress')}</span>` : `<span class="tag">${t('today')}</span>`;
     return `<div class="blk"><div class="blkh"><b>${esc(a.workout.name)}</b>${status}</div><small class="hi">${esc(relDay(a.scheduled_on))}</small>${al.length || a.completed_at ? lines : ''}
@@ -530,7 +564,7 @@ async function vInvite() {
 
 // ───────── COACH: workouts ─────────
 const libName = L => L.name[S.lang] || L.name.en;
-const libWorkout = L => ({ id: null, name: libName(L), notes: L.notes[S.lang] || L.notes.en, exercises: L.ex.map(([name, sets, reps, rest_sec, note]) => ({ name, sets, reps, rest_sec, video_url: '', note })) });
+const libWorkout = L => ({ id: null, name: libName(L), notes: L.notes[S.lang] || L.notes.en, exercises: L.ex.map(([name, sets, reps, rest_sec, note, target_rpe]) => ({ name, sets, reps, rest_sec, video_url: '', note, target_rpe: target_rpe || null })) });
 async function vWorkouts(_, q) {
   const seg = tab => `<div class="seg wseg"><a href="#/workouts" class="${tab === 'mine' ? 'on' : ''}">${t('my_workouts')}</a><a href="#/workouts?tab=lib" class="${tab === 'lib' ? 'on' : ''}">${t('library')}</a></div>`;
   if (q.get('tab') === 'lib') {
@@ -579,12 +613,13 @@ async function vEdit(id, q) {
         <button type="button" class="x" data-mv="-1" ${k ? '' : 'disabled'} aria-label="${t('move_up')}">↑</button><button type="button" class="x" data-mv="1" ${k < n - 1 ? '' : 'disabled'} aria-label="${t('move_down')}">↓</button><button type="button" class="x" data-rmx aria-label="${t('remove')}">✕</button></div>
       <div class="exg"><label>${t('sets')}<input class="fld es" type="number" min="1" max="20" inputmode="numeric" value="${esc(e.sets)}"></label>
         <label>${t('reps')}<input class="fld er" value="${esc(e.reps)}" maxlength="20" placeholder="10"></label>
+        <label>${t('target_rpe')}<select class="fld eq"><option value="">–</option>${[6, 7, 7.5, 8, 8.5, 9, 10].map(v => `<option value="${v}" ${+e.target_rpe === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
         <label>${t('rest')}<select class="fld et">${rests.map(r => `<option value="${r}" ${+e.rest_sec === r ? 'selected' : ''}>${r ? r + ' s' : '–'}</option>`).join('')}${rests.includes(+e.rest_sec) ? '' : `<option value="${+e.rest_sec}" selected>${+e.rest_sec} s</option>`}</select></label></div>
       <input class="fld ev" type="url" value="${esc(e.video_url || '')}" placeholder="${t('video_ph')}" aria-label="${t('video_ph')}">
       <input class="fld eo" value="${esc(e.note || '')}" placeholder="${t('note_ex_ph')}" aria-label="${t('note_ex_ph')}" maxlength="300"></div>`;
   const collect = el => ({
     ...w, name: $('#wn', el).value.trim(), notes: $('#wo', el).value.trim(),
-    exercises: $$('.exc', el).map(c => ({ id: c.dataset.id || undefined, name: $('.en', c).value.trim(), sets: Math.min(20, Math.max(1, parseInt($('.es', c).value) || 3)), reps: $('.er', c).value.trim() || '10', rest_sec: +$('.et', c).value, video_url: $('.ev', c).value.trim(), note: $('.eo', c).value.trim() }))
+    exercises: $$('.exc', el).map(c => ({ id: c.dataset.id || undefined, name: $('.en', c).value.trim(), sets: Math.min(20, Math.max(1, parseInt($('.es', c).value) || 3)), reps: $('.er', c).value.trim() || '10', rest_sec: +$('.et', c).value, target_rpe: $('.eq', c).value ? +$('.eq', c).value : null, video_url: $('.ev', c).value.trim(), note: $('.eo', c).value.trim() }))
   });
   const list = () => w.exercises.map((e, k) => exCard(e, k, w.exercises.length)).join('');
   const body = `<div class="top"><a href="#/workouts">‹ ${t('tab_workouts')}</a><span></span></div>
