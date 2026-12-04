@@ -1,0 +1,90 @@
+/* Smooth movement for clicks: gliding scroll to sections, soft page-to-page fades,
+   gentle button presses, and fades for form steps and FAQ answers.
+   Turned off automatically for visitors who ask their phone for reduced motion. */
+(function(){
+var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+var html = document.documentElement;
+
+var css = document.createElement('style');
+css.textContent = [
+  '@view-transition{navigation:auto}',
+  /* Buttons: soft colour change and a small press */
+  '.btn,.lang-btn,.menu-btn,.site-nav a,a[style*="border-radius:999px"],.sticky-cta a,.why-opt span,.choice span,.day span{transition:transform .18s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease,color .2s ease,filter .2s ease}',
+  '.btn:active,.lang-btn:active,.menu-btn:active,a[style*="border-radius:999px"]:active,.sticky-cta a:active{transform:scale(.97)}',
+  '.why-opt input:active+span,.choice input:active+span,.day input:not(:disabled):active+span{transform:scale(.97)}',
+  '@media (hover:hover){.btn-primary:hover,a[style*="background:var(--accent)"]:hover,.sticky-cta a:hover{filter:brightness(.9)}.btn-ghost:hover{background:#141414;color:#FFFFFF}.site-nav a:hover{color:var(--accent)}}',
+  /* Form steps and FAQ answers fade in */
+  '.js-steps .step:not([hidden]){animation:rk-step .4s ease both}',
+  '.faq[open]>:not(summary){animation:rk-step .35s ease both}',
+  '.why-msg:not([hidden]){animation:rk-step .35s ease both}',
+  '@keyframes rk-step{from{opacity:0;transform:translateY(8px)}}',
+  '@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}.js-steps .step:not([hidden]),.faq[open]>:not(summary),.why-msg:not([hidden]){animation:none}*{transition-duration:0s !important}}'
+].join('\n');
+document.head.appendChild(css);
+
+/* ---- Gliding scroll ---- */
+var raf = null;
+function ease(t){ return t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
+function stop(){ if (raf) { cancelAnimationFrame(raf); raf = null; html.style.scrollBehavior = ''; } }
+['wheel','touchstart','keydown'].forEach(function(ev){ addEventListener(ev, stop, {passive:true}); });
+function targetY(el){ return el === document.body ? 0 : Math.max(0, el.getBoundingClientRect().top + scrollY - 8); }
+function glide(el, done){
+  stop();
+  var start = scrollY, dist = targetY(el) - start;
+  if (reduce || Math.abs(dist) < 2) { scrollTo(0, start + dist); if (done) done(); return; }
+  var dur = Math.min(1100, Math.max(450, Math.abs(dist) * .35)), t0 = null;
+  html.style.scrollBehavior = 'auto';
+  function step(ts){
+    if (t0 === null) t0 = ts;
+    var p = Math.min(1, (ts - t0) / dur);
+    // Re-measure so the glide still lands correctly if images or fonts shift the page
+    dist = targetY(el) - start;
+    scrollTo(0, start + dist * ease(p));
+    if (p < 1) raf = requestAnimationFrame(step);
+    else { raf = null; html.style.scrollBehavior = ''; if (done) done(); }
+  }
+  raf = requestAnimationFrame(step);
+}
+function focusQuietly(el){
+  if (el === document.body) return;
+  if (!el.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) el.setAttribute('tabindex', '-1');
+  try { el.focus({preventScroll:true}); } catch(e) {}
+}
+function find(hash){
+  var id = decodeURIComponent((hash || '').slice(1));
+  if (!id) return null;
+  return id === 'top' ? document.body : document.getElementById(id);
+}
+window.rkGlide = glide;
+
+function page(p){ return p.replace(/\/index\.html$/, '/'); }
+document.addEventListener('click', function(e){
+  var a = e.target.closest && e.target.closest('a[href]');
+  if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
+  var url; try { url = new URL(a.href, location.href); } catch(err) { return; }
+  if (url.origin !== location.origin) return;
+  if (page(url.pathname) === page(location.pathname)) {
+    var el = find(url.hash);
+    if (!el) return;
+    e.preventDefault();
+    if (url.hash !== location.hash) history.pushState(null, '', url.hash);
+    glide(el, function(){ focusQuietly(el); });
+  } else if (url.hash && !reduce) {
+    // Going to a section on the other page: open that page at the top, then glide down
+    try { sessionStorage.setItem('rk_glide', url.hash); } catch(err) { return; }
+    e.preventDefault();
+    location.href = url.pathname + url.search;
+  }
+});
+
+function arrive(){
+  var h = null;
+  try { h = sessionStorage.getItem('rk_glide'); sessionStorage.removeItem('rk_glide'); } catch(e) {}
+  if (!h) return;
+  var el = find(h);
+  if (!el) return;
+  history.replaceState(null, '', h);
+  setTimeout(function(){ glide(el, function(){ focusQuietly(el); }); }, 350);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrive); else arrive();
+})();

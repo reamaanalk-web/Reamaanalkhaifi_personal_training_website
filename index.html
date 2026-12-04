@@ -152,6 +152,7 @@ input,select,textarea{font:inherit;color:#141414}
 </style>
 <script>try{document.documentElement.classList.add('reveal-ready')}catch(e){}</script>
 <script src="i18n.js"></script>
+<script src="motion.js"></script>
 </head>
 <body>
 <div id="top" style="background:#FBF4F3; color:#141414; font-family:'DM Sans',system-ui,sans-serif; width:100%">
@@ -574,7 +575,7 @@ input,select,textarea{font:inherit;color:#141414}
   if(dlg){
     document.getElementById('thanks-close').addEventListener('click',function(){ dlg.close(); });
     dlg.addEventListener('click',function(e){ if(e.target===dlg) dlg.close(); });
-    dlg.addEventListener('close',function(){ f.scrollIntoView({block:'start'}); });
+    dlg.addEventListener('close',function(){ if(window.rkGlide) rkGlide(f); else f.scrollIntoView({block:'start'}); });
   }
   function showPicked(){
     var b=f.querySelector('input[name=booking]:checked'), d=f.querySelector('input[name=preferred_date]:checked'), t=f.querySelector('input[name=preferred_time]:checked');
@@ -592,7 +593,7 @@ input,select,textarea{font:inherit;color:#141414}
     f.setAttribute('data-step',n);
     label.textContent=I.t('Step {n} of 3',{n:n}); bar.style.width=(n*100/3)+'%';
     if(focus!==false){ var el=steps[n-1].querySelector('input,select'); if(el) el.focus({preventScroll:true}); }
-    if(f.getBoundingClientRect().top<0) f.scrollIntoView({block:'start'});
+    if(f.getBoundingClientRect().top<0){ if(window.rkGlide) rkGlide(f); else f.scrollIntoView({block:'start'}); }
   }
   // Step mode only when JavaScript runs; otherwise all fields show as one long form.
   buildCalendar();
