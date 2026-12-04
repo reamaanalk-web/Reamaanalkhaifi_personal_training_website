@@ -214,7 +214,8 @@ var css = document.createElement('style');
 css.textContent = [
   '.lang-btn{display:none;order:2;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1.5px solid #E6CFCC;border-radius:999px;background:transparent;color:#141414;font:inherit;font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}',
   '.rk-js .lang-btn{display:inline-flex}',
-  '.lang-btn:hover{border-color:#141414}',
+  '@media (hover:hover){.lang-btn:hover{background:var(--accent);border-color:var(--accent);color:#FFFFFF}}',
+  '.lang-btn:active{background:var(--accent);border-color:var(--accent);color:#FFFFFF}',
   '.lang-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
   'header>a:first-child{margin-inline-end:auto}',
   'header .site-nav{order:1}header .menu-btn{order:3}',
