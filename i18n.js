@@ -12,6 +12,7 @@ var AR = {
   'FAQ': 'الأسئلة الشائعة',
   'Open menu': 'فتح القائمة',
   'Close menu': 'إغلاق القائمة',
+  'Back to top': 'العودة إلى الأعلى',
   'Main': 'القائمة الرئيسية',
   'Have a question first? Message me.': 'لديكِ سؤال أولاً؟ راسليني.',
   'WhatsApp': 'واتساب',

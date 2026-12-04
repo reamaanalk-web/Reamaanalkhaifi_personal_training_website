@@ -17,6 +17,13 @@ css.textContent = [
   'body>div>header.rk-scrolled{padding-top:10px !important;padding-bottom:10px !important}',
   'body>div>header.rk-scrolled::before{border-bottom-color:#EBD9D7}',
   'html{scroll-padding-top:84px}',
+  /* Back to top button */
+  '.to-top{position:fixed;inset-inline-end:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:55;width:48px;height:48px;border-radius:50%;border:1.5px solid #E6CFCC;background:#FFFFFF;color:var(--accent);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 10px 26px rgba(20,20,20,.14);opacity:0;visibility:hidden;transform:translateY(12px) scale(.9);transition:opacity .25s ease,transform .25s ease,visibility 0s .25s,bottom .3s ease,background-color .2s ease,color .2s ease}',
+  '.to-top.on{opacity:1;visibility:visible;transform:none;transition:opacity .25s ease,transform .25s ease,visibility 0s,bottom .3s ease,background-color .2s ease,color .2s ease}',
+  '.to-top.on:active{transform:scale(.94)}',
+  '.to-top:focus-visible{outline:2px solid var(--accent);outline-offset:3px}',
+  '@media (hover:hover){.to-top:hover{background:var(--accent);border-color:var(--accent);color:#FFFFFF}}',
+  '@media (max-width:720px){.to-top{inset-inline-end:16px}.to-top.lift{bottom:calc(84px + env(safe-area-inset-bottom))}}',
   /* Buttons: soft colour change and a small press */
   '.btn,.lang-btn,.menu-btn,.site-nav a,a[style*="border-radius:999px"],.sticky-cta a,.why-opt span,.choice span,.day span{transition:transform .18s ease,background-color .2s ease,border-color .2s ease,box-shadow .2s ease,color .2s ease,filter .2s ease}',
   '.btn:active,.lang-btn:active,.menu-btn:active,a[style*="border-radius:999px"]:active,.sticky-cta a:active{transform:scale(.97)}',
@@ -91,8 +98,31 @@ function onScroll(){
     if (d > 6 && !ctaFocused) cta.classList.add('rk-hide');
     else if (d < -6) cta.classList.remove('rk-hide');
   }
+  // Back to top: shows with the header once the visitor is a screen or more down the page
+  if (toTop) {
+    toTop.classList.toggle('on', y > innerHeight && !h.classList.contains('rk-hide'));
+    toTop.classList.toggle('lift', !!(cta && cta.classList.contains('show') && !cta.classList.contains('rk-hide')));
+  }
   if (Math.abs(d) > 6 || y <= h.offsetHeight) lastY = y;
 }
+var toTop = null;
+function makeToTop(){
+  if (toTop) return;
+  var I = window.rkI18n, label = function(){ return I ? I.t('Back to top') : 'Back to top'; };
+  toTop = document.createElement('button');
+  toTop.type = 'button'; toTop.className = 'to-top'; toTop.setAttribute('aria-label', label());
+  toTop.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg>';
+  toTop.addEventListener('click', function(){
+    if (location.hash) history.pushState(null, '', location.pathname + location.search);
+    glide(document.body, function(){ var logo = document.querySelector('body>div>header>a'); if (logo) try { logo.focus({preventScroll:true}); } catch(e) {} });
+  });
+  document.body.appendChild(toTop);
+  if (I) I.onChange(function(){ toTop.setAttribute('aria-label', label()); });
+  // Follow the floating consult button as it appears and disappears
+  var c = document.querySelector('.sticky-cta');
+  if (c && window.MutationObserver) new MutationObserver(onScroll).observe(c, {attributes:true, attributeFilter:['class']});
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', makeToTop); else makeToTop();
 document.addEventListener('focusin', function(e){ var h = document.querySelector('body>div>header'); if (h && h.contains(e.target)) h.classList.remove('rk-hide'); });
 addEventListener('scroll', onScroll, {passive:true});
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onScroll); else onScroll();
