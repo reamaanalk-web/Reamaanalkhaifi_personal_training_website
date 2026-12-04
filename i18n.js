@@ -219,6 +219,14 @@ css.textContent = [
   '@media (max-width:400px){header{gap:8px !important}header>a:first-child{font-size:19px !important}.lang-btn{padding:0 12px;font-size:14px}}',
   '@media (max-width:340px){header{padding-left:16px !important;padding-right:16px !important}header>a:first-child{font-size:17px !important}.lang-btn{padding:0 10px}}',
   '.rk-pending body{opacity:0}',
+  /* Language switch animation */
+  'html.rk-js body{transition:opacity .22s ease,transform .22s ease}',
+  '.rk-swap body{opacity:0;transform:translateY(6px)}',
+  '::view-transition-old(root){animation:rk-out .22s ease both}',
+  '::view-transition-new(root){animation:rk-in .32s ease .06s both}',
+  '@keyframes rk-out{to{opacity:0;transform:translateY(-6px)}}',
+  '@keyframes rk-in{from{opacity:0;transform:translateY(6px)}}',
+  '@media (prefers-reduced-motion:reduce){html.rk-js body{transition:none}}',
   /* Arabic type: clean sans for text, Amiri for headings, no italics or letter-spacing */
   'html[lang=ar] body,html[lang=ar] body *{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif !important;letter-spacing:0 !important;font-style:normal !important}',
   'html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3,html[lang=ar] legend,html[lang=ar] .serif,html[lang=ar] .faq summary,html[lang=ar] [style*="Playfair"]{font-family:"Amiri","IBM Plex Sans Arabic",serif !important}',
@@ -277,6 +285,32 @@ function setLang(l){
   listeners.forEach(function(fn){ try{ fn(lang); }catch(e){} });
 }
 
+// Wait (briefly) for the Arabic fonts so the new language appears already styled.
+function fontsReady(){
+  if (lang !== 'ar' || !document.fonts || !document.fonts.load) return Promise.resolve();
+  return Promise.race([
+    Promise.all([document.fonts.load('700 1em Amiri'), document.fonts.load('400 1em "IBM Plex Sans Arabic"')]),
+    new Promise(function(r){ setTimeout(r, 600); })
+  ]).catch(function(){});
+}
+var busy = false;
+function switchAnimated(l){
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (busy) return;
+  if (reduce) { setLang(l); return; }
+  busy = true;
+  if (document.startViewTransition) {
+    var vt = document.startViewTransition(function(){ setLang(l); return fontsReady(); });
+    vt.finished.then(function(){ busy = false; }, function(){ busy = false; });
+    return;
+  }
+  root.classList.add('rk-swap');
+  setTimeout(function(){
+    setLang(l);
+    fontsReady().then(function(){ root.classList.remove('rk-swap'); busy = false; });
+  }, 220);
+}
+
 window.rkI18n = {
   get lang(){ return lang; },
   t: t,
@@ -288,7 +322,9 @@ function ready(){
   translatePage();
   root.classList.remove('rk-pending');
   var b = document.getElementById('lang-btn');
-  if (b) b.addEventListener('click', function(){ setLang(lang === 'ar' ? 'en' : 'ar'); });
+  if (b) b.addEventListener('click', function(){ switchAnimated(lang === 'ar' ? 'en' : 'ar'); });
+  // Start fetching the Arabic fonts as soon as someone reaches for the button
+  ['pointerenter','focus','touchstart'].forEach(function(ev){ b.addEventListener(ev, loadFont, {once:true, passive:true}); });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
 })();
