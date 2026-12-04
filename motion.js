@@ -20,7 +20,7 @@ css.textContent = [
   /* Back to top button */
   '.to-top{position:fixed;inset-inline-end:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:55;width:48px;height:48px;border-radius:50%;border:0;background:var(--accent);color:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 10px 26px rgba(200,16,46,.28);opacity:0;visibility:hidden;transform:translateY(12px) scale(.9);transition:opacity .25s ease,transform .25s ease,visibility 0s .25s,bottom .3s ease,background-color .2s ease,color .2s ease}',
   '.to-top.on{opacity:1;visibility:visible;transform:none;transition:opacity .25s ease,transform .25s ease,visibility 0s,bottom .3s ease,background-color .2s ease,color .2s ease}',
-  '.to-top.on:active{transform:scale(.94)}',
+  '.to-top.on:active{transform:scale(.94);background:#A50D26}',
   '.to-top:focus-visible{outline:2px solid var(--accent);outline-offset:3px}',
   '@media (hover:hover){.to-top:hover{background:#A50D26}}',
   '@media (max-width:720px){.to-top{inset-inline-end:16px;width:42px;height:42px}.to-top svg{width:17px;height:17px}.to-top.lift{bottom:calc(84px + env(safe-area-inset-bottom))}}',
