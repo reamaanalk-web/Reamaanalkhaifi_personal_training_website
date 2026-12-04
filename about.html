@@ -85,6 +85,14 @@ h1,h2,h3,p,ul{margin:0}
 }
 .reveal-ready .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
 .reveal-ready .reveal.in{opacity:1;transform:none}
+/* Cards fill red on hover */
+.basic,.pillar{transition:transform .25s ease,box-shadow .25s ease,opacity .55s ease,background-color .25s ease,border-color .25s ease}
+.basic *,.pillar *{transition:color .25s ease}
+@media (hover:hover){
+  .basic:hover,.pillar:hover{background:var(--accent);border-color:var(--accent);box-shadow:0 16px 34px rgba(200,16,46,.28) !important}
+  .basic:hover *,.pillar:hover *,.pillar:hover p.eyebrow{color:#FFFFFF !important}
+  .basic:hover p,.pillar:hover p:not(.eyebrow){color:rgba(255,255,255,.88) !important}
+}
 @media (prefers-reduced-motion:reduce){.reveal-ready .reveal{opacity:1;transform:none;transition:none}}
 </style>
 <script>try{document.documentElement.classList.add('reveal-ready')}catch(e){}</script>
