@@ -102,12 +102,15 @@ document.addEventListener('click', function(e){
   var a = e.target.closest && e.target.closest('a[href]');
   if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
   var url; try { url = new URL(a.href, location.href); } catch(err) { return; }
+  // Header logo: on the home page it glides to the top (handled below); elsewhere it opens the home page.
+
   if (url.origin !== location.origin) return;
   if (page(url.pathname) === page(location.pathname)) {
     var el = find(url.hash);
     if (!el) return;
     e.preventDefault();
-    if (url.hash !== location.hash) history.pushState(null, '', url.hash);
+    if (el === document.body) { if (location.hash) history.pushState(null, '', location.pathname + location.search); }
+    else if (url.hash !== location.hash) history.pushState(null, '', url.hash);
     glide(el, function(){ focusQuietly(el); });
   } else if (url.hash && !reduce) {
     // Going to a section on the other page: open that page at the top, then glide down
