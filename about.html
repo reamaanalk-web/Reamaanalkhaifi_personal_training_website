@@ -36,7 +36,7 @@ h1,h2,h3,p,ul{margin:0}
 .basic .num{font-size:13px;font-weight:600;letter-spacing:.12em;color:var(--accent)}
 .basic h3{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:24px;letter-spacing:-.01em}
 .basic p{font-size:15px;line-height:1.55;color:#5C4A4C}
-.value{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.value{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:10px;background:#FBF4F3;border:1.5px solid #EBD9D7;border-radius:20px;padding:24px}
 .value h3{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:22px;letter-spacing:-.01em}
 .value p{font-size:16px;line-height:1.55;color:#5C4A4C}
 .sticky-cta{display:none}
@@ -86,12 +86,12 @@ h1,h2,h3,p,ul{margin:0}
 .reveal-ready .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
 .reveal-ready .reveal.in{opacity:1;transform:none}
 /* Cards fill red on hover */
-.basic,.pillar{transition:transform .25s ease,box-shadow .25s ease,opacity .55s ease,background-color .25s ease,border-color .25s ease}
-.basic *,.pillar *{transition:color .25s ease}
+.basic,.pillar,.value{transition:transform .25s ease,box-shadow .25s ease,opacity .55s ease,background-color .25s ease,border-color .25s ease}
+.basic *,.pillar *,.value *{transition:color .25s ease}
 @media (hover:hover){
-  .basic:hover,.pillar:hover{background:var(--accent);border-color:var(--accent);box-shadow:0 16px 34px rgba(200,16,46,.28) !important}
-  .basic:hover *,.pillar:hover *,.pillar:hover p.eyebrow{color:#FFFFFF !important}
-  .basic:hover p,.pillar:hover p:not(.eyebrow){color:rgba(255,255,255,.88) !important}
+  .basic:hover,.pillar:hover,.value:hover{transform:translateY(-4px);background:var(--accent);border-color:var(--accent);box-shadow:0 16px 34px rgba(200,16,46,.28) !important}
+  .basic:hover *,.pillar:hover *,.value:hover *,.pillar:hover p.eyebrow{color:#FFFFFF !important}
+  .basic:hover p,.value:hover p,.pillar:hover p:not(.eyebrow){color:rgba(255,255,255,.88) !important}
 }
 @media (prefers-reduced-motion:reduce){.reveal-ready .reveal{opacity:1;transform:none;transition:none}}
 </style>
@@ -168,7 +168,7 @@ h1,h2,h3,p,ul{margin:0}
   <section style="background:#FFFFFF; border-top:1px solid #EBD9D7; border-bottom:1px solid #EBD9D7">
     <div style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-direction:column; gap:48px">
     <h2 class="serif" style="font-size:clamp(32px, 4vw, 44px); line-height:1.08">What you can expect</h2>
-    <div class="stagger" style="display:flex; flex-wrap:wrap; gap:32px">
+    <div class="stagger" style="display:flex; flex-wrap:wrap; gap:16px">
       <div class="value">
         <h3>Personal</h3>
         <p>Your plan starts from your goals, your experience and anything your body needs, never from a template.</p>

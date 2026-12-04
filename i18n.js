@@ -174,7 +174,7 @@ var AR = {
   'Simple': 'بسيط',
   'The basic movements done well, at the studio and times that suit you. No complicated routines.': 'الحركات الأساسية بإتقان، في الاستوديو والأوقات التي تناسبكِ. بلا برامج معقدة.',
   'Safe and qualified': 'آمن واحترافي',
-  'NASM Certified Personal Trainer (NASM-CPT) with CPR/AED certification.': 'مدرّبة شخصية معتمدة من NASM (NASM-CPT) وحاصلة على شهادة الإنعاش القلبي الرئوي CPR/AED.',
+  'NASM Certified Personal Trainer (NASM-CPT) with CPR/AED certification.': 'مدرّبة شخصية معتمدة من \u2066NASM-CPT\u2069، وحاصلة على شهادة الإنعاش القلبي الرئوي \u2066CPR/AED\u2069.',
   'Honest': 'صادق',
   'Clear advice, realistic goals, and a free consult first so you know it is the right fit.': 'نصائح واضحة، وأهداف واقعية، واستشارة مجانية أولاً لتتأكدي أن هذا هو الخيار المناسب لكِ.',
   'Ready to start?': 'مستعدة للبدء؟',
