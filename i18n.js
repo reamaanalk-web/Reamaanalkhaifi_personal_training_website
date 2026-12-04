@@ -41,9 +41,9 @@ var AR = {
 
   /* ---- Home: meet your coach ---- */
   'Meet your coach': 'تعرّفي على مدرّبتكِ',
-  'Hi, I’m Rea’maan. I help women at every level feel strong and confident in the gym.': 'مرحباً، أنا Rea’maan. أساعد النساء من جميع المستويات على الشعور بالقوة والثقة في النادي.',
+  'Hi, I’m Rea’maan. I help women at every level feel strong and confident in the gym.': 'مرحباً، أنا رِئمان. أساعد النساء من جميع المستويات على الشعور بالقوة والثقة في النادي.',
   'I keep training simple: no complicated routines, just the basics done well, coached 1:1 at your pace. My goal is that you leave every session feeling stronger than when you walked in.': 'أحرص على أن يكون التدريب بسيطاً: لا برامج معقدة، بل الأساسيات بإتقان، بتدريب فردي وبالوتيرة التي تناسبكِ. هدفي أن تخرجي من كل جلسة وأنتِ أقوى مما كنتِ عليه عند دخولكِ.',
-  'Rea’maan doing a dumbbell bench press in the gym': 'Rea’maan تؤدي تمرين ضغط الصدر بالدمبل في النادي',
+  'Rea’maan doing a dumbbell bench press in the gym': 'رِئمان تؤدي تمرين ضغط الصدر بالدمبل في النادي',
   'Certifications': 'الشهادات',
   'NASM Certified Personal Trainer': 'مدرّبة شخصية معتمدة من NASM',
   'CPR/AED certified': 'معتمدة في الإنعاش القلبي الرئوي CPR/AED',
