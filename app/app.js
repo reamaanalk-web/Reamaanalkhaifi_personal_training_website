@@ -83,6 +83,76 @@ const estMin = ex => Math.max(10, Math.round(ex.reduce((s, e) => s + e.sets * (4
 const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : null;
 const waLink = (phone, text) => { const d = String(phone || '').replace(/\D/g, ''); return d ? `https://wa.me/${d}?text=${encodeURIComponent(text || '')}` : null; };
 
+// ───────── sound (shared) ─────────
+let AUDIO = null;
+function getAudio() { try { AUDIO = AUDIO || new (window.AudioContext || window.webkitAudioContext)(); if (AUDIO.state === 'suspended') AUDIO.resume(); } catch (e) { AUDIO = null; } return AUDIO; }
+const soundAllowed = () => store.get('timer-sound') !== 'off';
+// applause: lots of short, filtered noise bursts at random times, swelling then fading
+function applause(sec = 3.2) {
+  if (!soundAllowed()) return;
+  const ac = getAudio(); if (!ac) return;
+  try {
+    const len = Math.floor(ac.sampleRate * .05), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let k = 0; k < len; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / len, 3);
+    const out = ac.createGain(); out.gain.value = .9; out.connect(ac.destination);
+    const t0 = ac.currentTime + .05, N = Math.round(sec * 55);
+    for (let k = 0; k < N; k++) {
+      const x = Math.random(), at = t0 + x * sec;
+      const swell = Math.sin(Math.PI * Math.min(1, x * 1.4)) * (x > .7 ? (1 - x) / .3 : 1);
+      const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+      src.buffer = buf; src.playbackRate.value = .8 + Math.random() * .5;
+      f.type = 'bandpass'; f.frequency.value = 900 + Math.random() * 1800; f.Q.value = .9 + Math.random();
+      g.gain.value = (.25 + Math.random() * .5) * Math.max(.15, swell);
+      src.connect(f); f.connect(g); g.connect(out); src.start(at);
+    }
+  } catch (e) {}
+}
+// confetti in brand colours on a full-screen canvas
+function confetti(cv, ms = 5000) {
+  const c = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr;
+  const cols = ['#C8102E', '#A50D26', '#FBF4F3', '#141414', '#E6CFCC', '#FF5A6E'];
+  // half bursts up from the middle, half drifts down from the top
+  const P = Array.from({ length: 220 }, (_, k) => k % 2 ? ({
+    x: W / 2 + (Math.random() - .5) * W * .3, y: H * .42, vx: (Math.random() - .5) * 22 * dpr, vy: (-Math.random() * 22 - 8) * dpr,
+    w: (6 + Math.random() * 8) * dpr, h: (4 + Math.random() * 6) * dpr, r: Math.random() * 6, vr: (Math.random() - .5) * .4,
+    col: cols[k % cols.length], round: Math.random() < .3
+  }) : ({
+    x: Math.random() * W, y: -Math.random() * H * .8, vx: (Math.random() - .5) * 3 * dpr, vy: (1 + Math.random() * 2) * dpr,
+    w: (6 + Math.random() * 8) * dpr, h: (4 + Math.random() * 6) * dpr, r: Math.random() * 6, vr: (Math.random() - .5) * .3,
+    col: cols[k % cols.length], round: Math.random() < .3
+  }));
+  const start = performance.now();
+  (function frame(now) {
+    const el = now - start; c.clearRect(0, 0, W, H);
+    c.globalAlpha = el > ms - 800 ? Math.max(0, (ms - el) / 800) : 1;
+    P.forEach(p => {
+      p.vy += .16 * dpr; p.vx *= .98; p.vy *= .975; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.fillStyle = p.col;
+      if (p.round) { c.beginPath(); c.arc(0, 0, p.h / 1.4, 0, 7); c.fill(); } else c.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * Math.abs(Math.cos(p.r * 2)) + dpr);
+      c.restore();
+    });
+    if (el < ms && cv.isConnected) requestAnimationFrame(frame); else c.clearRect(0, 0, W, H);
+  })(start);
+}
+function celebrate({ name, sets, total, volume, bests, onDone }) {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ov = document.createElement('div');
+  ov.className = 'celebrate'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', t('celebrate_title'));
+  ov.innerHTML = `<canvas aria-hidden="true"></canvas><div class="cbox">
+    <svg class="cbadge" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="cb1"/><circle cx="60" cy="60" r="54" class="cb2"/><path d="M36 62l16 16 32-34" class="cb3"/></svg>
+    <h2>${esc(t('celebrate_title'))}</h2><p>${esc(t('celebrate_sub', { name }))}</p>
+    <div class="cstats"><div><b>${sets}/${total}</b>${t('sets')}</div>${volume ? `<div><b>${volume.toLocaleString(loc())}</b>${t('kg_lifted')}</div>` : ''}<div><b>${bests}</b>${t('new_bests')}</div></div>
+    <button type="button" class="btn">${t('done')}</button></div>`;
+  document.body.appendChild(ov);
+  requestAnimationFrame(() => ov.classList.add('in'));
+  if (!calm) confetti($('canvas', ov));
+  applause();
+  try { navigator.vibrate?.([60, 60, 60, 60, 120]); } catch (e) {}
+  const close = () => { ov.classList.remove('in'); setTimeout(() => ov.remove(), 250); onDone?.(); };
+  $('button', ov).onclick = close; $('button', ov).focus();
+}
+
 // ───────── timer (rest after each set, or timed holds like planks) ─────────
 const holdSecs = reps => { const s = String(reps || ''); let m = s.match(/(\d+)\s*(?:s|sec|secs|seconds|ث)\b/i); if (m) return +m[1]; m = s.match(/(\d+)\s*min/i); return m ? +m[1] * 60 : 0; };
 const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -103,7 +173,7 @@ const Timer = (() => {
       tick();
     });
   }
-  function audio() { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) { ctx = null; } }
+  function audio() { ctx = getAudio(); }
   const soundOn = () => store.get('timer-sound') !== 'off';
   // a struck bell: a few out-of-tune partials that fade out
   function bell(delay = 0, vol = .5, pitch = 880) {
@@ -360,8 +430,16 @@ async function vDo(id, q) {
     });
     $('#fin', m)?.addEventListener('click', ev => busy(ev.currentTarget, async () => {
       await api.complete(id, $('#note').value);
-      toast(a.completed_at ? t('saved') : t('great_work'));
-      go('#/today');
+      if (a.completed_at) { toast(t('saved')); return go('#/today'); }
+      Timer.stop();
+      const doneSets = Object.values(L).filter(l => l.done);
+      const volume = Math.round(doneSets.reduce((s, l) => s + (l.weight || 0) * (l.reps || 0), 0));
+      const bests = ex.filter(e => {
+        const now = Math.max(-1, ...doneSets.filter(l => l.workout_exercise_id === e.id && l.weight != null).map(l => +l.weight));
+        const before = all.filter(l => l.exercise_name === e.name && l.assignment_id !== id && l.done && l.weight != null).map(l => +l.weight);
+        return now > 0 && before.length && now > Math.max(...before);
+      }).length;
+      celebrate({ name: (S.me.full_name || '').split(' ')[0], sets: doneCount(), total, volume, bests, onDone: () => go('#/today') });
     }));
   }
   return { tabs: false, body: view(), after: el => { bind($('.main', el)); Wake.on(); } };

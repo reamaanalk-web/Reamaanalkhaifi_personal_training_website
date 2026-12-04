@@ -28,7 +28,7 @@ window.STRINGS = {
     prev: 'Back', next_ex: 'Next: {name}', finish: 'Finish', skip: 'Skip',
     sets_logged: 'sets logged', completed_on: 'Completed {d}', note_for_coach: 'Anything to tell your coach?',
     note_ph: 'How did it feel? Any pain or problems?', save_note: 'Save note', finish_workout: 'Finish workout',
-    back_to_ex: 'Back to the exercises', great_work: 'Great work! Workout saved.', saved: 'Saved',
+    back_to_ex: 'Back to the exercises', saved: 'Saved',
     your_progress: 'Your progress', no_progress: 'Finish your first workout to see your progress here.',
     since: 'Since {d}', workouts: 'Workouts', week_streak: 'Week streak', new_bests: 'New bests',
     recent_workouts: 'Recent workouts', new_best: 'New best', chart_label: 'Heaviest weight per workout over time',
@@ -72,7 +72,8 @@ window.STRINGS = {
     minutes: 'Minutes', notes_label: 'Notes:', use_edit: 'Copy & adjust', add_assign: 'Use as is & assign', added: 'Added to your workouts',
     rpe_what: 'What is RPE?', aim_rpe: 'aim for RPE {n}', target_rpe: 'RPE',
     rpe_help: 'RPE is how hard the set felt, from 1 to 10. 10 = you couldn\'t do one more rep. 9 = 1 rep left. 8 = 2 reps left. 7 = 3 reps left. Pick it after each set.',
-    sound_on: 'Turn timer sound on', sound_off: 'Turn timer sound off'
+    sound_on: 'Turn timer sound on', sound_off: 'Turn timer sound off',
+    celebrate_title: 'Workout complete!', celebrate_sub: 'Amazing work, {name}. Your coach can see it now.', kg_lifted: 'kg lifted'
   },
   ar: {
     app_name: 'تدريب ريعان',
@@ -102,7 +103,7 @@ window.STRINGS = {
     prev: 'رجوع', next_ex: 'التالي: {name}', finish: 'إنهاء', skip: 'تخطٍّ',
     sets_logged: 'جولات مسجّلة', completed_on: 'اكتمل {d}', note_for_coach: 'هل تودين إخبار المدرب بشيء؟',
     note_ph: 'كيف كان التمرين؟ أي ألم أو مشكلة؟', save_note: 'حفظ الملاحظة', finish_workout: 'إنهاء التمرين',
-    back_to_ex: 'العودة إلى التمارين', great_work: 'عمل رائع! تم حفظ التمرين.', saved: 'تم الحفظ',
+    back_to_ex: 'العودة إلى التمارين', saved: 'تم الحفظ',
     your_progress: 'تقدّمك', no_progress: 'أنهي أول تمرين لترَي تقدّمك هنا.',
     since: 'منذ {d}', workouts: 'تمارين', week_streak: 'أسابيع متتالية', new_bests: 'أرقام قياسية',
     recent_workouts: 'آخر التمارين', new_best: 'رقم قياسي جديد', chart_label: 'أثقل وزن في كل تمرين عبر الوقت',
@@ -146,6 +147,7 @@ window.STRINGS = {
     minutes: 'دقائق', notes_label: 'ملاحظات:', use_edit: 'نسخ وتعديل', add_assign: 'استخدام كما هو وإسناد', added: 'أُضيف إلى تمارينك',
     rpe_what: 'ما هو RPE؟', aim_rpe: 'الهدف RPE {n}', target_rpe: 'RPE',
     rpe_help: 'RPE هو مدى صعوبة الجولة من 1 إلى 10. ‏10 = لا تستطيعين تكرارًا إضافيًا. ‏9 = بقي تكرار واحد. ‏8 = بقي تكراران. ‏7 = بقيت 3 تكرارات. اختاريه بعد كل جولة.',
-    sound_on: 'تشغيل صوت المؤقت', sound_off: 'إيقاف صوت المؤقت'
+    sound_on: 'تشغيل صوت المؤقت', sound_off: 'إيقاف صوت المؤقت',
+    celebrate_title: 'أنهيتِ التمرين!', celebrate_sub: 'عمل رائع يا {name}. يمكن لمدربك رؤيته الآن.', kg_lifted: 'كغ مرفوعة'
   }
 };
