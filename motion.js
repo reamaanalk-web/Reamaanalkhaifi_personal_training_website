@@ -12,6 +12,7 @@ css.textContent = [
   'html,body{overflow-x:clip}',
   'body>div>header{position:sticky !important;top:0;z-index:70;transition:padding .25s ease,transform .3s ease}',
   'body>div>header.rk-hide{transform:translateY(-100%)}',
+  '.sticky-cta.show.rk-hide{transform:translateY(110%);visibility:hidden;transition:transform .3s ease,visibility 0s .3s}',
   'body>div>header::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;margin-left:-50vw;background:#FBF4F3;border-bottom:1px solid transparent;transition:border-color .25s ease}',
   'body>div>header.rk-scrolled{padding-top:10px !important;padding-bottom:10px !important}',
   'body>div>header.rk-scrolled::before{border-bottom-color:#EBD9D7}',
@@ -80,9 +81,16 @@ function onScroll(){
   var y = Math.max(0, scrollY), d = y - lastY;
   h.classList.toggle('rk-scrolled', y > 8);
   var menuOpen = !!h.querySelector('.site-nav.open'), focused = h.contains(document.activeElement) && document.activeElement !== document.body;
+  var cta = document.querySelector('.sticky-cta');
   if (y <= h.offsetHeight || menuOpen) h.classList.remove('rk-hide');
   else if (d > 6 && !focused) h.classList.add('rk-hide');
   else if (d < -6) h.classList.remove('rk-hide');
+  // The floating "Book a free consult" button follows the same rule
+  if (cta) {
+    var ctaFocused = cta.contains(document.activeElement);
+    if (d > 6 && !ctaFocused) cta.classList.add('rk-hide');
+    else if (d < -6) cta.classList.remove('rk-hide');
+  }
   if (Math.abs(d) > 6 || y <= h.offsetHeight) lastY = y;
 }
 document.addEventListener('focusin', function(e){ var h = document.querySelector('body>div>header'); if (h && h.contains(e.target)) h.classList.remove('rk-hide'); });
