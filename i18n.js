@@ -224,8 +224,8 @@ var AR = {
   'Book a free consultation and we will find the plan and studio that fit you.': 'احجزي استشارة مجانية وسنجد معاً الخطة والاستوديو المناسبين لكِ.',
 
   /* ---- Browser tab titles ---- */
-  'Rea’maan Al Khaifi Personal Training': 'رِئمان الخايفي | تدريب شخصي',
-  'About · Rea’maan Al Khaifi Personal Training': 'عنّي · رِئمان الخايفي'
+  'BBR Personal Training': 'BBR للتدريب الشخصي',
+  'About · BBR Personal Training': 'عنّي · BBR للتدريب الشخصي'
 };
 
 /* ===== Engine (no need to edit below) ===== */
