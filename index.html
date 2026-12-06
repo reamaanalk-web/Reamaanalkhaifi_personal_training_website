@@ -166,7 +166,7 @@ input,select,textarea{font:inherit;color:#141414}
 }
 </style>
 <script>try{document.documentElement.classList.add('reveal-ready')}catch(e){}</script>
-<script src="i18n.js?v=25b3bb7b"></script>
+<script src="i18n.js?v=6c2d0a8b"></script>
 <script src="motion.js?v=58f088bf"></script>
 <style>
 /* Redesign: the coach leads the page. Full-bleed hero photo, image-led sections, alternating splits. */
@@ -423,6 +423,7 @@ a.soc[href]:active{background:var(--accent);border-color:var(--accent);transform
 .foot-logo{font-family:'Montserrat',system-ui,sans-serif;font-weight:400;letter-spacing:.16em;color:#FBF4F3}
 html[lang=ar] body .foot-logo{font-family:'Montserrat',system-ui,sans-serif !important;letter-spacing:.16em !important}
 </style>
+<style>.slots-hint{grid-column:1/-1;margin:0;font-size:14px;color:var(--mut,#5C4A4C)}</style>
 </head>
 <body>
 <div id="top" style="background:#FBF4F3; color:#141414; font-family:'DM Sans',system-ui,sans-serif; width:100%">
@@ -841,14 +842,41 @@ html[lang=ar] body .foot-logo{font-family:'Montserrat',system-ui,sans-serif !imp
   </footer>
 
 </div>
+<script src="app/config.js"></script>
 <script>
 (function(){
   /* ===== Booking settings: edit these to match your availability ===== */
-  var SLOTS = ['10:00 am', '1:00 pm', '5:00 pm', '8:00 pm'];
+  // Consultation start times for each day (each consultation is 1 hour). An empty list = day off.
+  var WEEKDAY  = ['5:00 pm', '6:00 pm', '7:00 pm'];                       // Sunday to Thursday, 5 to 8 pm
+  var SATURDAY = ['1:00 pm', '2:00 pm', '3:00 pm', '4:00 pm', '5:00 pm']; // Saturday, 1 to 6 pm
+  var HOURS = { 0: WEEKDAY, 1: WEEKDAY, 2: WEEKDAY, 3: WEEKDAY, 4: WEEKDAY, 5: [], 6: SATURDAY };  // 5 = Friday, off
   var DAYS_AHEAD = 14;                     // how many days ahead clients can pick
-  var DAYS_OFF = [5];                      // days you never take bookings: 0=Sun 1=Mon 2=Tue 3=Wed 4=Thu 5=Fri 6=Sat, e.g. [5]
   var WEEK_STARTS = 0;                     // 0 = calendar weeks start on Sunday
   /* ==================================================================== */
+
+  // ---- Booked times, shared between visitors (needs the Supabase connection in app/config.js).
+  // Without it every time shows as free; with it, a booked time disappears for the next visitor.
+  var CFG=window.APP_CONFIG||{}, DB=(CFG.supabaseUrl&&CFG.supabaseAnonKey)?{url:String(CFG.supabaseUrl).replace(/\/$/,''),key:CFG.supabaseAnonKey}:null, BOOKED={};
+  function pad(n){ return (n<10?'0':'')+n; }
+  function iso(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function to24(t){ var m=/^(\d{1,2}):(\d{2})\s*(am|pm)$/i.exec(t); if(!m) return t; var h=+m[1]%12; if(/pm/i.test(m[3])) h+=12; return pad(h)+':'+m[2]; }
+  function times(d){ return (HOURS[d.getDay()]||[]).filter(function(t){ return !BOOKED[iso(d)+'|'+to24(t)]; }); }
+  function dbHeaders(extra){ var h={apikey:DB.key,Authorization:'Bearer '+DB.key}; for(var k in extra) h[k]=extra[k]; return h; }
+  function loadBooked(){
+    if(!DB||!window.fetch) return;
+    var a=new Date(); a.setHours(0,0,0,0); var b=new Date(a); b.setDate(a.getDate()+DAYS_AHEAD+1);
+    fetch(DB.url+'/rest/v1/booked_slots?select=slot_date,slot_time&slot_date=gte.'+iso(a)+'&slot_date=lte.'+iso(b),{headers:dbHeaders({})})
+      .then(function(r){ return r.ok?r.json():[]; })
+      .then(function(rows){ BOOKED={}; (rows||[]).forEach(function(r){ BOOKED[r.slot_date+'|'+String(r.slot_time).slice(0,5)]=1; }); buildCalendar(); showPicked(); })
+      .catch(function(){});
+  }
+  // Holds the chosen time so nobody else can take it. 'taken' means someone booked it first.
+  function reserve(dIso,t){
+    if(!DB||!window.fetch) return Promise.resolve('skip');
+    return fetch(DB.url+'/rest/v1/booked_slots',{method:'POST',headers:dbHeaders({'Content-Type':'application/json',Prefer:'return=minimal'}),body:JSON.stringify({slot_date:dIso,slot_time:to24(t)})})
+      .then(function(r){ return r.ok?'ok':(r.status===409?'taken':'error'); })
+      .catch(function(){ return 'error'; });
+  }
 
   var f=document.getElementById('consult-form'), st=document.getElementById('consult-status');
   if(!f) return;
@@ -877,8 +905,8 @@ html[lang=ar] body .foot-logo{font-family:'Montserrat',system-ui,sans-serif !imp
       if(d<first || d>last){ html+='<div class="day blank"><span></span></div>'; }
       else{
         months[show(d,{month:'long',year:'numeric'})]=1;
-        var off=DAYS_OFF.indexOf(d.getDay())>-1, LONG={weekday:'long',day:'numeric',month:'long',year:'numeric'}, val=fmt(d,LONG), lbl=show(d,LONG);
-        html+='<label class="day"><input type="radio" name="preferred_date" value="'+val+'" data-label="'+lbl+'" aria-label="'+lbl+'"'+(off?' disabled':'')+(!off&&firstReq?' required':'')+'><span>'+d.getDate()+(d.getDate()===1||+d===+first?'<small>'+show(d,{month:'short'})+'</small>':'')+'</span></label>';
+        var off=times(d).length===0, LONG={weekday:'long',day:'numeric',month:'long',year:'numeric'}, val=fmt(d,LONG), lbl=show(d,LONG);
+        html+='<label class="day"><input type="radio" name="preferred_date" value="'+val+'" data-iso="'+iso(d)+'" data-label="'+lbl+'" aria-label="'+lbl+'"'+(off?' disabled':'')+(!off&&firstReq?' required':'')+'><span>'+d.getDate()+(d.getDate()===1||+d===+first?'<small>'+show(d,{month:'short'})+'</small>':'')+'</span></label>';
         if(!off) firstReq=false;
       }
       d.setDate(d.getDate()+1);
@@ -887,8 +915,16 @@ html[lang=ar] body .foot-logo{font-family:'Montserrat',system-ui,sans-serif !imp
     dSel=dSel&&dSel.value; tSel=tSel&&tSel.value;
     cal.innerHTML=html+'</div>';
     monthEl.textContent=Object.keys(months).join(' – ');
-    slots.innerHTML=SLOTS.map(function(t,i){ return '<label class="choice"><input type="radio" name="preferred_time" value="'+t+'"'+(i===0?' required':'')+'><span>'+slotLabel(t)+'</span></label>'; }).join('');
-    [].forEach.call(f.querySelectorAll('#cal input,#slots input'),function(r){ if(r.value===dSel||r.value===tSel) r.checked=true; });
+    [].forEach.call(f.querySelectorAll('#cal input'),function(r){ if(r.value===dSel&&!r.disabled) r.checked=true; });
+    renderSlots(tSel);
+  }
+  // Times depend on the day chosen (weekday evenings or Saturday afternoon), minus anything already booked
+  function renderSlots(keep){
+    var dIn=f.querySelector('input[name=preferred_date]:checked');
+    if(keep===undefined){ var c=f.querySelector('input[name=preferred_time]:checked'); keep=c&&c.value; }
+    if(!dIn){ slots.innerHTML='<p class="slots-hint">'+I.t('Choose a day to see the available times.')+'</p>'; return; }
+    var p=dIn.getAttribute('data-iso').split('-'), d=new Date(+p[0],+p[1]-1,+p[2]), list=times(d);
+    slots.innerHTML=list.map(function(t,i){ return '<label class="choice"><input type="radio" name="preferred_time" value="'+t+'"'+(i===0?' required':'')+(t===keep?' checked':'')+'><span>'+slotLabel(t)+'</span></label>'; }).join('');
   }
   var dlg=document.getElementById('thanks');
   function thank(name,when){
@@ -925,25 +961,35 @@ html[lang=ar] body .foot-logo{font-family:'Montserrat',system-ui,sans-serif !imp
   // Step mode only when JavaScript runs; otherwise all fields show as one long form.
   buildCalendar();
   f.noValidate=true; f.classList.add('js-steps'); go(1,false);
-  f.addEventListener('change',showPicked);
+  f.addEventListener('change',function(e){ if(e.target.name==='preferred_date') renderSlots(); showPicked(); });
+  loadBooked();
   var langField=document.getElementById('c-lang');
   function syncLang(){ if(langField) langField.value=ar()?'Arabic':'English'; }
   syncLang();
   I.onChange(function(){ buildCalendar(); label.textContent=I.t('Step {n} of 3',{n:cur}); if(!submit.disabled) submit.textContent=I.t('Send request'); showPicked(); syncLang(); });
-  next.addEventListener('click',function(){ if(valid(steps[cur-1])) go(cur+1); });
+  next.addEventListener('click',function(){ if(valid(steps[cur-1])){ go(cur+1); if(cur===3) loadBooked(); } });
   back.addEventListener('click',function(){ go(cur-1); });
   f.addEventListener('keydown',function(e){ if(e.key==='Enter'&&e.target.tagName==='INPUT'&&cur<3){ e.preventDefault(); next.click(); } });
   f.addEventListener('submit',function(e){
     e.preventDefault();
     for(var i=0;i<3;i++){ if(!valid(steps[i])){ if(cur!==i+1){ go(i+1); valid(steps[i]); } return; } }
     if(!window.fetch){ f.submit(); return; }
-    submit.disabled=true; submit.textContent=I.t('Sending...'); st.textContent=''; st.style.color='#141414';
-    fetch(f.action,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}})
-      .then(function(r){ if(!r.ok) throw 0;
-        var name=(f.elements.name.value||'').trim().split(/\s+/)[0], when=picked.hidden?'':picked.textContent;
-        f.reset(); showPicked(); go(1,false); thank(name,when); })
-      .catch(function(){ st.style.color='#C8102E'; st.textContent=I.t('Sorry, something went wrong. Please try again or message me on WhatsApp.'); })
-      .finally(function(){ submit.disabled=false; submit.textContent=I.t('Send request'); });
+    submit.disabled=true; submit.textContent=I.t('Sending...'); st.textContent=''; st.style.color='';
+    var dIn=f.querySelector('input[name=preferred_date]:checked'), tIn=f.querySelector('input[name=preferred_time]:checked'), dIso=dIn.getAttribute('data-iso'), tVal=tIn.value;
+    reserve(dIso,tVal).then(function(res){
+      if(res==='taken'){
+        // Someone booked this time a moment ago: hide it and ask for another
+        BOOKED[dIso+'|'+to24(tVal)]=1; buildCalendar(); showPicked(); go(3,false);
+        st.style.color='#FF6B7F'; st.textContent=I.t('Sorry, that time was just booked. Please choose another time.');
+        submit.disabled=false; submit.textContent=I.t('Send request'); return;
+      }
+      return fetch(f.action,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}})
+        .then(function(r){ if(!r.ok) throw 0;
+          var name=(f.elements.name.value||'').trim().split(/\s+/)[0], when=picked.hidden?'':picked.textContent;
+          BOOKED[dIso+'|'+to24(tVal)]=1; f.reset(); buildCalendar(); showPicked(); go(1,false); thank(name,when); })
+        .catch(function(){ st.style.color='#FF6B7F'; st.textContent=I.t('Sorry, something went wrong. Please try again or message me on WhatsApp.'); })
+        .finally(function(){ submit.disabled=false; submit.textContent=I.t('Send request'); });
+    });
   });
 })();
 </script>

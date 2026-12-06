@@ -79,3 +79,12 @@ Supabase's built-in email is only for testing. It sends just a few login emails 
 | `app/config.js` | Your Supabase address and public key |
 | `app/sw.js`, `app/manifest.webmanifest`, `app/icons/` | Home-screen install and offline support |
 | `supabase/schema.sql` | Database tables and security rules |
+
+
+---
+
+## Website booking calendar (hides times that are already booked)
+The same database also powers the consultation calendar on the website. Once `app/config.js` has your Supabase details (step 4), a time one client books disappears for everyone else, and two people can't book the same time.
+- The `booked_slots` table is created by `supabase/schema.sql` (step 2). If you ran it before this was added, run the file again: it's safe to re-run.
+- **A client cancels?** Open **Table Editor → booked_slots** and delete that row. The time shows as free again.
+- **Changing your hours?** Edit `WEEKDAY` / `SATURDAY` at the top of the booking script in `index.html`, and the matching times in the `booked_slots` policy in `supabase/schema.sql`.

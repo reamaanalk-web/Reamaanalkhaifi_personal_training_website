@@ -204,3 +204,35 @@ create policy "client manages own logs" on public.set_logs
 -- ───────────────────────── Make yourself the coach ─────────────────────────
 -- Change the email below to the one YOU will log in with, then run just this line:
 -- insert into public.invites (email, full_name, role) values ('you@example.com', 'Rea''maan', 'coach');
+
+-- ───────────────────────── Website booking calendar ─────────────────────────
+-- Booked consultation times, so a time one client books is hidden from the next.
+-- Holds only a date and a time: no names or contact details (those go by email via the form).
+create table if not exists public.booked_slots (
+  slot_date  date not null,
+  slot_time  time not null,
+  created_at timestamptz not null default now(),
+  primary key (slot_date, slot_time)          -- the same time can never be booked twice
+);
+alter table public.booked_slots enable row level security;
+grant select, insert on public.booked_slots to anon, authenticated;
+grant delete on public.booked_slots to authenticated;
+
+drop policy if exists "anyone sees which times are taken" on public.booked_slots;
+create policy "anyone sees which times are taken" on public.booked_slots
+  for select to anon, authenticated using (true);
+
+-- Only real consultation times can be booked: Sun–Thu 5, 6, 7 pm; Sat 1–5 pm; up to 3 weeks ahead.
+-- If you change the hours on the website, change them here too.
+drop policy if exists "visitors book an open consultation time" on public.booked_slots;
+create policy "visitors book an open consultation time" on public.booked_slots
+  for insert to anon, authenticated with check (
+    slot_date >= current_date and slot_date <= current_date + 21 and (
+      (extract(dow from slot_date) between 0 and 4 and slot_time in (time '17:00', time '18:00', time '19:00'))
+      or (extract(dow from slot_date) = 6 and slot_time in (time '13:00', time '14:00', time '15:00', time '16:00', time '17:00'))
+    ));
+
+-- To free a time after a cancellation, delete its row in Table Editor → booked_slots.
+drop policy if exists "coach frees booked times" on public.booked_slots;
+create policy "coach frees booked times" on public.booked_slots
+  for delete to authenticated using (public.is_coach());

@@ -191,6 +191,13 @@ var AR = {
   "Al Amarat": "العامرات",
   "Qurayyat": "قريات",
   "Outside Muscat": "خارج مسقط",
+  "Choose a day to see the available times.": "اختاري يوماً لعرض الأوقات المتاحة.",
+  "Sorry, that time was just booked. Please choose another time.": "عذراً، تم حجز هذا الوقت للتو. يُرجى اختيار وقت آخر.",
+  "2:00 pm": "2:00 ظهراً",
+  "3:00 pm": "3:00 عصراً",
+  "4:00 pm": "4:00 عصراً",
+  "6:00 pm": "6:00 مساءً",
+  "7:00 pm": "7:00 مساءً",
   /* ---- About page ---- */
   'Why I coach women': 'لماذا أدرّب النساء',
   'to lift.': 'على رفع الأثقال.',
