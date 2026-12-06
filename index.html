@@ -5,7 +5,7 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rea’maan Al Khaifi Personal Training</title>
-<meta name="description" content="1:1 strength coaching for women at every level, from your first lift to your strongest. Simple, effective training with a NASM certified coach at partner studios near you. Book a free consult.">
+<meta name="description" content="1:1 strength coaching for women at every level, from your first lift to your strongest. Simple, effective training with a NASM certified coach at partner studios near you. Book a free consultation.">
 <meta name="theme-color" content="#FBF4F3">
 <link rel="icon" href="favicon.ico?v=bbr4" sizes="any">
 <link rel="icon" href="favicon.svg?v=bbr4" type="image/svg+xml">
@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rea’maan Al Khaifi Personal Training">
 <meta property="og:title" content="Rea’maan Al Khaifi Personal Training">
-<meta property="og:description" content="1:1 strength coaching for women at every level, from your first lift to your strongest. Simple, effective training with a NASM certified coach at partner studios near you. Book a free consult.">
+<meta property="og:description" content="1:1 strength coaching for women at every level, from your first lift to your strongest. Simple, effective training with a NASM certified coach at partner studios near you. Book a free consultation.">
 <link rel="canonical" href="https://reamaanalkhaifipersonaltrainingwebs.vercel.app/">
 <meta property="og:url" content="https://reamaanalkhaifipersonaltrainingwebs.vercel.app/">
 <meta property="og:image" content="https://reamaanalkhaifipersonaltrainingwebs.vercel.app/og-image.jpg">
@@ -24,7 +24,7 @@
 <meta property="og:image:alt" content="Rea’maan Al Khaifi, personal trainer, in the gym">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,600;0,700;1,600&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,600;0,700;1,600&amp;family=Montserrat:wght@400;500&amp;display=swap" rel="stylesheet">
 <style>
 :root{--accent:#C8102E}
 html{scroll-behavior:smooth}
@@ -166,14 +166,206 @@ input,select,textarea{font:inherit;color:#141414}
 }
 </style>
 <script>try{document.documentElement.classList.add('reveal-ready')}catch(e){}</script>
-<script src="i18n.js?v=c9a10bc8"></script>
+<script src="i18n.js?v=69d3a81b"></script>
 <script src="motion.js?v=58f088bf"></script>
+<style>
+/* Redesign: the coach leads the page. Full-bleed hero photo, image-led sections, alternating splits. */
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.band{padding-block:clamp(64px,8vw,104px);background:#FFFFFF}
+.band-tint{background:#FBF4F3}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.display{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:clamp(44px,6.4vw,84px);line-height:1;letter-spacing:-.02em}
+.h2{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:clamp(32px,4vw,48px);line-height:1.06;letter-spacing:-.015em}
+.lead{font-size:clamp(17px,1.6vw,20px);line-height:1.55;color:#5C4A4C;max-width:460px}
+.body{font-size:17px;line-height:1.65;color:#5C4A4C}
+.pill{min-height:52px;padding:0 28px;display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:16px;border-radius:999px}
+.pill-red{background:var(--accent);color:#FFFFFF}
+.pill-ghost{border:1.5px solid #141414;color:#141414}
+@media (hover:hover){.pill-ghost:hover{background:#141414;color:#FFFFFF}}
+.textlink{align-self:flex-start;min-height:44px;display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:600;color:var(--accent)}
+/* Hero: the coach standing in front of a dark backdrop with a red and orange glow, BBR behind her */
+.hero{position:relative;overflow:hidden;color:#FBF4F3;display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,440px) minmax(0,.8fr);align-items:end;gap:0 clamp(20px,3vw,44px);min-height:min(calc(100svh - 84px),760px);padding:clamp(24px,3vw,40px) max(24px,calc((100vw - 1200px)/2 + 24px)) 0;
+  background:
+    radial-gradient(ellipse 46% 60% at 54% 58%,rgba(200,16,46,.95) 0%,rgba(170,14,40,.55) 38%,rgba(120,10,30,0) 72%),
+    radial-gradient(ellipse 34% 40% at 64% 30%,rgba(232,84,36,.38) 0%,rgba(232,84,36,0) 70%),
+    linear-gradient(180deg,#0E0809 0%,#140A0C 62%,#1A0B0E 100%)}
+.hero-mark{position:absolute;left:54%;top:46%;transform:translate(-50%,-50%);margin:0;z-index:0;font-family:'Montserrat',system-ui,sans-serif;font-weight:500;font-size:clamp(150px,30vw,430px);line-height:1;letter-spacing:.06em;color:#E0203F;opacity:.2;white-space:nowrap;pointer-events:none;user-select:none}
+.hero-left,.hero-photo,.hero-stats{position:relative;z-index:1}
+.hero-left{align-self:center;display:flex;flex-direction:column;gap:20px;padding-bottom:40px}
+.hero .eyebrow{color:#F2647B}
+.hero .display{color:#FFFFFF}
+.hero .hl{font-style:italic;color:#FF4D63}
+.hero .lead{color:#E3CFCD}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:12px}
+.pill-line{border:1.5px solid rgba(251,244,243,.7);color:#FBF4F3}
+@media (hover:hover){.pill-line:hover{background:#FBF4F3;color:#141414}}
+.hero-photo{align-self:end;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.hero-photo img{display:block;width:100%;height:auto;max-height:calc(min(calc(100svh - 84px),760px) - 24px);object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 20px 40px rgba(0,0,0,.45))}
+.hero-photo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(0deg,#1A0B0E,rgba(26,11,14,0));pointer-events:none}
+.hero-stats{list-style:none;margin:0;margin-inline-start:clamp(-150px,-11vw,-60px);padding:0 0 clamp(48px,7vw,96px);align-self:end;display:grid;grid-template-columns:repeat(2,minmax(0,190px));gap:12px}
+.stat{border-radius:18px 18px 18px 18px;padding:20px 18px 22px;display:flex;flex-direction:column;gap:10px;min-height:170px;box-shadow:0 24px 40px -20px rgba(0,0,0,.6)}
+.stat-solid{background:linear-gradient(150deg,#7A0A1C 0%,#C8102E 55%,#E8402A 100%);border-radius:18px 4px 18px 18px}
+.stat-glass{background:linear-gradient(170deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.08) 45%,rgba(232,64,42,.55) 100%);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.18);border-radius:4px 18px 18px 18px}
+.stat-n{font-family:'Montserrat',system-ui,sans-serif;font-weight:400;font-size:clamp(38px,4vw,52px);line-height:1;letter-spacing:-.02em;color:#FFFFFF}
+.stat-t{font-size:13px;line-height:1.45;color:rgba(255,255,255,.88)}
+html[lang=ar] body .stat-n{font-family:'Montserrat','IBM Plex Sans Arabic',system-ui,sans-serif !important}
+/* Header sits on the dark hero at the top of the home page, then turns cream once you scroll */
+body>div>header:not(.rk-scrolled)::before{background:#0E0809 !important;border-bottom-color:transparent !important}
+body>div>header{transition:padding .25s ease,transform .3s ease,color .25s ease}
+body>div>header:not(.rk-scrolled) .brand-logo,body>div>header:not(.rk-scrolled) .brand-sub{color:#FBF4F3 !important}
+body>div>header:not(.rk-scrolled) .lang-btn,body>div>header:not(.rk-scrolled) .menu-btn{color:#FBF4F3;border-color:rgba(251,244,243,.35)}
+@media (min-width:721px){body>div>header:not(.rk-scrolled) .site-nav a{color:#FBF4F3}}
+/* Credentials strip */
+.creds{background:linear-gradient(180deg,#1A0B0E 0%,#120A0B 100%);border:0;color:#FBF4F3}
+.creds ul{list-style:none;margin:0 auto;max-width:1200px;padding:26px max(24px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.creds li{display:flex;gap:12px;align-items:center;font-size:14px;color:#D6BFBD;line-height:1.35}
+.creds b{display:block;color:#FFFFFF;font-size:15px}
+.creds .ic{flex:none;width:40px;height:40px;border-radius:50%;background:rgba(200,16,46,.18);border:1px solid rgba(242,100,123,.35);color:#FF6B7F;display:flex;align-items:center;justify-content:center}
+/* About + bento */
+.about-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,5vw,72px);align-items:center}
+.about-text{display:flex;flex-direction:column;gap:18px}
+.about-big{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:clamp(22px,2.4vw,27px);line-height:1.3;color:#141414}
+.feat{list-style:none;padding:0;margin:4px 0 0;border-top:1px solid #EBD9D7}
+.feat li{padding:14px 0;border-bottom:1px solid #EBD9D7;display:flex;flex-direction:column;gap:2px}
+.feat b{font-size:16px}
+.feat span{font-size:14px;color:#5C4A4C}
+.bento{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:14px;min-height:520px}
+.tile{border-radius:24px;overflow:hidden;margin:0;position:relative}
+.tile-photo{grid-row:1 / span 2}
+.tile-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.tile-photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:60px 22px 22px;background:linear-gradient(0deg,rgba(20,20,20,.7),rgba(20,20,20,0));color:#FFFFFF;font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:24px;line-height:1.2}
+.tile-note{background:#FBF4F3;border:1px solid #EBD9D7;padding:22px;display:flex;flex-direction:column;justify-content:center;gap:10px;font-size:14px;line-height:1.55;color:#5C4A4C}
+.note-h{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:22px;line-height:1.2;color:#141414}
+/* Photo placeholders: clearly marked, replace with real photos later */
+.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px;background:repeating-linear-gradient(135deg,#F3E3E1 0 14px,#F7ECEA 14px 28px);border:1.5px dashed #D9B9B6;color:#8A6A6C;font-size:13px;font-weight:600;line-height:1.35}
+.ph.tile{border-radius:24px}
+/* Goals */
+.goals{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:32px}
+.goals-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:end}
+.goals-head .eyebrow{margin-bottom:12px}
+.goal-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.goal{position:relative;border-radius:22px;overflow:hidden;cursor:pointer;aspect-ratio:3/4;display:block;-webkit-tap-highlight-color:transparent}
+.goal input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:3}
+.goal .goal-ph{position:absolute;inset:0;border-radius:22px;padding-bottom:70px}
+.goal-t{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:48px 18px 18px;background:linear-gradient(0deg,rgba(20,20,20,.72),rgba(20,20,20,0));color:#FFFFFF;font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:21px;line-height:1.15;transition:background .25s ease}
+.goal input:checked~.goal-t{background:linear-gradient(0deg,var(--accent),rgba(200,16,46,.55) 70%,rgba(200,16,46,0))}
+.goal input:checked~.ph{border-color:var(--accent)}
+.goal:has(input:checked){box-shadow:0 0 0 3px var(--accent)}
+.goal input:focus-visible~.goal-t{outline:2px solid #FFFFFF;outline-offset:-6px}
+@media (hover:hover){.goal{transition:transform .25s ease}.goal:hover{transform:translateY(-4px)}}
+.goals .why-msg{font-size:17px;max-width:720px}
+/* Process */
+.process{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:stretch}
+.process-ph{border-radius:24px;min-height:460px}
+.process-text{display:flex;flex-direction:column;gap:18px;justify-content:center}
+.steps{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column}
+.steps li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px;padding:20px 0;border-top:1px solid #EBD9D7}
+.steps li:last-child{border-bottom:1px solid #EBD9D7}
+.steps .n{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:22px;color:var(--accent)}
+.steps h3{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:22px;margin:0 0 6px}
+.steps p{font-size:16px;line-height:1.55;color:#5C4A4C}
+/* Testimonial band */
+.quote-band{background:#141414;color:#FBF4F3;padding-block:clamp(64px,8vw,104px);text-align:center}
+.quote-band figure{margin:0 auto;max-width:860px}
+.quote-band blockquote{margin:0;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:600;font-size:clamp(24px,3vw,36px);line-height:1.3}
+.quote-band figcaption{margin-top:20px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#D6BFBD}
+/* Tablet and phone */
+@media (max-width:900px){
+  .goal-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .about-grid,.process,.goals-head{grid-template-columns:minmax(0,1fr)}
+  .bento{min-height:460px}
+  .process-ph{min-height:300px}
+}
+@media (max-width:900px){
+  .hero{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center;min-height:0;padding-top:28px;
+    background:radial-gradient(ellipse 80% 42% at 50% 60%,rgba(200,16,46,.95) 0%,rgba(170,14,40,.5) 40%,rgba(120,10,30,0) 75%),radial-gradient(ellipse 60% 26% at 62% 48%,rgba(232,84,36,.35) 0%,rgba(232,84,36,0) 70%),linear-gradient(180deg,#0E0809 0%,#140A0C 60%,#1A0B0E 100%)}
+  .hero-left{align-items:center;padding-bottom:8px}
+  .hero-ctas{justify-content:center}
+  .hero-photo{width:min(88vw,400px);height:auto}
+  .hero-photo img{max-height:none}
+  .hero-mark{top:62%;left:50%;font-size:clamp(130px,46vw,260px)}
+  .hero-stats{margin:-120px 0 0;margin-inline-start:0;padding:0 0 40px;width:min(100%,420px);grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat{min-height:0;text-align:start}
+  .bento{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;min-height:0}
+  .tile-photo{grid-column:1 / span 2;grid-row:auto;aspect-ratio:4/5}
+  .tile-note,.ph.tile{min-height:190px}
+}
+@media (max-width:640px){.creds ul{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:420px){
+  .goal-t{font-size:18px;padding:40px 14px 14px}
+  .tile-note{padding:16px}
+  .note-h{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){.goal:hover{transform:none}}
+</style>
+<style>
+/* BBR wordmark: same lettering as the logo (Montserrat Regular, spaced out), in English and Arabic */
+.brand-logo{font-family:'Montserrat',system-ui,sans-serif !important;font-weight:400 !important;font-size:24px !important;letter-spacing:.16em !important}
+html[lang=ar] body .brand-logo,html[lang=ar] body .hero-mark{font-family:'Montserrat',system-ui,sans-serif !important}
+html[lang=ar] body .brand-logo{letter-spacing:.16em !important}
+html[lang=ar] body .hero-mark{letter-spacing:.06em !important}
+</style>
+<style>
+/* Dark red theme for the whole home page: near-black grounds, soft red glows, cream text */
+:root{--ink:#FBF4F3;--mut:#CDB5B3;--line:rgba(251,244,243,.12);--card:rgba(255,255,255,.04);--card2:#1A0E10}
+html,body{background:#0E0809}
+#top{background:#0E0809 !important;color:var(--ink) !important}
+[style*="color:#5C4A4C"],.body,.lead,.feat span,.steps p,.faq p,.opt,.choice small,.cal-note,.cal-dow,.day span small,.thanks-card p{color:var(--mut) !important}
+[style*="color:#141414"]{color:var(--ink) !important}
+[style*="#EBD9D7"],[style*="#E6CFCC"]{border-color:var(--line) !important}
+[style*="background:#EBD9D7"]{background:var(--line) !important}
+[style*="background:#FFFFFF"],[style*="background:#FBF4F3"],[style*="background:#F7E6E4"]{background:transparent !important}
+.band{background:radial-gradient(ellipse 55% 70% at 100% 0%,rgba(200,16,46,.16),rgba(200,16,46,0) 70%),#110A0B}
+.band-tint{background:radial-gradient(ellipse 55% 70% at 0% 100%,rgba(200,16,46,.18),rgba(200,16,46,0) 70%),radial-gradient(ellipse 40% 50% at 100% 0%,rgba(232,84,36,.08),rgba(232,84,36,0) 70%),#150A0D}
+#plans{background:radial-gradient(ellipse 60% 70% at 50% 0%,rgba(200,16,46,.2),rgba(200,16,46,0) 70%),#120A0C !important}
+#faq{position:relative}
+#consult{background:radial-gradient(ellipse 60% 80% at 15% 30%,rgba(200,16,46,.3),rgba(200,16,46,0) 70%),radial-gradient(ellipse 40% 60% at 90% 90%,rgba(232,84,36,.12),rgba(232,84,36,0) 70%),#140A0C !important;border-top:1px solid var(--line) !important}
+#consult-form{background:rgba(20,10,12,.75) !important;border-color:var(--line) !important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+footer#contact{background:#0A0607 !important}
+.eyebrow{color:#F2647B}
+.about-big,.note-h,.h2,.display{color:var(--ink)}
+.feat,.feat li,.steps li,.steps li:last-child{border-color:var(--line)}
+.creds{border-bottom:1px solid var(--line)}
+/* Cards and tiles */
+.tile-note{background:var(--card2);border-color:var(--line);color:var(--mut)}
+.ph{background:repeating-linear-gradient(135deg,#1C1012 0 14px,#221316 14px 28px);border-color:rgba(242,100,123,.35);color:#C9A3A7}
+#plans [style*="background:#141414"]{background:linear-gradient(160deg,#2A0C13 0%,#170A0D 60%,#120A0C 100%) !important;border:1px solid rgba(242,100,123,.25);box-shadow:0 30px 60px -30px rgba(200,16,46,.45)}
+.quote-band{background:radial-gradient(ellipse 50% 90% at 50% 50%,rgba(200,16,46,.35),rgba(200,16,46,0) 70%),#0E0809}
+.faq{border-color:var(--line) !important}
+/* Form controls on dark */
+input,select,textarea{color:var(--ink)}
+option{color:#141414;background:#FFFFFF}
+.field input,.field select,.field textarea{background:#1A0E10;border-color:rgba(251,244,243,.18);color:var(--ink)}
+.field input::placeholder,.field textarea::placeholder{color:#8F7275}
+.choice span,.day span{background:#1A0E10;border-color:rgba(251,244,243,.16);color:var(--ink)}
+.day input:disabled+span{background:transparent;border-color:transparent;color:#5E4447}
+.picked{background:#1A0E10;border-color:rgba(242,100,123,.35);color:var(--ink)}
+.step-bar{background:var(--line)}
+.btn-ghost{color:var(--ink);border-color:rgba(251,244,243,.7)}
+@media (hover:hover){.btn-ghost:hover{background:var(--ink);color:#141414}}
+@media (hover:hover){.choice input:not(:checked):hover+span,.day input:not(:disabled):not(:checked):hover+span{border-color:#F2647B;color:#FF8A9A}}
+.why-msg{color:var(--ink)}
+.why-msg a{color:#FF6B7F}
+.textlink{color:#FF6B7F}
+#about .eyebrow,#how .eyebrow{color:#F2647B}
+/* Header: dark all the way down the page */
+body>div>header::before,body>div>header.rk-scrolled::before{background:#0E0809 !important}
+body>div>header.rk-scrolled::before{border-bottom-color:var(--line) !important}
+body>div>header .brand-logo,body>div>header .brand-sub{color:var(--ink) !important}
+body>div>header .lang-btn,body>div>header .menu-btn{color:var(--ink);border-color:rgba(251,244,243,.35)}
+@media (min-width:721px){body>div>header .site-nav a{color:var(--ink)}body>div>header .site-nav a[aria-current]{color:#FF6B7F}}
+@media (max-width:720px){.site-nav{background:#1A0E10 !important;border-color:var(--line) !important}.site-nav a{color:var(--ink)}.site-nav a:active{background:#241316 !important}}
+@media (max-width:720px){.sticky-cta{background:rgba(14,8,9,.92) !important;border-top-color:var(--line) !important}}
+/* Thank-you pop-up */
+.thanks-card{background:#1A0E10;color:var(--ink)}
+.thanks-when{background:#241316 !important;border-color:var(--line) !important;color:var(--ink) !important}
+</style>
 </head>
 <body>
 <div id="top" style="background:#FBF4F3; color:#141414; font-family:'DM Sans',system-ui,sans-serif; width:100%">
 
   <header style="position:relative; max-width:1200px; margin:0 auto; padding:20px 24px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px">
-    <a href="#top" style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:22px; letter-spacing:-0.01em; min-height:44px; display:flex; flex-wrap:wrap; align-items:center">Rea’maan Al Khaifi<span class="brand-sub" style="font-family:'DM Sans',sans-serif; font-weight:500; font-size:14px; letter-spacing:0; color:#5C4A4C; margin-left:8px">Personal Training</span></a>
+    <a href="#top" class="brand-logo" aria-label="BBR, home" style=" min-height:44px; display:flex; flex-wrap:wrap; align-items:center">BBR<span class="brand-sub" style="font-family:'DM Sans',sans-serif; font-weight:500; font-size:14px; letter-spacing:0; color:#5C4A4C; margin-left:8px">Personal Training</span></a>
     <button type="button" class="lang-btn" id="lang-btn" lang="ar">العربية</button>
     <button type="button" class="menu-btn" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <nav id="site-nav" class="site-nav" aria-label="Main">
@@ -185,54 +377,75 @@ input,select,textarea{font:inherit;color:#141414}
     </nav>
   </header>
 
-  <section data-sticky-start style="max-width:1200px; margin:0 auto; padding:56px 24px 88px; display:flex; flex-wrap:wrap; align-items:center; gap:48px">
-    <div style="flex:1 1 460px; min-width:0; display:flex; flex-direction:column; gap:24px">
-      <p style="font-size:13px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent)"><span id="hello">Strength coaching for women</span></p>
-      <h1 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(40px, 6vw, 68px); line-height:1.02; letter-spacing:-0.015em">Strong starts <span style="font-style:italic; color:var(--accent)">simple.</span></h1>
-      <p style="font-size:19px; line-height:1.55; color:#5C4A4C; max-width:520px">1:1 strength coaching for women at every level, at a studio near you.</p>
-      <fieldset class="why" id="why" style="margin:0">
-        <legend class="sr-only">What brings you here?</legend>
-        <p class="why-q" aria-hidden="true">What brings you here?</p>
-        <div class="why-opts">
-          <label class="why-opt"><input type="radio" name="why" value="new"><span>Building confidence</span></label>
-          <label class="why-opt"><input type="radio" name="why" value="strong"><span>Getting stronger</span></label>
-          <label class="why-opt"><input type="radio" name="why" value="shape"><span>Toning up</span></label>
-          <label class="why-opt"><input type="radio" name="why" value="back"><span>Getting back on track</span></label>
-        </div>
-        <p class="why-msg" id="why-msg" aria-live="polite" hidden></p>
-      </fieldset>
-      <div style="display:flex; flex-wrap:wrap; gap:12px">
-        <a href="#plans" style="min-height:52px; padding:0 28px; display:flex; align-items:center; background:var(--accent); color:#FFFFFF; font-weight:600; font-size:16px; border-radius:999px">Explore training</a>
+  <section class="hero" data-sticky-start>
+    <p class="hero-mark" aria-hidden="true">BBR</p>
+    <div class="hero-left">
+      <p class="eyebrow"><span id="hello">Strength coaching for women</span></p>
+      <h1 class="display">Strong starts <span class="hl">simple.</span></h1>
+      <p class="lead">1:1 strength coaching for women at every level, at a studio near you.</p>
+      <div class="hero-ctas">
+        <a class="pill pill-red" href="#plans">Explore training</a>
+        <a class="pill pill-line" href="#about">Meet Rea’maan</a>
       </div>
     </div>
-    <div style="flex:1 1 340px; min-width:0; position:relative; min-height:540px">
-      <div data-parallax="-0.06" style="position:absolute; top:28px; left:28px; right:0; bottom:0; background:var(--accent); border-radius:240px 240px 28px 28px"></div>
-      <div class="float" style="position:absolute; top:0; left:0; right:28px; bottom:28px; border-radius:240px 240px 28px 28px; overflow:hidden; background:#141414">
-        <img src="hero.jpg" alt="Your coach smiling with arms crossed in the gym" style="width:100%; height:100%; object-fit:cover; object-position:50% 12%; display:block">
+    <div class="hero-photo">
+      <img src="hero-cutout.webp" alt="Rea’maan, your coach, smiling with arms crossed" width="817" height="1209" fetchpriority="high">
+    </div>
+    <ul class="hero-stats" aria-label="At a glance">
+      <li class="stat stat-solid"><span class="stat-n">1:1</span><span class="stat-t">Women-only coaching. Just you and your coach, every session.</span></li>
+      <li class="stat stat-glass"><span class="stat-n">Free</span><span class="stat-t">First consult. We chat before you commit to anything.</span></li>
+    </ul>
+  </section>
+
+  <section class="creds" aria-label="Qualifications">
+    <ul>
+      <li><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>NASM certified</b>Certified Personal Trainer</span></li>
+      <li><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M9 11h2l1-2 1.5 4 1-2H16"/></svg></span><span><b>CPR/AED certified</b>Safety first, every session</span></li>
+      <li><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span><b>Studios near you</b>No long drive to one gym</span></li>
+    </ul>
+  </section>
+
+  <section id="about" class="band">
+    <div class="wrap about-grid reveal">
+      <div class="about-text">
+        <p class="eyebrow">Meet your coach</p>
+        <h2 class="h2">Hi, I’m Rea’maan.</h2>
+        <p class="about-big">I help women at every level feel strong and confident in the gym.</p>
+        <p class="body">I keep training simple: no complicated routines, just the basics done well, coached 1:1 at your pace. My goal is that you leave every session feeling stronger than when you walked in.</p>
+        <ul class="feat">
+          <li><b>A plan made for you</b><span>Built around your goals, your body and your week</span></li>
+          <li><b>Coached 1:1, every session</b><span>Same coach, full attention, form checked every rep</span></li>
+          <li><b>Simple and safe</b><span>The basic lifts, done well, progressed at your pace</span></li>
+        </ul>
+        <a class="textlink" href="about.html#approach">Read my approach <span aria-hidden="true">→</span></a>
       </div>
-      <span class="badge b1" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>NASM-CPT certified</span>
-      <span class="badge b2" aria-hidden="true"><span class="dot"></span>Free 1:1 consult</span>
+      <div class="bento">
+        <figure class="tile tile-photo">
+          <img src="coach.jpg" alt="Rea’maan doing a dumbbell bench press in the gym" loading="lazy" width="960" height="1200">
+          <figcaption>The basics, done well.</figcaption>
+        </figure>
+        <div class="tile tile-note"><p class="note-h">Small steps. Big changes.</p><p>It’s not about being perfect. It’s about showing up and feeling stronger, week by week.</p></div>
+        <div class="ph tile" role="img" aria-label="Photo placeholder: you coaching a client"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photo: you coaching a client</span></div>
+      </div>
     </div>
   </section>
 
-  <section id="about" style="background:#FFFFFF; border-top:1px solid #EBD9D7; border-bottom:1px solid #EBD9D7">
-    <div class="reveal" style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-wrap:wrap; gap:48px; align-items:flex-end">
-      <div style="flex:1 1 280px; min-width:0; display:flex; flex-direction:column; gap:28px">
-        <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(32px, 4vw, 44px); letter-spacing:-0.015em; line-height:1.08">Meet your coach</h2>
-        <div style="position:relative; max-width:360px; padding:0 16px 16px 0">
-          <div data-parallax="-0.05" style="position:absolute; top:16px; left:16px; right:0; bottom:0; background:var(--accent); border-radius:24px"></div>
-          <img class="float later" src="coach.jpg" alt="Rea’maan doing a dumbbell bench press in the gym" loading="lazy" width="960" height="1200" style="position:relative; display:block; width:100%; height:auto; aspect-ratio:4/5; object-fit:cover; border-radius:24px">
+  <section class="band band-tint" aria-labelledby="goals-h">
+    <div class="wrap reveal">
+      <fieldset class="goals" id="why">
+        <legend class="sr-only">What brings you here?</legend>
+        <div class="goals-head">
+          <div><p class="eyebrow" aria-hidden="true">What brings you here?</p><h2 class="h2" id="goals-h">Start where you are.</h2></div>
+          <p class="body">Pick what matters most to you right now. I’ll shape your training around it.</p>
         </div>
-      </div>
-      <div style="flex:2 1 460px; min-width:0; display:flex; flex-direction:column; gap:20px; max-width:600px; padding-top:8px">
-        <p style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:clamp(24px, 3vw, 30px); line-height:1.3; letter-spacing:-0.01em; color:#141414">Hi, I’m Rea’maan. I help women at every level feel strong and confident in the gym.</p>
-        <p style="font-size:17px; line-height:1.65; color:#5C4A4C">I keep training simple: no complicated routines, just the basics done well, coached 1:1 at your pace. My goal is that you leave every session feeling stronger than when you walked in.</p>
-        <ul aria-label="Certifications" style="list-style:none; padding:0; display:flex; flex-wrap:wrap; gap:8px">
-          <li style="display:inline-flex; align-items:center; gap:8px; min-height:36px; padding:0 14px; background:#FBF4F3; border:1px solid #EBD9D7; border-radius:999px; font-size:14px; font-weight:600"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>NASM Certified Personal Trainer</li>
-          <li style="display:inline-flex; align-items:center; gap:8px; min-height:36px; padding:0 14px; background:#FBF4F3; border:1px solid #EBD9D7; border-radius:999px; font-size:14px; font-weight:600"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>CPR/AED certified</li>
-        </ul>
-        <a href="about.html#approach" style="align-self:flex-start; min-height:44px; display:flex; align-items:center; gap:6px; font-size:15px; font-weight:600; color:var(--accent)">Read my approach <span aria-hidden="true">→</span></a>
-      </div>
+        <div class="goal-cards">
+          <label class="goal"><input type="radio" name="why" value="new"><div class="ph goal-ph" role="img" aria-label="Photo placeholder: a client warming up, smiling"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photo: a client warming up, smiling</span></div><span class="goal-t">Building confidence</span></label>
+          <label class="goal"><input type="radio" name="why" value="strong"><div class="ph goal-ph" role="img" aria-label="Photo placeholder: a deadlift or squat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photo: a deadlift or squat</span></div><span class="goal-t">Getting stronger</span></label>
+          <label class="goal"><input type="radio" name="why" value="shape"><div class="ph goal-ph" role="img" aria-label="Photo placeholder: a dumbbell exercise"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photo: a dumbbell exercise</span></div><span class="goal-t">Toning up</span></label>
+          <label class="goal"><input type="radio" name="why" value="back"><div class="ph goal-ph" role="img" aria-label="Photo placeholder: a client stretching or resting"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photo: a client stretching or resting</span></div><span class="goal-t">Getting back on track</span></label>
+        </div>
+        <p class="why-msg" id="why-msg" aria-live="polite" hidden></p>
+      </fieldset>
     </div>
   </section>
 
@@ -266,7 +479,7 @@ input,select,textarea{font:inherit;color:#141414}
     </div>
   </section>
 
-  <section id="plans" style="background:#FBF4F3">
+  <section id="plans" style="background:#FFFFFF">
     <div class="reveal" style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-direction:column; gap:64px">
       <div style="display:flex; flex-direction:column; gap:12px; max-width:640px">
         <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(32px, 4vw, 44px); letter-spacing:-0.015em; line-height:1.08">Train with me</h2>
@@ -354,7 +567,7 @@ input,select,textarea{font:inherit;color:#141414}
             <li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>[Anything else included]</span></li>
           </ul>
           <div style="display:flex; flex-direction:column; gap:10px; max-width:360px">
-            <a href="#consult" style="min-height:52px; display:flex; align-items:center; justify-content:center; background:var(--accent); color:#FFFFFF; font-weight:600; font-size:16px; border-radius:999px">Book a free consult</a>
+            <a href="#consult" style="min-height:52px; display:flex; align-items:center; justify-content:center; background:var(--accent); color:#FFFFFF; font-weight:600; font-size:16px; border-radius:999px">Book a free consultation</a>
             <p style="font-size:13px; color:#E3CFCD; text-align:center">Chat first, then pay when it feels right</p>
           </div>
         </div>
@@ -377,27 +590,26 @@ input,select,textarea{font:inherit;color:#141414}
     </div>
   </section>
 
-  <section id="how" style="background:#FFFFFF; border-top:1px solid #EBD9D7; border-bottom:1px solid #EBD9D7">
-    <div class="reveal" style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-direction:column; gap:48px">
-      <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(32px, 4vw, 44px); letter-spacing:-0.015em; line-height:1.08">How it works</h2>
-      <div class="stagger" style="display:flex; flex-wrap:wrap; gap:32px">
-        <div style="flex:1 1 260px; min-width:0; display:flex; flex-direction:column; gap:14px">
-          <span style="width:48px; height:48px; border-radius:50%; background:var(--accent); color:#FFFFFF; display:flex; align-items:center; justify-content:center; font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:20px">1</span>
-          <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:22px; letter-spacing:-0.01em">Book a free consult</h3>
-          <p style="font-size:16px; line-height:1.55; color:#5C4A4C">Fill in the short form below and tell me what you want to work on.</p>
-        </div>
-        <div style="flex:1 1 260px; min-width:0; display:flex; flex-direction:column; gap:14px">
-          <span style="width:48px; height:48px; border-radius:50%; background:var(--accent); color:#FFFFFF; display:flex; align-items:center; justify-content:center; font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:20px">2</span>
-          <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:22px; letter-spacing:-0.01em">We chat</h3>
-          <p style="font-size:16px; line-height:1.55; color:#5C4A4C">I message you on WhatsApp to talk through your goals, schedule and the studio that suits you.</p>
-        </div>
-        <div style="flex:1 1 260px; min-width:0; display:flex; flex-direction:column; gap:14px">
-          <span style="width:48px; height:48px; border-radius:50%; background:var(--accent); color:#FFFFFF; display:flex; align-items:center; justify-content:center; font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:20px">3</span>
-          <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:22px; letter-spacing:-0.01em">Start training</h3>
-          <p style="font-size:16px; line-height:1.55; color:#5C4A4C">When it feels right, we book your sessions and get started.</p>
-        </div>
+  <section id="how" class="band band-tint">
+    <div class="wrap process reveal">
+      <div class="ph process-ph" role="img" aria-label="Photo placeholder: you and a client mid-session, in a studio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photo: you and a client mid-session, in a studio</span></div>
+      <div class="process-text">
+        <p class="eyebrow">How it works</p>
+        <h2 class="h2">Three simple steps.</h2>
+        <ol class="steps">
+          <li><span class="n">01</span><div><h3>Book a free consultation</h3><p>Fill in the short form below and tell me what you want to work on.</p></div></li>
+          <li><span class="n">02</span><div><h3>We chat</h3><p>I message you on WhatsApp to talk through your goals, schedule and the studio that suits you.</p></div></li>
+          <li><span class="n">03</span><div><h3>Start training</h3><p>When it feels right, we book your sessions and get started.</p></div></li>
+        </ol>
       </div>
     </div>
+  </section>
+
+  <section class="quote-band" aria-label="What clients say">
+    <figure class="wrap">
+      <blockquote>“[A sentence from one of your clients about how training with you feels.]”</blockquote>
+      <figcaption>[Client first name] · [what she trains for]</figcaption>
+    </figure>
   </section>
 
   <section id="faq" style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-wrap:wrap; gap:48px">
@@ -419,7 +631,7 @@ input,select,textarea{font:inherit;color:#141414}
   <section data-sticky-stop id="consult" style="background:#F7E6E4; border-top:1px solid #EBD9D7">
     <div class="reveal" style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-wrap:wrap; gap:48px; align-items:flex-start">
       <div style="flex:1 1 280px; min-width:0; display:flex; flex-direction:column; gap:12px">
-        <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(32px, 4vw, 44px); letter-spacing:-0.015em; line-height:1.08">Book a free consult</h2>
+        <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(32px, 4vw, 44px); letter-spacing:-0.015em; line-height:1.08">Book a free consultation</h2>
         <p style="font-size:18px; line-height:1.55; color:#5C4A4C">Three quick steps, about a minute in total. Tell me a little about you and your goals, and I will message you on WhatsApp to set up a time to chat.</p>
       </div>
       <form id="consult-form" action="https://formspree.io/f/xljnrnpd" method="POST" style="flex:2 1 460px; min-width:0; background:#FBF4F3; border:1.5px solid #EBD9D7; border-radius:24px; padding:32px; display:flex; flex-direction:column; gap:24px">
@@ -636,7 +848,7 @@ input,select,textarea{font:inherit;color:#141414}
   });
 })();
 </script>
-<div class="sticky-cta" aria-hidden="true"><a href="#consult" tabindex="-1">Book a free consult</a></div>
+<div class="sticky-cta" aria-hidden="true"><a href="#consult" tabindex="-1">Book a free consultation</a></div>
 <script>
 (function(){
   var bar=document.querySelector('.sticky-cta'), start=document.querySelector('[data-sticky-start]'), stops=document.querySelectorAll('[data-sticky-stop]');
@@ -674,7 +886,7 @@ input,select,textarea{font:inherit;color:#141414}
     var m=MSG[v]; if(!m) return;
     var T=window.rkI18n, tr=T?T.t:function(x){return x;};
     msg.hidden=false; msg.textContent=tr(m[0])+' ';
-    var a=document.createElement('a'); a.href='#consult'; a.textContent=tr('Book a free consult')+' '+tr('→'); msg.appendChild(a);
+    var a=document.createElement('a'); a.href='#consult'; a.textContent=tr('Book a free consultation')+' '+tr('→'); msg.appendChild(a);
     if(goal && (!goal.value || save)) goal.value=m[1];
     if(save) store.set('rk_why',v);
   }
