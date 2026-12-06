@@ -178,6 +178,7 @@ var AR = {
   "Packages": "الباقات",
   "Previous package": "الباقة السابقة",
   "Next package": "الباقة التالية",
+  "Start with a free consultation.": "ابدئي باستشارة مجانية.",
   /* ---- About page ---- */
   'Why I coach women': 'لماذا أدرّب النساء',
   'to lift.': 'على رفع الأثقال.',
