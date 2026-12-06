@@ -281,7 +281,7 @@ function vLogin(msg) {
   S.me = null;
   const app = $('#app'); app.className = 'notabs';
   const langBtn = !ARABIC ? '' : `<button type="button" class="lang" id="lang">${S.lang === 'ar' ? 'English' : 'العربية'}</button>`;
-  const logo = `<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="27" fill="#C8102E"/><text x="60" y="86" text-anchor="middle" font-family="'Playfair Display',Georgia,serif" font-weight="700" font-size="78" fill="#FBF4F3">R</text></svg>`;
+  const logo = `<img class="logo" src="icons/icon.svg?v=bbr2" alt="" aria-hidden="true">`;
   const body = api.demo
     ? `<p class="sub">${t('demo_login')}</p>
        <button class="btn" type="button" data-demo="client">${t('try_client')}</button>
