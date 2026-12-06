@@ -114,6 +114,34 @@ html[lang=ar] body .brand-logo,html[lang=ar] body .hero-mark{font-family:'Montse
 html[lang=ar] body .brand-logo{letter-spacing:.16em !important}
 html[lang=ar] body .hero-mark{letter-spacing:.06em !important}
 </style>
+<style>
+/* Dark red theme, matching the home page */
+:root{--ink:#FBF4F3;--mut:#CDB5B3;--line:rgba(251,244,243,.12);--card2:#1A0E10}
+html,body{background:#0E0809}
+#top{background:radial-gradient(900px 620px at 82% 0%,rgba(200,16,46,.38),rgba(200,16,46,0) 70%),radial-gradient(520px 380px at 68% 4%,rgba(232,84,36,.14),rgba(232,84,36,0) 70%),#0E0809 !important;color:var(--ink) !important}
+[style*="color:#5C4A4C"],.pillar p,.basic p,.value p{color:var(--mut) !important}
+[style*="color:#141414"]{color:var(--ink) !important}
+[style*="#EBD9D7"]{border-color:var(--line) !important}
+section[style*="background:#FFFFFF"]{background:radial-gradient(ellipse 55% 70% at 100% 0%,rgba(200,16,46,.16),rgba(200,16,46,0) 70%),#110A0B !important}
+section[style*="background:#FBF4F3"]{background:radial-gradient(ellipse 55% 70% at 0% 100%,rgba(200,16,46,.18),rgba(200,16,46,0) 70%),#150A0D !important}
+.eyebrow,.basic .num,.pillar p.eyebrow{color:#F2647B}
+.pillar,.basic,.value{background:var(--card2);border-color:var(--line)}
+section[data-sticky-stop] [style*="background:#141414"]{background:radial-gradient(ellipse 70% 120% at 0% 0%,rgba(200,16,46,.45),rgba(200,16,46,0) 70%),linear-gradient(160deg,#2A0C13,#140A0C) !important;border:1px solid rgba(242,100,123,.25);box-shadow:0 30px 60px -30px rgba(200,16,46,.45)}
+footer#contact{background:#0A0607 !important}
+.about-intro{position:relative;overflow:hidden}
+.about-intro>*:not(.hero-mark){position:relative;z-index:1}
+.about-intro h1 span{color:#FF4D63 !important}
+.about-intro .hero-mark{position:absolute;right:-2%;top:50%;transform:translateY(-50%);margin:0;z-index:0;font-family:'Montserrat',system-ui,sans-serif;font-weight:500;font-size:clamp(110px,18vw,250px);line-height:1;letter-spacing:.06em;color:#E0203F;opacity:.08;white-space:nowrap;pointer-events:none;user-select:none}
+[dir=rtl] .about-intro .hero-mark{right:auto;left:-2%}
+/* Header and menus on dark */
+body>div>header::before,body>div>header.rk-scrolled::before{background:#0E0809 !important}
+body>div>header.rk-scrolled::before{border-bottom-color:var(--line) !important}
+body>div>header .brand-logo,body>div>header .brand-sub{color:var(--ink) !important}
+body>div>header .lang-btn,body>div>header .menu-btn{color:var(--ink);border-color:rgba(251,244,243,.35)}
+@media (min-width:721px){body>div>header .site-nav a{color:var(--ink)}body>div>header .site-nav a[aria-current]{color:#FF6B7F}}
+@media (max-width:720px){.site-nav{background:#1A0E10 !important;border-color:var(--line) !important}.site-nav a{color:var(--ink)}.site-nav a[aria-current]{color:#FF6B7F}.site-nav a:active{background:#241316 !important}}
+@media (max-width:720px){.sticky-cta{background:rgba(14,8,9,.92) !important;border-top-color:var(--line) !important}}
+</style>
 </head>
 <body>
 <div id="top" style="background:#FBF4F3; color:#141414; width:100%">
@@ -132,7 +160,8 @@ html[lang=ar] body .hero-mark{letter-spacing:.06em !important}
   </header>
 
   <!-- Intro -->
-  <section data-sticky-start style="max-width:1200px; margin:0 auto; padding:56px 24px 88px; display:flex; flex-direction:column; gap:24px">
+  <section class="about-intro" data-sticky-start style="max-width:1200px; margin:0 auto; padding:56px 24px 88px; display:flex; flex-direction:column; gap:24px">
+    <p class="hero-mark" aria-hidden="true">BBR</p>
     <p class="eyebrow">About</p>
     <h1 class="serif" style="font-size:clamp(40px, 6vw, 64px); line-height:1.04; max-width:860px">Why I coach women <span style="font-style:italic; color:var(--accent)">to lift.</span></h1>
     <p style="font-size:19px; line-height:1.6; color:#5C4A4C; max-width:680px">I coach women at every level, whether you are picking up your first weight or have been lifting for years. No complicated routines, no intimidating jargon: just the basics, coached well, at a studio close to you and around your week, so training becomes something you enjoy and keep doing.</p>
