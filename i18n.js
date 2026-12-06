@@ -18,7 +18,7 @@ var AR = {
   'Have a question first? Message me.': 'لديكِ سؤال أولاً؟ راسليني.',
   'WhatsApp': 'واتساب',
   'Instagram': 'إنستغرام',
-  '© Rea’maan Al Khaifi Personal Training · [Terms] · [Privacy]': '© رِئمان الخايفي للتدريب الشخصي · [الشروط] · [الخصوصية]',
+  '© Rea’maan Al Khaifi Personal Training': '© رِئمان الخايفي للتدريب الشخصي',
   'Book a free consultation': 'احجزي استشارة مجانية',
   '→': '←',
 
@@ -83,7 +83,7 @@ var AR = {
   'What happens after I book a consultation?': 'ماذا يحدث بعد أن أحجز استشارة؟',
   'I message you on WhatsApp to arrange a short chat about your goals, your schedule and the studio that suits you best. There is no obligation to sign up.': 'أراسلكِ على واتساب لترتيب محادثة قصيرة عن أهدافكِ وجدولكِ والاستوديو الأنسب لكِ. ولا يوجد أي التزام بالاشتراك.',
   'Where do 1:1 Premium sessions happen?': 'أين تُقام جلسات الباقة الفردية المميزة؟',
-  'At partner studios, so you can train at the location that is easiest for you instead of travelling to one specific gym. Every session is 60 minutes. [List your studios and areas.]': 'في استوديوهات شريكة، لتتدرّبي في الموقع الأسهل لكِ بدلاً من التنقّل إلى نادٍ محدد. مدة كل جلسة 60 دقيقة. [اذكري الاستوديوهات والمناطق.]',
+  'At partner studios, so you can train at the location that is easiest for you instead of travelling to one specific gym. Every session is 60 minutes.': 'في استوديوهات شريكة، لتتدرّبي في الموقع الأسهل لكِ بدلاً من التنقّل إلى نادٍ محدد. مدة كل جلسة 60 دقيقة.',
   'Can I change or cancel my plan?': 'هل يمكنني تغيير خطتي أو إلغاؤها؟',
   '[Your policy on upgrades, pausing and cancelling.]': '[سياستكِ في الترقية والإيقاف المؤقت والإلغاء.]',
   'What payment methods do you accept?': 'ما طرق الدفع المتاحة؟',
