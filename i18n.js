@@ -39,7 +39,7 @@ var AR = {
   'We pick up from where you are and rebuild at your pace, so you feel strong and consistent again without overdoing it.': 'نبدأ من حيث أنتِ ونعيد البناء بالوتيرة التي تناسبكِ، لتستعيدي قوتكِ واستمراريتكِ دون إرهاق.',
   'Explore training': 'تعرّفي على التدريب',
   'NASM-CPT certified': 'مدرّبة معتمدة NASM-CPT',
-  'Free 1:1 consult': 'استشارة فردية مجانية',
+  'Free 1:1 consultation': 'استشارة فردية مجانية',
   'Your coach smiling with arms crossed in the gym': 'المدرّبة مبتسمة وذراعاها متقاطعتان في النادي',
 
   /* ---- Home: meet your coach ---- */
@@ -80,7 +80,7 @@ var AR = {
   'Questions': 'أسئلة شائعة',
   'Is this for me if I’m a beginner, or if I already train?': 'هل هذا مناسب لي إن كنت مبتدئة، أو إن كنت أتدرّب بالفعل؟',
   'Yes, both. Your plan starts from where you are. If you are new, we learn the basics step by step. If you already lift, we sharpen your technique and keep you progressing. Either way it stays simple and moves at your pace.': 'نعم، في الحالتين. تبدأ خطتكِ من حيث أنتِ. إن كنتِ جديدة، نتعلّم الأساسيات خطوة بخطوة. وإن كنتِ ترفعين الأثقال بالفعل، نحسّن أسلوبكِ ونحافظ على تقدّمكِ. وفي كل الأحوال يبقى التدريب بسيطاً وبالوتيرة التي تناسبكِ.',
-  'What happens after I book a consult?': 'ماذا يحدث بعد أن أحجز استشارة؟',
+  'What happens after I book a consultation?': 'ماذا يحدث بعد أن أحجز استشارة؟',
   'I message you on WhatsApp to arrange a short chat about your goals, your schedule and the studio that suits you best. There is no obligation to sign up.': 'أراسلكِ على واتساب لترتيب محادثة قصيرة عن أهدافكِ وجدولكِ والاستوديو الأنسب لكِ. ولا يوجد أي التزام بالاشتراك.',
   'Where do 1:1 Premium sessions happen?': 'أين تُقام جلسات الباقة الفردية المميزة؟',
   'At partner studios, so you can train at the location that is easiest for you instead of travelling to one specific gym. Every session is 60 minutes. [List your studios and areas.]': 'في استوديوهات شريكة، لتتدرّبي في الموقع الأسهل لكِ بدلاً من التنقّل إلى نادٍ محدد. مدة كل جلسة 60 دقيقة. [اذكري الاستوديوهات والمناطق.]',
@@ -121,7 +121,7 @@ var AR = {
   'WhatsApp me first': 'راسليني على واتساب أولاً',
   'A quick message to get in touch': 'رسالة سريعة للتواصل',
   'Consultation session': 'جلسة استشارة',
-  'Our free consult to plan your training': 'استشارتنا المجانية لتخطيط تدريبكِ',
+  'Our free consultation to plan your training': 'استشارتنا المجانية لتخطيط تدريبكِ',
   'Choose a day': 'اختاري يوماً',
   'Choose a time': 'اختاري وقتاً',
   '10:00 am': '10:00 صباحاً',
@@ -150,7 +150,7 @@ var AR = {
   'Just you and your coach': 'أنتِ ومدرّبتكِ فقط',
   'Studios near you': 'استوديوهات قريبة منكِ',
   'No long drive to one gym': 'دون مشوار طويل إلى نادٍ واحد',
-  'Free consult first': 'استشارة مجانية أولاً',
+  'Free consultation first': 'استشارة مجانية أولاً',
   'Chat before you commit': 'نتحدث قبل أن تلتزمي',
   'Hi, I’m Rea’maan.': 'مرحباً، أنا رِئمان.',
   'I help women at every level feel strong and confident in the gym.': 'أساعد النساء من جميع المستويات على الشعور بالقوة والثقة في النادي.',
@@ -173,7 +173,7 @@ var AR = {
   "At a glance": "نظرة سريعة",
   "Women-only coaching. Just you and your coach, every session.": "تدريب للنساء فقط. أنتِ ومدرّبتكِ فقط، في كل جلسة.",
   "Free": "مجاناً",
-  "First consult. We chat before you commit to anything.": "الاستشارة الأولى. نتحدث قبل أن تلتزمي بأي شيء.",
+  "First consultation. We chat before you commit to anything.": "الاستشارة الأولى. نتحدث قبل أن تلتزمي بأي شيء.",
   "Rea’maan, your coach, smiling with arms crossed": "رِئمان، مدرّبتكِ، مبتسمة وذراعاها متقاطعتان",
   /* ---- About page ---- */
   'Why I coach women': 'لماذا أدرّب النساء',
@@ -211,7 +211,7 @@ var AR = {
   'Safe and qualified': 'آمن واحترافي',
   'NASM Certified Personal Trainer (NASM-CPT) with CPR/AED certification.': 'مدرّبة شخصية معتمدة من \u2066NASM-CPT\u2069، وحاصلة على شهادة الإنعاش القلبي الرئوي \u2066CPR/AED\u2069.',
   'Honest': 'صادق',
-  'Clear advice, realistic goals, and a free consult first so you know it is the right fit.': 'نصائح واضحة، وأهداف واقعية، واستشارة مجانية أولاً لتتأكدي أن هذا هو الخيار المناسب لكِ.',
+  'Clear advice, realistic goals, and a free consultation first so you know it is the right fit.': 'نصائح واضحة، وأهداف واقعية، واستشارة مجانية أولاً لتتأكدي أن هذا هو الخيار المناسب لكِ.',
   'Ready to start?': 'مستعدة للبدء؟',
   'Book a free consultation and we will find the plan and studio that fit you.': 'احجزي استشارة مجانية وسنجد معاً الخطة والاستوديو المناسبين لكِ.',
 
