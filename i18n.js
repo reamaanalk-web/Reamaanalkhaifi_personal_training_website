@@ -179,6 +179,10 @@ var AR = {
   "Previous package": "الباقة السابقة",
   "Next package": "الباقة التالية",
   "Start with a free consultation.": "ابدئي باستشارة مجانية.",
+  "Let’s connect": "لنتواصل",
+  "Coaching inquiries, collaborations & more.": "استفسارات التدريب، والتعاون، والمزيد.",
+  "Contact and social links": "روابط التواصل",
+  "LinkedIn": "لينكدإن",
   /* ---- About page ---- */
   'Why I coach women': 'لماذا أدرّب النساء',
   'to lift.': 'على رفع الأثقال.',
