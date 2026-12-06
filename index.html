@@ -166,7 +166,7 @@ input,select,textarea{font:inherit;color:#141414}
 }
 </style>
 <script>try{document.documentElement.classList.add('reveal-ready')}catch(e){}</script>
-<script src="i18n.js?v=eb05d426"></script>
+<script src="i18n.js?v=25b3bb7b"></script>
 <script src="motion.js?v=58f088bf"></script>
 <style>
 /* Redesign: the coach leads the page. Full-bleed hero photo, image-led sections, alternating splits. */
@@ -773,7 +773,16 @@ html[lang=ar] body .foot-logo{font-family:'Montserrat',system-ui,sans-serif !imp
                 <option value="Train regularly">Train regularly</option>
               </select></div>
           </div>
-          <div class="field" style="flex:none"><label for="c-area">Your area</label><input id="c-area" name="area" type="text" placeholder="Neighbourhood or city" required></div>
+          <div class="field" style="flex:none"><label for="c-area">Your area</label><select id="c-area" name="area" required>
+                <option value="">Choose your wilayat</option>
+                <option value="Muscat">Muscat</option>
+                <option value="Muttrah">Muttrah</option>
+                <option value="Bawshar">Bawshar</option>
+                <option value="As Seeb">As Seeb</option>
+                <option value="Al Amarat">Al Amarat</option>
+                <option value="Qurayyat">Qurayyat</option>
+                <option value="Outside Muscat">Outside Muscat</option>
+              </select></div>
           <div class="field" style="flex:none"><label for="c-email">Email <span class="opt">(optional)</span></label><input id="c-email" name="email" type="email" autocomplete="email"></div>
           <div class="field" style="flex:none"><label for="c-msg">Anything else I should know? <span class="opt">(optional: injuries, schedule, questions)</span></label><textarea id="c-msg" name="message"></textarea></div>
         </fieldset>
