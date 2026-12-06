@@ -40,6 +40,9 @@ textarea.fld{resize:vertical;line-height:1.4}
 .login{text-align:center;padding-top:calc(env(safe-area-inset-top,0px) + 48px);max-width:400px;margin:0 auto}
 .login form{text-align:start}
 .login h1{font:700 30px/1.1 'Playfair Display',Georgia,serif;margin:14px 0 8px}
+/* Page title kept for screen readers only; the logo stands in for it visually */
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.login .logo{margin-bottom:14px}
 .logo{width:88px;height:88px;border-radius:20px;box-shadow:0 10px 24px -10px rgba(165,13,38,.5)}
 .lang{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);inset-inline-end:18px;background:var(--tint);border:0;border-radius:99px;padding:7px 14px;font-weight:600;font-size:14px;cursor:pointer}
 /* tab bar */

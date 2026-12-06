@@ -293,7 +293,7 @@ function vLogin(msg) {
         <input class="fld code" id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" required>
         <button class="btn" type="submit">${t('log_in')}</button>
         <button class="link" type="button" id="other">${t('other_email')}</button></form>`;
-  app.innerHTML = `<main class="main login">${langBtn}${logo}<h1>${t('app_name')}</h1><p class="sub">${api.demo ? '' : t('login_sub')}</p>${msg ? `<p class="err">${esc(msg)}</p>` : ''}${body}</main>`;
+  app.innerHTML = `<main class="main login">${langBtn}${logo}<h1 class="vh">${t('app_name')}</h1><p class="sub">${api.demo ? '' : t('login_sub')}</p>${msg ? `<p class="err">${esc(msg)}</p>` : ''}${body}</main>`;
   if (ARABIC) $('#lang').onclick = () => { S.lang = S.lang === 'ar' ? 'en' : 'ar'; store.set('lang', S.lang); applyLang(); vLogin(msg); };
   $$('[data-demo]').forEach(b => b.onclick = () => busy(b, async () => { await api.demoLogin(b.dataset.demo); await loadMe(); }));
   if (api.demo) return;

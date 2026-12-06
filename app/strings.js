@@ -76,7 +76,7 @@ window.STRINGS = {
     celebrate_title: 'Workout complete!', celebrate_sub: 'Amazing work, {name}. Your coach can see it now.', kg_lifted: 'kg lifted'
   },
   ar: {
-    app_name: 'تدريب ريعان',
+    app_name: 'تدريب رِئمان',
     login_sub: 'سجّلي الدخول بالبريد الإلكتروني الذي دعاكِ به المدرب.',
     email: 'البريد الإلكتروني', send_code: 'أرسل لي رمزًا', code: 'الرمز المكوّن من 6 أرقام', log_in: 'تسجيل الدخول', other_email: 'استخدام بريد آخر',
     code_sent: 'أرسلنا رمزًا إلى {email}. قد يستغرق دقيقة، تحقّقي من مجلد الرسائل غير المرغوب فيها أيضًا.',
