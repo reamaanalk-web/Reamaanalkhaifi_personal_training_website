@@ -1,7 +1,7 @@
 // All app text in English and Arabic. {name} etc. are filled in by the app.
 window.STRINGS = {
   en: {
-    app_name: "Rea'maan Training",
+    app_name: "BBR",
     login_sub: 'Log in with the email your coach invited.',
     email: 'Email', send_code: 'Send me a code', code: '6-digit code', log_in: 'Log in', other_email: 'Use a different email',
     code_sent: 'We emailed a code to {email}. It can take a minute to arrive, so check your spam folder too.',
@@ -76,7 +76,7 @@ window.STRINGS = {
     celebrate_title: 'Workout complete!', celebrate_sub: 'Amazing work, {name}. Your coach can see it now.', kg_lifted: 'kg lifted'
   },
   ar: {
-    app_name: 'تدريب رِئمان',
+    app_name: 'BBR',
     login_sub: 'سجّلي الدخول بالبريد الإلكتروني الذي دعاكِ به المدرب.',
     email: 'البريد الإلكتروني', send_code: 'أرسل لي رمزًا', code: 'الرمز المكوّن من 6 أرقام', log_in: 'تسجيل الدخول', other_email: 'استخدام بريد آخر',
     code_sent: 'أرسلنا رمزًا إلى {email}. قد يستغرق دقيقة، تحقّقي من مجلد الرسائل غير المرغوب فيها أيضًا.',
