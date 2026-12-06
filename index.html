@@ -166,7 +166,7 @@ input,select,textarea{font:inherit;color:#141414}
 }
 </style>
 <script>try{document.documentElement.classList.add('reveal-ready')}catch(e){}</script>
-<script src="i18n.js?v=32b6b08e"></script>
+<script src="i18n.js?v=b8bc9d87"></script>
 <script src="motion.js?v=58f088bf"></script>
 <style>
 /* Redesign: the coach leads the page. Full-bleed hero photo, image-led sections, alternating splits. */
@@ -386,6 +386,28 @@ footer#contact h2{margin-inline:auto}
 footer#contact>div>div:first-child>div{justify-content:center}
 footer#contact>div>p{text-align:center}
 </style>
+<style>
+/* Packages: a row you can swipe or scroll, the next card peeking in */
+.pkg-carousel{display:flex;flex-direction:column;gap:22px;width:100%}
+.pkg-track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:6px calc(50vw - min(300px,43vw)) 28px;margin-inline:calc(50% - 50vw);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pkg-track::-webkit-scrollbar{display:none}
+.pkg-track:focus-visible{outline:2px solid #FF6B7F;outline-offset:4px;border-radius:28px}
+.pkg-track>.premium-card{flex:0 0 min(600px,86vw);max-width:none !important;margin:0 !important;scroll-snap-align:center;transition:opacity .3s ease,transform .3s ease}
+.pkg-track>.premium-card:not(.is-active){opacity:.55;transform:scale(.97)}
+.pkg-example{border-style:dashed !important}
+@media (max-width:600px){.pkg-track{padding-inline:8vw}.pkg-track>.premium-card{padding:28px 22px !important;flex-basis:84vw}}
+.premium-card .pkg-cta{max-width:none !important;width:100%;align-self:stretch;align-items:stretch !important}
+.pkg-cta>a{min-height:60px !important;font-size:17px !important;border-radius:18px !important}
+.pkg-nav{display:flex;align-items:center;justify-content:center;gap:16px}
+.pkg-btn{width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(251,244,243,.35);background:transparent;color:#FBF4F3;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.pkg-btn:disabled{opacity:.3;cursor:default}
+@media (hover:hover){.pkg-btn:not(:disabled):hover{background:var(--accent);border-color:var(--accent)}}
+[dir=rtl] .pkg-btn svg{transform:scaleX(-1)}
+.pkg-dots{display:flex;gap:8px}
+.pkg-dots button{width:8px;height:8px;border-radius:999px;border:0;padding:0;background:rgba(251,244,243,.3);cursor:pointer;transition:width .25s ease,background-color .25s ease}
+.pkg-dots button[aria-current="true"]{width:26px;background:var(--accent)}
+@media (prefers-reduced-motion:reduce){.pkg-track{scroll-behavior:auto}.pkg-track>.premium-card{transition:none}}
+</style>
 </head>
 <body>
 <div id="top" style="background:#FBF4F3; color:#141414; font-family:'DM Sans',system-ui,sans-serif; width:100%">
@@ -577,7 +599,7 @@ footer#contact>div>p{text-align:center}
         </div>
       </div>
 
-      <div class="premium-card" style="background:#141414; color:#FBF4F3; border-radius:28px; padding:40px; display:flex; flex-wrap:wrap; gap:40px">
+      <div class="pkg-carousel"><div class="pkg-track" id="pkg-track" tabindex="0" aria-label="Packages"><div class="premium-card" style="background:#141414; color:#FBF4F3; border-radius:28px; padding:40px; display:flex; flex-wrap:wrap; gap:40px">
         <div style="flex:1 1 340px; min-width:0; display:flex; flex-direction:column; gap:24px">
           <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-start">
             <span style="background:var(--accent); color:#FFFFFF; font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; padding:6px 12px; border-radius:999px">In person</span>
@@ -591,7 +613,7 @@ footer#contact>div>p{text-align:center}
             <li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Same coach, whichever location suits you</span></li>
             <li hidden style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>[Anything else included]</span></li>
           </ul>
-          <div style="display:flex; flex-direction:column; gap:10px; max-width:360px">
+          <div class="pkg-cta" style="display:flex; flex-direction:column; gap:10px; max-width:360px">
             <a href="#consult" style="min-height:52px; display:flex; align-items:center; justify-content:center; background:var(--accent); color:#FFFFFF; font-weight:600; font-size:16px; border-radius:999px">Book a free consultation</a>
             <p style="font-size:13px; color:#E3CFCD; text-align:center">Chat first, then pay when it feels right</p>
           </div>
@@ -612,6 +634,41 @@ footer#contact>div>p{text-align:center}
           </div>
         </div>
       </div>
+<div class="premium-card pkg-example" hidden style="background:#141414; color:#FBF4F3; border-radius:28px; padding:40px; display:flex; flex-wrap:wrap; gap:40px">
+        <div style="flex:1 1 340px; min-width:0; display:flex; flex-direction:column; gap:24px">
+          <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-start">
+            <span style="background:var(--accent); color:#FFFFFF; font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; padding:6px 12px; border-radius:999px">In person</span>
+            <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:32px; letter-spacing:-0.01em">[Package name]</h3>
+            <p style="font-size:16px; line-height:1.55; color:#E3CFCD; max-width:460px">[One line on who this package is for and how it differs.]</p>
+          </div>
+          <p hidden style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:40px; letter-spacing:-0.015em">[PRICE] <span style="font-family:'DM Sans',sans-serif; font-weight:400; font-size:16px; color:#E3CFCD; letter-spacing:0">[per session / per month]</span></p>
+          <ul style="list-style:none; padding:0; display:flex; flex-direction:column; gap:14px; font-size:15px; line-height:1.4"><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>[Number] sessions per week</span></li><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>[Session length]</span></li><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>[What else is included]</span></li></ul>
+          <div class="pkg-cta" style="display:flex; flex-direction:column; gap:10px; max-width:360px">
+            <a href="#consult" style="min-height:52px; display:flex; align-items:center; justify-content:center; background:var(--accent); color:#FFFFFF; font-weight:600; font-size:16px; border-radius:999px">Book a free consultation</a>
+            <p style="font-size:13px; color:#E3CFCD; text-align:center">Chat first, then pay when it feels right</p>
+          </div>
+        </div>
+        <div hidden style="flex:1 1 300px; min-width:0; display:flex; flex-direction:column; gap:14px">
+          <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:22px; letter-spacing:-0.01em">Studios</h3>
+          <div style="border:1.5px dashed #7A5457; border-radius:16px; padding:18px 20px; display:flex; flex-direction:column; gap:4px">
+            <p style="font-size:16px; font-weight:600">[Studio name]</p>
+            <p style="font-size:14px; color:#D6BFBD">[Area]</p>
+          </div>
+          <div style="border:1.5px dashed #7A5457; border-radius:16px; padding:18px 20px; display:flex; flex-direction:column; gap:4px">
+            <p style="font-size:16px; font-weight:600">[Studio name]</p>
+            <p style="font-size:14px; color:#D6BFBD">[Area]</p>
+          </div>
+          <div style="border:1.5px dashed #7A5457; border-radius:16px; padding:18px 20px; display:flex; flex-direction:column; gap:4px">
+            <p style="font-size:16px; font-weight:600">[Studio name]</p>
+            <p style="font-size:14px; color:#D6BFBD">[Area]</p>
+          </div>
+        </div>
+      </div></div>
+        <div class="pkg-nav">
+          <button type="button" class="pkg-btn" id="pkg-prev" aria-label="Previous package"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <div class="pkg-dots" id="pkg-dots"></div>
+          <button type="button" class="pkg-btn" id="pkg-next" aria-label="Next package"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div></div>
     </div>
   </section>
 
@@ -941,6 +998,29 @@ footer#contact>div>p{text-align:center}
       var off=(r.top+r.height/2-vh/2)*parseFloat(el.getAttribute('data-parallax')); el.style.transform='translate3d(0,'+off.toFixed(1)+'px,0)'; }); }
   addEventListener('scroll',function(){ if(!ticking){ ticking=true; requestAnimationFrame(run); } },{passive:true});
   addEventListener('resize',run); run();
+})();
+</script>
+<script>
+(function(){
+  var track=document.getElementById('pkg-track'); if(!track) return;
+  var cards=[].slice.call(track.querySelectorAll('.premium-card')).filter(function(c){ return !c.hidden; }), dots=document.getElementById('pkg-dots'),
+      prev=document.getElementById('pkg-prev'), next=document.getElementById('pkg-next'), cur=0;
+  // With a single package there is nothing to scroll: no arrows, dots or faded state
+  if(cards.length<2){ track.parentNode.querySelector('.pkg-nav').hidden=true; track.removeAttribute('tabindex'); cards.forEach(function(c){ c.classList.add('is-active'); }); return; }
+  cards.forEach(function(c,i){ var d=document.createElement('button'); d.type='button'; d.setAttribute('aria-label','Package '+(i+1)); d.addEventListener('click',function(){ go(i); }); dots.appendChild(d); });
+  function go(i){ i=Math.max(0,Math.min(cards.length-1,i)); cards[i].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest',inline:'center'}); }
+  function update(){
+    var mid=track.getBoundingClientRect().left+track.clientWidth/2, best=0, dist=1e9;
+    cards.forEach(function(c,i){ var r=c.getBoundingClientRect(), d=Math.abs(r.left+r.width/2-mid); if(d<dist){dist=d;best=i;} });
+    cur=best; cards.forEach(function(c,i){ c.classList.toggle('is-active',i===cur); });
+    [].forEach.call(dots.children,function(d,i){ d.setAttribute('aria-current',i===cur?'true':'false'); });
+    prev.disabled=cur===0; next.disabled=cur===cards.length-1;
+  }
+  var rtl=function(){ return document.documentElement.dir==='rtl'; };
+  prev.addEventListener('click',function(){ go(cur-1); }); next.addEventListener('click',function(){ go(cur+1); });
+  track.addEventListener('keydown',function(e){ if(e.key==='ArrowRight'){ e.preventDefault(); go(cur+(rtl()?-1:1)); } if(e.key==='ArrowLeft'){ e.preventDefault(); go(cur+(rtl()?1:-1)); } });
+  var t; track.addEventListener('scroll',function(){ clearTimeout(t); t=setTimeout(update,60); },{passive:true});
+  addEventListener('resize',update); update();
 })();
 </script>
 </body>

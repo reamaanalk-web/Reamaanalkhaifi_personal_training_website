@@ -175,6 +175,9 @@ var AR = {
   "Free": "مجاناً",
   "First consultation. We chat before you commit to anything.": "الاستشارة الأولى. نتحدث قبل أن تلتزمي بأي شيء.",
   "Rea’maan, your coach, smiling with arms crossed": "رِئمان، مدرّبتكِ، مبتسمة وذراعاها متقاطعتان",
+  "Packages": "الباقات",
+  "Previous package": "الباقة السابقة",
+  "Next package": "الباقة التالية",
   /* ---- About page ---- */
   'Why I coach women': 'لماذا أدرّب النساء',
   'to lift.': 'على رفع الأثقال.',
