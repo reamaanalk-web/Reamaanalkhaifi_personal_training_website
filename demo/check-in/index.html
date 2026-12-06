@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BBR Weekly Check-in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap">
+<style>
+/* VOICE: a coach's clipboard — direct, warm, no fuss.
+   IDEA: the weekly check-in card a client fills in before their session; it reads itself as you write.
+   PICTURE: the form itself, with a live readiness gauge and coach's call beside it.
+   COLOUR and TYPE: BBR deep red #C8102E on near-black/bone; Playfair Display titles, DM Sans body.
+   LAYOUT: form column + sticky result panel; log + trend below; stacks under 860px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f1ef,#140b0c);--panel:light-dark(#fff,#1e1112);--ink:light-dark(#1d1213,#fbf4f3);
+--mut:light-dark(#6f5b5a,#cdb5b3);--line:light-dark(#e6d9d7,rgba(251,244,243,.13));
+--acc:#C8102E;--acc2:light-dark(#8f0b20,#ff5d73);--ok:light-dark(#1f7a4d,#58c98e);--warn:light-dark(#a85d00,#f2a93b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Playfair Display',Georgia,serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:28px;margin-bottom:14px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.top{background:var(--acc);color:#fff;padding-bottom:24px}
+.top p{margin:8px 0 0;max-width:62ch;opacity:.92}
+.wrap{max-width:1240px;margin:0 auto}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+form,.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,30px)}
+fieldset{border:0;padding:0;margin:0 0 22px}
+legend{font-weight:700;font-size:17px;margin-bottom:10px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+label{display:block;font-size:14px;font-weight:600;color:var(--mut);margin-bottom:6px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:84px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.seg label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.hint{font-size:13px;color:var(--mut);margin-top:5px;min-height:1em}
+.err{color:var(--acc2)}
+.sl{display:flex;align-items:center;gap:12px}.sl input{padding:0;border:0;accent-color:var(--acc)}
+.sl output{font-weight:700;width:2.4em;text-align:right;font-variant-numeric:tabular-nums}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{margin:0;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:9px 14px;min-height:44px;cursor:pointer;color:var(--ink);font-weight:500}
+.seg input{width:auto;min-height:0;accent-color:var(--acc)}
+.seg label:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.reveal{display:none;margin-top:14px;padding:14px;border-left:3px solid var(--acc);background:color-mix(in srgb,var(--acc) 6%,transparent);border-radius:0 10px 10px 0}
+.reveal.on{display:block}
+.unit{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px}
+button{font:inherit;font-weight:700;min-height:44px;border-radius:10px;padding:10px 18px;cursor:pointer;border:1px solid var(--acc);background:var(--acc);color:#fff}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.side{position:sticky;top:16px;display:grid;gap:16px}
+@media(max-width:860px){.side{position:static;order:-1}}
+.gauge{display:grid;grid-template-columns:140px minmax(0,1fr);gap:18px;align-items:center}
+.gauge svg{width:140px;height:140px}
+.big{font-family:'Playfair Display',serif;font-size:44px;font-weight:700;line-height:1}
+.call{font-weight:700;font-size:20px;margin:4px 0}
+ul.why{margin:12px 0 0;padding-left:18px;color:var(--mut);font-size:15px}
+.flag{display:none;border-radius:12px;padding:12px 14px;background:color-mix(in srgb,var(--acc) 16%,transparent);border:1px solid var(--acc);font-weight:600}
+.flag.on{display:block}
+.prog{height:8px;background:var(--line);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+@media(prefers-reduced-motion:reduce){.prog i,.arc{transition:none!important}}
+.arc{transition:stroke-dashoffset .4s}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--mut);font-weight:600;font-size:13px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.p-push{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.p-hold{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.p-ease{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc2)}
+.fig{position:relative;min-height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}
+.small{font-size:13px;color:var(--mut)}
+pre{overflow-x:auto;background:color-mix(in srgb,var(--ink) 6%,transparent);padding:12px;border-radius:10px;font-size:13px;max-height:220px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}.gauge{grid-template-columns:110px minmax(0,1fr)}.gauge svg{width:110px;height:110px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <h1>Weekly client check-in</h1>
+  <p>A smart data-collection demo for BBR Personal Training: the form scores readiness as the client types, reveals follow-up questions only when they matter, flags anything the coach must see, and logs every entry for trends and export.</p>
+</div></header>
+
+<main class="band"><div class="wrap grid">
+<form id="f" novalidate>
+  <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+  <p class="small" id="progTxt" style="margin:6px 0 18px">0% complete</p>
+
+  <fieldset><legend>Who and when</legend>
+    <div class="row">
+      <div><label for="name">Client name</label><input id="name" autocomplete="name" required placeholder="e.g. Sara Al-Balushi"><div class="hint" id="h-name"></div></div>
+      <div><label for="week">Week of</label><input id="week" type="date" required><div class="hint" id="h-week"></div></div>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Body</legend>
+    <div class="row">
+      <div><label for="wt">Body weight</label>
+        <div class="unit"><input id="wt" type="number" inputmode="decimal" step="0.1" min="30" max="300" placeholder="72.4"><select id="unit" aria-label="Weight unit"><option>kg</option><option>lb</option></select></div>
+        <div class="hint" id="h-wt"></div></div>
+      <div><label for="sleep">Average sleep (hours)</label><input id="sleep" type="number" inputmode="decimal" step="0.5" min="0" max="14" placeholder="7.5"><div class="hint" id="h-sleep"></div></div>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>How the week felt</legend>
+    <div class="row">
+      <div><label for="energy">Energy</label><div class="sl"><input id="energy" type="range" min="1" max="10" value="6"><output id="o-energy">6</output></div></div>
+      <div><label for="stress">Stress</label><div class="sl"><input id="stress" type="range" min="1" max="10" value="5"><output id="o-stress">5</output></div></div>
+      <div><label for="sore">Muscle soreness</label><div class="sl"><input id="sore" type="range" min="1" max="10" value="4"><output id="o-sore">4</output></div></div>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Training and nutrition</legend>
+    <div class="row">
+      <div><label for="done">Sessions completed</label><input id="done" type="number" min="0" max="7" value="3"></div>
+      <div><label for="plan">Sessions planned</label><input id="plan" type="number" min="1" max="7" value="4"><div class="hint" id="h-plan"></div></div>
+      <div><label for="diet">Days on nutrition plan</label><input id="diet" type="number" min="0" max="7" value="5"></div>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Any pain or injury this week?</legend>
+    <div class="seg" role="radiogroup">
+      <label><input type="radio" name="pain" value="no" checked> No</label>
+      <label><input type="radio" name="pain" value="yes"> Yes</label>
+    </div>
+    <div class="reveal" id="painBox">
+      <div class="row">
+        <div><label for="area">Where?</label><select id="area"><option value="">Choose…</option><option>Lower back</option><option>Knee</option><option>Shoulder</option><option>Hip</option><option>Neck</option><option>Ankle / foot</option><option>Wrist / elbow</option><option>Other</option></select><div class="hint" id="h-area"></div></div>
+        <div><label for="sev">How bad (1–10)</label><div class="sl"><input id="sev" type="range" min="1" max="10" value="3"><output id="o-sev">3</output></div></div>
+      </div>
+      <div style="margin-top:12px"><label for="painNote">When does it hurt?</label><input id="painNote" placeholder="e.g. at the bottom of a squat"></div>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Wins and notes for the coach</legend>
+    <textarea id="notes" maxlength="400" placeholder="New PR on deadlift, struggled with Thursday's cardio…"></textarea>
+    <div class="hint" id="h-notes">0 / 400</div>
+  </fieldset>
+
+  <div class="acts">
+    <button type="submit">Save check-in</button>
+    <button type="button" class="ghost" id="reset">Clear form</button>
+    <span class="small" id="draft"></span>
+  </div>
+</form>
+
+<aside class="side">
+  <div class="card">
+    <div class="gauge">
+      <svg viewBox="0 0 120 120" role="img" aria-label="Readiness score">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="12"/>
+        <circle class="arc" id="arc" cx="60" cy="60" r="50" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" transform="rotate(-90 60 60)"/>
+      </svg>
+      <div><div class="small">Readiness</div><div class="big" id="score">–</div><div class="call" id="call">Fill in the form</div></div>
+    </div>
+    <ul class="why" id="why"></ul>
+  </div>
+  <div class="flag" id="flag" role="status"></div>
+  <div class="card small" id="cmp">Weight change and adherence will show here once there is a previous entry for this client.</div>
+</aside>
+</div></main>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="card">
+    <h2>Readiness over time</h2>
+    <div class="row" style="margin-bottom:10px"><div><label for="who">Client</label><select id="who"></select></div></div>
+    <div class="fig"><svg id="chart" aria-label="Readiness trend chart"></svg></div>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <h2>Collected entries</h2>
+    <p class="small" id="sampleNote">The first rows are sample data so the trend has something to show.</p>
+    <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Week</th><th>Client</th><th>Weight (kg)</th><th>Sleep</th><th>Adherence</th><th>Pain</th><th>Readiness</th><th>Call</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="acts" style="margin-top:16px">
+      <button type="button" id="cpCsv">Copy as CSV</button>
+      <button type="button" class="ghost" id="cpJson">Copy as JSON</button>
+      <button type="button" class="ghost" id="wipe">Reset to sample data</button>
+    </div>
+    <details style="margin-top:14px"><summary class="small">Preview CSV</summary><pre id="csv"></pre></details>
+  </div>
+</div></section>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const SAMPLE=[
+ {week:'2026-10-19',name:'Sara Al-Balushi',kg:74.2,sleep:6,energy:5,stress:7,sore:6,done:2,plan:4,diet:4,pain:'no',area:'',sev:0,notes:'Busy week at work'},
+ {week:'2026-10-26',name:'Sara Al-Balushi',kg:73.8,sleep:6.5,energy:6,stress:6,sore:5,done:3,plan:4,diet:5,pain:'no',area:'',sev:0,notes:''},
+ {week:'2026-11-02',name:'Sara Al-Balushi',kg:73.1,sleep:7,energy:7,stress:5,sore:4,done:4,plan:4,diet:6,pain:'no',area:'',sev:0,notes:'Hit every session'},
+ {week:'2026-11-09',name:'Sara Al-Balushi',kg:72.9,sleep:7.5,energy:8,stress:4,sore:3,done:4,plan:4,diet:6,pain:'no',area:'',sev:0,notes:'Squat PR'},
+ {week:'2026-11-16',name:'Sara Al-Balushi',kg:72.6,sleep:5.5,energy:4,stress:8,sore:7,done:2,plan:4,diet:4,pain:'yes',area:'Lower back',sev:5,notes:'Tweaked back lifting a box'},
+ {week:'2026-11-23',name:'Sara Al-Balushi',kg:72.4,sleep:7,energy:6,stress:5,sore:4,done:3,plan:4,diet:6,pain:'yes',area:'Lower back',sev:2,notes:'Back much better'},
+ {week:'2026-11-09',name:'Khalid Al-Harthy',kg:91.5,sleep:6,energy:6,stress:6,sore:5,done:3,plan:3,diet:3,pain:'no',area:'',sev:0,notes:''},
+ {week:'2026-11-16',name:'Khalid Al-Harthy',kg:90.8,sleep:6.5,energy:7,stress:5,sore:5,done:3,plan:3,diet:4,pain:'no',area:'',sev:0,notes:''},
+ {week:'2026-11-23',name:'Khalid Al-Harthy',kg:90.1,sleep:7,energy:7,stress:4,sore:4,done:3,plan:3,diet:5,pain:'no',area:'',sev:0,notes:'Feeling lighter'}
+];
+let rows=store.get('bbr-ci-rows',null)||SAMPLE.map(r=>({...r,sample:true}));
+const F=['name','week','wt','unit','sleep','energy','stress','sore','done','plan','diet','area','sev','painNote','notes'];
+const pain=()=>document.querySelector('input[name=pain]:checked').value;
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:null};
+const kg=()=>{const w=num('wt');return w==null?null:+($('unit').value==='lb'?w*0.45359237:w).toFixed(1)};
+
+// Readiness: 0–100 from sleep, energy, stress, soreness, adherence, pain
+function score(d){
+  const sleepS=d.sleep==null?0.5:Math.min(Math.max((d.sleep-4)/4,0),1);
+  const adh=d.plan?Math.min(d.done/d.plan,1):0;
+  let s=sleepS*25+(d.energy-1)/9*25+(10-d.stress)/9*15+(10-d.sore)/9*15+adh*20;
+  if(d.pain==='yes')s-=d.sev*2.5;
+  return Math.round(Math.min(Math.max(s,0),100));
+}
+const callOf=s=>s>=70?['push','Push: add load this week']:s>=45?['hold','Hold: repeat last week']:['ease','Ease off: deload week'];
+const read=()=>({name:$('name').value.trim(),week:$('week').value,kg:kg(),sleep:num('sleep'),energy:+$('energy').value,stress:+$('stress').value,sore:+$('sore').value,done:+$('done').value||0,plan:+$('plan').value||0,diet:+$('diet').value||0,pain:pain(),area:pain()==='yes'?$('area').value:'',sev:pain()==='yes'?+$('sev').value:0,painNote:pain()==='yes'?$('painNote').value.trim():'',notes:$('notes').value.trim()});
+
+function hint(id,msg,bad){const h=$('h-'+id);h.textContent=msg||'';h.classList.toggle('err',!!bad)}
+function validate(d,strict){
+  let ok=true;const bad=(id,m)=>{if(strict||$(id).value)hint(id,m,true);ok=false};
+  hint('name');hint('week');hint('wt');hint('sleep');hint('plan');hint('area');
+  if(!d.name)bad('name','Name is needed to link this to a client');
+  if(!d.week)bad('week','Pick the week');else if(d.week>today())bad('week','That week has not happened yet');
+  const w=num('wt');
+  if(w==null)bad('wt','Weight is needed');
+  else if(d.kg<30||d.kg>300)bad('wt',`${w} ${$('unit').value} looks off — check the unit`);
+  else if($('unit').value==='lb')hint('wt',`= ${d.kg} kg`);
+  if(d.sleep!=null&&(d.sleep<0||d.sleep>14))bad('sleep','Between 0 and 14 hours');
+  else if(d.sleep!=null&&d.sleep<6)hint('sleep','Under 6 h lowers readiness the most');
+  if(d.done>d.plan)bad('plan','Completed is more than planned — raise planned?');
+  if(d.pain==='yes'&&!d.area)bad('area','Tell the coach where');
+  return ok;
+}
+function update(){
+  const d=read();validate(d,false);
+  ['energy','stress','sore','sev'].forEach(k=>$('o-'+k).textContent=$(k).value);
+  $('painBox').classList.toggle('on',d.pain==='yes');
+  $('h-notes').textContent=`${d.notes.length} / 400`;
+  const req=[d.name,d.week,d.kg,d.sleep,d.pain==='no'||d.area];
+  const pct=Math.round(req.filter(Boolean).length/req.length*100);
+  $('bar').style.width=pct+'%';$('progTxt').textContent=`${pct}% complete`;
+  const s=score(d),[k,txt]=callOf(s);
+  $('score').textContent=s;$('call').textContent=txt;
+  $('arc').style.strokeDashoffset=314.16*(1-s/100);
+  $('arc').style.stroke=k==='push'?'var(--ok)':k==='hold'?'var(--warn)':'var(--acc)';
+  const why=[];
+  if(d.sleep!=null&&d.sleep<6)why.push(`Low sleep (${d.sleep} h)`);
+  if(d.stress>=7)why.push(`High stress (${d.stress}/10)`);
+  if(d.sore>=7)why.push(`Heavy soreness (${d.sore}/10)`);
+  if(d.plan&&d.done/d.plan<0.5)why.push(`Only ${d.done} of ${d.plan} sessions done`);
+  if(d.energy>=8)why.push(`Strong energy (${d.energy}/10)`);
+  if(d.pain==='yes')why.push(`Pain: ${d.area||'area not set'}, ${d.sev}/10`);
+  $('why').innerHTML=why.map(w=>`<li>${esc(w)}</li>`).join('')||'<li>Nothing stands out this week</li>';
+  const flags=[];
+  if(d.pain==='yes'&&d.sev>=7)flags.push(`Pain ${d.sev}/10 — coach will call before the next session; no loading on the ${d.area||'affected area'}.`);
+  if(d.sleep!=null&&d.sleep<5)flags.push('Under 5 h sleep — coach will review recovery.');
+  $('flag').innerHTML=flags.map(esc).join('<br>');$('flag').classList.toggle('on',flags.length>0);
+  const prev=rows.filter(r=>r.name.toLowerCase()===d.name.toLowerCase()&&r.week<(d.week||'9999')).sort((a,b)=>a.week<b.week?1:-1)[0];
+  if(prev&&d.kg!=null){const dk=+(d.kg-prev.kg).toFixed(1);
+    $('cmp').innerHTML=`<b>Since ${esc(prev.week)}:</b> weight ${dk>0?'+':''}${dk} kg · readiness ${score(prev)} → ${s} · sessions ${esc(prev.done)}/${esc(prev.plan)} → ${d.done}/${d.plan}`;}
+  else $('cmp').textContent=prev?`Last entry ${prev.week}: ${prev.kg} kg, readiness ${score(prev)}.`:'Weight change and adherence will show here once there is a previous entry for this client.';
+  store.set('bbr-ci-draft',{...Object.fromEntries(F.map(k=>[k,$(k).value])),pain:d.pain});
+  $('draft').textContent='Draft saved on this device';
+}
+
+function render(){
+  const names=[...new Set(rows.map(r=>r.name))];
+  const cur=$('who').value;
+  $('who').innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join('');
+  if(names.includes(cur))$('who').value=cur;
+  const sorted=[...rows].sort((a,b)=>a.week<b.week?1:-1);
+  $('tbl').tBodies[0].innerHTML=sorted.map(r=>{const s=score(r),[k,t]=callOf(s);
+    return `<tr><td>${esc(r.week)}</td><td>${esc(r.name)}${r.sample?' <span class="small">(sample)</span>':''}</td><td class="n">${esc(r.kg)}</td><td class="n">${esc(r.sleep??'–')} h</td><td class="n">${esc(r.done)}/${esc(r.plan)}</td><td>${r.pain==='yes'?esc(r.area)+' '+esc(r.sev)+'/10':'–'}</td><td class="n"><b>${s}</b></td><td><span class="pill p-${k}">${t.split(':')[0]}</span></td><td><button class="ghost" data-del="${rows.indexOf(r)}" aria-label="Delete entry">✕</button></td></tr>`}).join('')||'<tr><td colspan="9">No entries yet.</td></tr>';
+  $('sampleNote').style.display=rows.some(r=>r.sample)?'':'none';
+  $('csv').textContent=toCsv();draw();
+}
+const COLS=['week','name','kg','sleep','energy','stress','sore','done','plan','diet','pain','area','sev','notes'];
+const toCsv=()=>[[...COLS,'readiness','call'].join(','),...rows.map(r=>[...COLS.map(c=>r[c]??''),score(r),callOf(score(r))[0]].map(v=>/[",\n]/.test(v)?`"${String(v).replace(/"/g,'""')}"`:v).join(','))].join('\n');
+
+const svg=$('chart');
+function draw(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const pts=rows.filter(r=>r.name===$('who').value).sort((a,b)=>a.week<b.week?-1:1);
+  if(pts.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mut)" font-size="14">Two or more check-ins needed for a trend</text>`;return}
+  const L=34,R=16,T=14,B=28,x=i=>L+i*(W-L-R)/(pts.length-1),y=v=>T+(1-v/100)*(H-T-B);
+  let g='';
+  for(const v of[0,45,70,100])g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${v}</text>`;
+  g+=`<rect x="${L}" y="${y(100)}" width="${W-L-R}" height="${y(70)-y(100)}" fill="var(--ok)" opacity=".07"/><rect x="${L}" y="${y(45)}" width="${W-L-R}" height="${y(0)-y(45)}" fill="var(--acc)" opacity=".07"/>`;
+  const d=pts.map((p,i)=>`${i?'L':'M'}${x(i)},${y(score(p))}`).join('');
+  g+=`<path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
+  const every=W<520?Math.ceil(pts.length/3):1;
+  pts.forEach((p,i)=>{const s=score(p);g+=`<circle cx="${x(i)}" cy="${y(s)}" r="5" fill="var(--panel)" stroke="var(--acc)" stroke-width="2.5"><title>${esc(p.week)}: ${s}${p.pain==='yes'?' (pain)':''}</title></circle>`;
+    if(i%every===0||i===pts.length-1)g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mut)">${esc(p.week.slice(5))}</text>`});
+  svg.innerHTML=g;
+}
+const chartRO=new ResizeObserver(draw);chartRO.observe(svg);
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>{t.classList.remove('on');t.style.pointerEvents=''},4000)}
+async function copy(txt,label){try{await navigator.clipboard.writeText(txt);toast(label+' copied')}catch{toast('Copy blocked — use the preview below');document.querySelector('details').open=true}}
+
+$('f').addEventListener('input',update);$('f').addEventListener('change',update);
+$('f').addEventListener('submit',e=>{e.preventDefault();const d=read();
+  if(!validate(d,true)){toast('Check the highlighted fields');document.querySelector('.hint.err')?.previousElementSibling?.querySelector?.('input')?.focus();return}
+  const i=rows.findIndex(r=>r.name.toLowerCase()===d.name.toLowerCase()&&r.week===d.week);
+  if(i>=0)rows[i]=d;else rows.push(d);
+  store.set('bbr-ci-rows',rows);$('who').value=d.name;render();$('who').value=d.name;draw();
+  toast(i>=0?'Check-in updated':'Check-in saved');});
+$('reset').onclick=()=>{$('f').reset();$('week').value=today();try{localStorage.removeItem('bbr-ci-draft')}catch{}update();$('draft').textContent=''};
+$('tbl').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const r=rows.splice(+b.dataset.del,1)[0];store.set('bbr-ci-rows',rows);render();toast(`Deleted ${r.week} — `);
+  const t=$('toast');t.innerHTML=`Deleted ${esc(r.week)} <button class="ghost" style="min-height:32px;padding:2px 10px;margin-left:8px;color:inherit;pointer-events:auto" id="undo">Undo</button>`;t.style.pointerEvents='auto';
+  $('undo').onclick=()=>{rows.push(r);store.set('bbr-ci-rows',rows);render();t.classList.remove('on');t.style.pointerEvents=''}});
+$('who').onchange=draw;
+$('cpCsv').onclick=()=>copy(toCsv(),'CSV');
+$('cpJson').onclick=()=>copy(JSON.stringify(rows.map(({sample,...r})=>({...r,readiness:score(r)})),null,2),'JSON');
+$('wipe').onclick=()=>{rows=SAMPLE.map(r=>({...r,sample:true}));store.set('bbr-ci-rows',rows);render();toast('Sample data restored')};
+
+// restore draft, or open mid-use with a realistic in-progress entry
+const dr=store.get('bbr-ci-draft',null);
+if(dr){F.forEach(k=>{if(dr[k]!=null)$(k).value=dr[k]});document.querySelector(`input[name=pain][value=${dr.pain==='yes'?'yes':'no'}]`).checked=true}
+else{$('name').value='Sara Al-Balushi';$('wt').value='72.1';$('sleep').value='6.5'}
+if(!$('week').value)$('week').value=today();
+render();update();
+}
+</script>
+</body>
+</html>
