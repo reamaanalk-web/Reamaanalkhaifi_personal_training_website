@@ -1,7 +1,7 @@
 // Lets the app open quickly and even without signal.
 // Always tries the network first (so clients get updates right away), and falls back to the saved copy offline.
 // Database requests (Supabase) are never cached.
-const CACHE = 'rt-app-v11';
+const CACHE = 'rt-app-v12';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'api.js', 'strings.js', 'library.js', 'config.js', 'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png'];
 
 self.addEventListener('install', e => {
