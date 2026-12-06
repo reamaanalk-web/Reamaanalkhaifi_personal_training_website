@@ -708,13 +708,8 @@ footer#contact>div>p{text-align:center}
 
         <fieldset class="step" id="step-3">
           <legend>Pick a time</legend>
-          <div style="display:flex; flex-direction:column; gap:10px">
-            <p style="font-size:14px; font-weight:600">What would you like to book?</p>
-            <div class="choice-group">
-              <label class="choice"><input type="radio" name="booking" value="WhatsApp me first" required><span>WhatsApp me first<small>A quick message to get in touch</small></span></label>
-              <label class="choice"><input type="radio" name="booking" value="Consultation session"><span>Consultation session<small>Our free consultation to plan your training</small></span></label>
-            </div>
-          </div>
+          <!-- Every request is for the free consultation session; clients fill in the form before any chat -->
+          <input type="hidden" name="booking" value="Consultation session">
           <div style="display:flex; flex-direction:column; gap:10px">
             <div class="cal-head"><p style="font-size:14px; font-weight:600">Choose a day</p><p class="cal-month" id="cal-month"></p></div>
             <div id="cal" role="radiogroup" aria-label="Choose a day">
@@ -831,7 +826,7 @@ footer#contact>div>p{text-align:center}
     dlg.addEventListener('close',function(){ if(window.rkGlide) rkGlide(f); else f.scrollIntoView({block:'start'}); });
   }
   function showPicked(){
-    var b=f.querySelector('input[name=booking]:checked'), d=f.querySelector('input[name=preferred_date]:checked'), t=f.querySelector('input[name=preferred_time]:checked');
+    var b=f.querySelector('input[name=booking]:checked')||f.querySelector('input[name=booking][type=hidden]'), d=f.querySelector('input[name=preferred_date]:checked'), t=f.querySelector('input[name=preferred_time]:checked');
     if(b&&d&&t){ picked.hidden=false; picked.textContent=I.t(b.value)+': '+(d.getAttribute('data-label')||d.value)+(ar()?'، ':', ')+slotLabel(t.value); } else picked.hidden=true;
   }
 
