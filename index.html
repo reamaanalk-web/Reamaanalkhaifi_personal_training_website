@@ -168,6 +168,8 @@ input,select,textarea{font:inherit;color:#141414}
 <script>try{document.documentElement.classList.add('reveal-ready')}catch(e){}</script>
 <script src="i18n.js?v=2ccbe5cd"></script>
 <script src="theme.js?v=5d03cf46"></script>
+<script src="analytics.js?v=1d2de285"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="96fa6ff5-e07f-4be8-a3ca-04264c1234f2"></script>
 <script src="motion.js?v=b335d611"></script>
 <style>
 /* Redesign: the coach leads the page. Full-bleed hero photo, image-led sections, alternating splits. */
@@ -968,6 +970,7 @@ html.theme-light .theme-btn .ic-moon{display:block}
     return true;
   }
   function go(n,focus){
+    if(n>cur&&window.bbrTrack) bbrTrack('booking-step',{step:n});
     cur=n; steps.forEach(function(s,i){ s.hidden=(i+1)!==n; });
     f.setAttribute('data-step',n);
     label.textContent=I.t('Step {n} of 3',{n:n}); bar.style.width=(n*100/3)+'%';
@@ -994,6 +997,7 @@ html.theme-light .theme-btn .ic-moon{display:block}
     var dIn=f.querySelector('input[name=preferred_date]:checked'), tIn=f.querySelector('input[name=preferred_time]:checked'), dIso=dIn.getAttribute('data-iso'), tVal=tIn.value;
     reserve(dIso,tVal).then(function(res){
       if(res==='taken'){
+        if(window.bbrTrack) bbrTrack('booking-time-just-taken');
         // Someone booked this time a moment ago: hide it and ask for another
         BOOKED[dIso+'|'+to24(tVal)]=1; buildCalendar(); showPicked(); go(3,false);
         st.style.color='#FF6B7F'; st.textContent=I.t('Sorry, that time was just booked. Please choose another time.');
@@ -1002,8 +1006,9 @@ html.theme-light .theme-btn .ic-moon{display:block}
       return fetch(f.action,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}})
         .then(function(r){ if(!r.ok) throw 0;
           var name=(f.elements.name.value||'').trim().split(/\s+/)[0], when=picked.hidden?'':picked.textContent;
+          if(window.bbrTrack) bbrTrack('booking-sent',{area:f.elements.area.value,goal:f.elements.goal.value,language:ar()?'Arabic':'English'});
           BOOKED[dIso+'|'+to24(tVal)]=1; f.reset(); buildCalendar(); showPicked(); go(1,false); thank(name,when); })
-        .catch(function(){ st.style.color='#FF6B7F'; st.textContent=I.t('Sorry, something went wrong. Please try again or message me on WhatsApp.'); })
+        .catch(function(){ if(window.bbrTrack) bbrTrack('booking-error'); st.style.color='#FF6B7F'; st.textContent=I.t('Sorry, something went wrong. Please try again or message me on WhatsApp.'); })
         .finally(function(){ submit.disabled=false; submit.textContent=I.t('Send request'); });
     });
   });

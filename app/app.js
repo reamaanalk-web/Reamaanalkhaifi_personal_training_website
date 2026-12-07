@@ -205,6 +205,7 @@ const Timer = (() => {
   function ring() { bell(0, .6, 880); bell(.45, .6, 880); bell(.9, .7, 1175); buzz([300, 150, 300]); }
   function start(sec, label, next, m) {
     if (!sec) return;
+    track(m === 'rest' ? 'rest-timer' : 'hold-timer');
     ensure(); audio(); clearInterval(iv); clearTimeout(hideT);
     mode = m; total = sec; end = Date.now() + sec * 1000;
     el.innerHTML = `<div class="tsheet ${m}"><div class="tdial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="tbg"/><circle cx="60" cy="60" r="52" class="tfg" stroke-dasharray="${C}" transform="rotate(-90 60 60)"/></svg><span class="tnum"></span></div>
@@ -262,6 +263,7 @@ async function route() {
     const v = await routes[r](arg ? decodeURIComponent(arg) : undefined, q);
     if (tok !== S.tok || !v) return;
     render(v, TAB_OF[r]);
+    trackScreen(r);
   } catch (e) {
     console.error(e);
     if (tok === S.tok) render({ body: `<div class="empty"><h2>${t('error_title')}</h2><p>${esc(niceErr(e))}</p><button class="btn" type="button" id="retry">${t('retry')}</button></div>`, after: el => { $('#retry', el).onclick = route; } }, TAB_OF[r]);
@@ -307,6 +309,7 @@ function vLogin(msg) {
         <input class="fld code" id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" required>
         <button class="btn" type="submit">${t('log_in')}</button>
         <button class="link" type="button" id="other">${t('other_email')}</button></form>`;
+  trackScreen('login');
   app.innerHTML = `<main class="main login">${langBtn}${logo}<h1 class="vh">${t('app_name')}</h1><p class="sub">${api.demo ? '' : t('login_sub')}</p>${msg ? `<p class="err">${esc(msg)}</p>` : ''}${body}</main>`;
   if (ARABIC) $('#lang').onclick = () => { S.lang = S.lang === 'ar' ? 'en' : 'ar'; store.set('lang', S.lang); applyLang(); vLogin(msg); };
   $$('[data-demo]').forEach(b => b.onclick = () => busy(b, async () => { await api.demoLogin(b.dataset.demo); await loadMe(); }));
@@ -314,10 +317,10 @@ function vLogin(msg) {
   let email = '';
   $('#f1').onsubmit = e => { e.preventDefault(); const b = $('#f1 button'); busy(b, async () => {
     email = $('#email').value.trim().toLowerCase();
-    await api.sendCode(email);
+    await api.sendCode(email); track('login-code-sent');
     $('#f1').hidden = true; $('#f2').hidden = false; stepIn($('#f2')); $('#sent').textContent = t('code_sent', { email }); $('#code').focus();
   }); };
-  $('#f2').onsubmit = e => { e.preventDefault(); const b = $('#f2 button[type=submit]'); busy(b, async () => { await api.verifyCode(email, $('#code').value.trim()); await loadMe(); }); };
+  $('#f2').onsubmit = e => { e.preventDefault(); const b = $('#f2 button[type=submit]'); busy(b, async () => { await api.verifyCode(email, $('#code').value.trim()); track('login'); await loadMe(); }); };
   $('#other').onclick = () => { $('#f2').hidden = true; $('#f1').hidden = false; stepIn($('#f1')); };
 }
 async function loadMe() {
@@ -813,6 +816,24 @@ async function vAssign(wid, q) {
 }
 
 // ───────── start ─────────
+// ───────── anonymous usage statistics (Umami) ─────────
+// Screens by name and a few actions; never IDs, emails, codes or anything typed. Off in demo mode.
+const EVENT = { saveSet: 'set-logged', complete: 'workout-finished', invite: 'client-invited', assign: 'workout-assigned', saveWorkout: 'workout-saved',
+  archiveWorkout: 'workout-archived', deleteAssignment: 'assignment-removed', updateClient: 'client-updated', updateMe: 'profile-updated', removeInvite: 'invite-removed', signOut: 'logged-out' };
+const trackQ = [];
+function track(name, data) {
+  if (api && api.demo) return;
+  const send = () => { try { if (typeof name === 'function') umami.track(name); else umami.track(name, data); } catch (e) {} };
+  if (window.umami) send(); else trackQ.push(send);
+}
+(function waitUmami(n) { if (window.umami) { trackQ.splice(0).forEach(f => f()); } else if (n < 40) setTimeout(() => waitUmami(n + 1), 250); })(0);
+function trackScreen(name) {
+  const role = S.me ? S.me.role : 'guest';
+  track(p => ({ ...p, url: '/app/' + name, title: 'App: ' + name, referrer: '' }));
+  if (name !== 'login') track('app-screen', { screen: name, role });
+}
+window.appTrack = name => { if (EVENT[name]) track(EVENT[name], { role: S.me ? S.me.role : 'guest' }); };
+
 function stepIn(el) { if (!el || REDUCE) return; el.classList.remove('step-in'); void el.offsetWidth; el.classList.add('step-in'); }
 // Keep the app at a fixed size: no pinch or double-tap zoom (iPhone ignores the page setting for this)
 ['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));

@@ -37,7 +37,7 @@
           return p;
         };
       } else {
-        api[name] = async (...args) => { try { return await base[name](...args); } finally { forget(); } };
+        api[name] = async (...args) => { try { const r = await base[name](...args); try { window.appTrack && window.appTrack(name); } catch (e) {} return r; } finally { forget(); } };
       }
     }
     return api;
