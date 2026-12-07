@@ -237,3 +237,6 @@ textarea.fld{resize:vertical;line-height:1.4}
 @media (prefers-reduced-motion:reduce){.cb2,.cb3{animation:none;stroke-dashoffset:0}.celebrate.in .cbadge{animation:none}.cbox{transition:none}}
 @media (prefers-reduced-motion:reduce){.pg i,.btn{transition:none}}
 @media (min-width:600px){body{padding:24px 0}#app{border-radius:28px;min-height:calc(100vh - 48px);box-shadow:0 20px 50px -30px rgba(60,20,25,.4);overflow:hidden}.tb{bottom:24px;border-radius:0 0 28px 28px}}
+
+/* On phones the app fills the screen: use its own background everywhere, including behind the status bar */
+@media (max-width:599px){html,body{background:var(--bg)}}
