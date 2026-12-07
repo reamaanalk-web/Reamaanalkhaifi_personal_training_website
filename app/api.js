@@ -32,9 +32,16 @@
         if (error) throw error;
       },
       async verifyCode(email, token) {
-        const { data, error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
-        if (error) throw error;
-        uid = data.user.id;
+        token = String(token || '').replace(/\D/g, '');   // ignore spaces or dashes pasted with the code
+        // A first-ever login can be sent as a sign-up confirmation rather than a login code; try each kind.
+        let lastErr;
+        for (const type of ['email', 'signup', 'magiclink']) {
+          const { data, error } = await sb.auth.verifyOtp({ email, token, type });
+          if (!error && data?.user) { uid = data.user.id; return; }
+          lastErr = error;
+          if (!/expired|invalid|otp|token/i.test(String(error?.message || ''))) break;   // a different problem: stop and report it
+        }
+        throw lastErr;
       },
       async signOut() { try { await sb.auth.signOut(); } finally { uid = null; } },
       async me() { return chk(await sb.from('profiles').select('*').eq('id', uid).maybeSingle()); },
