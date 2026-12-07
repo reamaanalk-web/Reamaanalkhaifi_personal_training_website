@@ -1,0 +1,75 @@
+/* Light mode: same layout and red, on cream and white. Applied when <html> has the class "theme-light". */
+html.theme-light{--ink:#141414;--mut:#5C4A4C;--line:#EBD9D7;--card2:#FFFFFF}
+html.theme-light,html.theme-light body{background:#FBF4F3}
+html.theme-light #top{background:#FBF4F3 !important;color:#141414 !important}
+html.theme-light .band{background:radial-gradient(ellipse 55% 70% at 100% 0%,rgba(200,16,46,.07),rgba(200,16,46,0) 70%),#FFFFFF}
+html.theme-light .band-tint{background:radial-gradient(ellipse 55% 70% at 0% 100%,rgba(200,16,46,.09),rgba(200,16,46,0) 70%),radial-gradient(ellipse 40% 50% at 100% 0%,rgba(232,84,36,.05),rgba(232,84,36,0) 70%),#FBF4F3}
+html.theme-light #plans{background:radial-gradient(ellipse 60% 70% at 50% 0%,rgba(200,16,46,.09),rgba(200,16,46,0) 70%),#FFFFFF !important}
+html.theme-light #consult{background:radial-gradient(ellipse 60% 80% at 15% 30%,rgba(200,16,46,.14),rgba(200,16,46,0) 70%),radial-gradient(ellipse 40% 60% at 90% 90%,rgba(232,84,36,.07),rgba(232,84,36,0) 70%),#F7E6E4 !important;border-top:1px solid var(--line) !important}
+html.theme-light #consult-form{background:rgba(255,255,255,.88) !important;border-color:var(--line) !important}
+html.theme-light .eyebrow,html.theme-light #about .eyebrow,html.theme-light #how .eyebrow{color:var(--accent)}
+html.theme-light .tile-note{background:#FBF4F3}
+html.theme-light .ph{background:repeating-linear-gradient(135deg,#F3E3E1 0 14px,#F7ECEA 14px 28px);border-color:#D9B9B6;color:#8A6A6C}
+html.theme-light .why-msg{color:#141414}
+html.theme-light .why-msg a,html.theme-light .textlink{color:var(--accent)}
+html.theme-light .hero{color:#141414;background:radial-gradient(ellipse 46% 60% at 54% 58%,rgba(200,16,46,.26) 0%,rgba(200,16,46,.10) 42%,rgba(200,16,46,0) 72%),radial-gradient(ellipse 34% 40% at 64% 30%,rgba(232,84,36,.14) 0%,rgba(232,84,36,0) 70%),linear-gradient(180deg,#FBF4F3 0%,#FBF4F3 60%,#F7E6E4 100%)}
+html.theme-light .hero-mark{color:#C8102E;opacity:.08}
+html.theme-light .hero .eyebrow{color:var(--accent)}
+html.theme-light .hero .display{color:#141414}
+html.theme-light .hero .hl{color:var(--accent)}
+html.theme-light .hero .lead{color:#5C4A4C}
+html.theme-light .pill-line{border-color:#141414;color:#141414}
+@media (hover:hover){
+html.theme-light .pill-line:hover{background:#141414;color:#FFFFFF}
+}
+html.theme-light .hero-photo img{filter:drop-shadow(0 24px 34px rgba(120,10,30,.22))}
+html.theme-light .hero-photo::after{background:linear-gradient(0deg,#F7E6E4,rgba(247,230,228,0))}
+html.theme-light .stat-glass{background:linear-gradient(170deg,rgba(255,255,255,.92) 0%,rgba(255,255,255,.78) 60%,rgba(251,226,222,.9) 100%);border:1px solid rgba(200,16,46,.18)}
+html.theme-light .stat-glass .stat-n{color:#141414}
+html.theme-light .stat-glass .stat-t{color:#5C4A4C}
+@media (max-width:900px){
+html.theme-light .hero{background:radial-gradient(ellipse 80% 42% at 50% 60%,rgba(200,16,46,.26) 0%,rgba(200,16,46,.10) 40%,rgba(200,16,46,0) 75%),linear-gradient(180deg,#FBF4F3 0%,#FBF4F3 60%,#F7E6E4 100%)}
+}
+html.theme-light .creds{background:#FFFFFF;color:#141414;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+html.theme-light .creds li{color:#5C4A4C}
+html.theme-light .creds b{color:#141414}
+html.theme-light .creds .ic{background:#FBF4F3;border:1px solid #EBD9D7;color:var(--accent)}
+html.theme-light body>div>header::before,html.theme-light body>div>header.rk-scrolled::before,html.theme-light body>div>header:not(.rk-scrolled)::before{background:#FBF4F3 !important}
+html.theme-light body>div>header.rk-scrolled::before{border-bottom-color:var(--line) !important}
+html.theme-light body>div>header .brand-logo,html.theme-light body>div>header .brand-sub,html.theme-light body>div>header:not(.rk-scrolled) .brand-logo,html.theme-light body>div>header:not(.rk-scrolled) .brand-sub{color:#141414 !important}
+html.theme-light body>div>header .brand-sub,html.theme-light body>div>header:not(.rk-scrolled) .brand-sub{color:#5C4A4C !important}
+html.theme-light body>div>header .lang-btn,html.theme-light body>div>header .menu-btn,html.theme-light body>div>header:not(.rk-scrolled) .lang-btn,html.theme-light body>div>header:not(.rk-scrolled) .menu-btn{color:#141414;border-color:#E6CFCC}
+@media (min-width:721px){
+html.theme-light body>div>header .site-nav a,html.theme-light body>div>header:not(.rk-scrolled) .site-nav a{color:#141414}
+html.theme-light body>div>header .site-nav a[aria-current]{color:var(--accent)}
+}
+@media (max-width:720px){
+html.theme-light .site-nav{background:#FFFFFF !important;border-color:#EBD9D7 !important}
+html.theme-light .site-nav a{color:#141414}
+html.theme-light .site-nav a:active{background:#FBF4F3 !important}
+html.theme-light .sticky-cta{background:rgba(251,244,243,.94) !important;border-top-color:#EBD9D7 !important}
+}
+html.theme-light .pkg-btn{border-color:#E6CFCC;color:#141414}
+html.theme-light .pkg-dots button{background:rgba(20,20,20,.18)}
+html.theme-light input,html.theme-light select,html.theme-light textarea{color:#141414}
+html.theme-light .field input,html.theme-light .field select,html.theme-light .field textarea{background:#FFFFFF;border-color:#E6CFCC;color:#141414}
+html.theme-light .field input::placeholder,html.theme-light .field textarea::placeholder{color:#9A8587}
+html.theme-light .choice span,html.theme-light .day span{background:#FFFFFF;border-color:#E6CFCC;color:#141414}
+html.theme-light .day input:disabled+span{background:transparent;border-color:transparent;color:#C9B3B1}
+html.theme-light .picked{background:#FFFFFF;border-color:#E6CFCC;color:#141414}
+html.theme-light .btn-ghost{color:#141414;border-color:#141414}
+@media (hover:hover){
+html.theme-light .btn-ghost:hover{background:#141414;color:#FFFFFF}
+html.theme-light .choice input:not(:checked):hover+span,html.theme-light .day input:not(:disabled):not(:checked):hover+span{border-color:var(--accent);color:var(--accent)}
+}
+html.theme-light .thanks-card{background:#FBF4F3;color:#141414}
+html.theme-light .thanks-when{background:#FFFFFF !important;border-color:#EBD9D7 !important;color:#141414 !important}
+html.theme-light footer#contact{background:#141414 !important}
+html.theme-light .about-intro h1 span{color:var(--accent) !important}
+html.theme-light .about-intro .hero-mark{opacity:.06}
+html.theme-light section[style*="background:#FFFFFF"]{background:radial-gradient(ellipse 55% 70% at 100% 0%,rgba(200,16,46,.07),rgba(200,16,46,0) 70%),#FFFFFF !important}
+html.theme-light section[style*="background:#FBF4F3"]{background:radial-gradient(ellipse 55% 70% at 0% 100%,rgba(200,16,46,.09),rgba(200,16,46,0) 70%),#FBF4F3 !important}
+html.theme-light .pillar,html.theme-light .basic,html.theme-light .value{background:#FFFFFF;border-color:#EBD9D7}
+html.theme-light section .basic{background:#FBF4F3}
+html.theme-light .basic .num,html.theme-light .pillar p.eyebrow{color:var(--accent)}
+html.theme-light body.page-about #top{background:radial-gradient(900px 620px at 82% 0%,rgba(200,16,46,.14),rgba(200,16,46,0) 70%),radial-gradient(520px 380px at 68% 4%,rgba(232,84,36,.07),rgba(232,84,36,0) 70%),#FBF4F3 !important}
