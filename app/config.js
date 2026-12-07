@@ -6,6 +6,6 @@
 //
 // While these are empty, the app runs in demo mode with sample data.
 window.APP_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: ''
+  supabaseUrl: 'https://zwygujtpqhhzvexzsskb.supabase.co',
+  supabaseAnonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp3eWd1anRwcWhoenZleHpzc2tiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NTY2NzYsImV4cCI6MjExMjIzMjY3Nn0.kpa1fs3TfUx7_nLxvgSAzPFOQwLqfGqPVLRLdTf10Tc'
 };
