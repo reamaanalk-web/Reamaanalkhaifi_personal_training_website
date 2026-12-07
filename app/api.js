@@ -9,8 +9,39 @@
     let forceDemo = false;
     try { forceDemo = new URLSearchParams(location.search).has('demo'); } catch (e) {}
     if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || forceDemo) return demoApi();
-    return window.supabase ? supaApi(cfg) : null; // null = the database library didn't load (offline)
+    return window.supabase ? withMemory(supaApi(cfg)) : null; // null = the database library didn't load (offline)
   };
+
+  // ─────────────── Speed: remember recent answers ───────────────
+  // Screens you just loaded open instantly when you go back to them. Anything you change
+  // (saving a set, assigning a workout, inviting someone...) clears this memory at once,
+  // and it also clears after a minute or when the app comes back from the background,
+  // so other people's changes still show up.
+  function withMemory(base) {
+    const READS = ['me', 'myAssignments', 'assignment', 'logsFor', 'myLogs', 'clients', 'client', 'invites', 'assignmentsRange', 'logsForClient', 'workouts'];
+    const KEEP = ['session', 'sendCode', 'verifyCode', 'onSignOut'];   // not data: pass straight through
+    const TTL = 60 * 1000;
+    let mem = new Map();
+    const forget = () => { mem = new Map(); };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') forget(); });
+    const api = { ...base, forget };
+    for (const name of Object.keys(base)) {
+      if (typeof base[name] !== 'function' || KEEP.includes(name)) continue;
+      if (READS.includes(name)) {
+        api[name] = (...args) => {
+          const key = name + JSON.stringify(args), hit = mem.get(key);
+          if (hit && Date.now() - hit.t < TTL) return hit.p;
+          const p = base[name](...args);
+          mem.set(key, { t: Date.now(), p });
+          p.catch(() => mem.delete(key));
+          return p;
+        };
+      } else {
+        api[name] = async (...args) => { try { return await base[name](...args); } finally { forget(); } };
+      }
+    }
+    return api;
+  }
 
   // ─────────────── Real database (Supabase) ───────────────
   function supaApi(cfg) {

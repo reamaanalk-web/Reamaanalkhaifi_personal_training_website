@@ -1,9 +1,9 @@
 // Makes the app open instantly and work without signal.
 // Shows the saved copy straight away and quietly downloads the latest version in the background,
 // so an update appears the next time the app is opened. Database requests (Supabase) are never cached.
-const CACHE = 'rt-app-v19';
+const CACHE = 'rt-app-v20';
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
-const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'api.js?v=2', 'strings.js', 'library.js', 'config.js',
+const SHELL = ['./', 'index.html', 'style.css', 'app.js?v=2', 'api.js?v=3', 'strings.js', 'library.js', 'config.js',
   'manifest.webmanifest', 'icons/favicon.svg', 'icons/icon-192.png', SUPABASE_JS];
 
 self.addEventListener('install', e => {

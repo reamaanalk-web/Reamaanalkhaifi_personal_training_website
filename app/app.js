@@ -308,10 +308,17 @@ function vLogin(msg) {
 }
 async function loadMe() {
   const me = await api.me();
-  if (!me || !me.active) { await api.signOut(); return vLogin(t(me ? 'err_removed' : 'err_not_invited')); }
-  S.me = me;
-  route();
+  if (!me || !me.active) { forgetMe(); await api.signOut(); return vLogin(t(me ? 'err_removed' : 'err_not_invited')); }
+  const changed = !S.me || S.me.role !== me.role || S.me.id !== me.id;
+  S.me = me; rememberMe(me);
+  if (changed) route();
 }
+// Speed: remember who is logged in on this phone, so the app can open straight to their screen
+// and check the profile in the background instead of waiting for it.
+const ME_KEY = 'bbr_me';
+function rememberMe(me) { try { if (!api.demo) store.set(ME_KEY, JSON.stringify(me)); } catch (e) {} }
+function forgetMe() { try { localStorage.removeItem(ME_KEY); } catch (e) {} }
+function savedMe(uid) { try { const m = JSON.parse(store.get(ME_KEY) || 'null'); return m && m.id === uid && m.active ? m : null; } catch (e) { return null; } }
 
 // ───────── CLIENT: today ─────────
 async function vToday(_, q) {
@@ -537,7 +544,7 @@ async function vProfile() {
       S.me = await api.me(); toast(t('saved')); route();
     }); };
     $$('[data-l]', el).forEach(b => b.onclick = () => { S.lang = b.dataset.l; store.set('lang', S.lang); applyLang(); route(); });
-    $('#out', el).onclick = () => busy($('#out', el), async () => { await api.signOut(); location.hash = ''; vLogin(); });
+    $('#out', el).onclick = () => busy($('#out', el), async () => { forgetMe(); await api.signOut(); location.hash = ''; vLogin(); });
     $('#reset', el)?.addEventListener('click', () => busy($('#reset', el), async () => { await api.resetDemo(); toast(t('saved')); route(); }));
   } };
 }
@@ -800,11 +807,13 @@ async function boot() {
     $('#app').innerHTML = `<main class="main"><div class="empty"><h2>${t('error_title')}</h2><p>${t('err_offline')}</p><button class="btn" type="button" onclick="location.reload()">${t('retry')}</button></div></main>`;
     return;
   }
-  api.onSignOut(() => { if (S.me) vLogin(); });
+  api.onSignOut(() => { forgetMe(); if (S.me) { S.me = null; vLogin(); } });
   window.addEventListener('hashchange', route);
   try {
     const session = await api.session();
-    if (!session) return vLogin();
+    if (!session) { forgetMe(); return vLogin(); }
+    const saved = savedMe(session.user?.id);
+    if (saved) { S.me = saved; route(); loadMe().catch(e => console.error(e)); return; }   // instant open, then double-check
     await loadMe();
   } catch (e) { console.error(e); vLogin(niceErr(e)); }
 }
