@@ -5,9 +5,14 @@
 var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 var html = document.documentElement;
 
+// Keep the page at a fixed size: no pinch or double-tap zoom (iPhone ignores the page setting for pinch)
+['gesturestart', 'gesturechange'].forEach(function(ev){ document.addEventListener(ev, function(e){ e.preventDefault(); }, {passive:false}); });
+document.addEventListener('touchmove', function(e){ if (e.touches && e.touches.length > 1) e.preventDefault(); }, {passive:false});
+
 var css = document.createElement('style');
 css.textContent = [
   '@view-transition{navigation:auto}',
+  'html{touch-action:manipulation}',
   /* Header stays at the top; full-width background without widening the page */
   'html,body{overflow-x:clip}',
   'body>div>header{position:sticky !important;top:0;z-index:70;transition:padding .25s ease,transform .3s ease}',
