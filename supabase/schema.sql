@@ -236,3 +236,13 @@ create policy "visitors book an open consultation time" on public.booked_slots
 drop policy if exists "coach frees booked times" on public.booked_slots;
 create policy "coach frees booked times" on public.booked_slots
   for delete to authenticated using (public.is_coach());
+
+-- ───────────────────────── Table permissions ─────────────────────────
+-- Newer Supabase projects don't give these roles table access automatically.
+-- Logged-in users (coach and clients) may use the app tables; the row-level
+-- security policies above still decide exactly which rows each person can see or change.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.invites, public.profiles, public.workouts,
+  public.workout_exercises, public.assignments, public.set_logs to authenticated;
+grant execute on function public.is_coach() to authenticated;
+grant execute on function public.is_active() to authenticated;
