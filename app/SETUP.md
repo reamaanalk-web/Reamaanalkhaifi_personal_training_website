@@ -1,4 +1,4 @@
-# Rea'maan Training app: setup
+# BBR app: setup
 
 The app lives at **https://reamaanalkhaifipersonaltrainingwebs.vercel.app/app/**.
 
@@ -23,14 +23,15 @@ To go live, do the steps below once. It takes about 15 minutes.
 
 ## 3. Login settings
 In **Authentication**:
-- **Sign In / Providers → Email**: keep it on, and keep "Allow new users to sign up" **on**. That sounds open, but the database turns away any email you haven't invited.
-- **Emails → Magic Link**: replace the template body so it sends the 6-digit code:
+- **Sign In / Providers → User Signups**: keep "Allow new users to sign up" **on**. That sounds open, but the database turns away any email you haven't invited.
+- **Sign In / Providers → Email**: keep it on, keep "Enable magic links and email OTP" on, and set **Email OTP length** to **6**.
+- **Emails → SMTP Settings**: Supabase only lets you edit the email wording once you use your own sender. With Gmail: turn on 2-Step Verification, create an App password at myaccount.google.com/apppasswords, then enable custom SMTP with host `smtp.gmail.com`, port `465`, your Gmail as sender and username, the app password as password, and sender name `BBR`. (This also lifts Supabase's limit of a few emails per hour.)
+- **Emails → Templates**: in both **Magic Link** and **Confirm signup**, set the subject to `Your BBR login code` and the body to:
   ```html
-  <h2>Your login code</h2>
+  <h2>Your BBR login code</h2>
   <p>Enter this code in the app: <strong>{{ .Token }}</strong></p>
-  <p>It expires in 1 hour. If you didn't ask for it, ignore this email.</p>
+  <p>It expires in 1 hour. If you didn't ask for it, you can ignore this email.</p>
   ```
-  Also set the subject to `Your Rea'maan Training code`.
 - **URL Configuration**: set **Site URL** to `https://reamaanalkhaifipersonaltrainingwebs.vercel.app/app/` and add that same address under **Redirect URLs**.
 
 ## 4. Connect the app
@@ -50,7 +51,7 @@ In **Authentication**:
 2. Build a workout, invite yourself as a client using a second email, assign the workout, and log in on your phone as that client.
 
 ## 6. Before you invite lots of clients: use a proper email sender
-Supabase's built-in email is only for testing. It sends just a few login emails per hour. For real clients, connect a free email service:
+Supabase's built-in email is only for testing (a few login emails per hour). If you set up Gmail in step 3 you're already covered; otherwise connect a free email service:
 1. Sign up at resend.com (free for up to 3,000 emails a month) and verify a domain, or use any email provider with SMTP.
 2. In Supabase go to **Authentication → Emails → SMTP Settings**, turn on custom SMTP, and paste the details from Resend.
 
