@@ -240,3 +240,33 @@ textarea.fld{resize:vertical;line-height:1.4}
 
 /* On phones the app fills the screen: use its own background everywhere, including behind the status bar */
 @media (max-width:599px){html,body{background:var(--bg)}}
+
+/* No zoom: also stops the double-tap zoom delay on buttons */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+/* Screen transitions */
+.tb{view-transition-name:tabbar}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+::view-transition-group(tabbar){animation:none}
+@keyframes nav-out-left{to{opacity:0;transform:translateX(-18%)}}
+@keyframes nav-in-right{from{opacity:0;transform:translateX(22%)}}
+@keyframes nav-out-right{to{opacity:0;transform:translateX(18%)}}
+@keyframes nav-in-left{from{opacity:0;transform:translateX(-22%)}}
+@keyframes nav-fade-out{to{opacity:0}}
+@keyframes nav-fade-in{from{opacity:0;transform:translateY(6px)}}
+html[data-nav=fwd]::view-transition-old(root){animation-name:nav-out-left}
+html[data-nav=fwd]::view-transition-new(root){animation-name:nav-in-right}
+html[data-nav=back]::view-transition-old(root){animation-name:nav-out-right}
+html[data-nav=back]::view-transition-new(root){animation-name:nav-in-left}
+html[data-nav=fade]::view-transition-old(root){animation-name:nav-fade-out;animation-duration:.16s}
+html[data-nav=fade]::view-transition-new(root){animation-name:nav-fade-in;animation-duration:.24s}
+[dir=rtl][data-nav=fwd]::view-transition-old(root){animation-name:nav-out-right}
+[dir=rtl][data-nav=fwd]::view-transition-new(root){animation-name:nav-in-left}
+[dir=rtl][data-nav=back]::view-transition-old(root){animation-name:nav-out-left}
+[dir=rtl][data-nav=back]::view-transition-new(root){animation-name:nav-in-right}
+/* Fallback for phones without view transitions */
+.main.enter-fwd{animation:nav-in-right .28s cubic-bezier(.2,.7,.2,1)}
+.main.enter-back{animation:nav-in-left .28s cubic-bezier(.2,.7,.2,1)}
+.main.enter-fade{animation:nav-fade-in .24s ease}
+/* Steps inside a screen (login code, invite sent) */
+.step-in{animation:nav-fade-in .3s cubic-bezier(.2,.7,.2,1)}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}.main[class*=enter-],.step-in{animation:none}}

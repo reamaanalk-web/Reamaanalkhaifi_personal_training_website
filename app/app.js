@@ -267,13 +267,27 @@ async function route() {
     if (tok === S.tok) render({ body: `<div class="empty"><h2>${t('error_title')}</h2><p>${esc(niceErr(e))}</p><button class="btn" type="button" id="retry">${t('retry')}</button></div>`, after: el => { $('#retry', el).onclick = route; } }, TAB_OF[r]);
   } finally { clearTimeout(slow); }
 }
+// Smooth screen changes: opening a detail screen slides in from the side, going back slides
+// the other way, switching tabs cross-fades. Updates within the same screen don't animate.
+const DETAIL = ['do', 'client', 'invite', 'lib', 'edit', 'assign'];
+const REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lastScreen = null;
 function render(v, tab) {
   const tabs = v.tabs === false ? '' : `<nav class="tb">${TABS[S.me.role].map(([r, ic]) => `<a href="#/${r}" class="${r === tab ? 'on' : ''}">${icon(ic)}<span>${t('tab_' + r)}</span></a>`).join('')}</nav>`;
-  const app = $('#app');
-  app.className = v.tabs === false ? 'notabs' : '';
-  app.innerHTML = `<main class="main">${api.demo ? `<div class="demo">${t('demo_banner')}</div>` : ''}${v.body}</main>${tabs}`;
-  if (!v.keepScroll) window.scrollTo(0, 0);
-  v.after?.(app);
+  const app = $('#app'), now = S.route, same = now === lastScreen || v.keepScroll;
+  const dir = same ? 'none' : DETAIL.includes(now) && !DETAIL.includes(lastScreen) ? 'fwd' : DETAIL.includes(lastScreen) && !DETAIL.includes(now) ? 'back' : 'fade';
+  lastScreen = now;
+  const paint = () => {
+    app.className = v.tabs === false ? 'notabs' : '';
+    app.innerHTML = `<main class="main">${api.demo ? `<div class="demo">${t('demo_banner')}</div>` : ''}${v.body}</main>${tabs}`;
+    if (!v.keepScroll) window.scrollTo(0, 0);
+    v.after?.(app);
+  };
+  if (dir === 'none' || REDUCE) return paint();
+  document.documentElement.dataset.nav = dir;
+  if (document.startViewTransition) { document.startViewTransition(paint); return; }
+  paint();
+  const m = $('.main', app); if (m) { m.classList.add('enter-' + dir); setTimeout(() => m.classList.remove('enter-' + dir), 400); }
 }
 
 // ───────── login ─────────
@@ -301,10 +315,10 @@ function vLogin(msg) {
   $('#f1').onsubmit = e => { e.preventDefault(); const b = $('#f1 button'); busy(b, async () => {
     email = $('#email').value.trim().toLowerCase();
     await api.sendCode(email);
-    $('#f1').hidden = true; $('#f2').hidden = false; $('#sent').textContent = t('code_sent', { email }); $('#code').focus();
+    $('#f1').hidden = true; $('#f2').hidden = false; stepIn($('#f2')); $('#sent').textContent = t('code_sent', { email }); $('#code').focus();
   }); };
   $('#f2').onsubmit = e => { e.preventDefault(); const b = $('#f2 button[type=submit]'); busy(b, async () => { await api.verifyCode(email, $('#code').value.trim()); await loadMe(); }); };
-  $('#other').onclick = () => { $('#f2').hidden = true; $('#f1').hidden = false; };
+  $('#other').onclick = () => { $('#f2').hidden = true; $('#f1').hidden = false; stepIn($('#f1')); };
 }
 async function loadMe() {
   const me = await api.me();
@@ -649,7 +663,7 @@ async function vInvite() {
       const msg = t('invite_msg', { name: f.full_name.split(' ')[0], link, email: f.email });
       const wa = waLink(f.phone, msg);
       $('#inv', el).hidden = true;
-      const d = $('#done', el); d.hidden = false;
+      const d = $('#done', el); d.hidden = false; stepIn(d);
       d.innerHTML = `<div class="rest"><b>${t('invite_saved')}</b><p>${t('invite_next')}</p></div>
         <textarea class="fld" rows="5" readonly id="msg">${esc(msg)}</textarea>
         <div class="two">${wa ? `<a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">${t('send_whatsapp')}</a>` : ''}<button type="button" class="btn ${wa ? 'ghost' : ''}" id="copy">${t('copy_msg')}</button></div>
@@ -799,6 +813,11 @@ async function vAssign(wid, q) {
 }
 
 // ───────── start ─────────
+function stepIn(el) { if (!el || REDUCE) return; el.classList.remove('step-in'); void el.offsetWidth; el.classList.add('step-in'); }
+// Keep the app at a fixed size: no pinch or double-tap zoom (iPhone ignores the page setting for this)
+['gesturestart', 'gesturechange'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+
 async function boot() {
   S.lang = !ARABIC ? 'en' : store.get('lang') || ((navigator.language || '').startsWith('ar') ? 'ar' : 'en');
   applyLang();
