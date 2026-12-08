@@ -66,6 +66,8 @@ var AR = {
   '[Anything else included]': '[أي مزايا أخرى]',
   'Chat first, then pay when it feels right': 'نتحدث أولاً، ثم تدفعين عندما تشعرين أن الوقت مناسب',
   /* ---- Packages (sessions) ---- */
+  '30 to 45 minutes': 'من 30 إلى 45 دقيقة',
+  'A written report on your results': 'تقرير مكتوب بنتائجكِ',
   'Open to all': 'متاح للجميع',
   'An in-person assessment of where you are now, open to anyone, whether or not you train with me. No package needed.': 'تقييم حضوري لمستواكِ الحالي، متاح للجميع سواء كنتِ تتدربين معي أم لا. لا حاجة لشراء باقة.',
   'A relaxed online chat about your goals, your schedule and what you want from training. Always free, no commitment.': 'محادثة مريحة عبر الإنترنت عن أهدافكِ وجدولكِ وما تريدينه من التدريب. مجانية دائماً ودون أي التزام.',
