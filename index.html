@@ -250,6 +250,7 @@ body>div>header:not(.rk-scrolled) .lang-btn,body>div>header:not(.rk-scrolled) .m
 .goal{position:relative;border-radius:22px;overflow:hidden;cursor:pointer;aspect-ratio:3/4;display:block;-webkit-tap-highlight-color:transparent}
 .goal input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:3}
 .goal .goal-ph{position:absolute;inset:0;border-radius:22px;padding-bottom:70px}
+.goal-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;border-radius:22px;background:#1A0E10;pointer-events:none}
 .goal-t{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:48px 18px 18px;background:linear-gradient(0deg,rgba(20,20,20,.72),rgba(20,20,20,0));color:#FFFFFF;font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:21px;line-height:1.15;transition:background .25s ease}
 .goal input:checked~.goal-t{background:linear-gradient(0deg,var(--accent),rgba(200,16,46,.55) 70%,rgba(200,16,46,0))}
 .goal input:checked~.ph{border-color:var(--accent)}
@@ -620,7 +621,7 @@ html.theme-light .theme-btn .ic-moon{display:block}
           <p class="body">Pick what matters most to you right now. I’ll shape your training around it.</p>
         </div>
         <div class="goal-cards">
-          <label class="goal"><input type="radio" name="why" value="new"><div class="ph goal-ph" role="img" aria-label="Photo placeholder: a client warming up, smiling"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photo: a client warming up, smiling</span></div><span class="goal-t">Building confidence</span></label>
+          <label class="goal"><input type="radio" name="why" value="new"><video class="goal-media" src="media/building-confidence.mp4" poster="media/building-confidence.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video><span class="goal-t">Building confidence</span></label>
           <label class="goal"><input type="radio" name="why" value="strong"><div class="ph goal-ph" role="img" aria-label="Photo placeholder: a deadlift or squat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photo: a deadlift or squat</span></div><span class="goal-t">Getting stronger</span></label>
           <label class="goal"><input type="radio" name="why" value="shape"><div class="ph goal-ph" role="img" aria-label="Photo placeholder: a dumbbell exercise"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photo: a dumbbell exercise</span></div><span class="goal-t">Toning up</span></label>
           <label class="goal"><input type="radio" name="why" value="back"><div class="ph goal-ph" role="img" aria-label="Photo placeholder: a client stretching or resting"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photo: a client stretching or resting</span></div><span class="goal-t">Getting back on track</span></label>
@@ -1304,6 +1305,16 @@ html.theme-light .theme-btn .ic-moon{display:block}
   items.forEach(function(li){ li.addEventListener('click',function(){ choose(li); }); });
   document.addEventListener('click',function(e){ if(!pop.hidden && !document.getElementById('cc').contains(e.target)) close(false); });
   ph.addEventListener('input',sync); sync();
+})();
+</script>
+<script>
+(function(){
+  var vids=[].slice.call(document.querySelectorAll('video.goal-media')); if(!vids.length) return;
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  vids.forEach(function(v){ v.muted=true; if(reduce){ v.removeAttribute('autoplay'); v.pause(); } });
+  if(reduce||!('IntersectionObserver' in window)) return;
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ var v=e.target; if(e.isIntersecting){ var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){}); } else v.pause(); }); },{threshold:.2});
+  vids.forEach(function(v){ io.observe(v); });
 })();
 </script>
 </body>
