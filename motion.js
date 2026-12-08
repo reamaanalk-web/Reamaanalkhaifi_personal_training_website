@@ -182,4 +182,19 @@ function arrive(){
   setTimeout(function(){ glide(el, function(){ focusQuietly(el); }); }, 350);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrive); else arrive();
+
+/* iPad/iPhone "bounce" past the end of the page shows the page background:
+   while the visitor is in the lower half of the page, use the footer colour there so the bounce looks seamless */
+(function(){
+  var root = document.documentElement, dark = false;
+  function check(){
+    var foot = document.querySelector('footer'); if (!foot) return;
+    var c = getComputedStyle(foot).backgroundColor;
+    var want = scrollY > (root.scrollHeight - innerHeight) / 2;
+    if (want !== dark || want) { dark = want; root.style.backgroundColor = want && c && c !== 'rgba(0, 0, 0, 0)' ? c : ''; }
+  }
+  addEventListener('scroll', check, {passive:true});
+  addEventListener('resize', check);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check); else check();
+})();
 })();
