@@ -363,7 +363,7 @@ body>div>header .lang-btn,body>div>header .menu-btn{color:var(--ink);border-colo
 .thanks-card{background:#1A0E10;color:var(--ink)}
 .thanks-when{background:#241316 !important;border-color:var(--line) !important;color:var(--ink) !important}
 </style>
-<style>.premium-card{max-width:760px;width:100%;margin-inline:auto;box-sizing:border-box}[hidden]{display:none !important}.field-age{flex:0 0 120px !important;min-width:0}@media (max-width:600px){.field-age{flex:1 1 100% !important}}</style>
+<style>.premium-card{max-width:760px;width:100%;margin-inline:auto;box-sizing:border-box}[hidden]{display:none !important}.phone-row{display:flex;gap:8px;min-width:0}.cc-wrap{position:relative;flex:0 0 112px;color:var(--ink,#FBF4F3)}.cc-wrap select{color:transparent !important;padding-inline:14px 28px;cursor:pointer}.cc-wrap select option{color:#141414}.cc-show{position:absolute;inset:0 28px 0 16px;display:flex;align-items:center;font-size:16px;pointer-events:none;color:inherit}[dir=rtl] .cc-show{inset:0 16px 0 28px;direction:ltr;justify-content:flex-end}.phone-row input{flex:1 1 auto;min-width:0}.cc-wrap::after{content:"";position:absolute;top:50%;right:14px;width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-70%) rotate(45deg);opacity:.7;pointer-events:none}[dir=rtl] .cc-wrap::after{right:auto;left:14px}html.theme-light .cc-wrap{color:#141414}.field-age{flex:0 0 120px !important;min-width:0}@media (max-width:600px){.field-age{flex:1 1 100% !important}}</style>
 <style>
 /* Centred section headings */
 .sec-head{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:clamp(32px,4vw,52px)}
@@ -887,7 +887,7 @@ html.theme-light .theme-btn .ic-moon{display:block}
           <legend>About you</legend>
           <div style="display:flex; flex-wrap:wrap; gap:20px">
             <div class="field"><label for="c-name">Full name</label><input id="c-name" name="name" type="text" autocomplete="name" required></div>
-            <div class="field"><label for="c-phone">WhatsApp number</label><input id="c-phone" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" placeholder="+968" required></div>
+            <div class="field"><label for="c-phone">WhatsApp number</label><div class="phone-row"><div class="cc-wrap"><span class="cc-show" aria-hidden="true">+968</span><select id="c-cc" aria-label="Country code"><option value="+968" selected>Oman (+968)</option><option value="+971">United Arab Emirates (+971)</option><option value="+966">Saudi Arabia (+966)</option><option value="+974">Qatar (+974)</option><option value="+973">Bahrain (+973)</option><option value="+965">Kuwait (+965)</option><option disabled>──────────</option><option value="+20">Egypt (+20)</option><option value="+962">Jordan (+962)</option><option value="+961">Lebanon (+961)</option><option value="+964">Iraq (+964)</option><option value="+967">Yemen (+967)</option><option value="+963">Syria (+963)</option><option value="+970">Palestine (+970)</option><option value="+249">Sudan (+249)</option><option value="+212">Morocco (+212)</option><option value="+216">Tunisia (+216)</option><option value="+213">Algeria (+213)</option><option value="+218">Libya (+218)</option><option disabled>──────────</option><option value="+91">India (+91)</option><option value="+92">Pakistan (+92)</option><option value="+880">Bangladesh (+880)</option><option value="+94">Sri Lanka (+94)</option><option value="+977">Nepal (+977)</option><option value="+63">Philippines (+63)</option><option value="+62">Indonesia (+62)</option><option value="+60">Malaysia (+60)</option><option value="+65">Singapore (+65)</option><option value="+98">Iran (+98)</option><option value="+90">Turkey (+90)</option><option value="+86">China (+86)</option><option value="+81">Japan (+81)</option><option value="+82">South Korea (+82)</option><option value="+44">United Kingdom (+44)</option><option value="+353">Ireland (+353)</option><option value="+49">Germany (+49)</option><option value="+33">France (+33)</option><option value="+31">Netherlands (+31)</option><option value="+39">Italy (+39)</option><option value="+34">Spain (+34)</option><option value="+7">Russia (+7)</option><option value="+1">United States / Canada (+1)</option><option value="+61">Australia (+61)</option><option value="+64">New Zealand (+64)</option><option value="+27">South Africa (+27)</option><option value="+254">Kenya (+254)</option></select></div><input id="c-phone" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="9123 4567" required></div><input type="hidden" name="whatsapp" id="c-whatsapp"></div>
             <div class="field field-age"><label for="c-age">Age</label><input id="c-age" name="age" type="number" inputmode="numeric" min="18" step="1" required></div>
           </div>
           <div class="field" style="flex:none"><label for="c-goal">Main goal</label>
@@ -1254,6 +1254,14 @@ html.theme-light .theme-btn .ic-moon{display:block}
     else age.setCustomValidity('');
   }
   age.addEventListener('input',msg); age.addEventListener('invalid',msg);
+})();
+</script>
+<script>
+(function(){
+  var cc=document.getElementById('c-cc'), ph=document.getElementById('c-phone'), out=document.getElementById('c-whatsapp'), show=document.querySelector('.cc-show');
+  if(!cc||!ph||!out) return;
+  function sync(){ if(show) show.textContent=cc.value; out.value=cc.value+' '+ph.value.trim().replace(/^0+/,''); }
+  cc.addEventListener('change',sync); ph.addEventListener('input',sync); sync();
 })();
 </script>
 </body>
