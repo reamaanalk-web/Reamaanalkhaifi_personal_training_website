@@ -38,7 +38,7 @@
       if (/^app\//.test(href)) return bbrTrack('client-login', { page: page });
       if (/#consult$/.test(href)) return bbrTrack('book-consultation-button', { where: where(a), page: page });
       if (/about\.html#approach/.test(href)) return bbrTrack('read-my-approach');
-      if (a.id === 'pkg-next' || a.id === 'pkg-prev') return bbrTrack('packages-scroll');
+      if (a.classList && a.classList.contains('pkg-btn')) return bbrTrack('packages-scroll');
       if (a.closest('.hero')) return bbrTrack('hero-button', { button: en(a) });
       if (a.closest('.site-nav')) return bbrTrack('menu', { to: href.replace(/^index\.html/, '') || '/', page: page });
       if (a.closest('.basic,.pillar,.value')) return;
