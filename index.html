@@ -398,6 +398,14 @@ footer#contact>div>p{text-align:center}
 .pkg-track>.premium-card{flex:0 0 min(600px,86vw);max-width:none !important;margin:0 !important;scroll-snap-align:center;transition:opacity .3s ease,transform .3s ease}
 .pkg-track>.premium-card:not(.is-active){opacity:.55;transform:scale(.97)}
 .pkg-example{border-style:dashed !important}
+.pkg-includes{max-width:760px;margin:8px auto 0;background:#141414;color:#FBF4F3;border:1px solid rgba(251,244,243,.12);border-radius:24px;padding:32px 36px;display:flex;flex-direction:column;gap:20px}
+.pkg-includes h3{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:24px;text-align:center}
+.pkg-includes ul{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;font-size:15px;line-height:1.4}
+.pkg-cta-shared{max-width:760px;width:100%;margin:4px auto 0;display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:center}
+.pkg-cta-shared>a{display:flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;font-weight:600;border-radius:18px}
+.pkg-cta-shared p{font-size:14px;color:#E3CFCD}
+html.theme-light .pkg-cta-shared p{color:#5C4A4C}
+@media (max-width:600px){.pkg-includes{padding:26px 22px}.pkg-includes ul{grid-template-columns:1fr}}
 @media (max-width:600px){.pkg-track{padding-inline:8vw}.pkg-track>.premium-card{padding:28px 22px !important;flex-basis:84vw}}
 .premium-card .pkg-cta{max-width:none !important;width:100%;align-self:stretch;align-items:stretch !important}
 .pkg-cta>a{min-height:60px !important;font-size:17px !important;border-radius:18px !important}
@@ -633,76 +641,69 @@ html.theme-light .theme-btn .ic-moon{display:block}
         </div>
       </div>
 
-      <div class="pkg-carousel"><div class="pkg-track" id="pkg-track" tabindex="0" aria-label="Packages"><div class="premium-card" style="background:#141414; color:#FBF4F3; border-radius:28px; padding:40px; display:flex; flex-wrap:wrap; gap:40px">
-        <div style="flex:1 1 340px; min-width:0; display:flex; flex-direction:column; gap:24px">
-          <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-start">
-            <span style="background:var(--accent); color:#FFFFFF; font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; padding:6px 12px; border-radius:999px">In person</span>
-            <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:32px; letter-spacing:-0.01em">1:1 Premium</h3>
-            <p style="font-size:16px; line-height:1.55; color:#E3CFCD; max-width:460px">Train with me face to face at a studio near you. No more travelling to one specific gym in one specific area.</p>
+      <div class="pkg-carousel"><div class="pkg-track" id="pkg-track" tabindex="0" aria-label="Packages"><div class="premium-card" style="background:#141414; color:#FBF4F3; border-radius:28px; padding:40px; display:flex; flex-direction:column; gap:24px">
+          <div style="display:flex; flex-direction:column; gap:10px; align-items:center; text-align:center">
+            <span style="background:var(--accent); color:#FFFFFF; font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; padding:6px 12px; border-radius:999px">Start here</span>
+            <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:32px; letter-spacing:-0.01em">Free consultation</h3>
+            <p style="font-size:16px; line-height:1.55; color:#E3CFCD; max-width:460px">A relaxed online chat about your goals, your schedule and what you want from training. Always free, no commitment.</p>
           </div>
-          <p hidden style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:40px; letter-spacing:-0.015em">[PRICE] <span style="font-family:'DM Sans',sans-serif; font-weight:400; font-size:16px; color:#E3CFCD; letter-spacing:0">[per session / per month]</span></p>
-          <ul style="list-style:none; padding:0; display:flex; flex-direction:column; gap:14px; font-size:15px; line-height:1.4">
-            <li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>60 minute sessions</span></li>
-            <li hidden style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Choose from [NUMBER] partner studios</span></li>
-            <li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Same coach, whichever location suits you</span></li>
-            <li hidden style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>[Anything else included]</span></li>
-          </ul>
-          <div class="pkg-cta" style="display:flex; flex-direction:column; gap:10px; max-width:360px">
-            <a href="#consult" style="min-height:52px; display:flex; align-items:center; justify-content:center; background:var(--accent); color:#FFFFFF; font-weight:600; font-size:16px; border-radius:999px">Book a free consultation</a>
-            <p style="font-size:13px; color:#E3CFCD; text-align:center">Chat first, then pay when it feels right</p>
-          </div>
+          <ul style="list-style:none; padding:0; display:flex; flex-direction:column; gap:14px; font-size:15px; line-height:1.4; flex:1 1 auto"><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Online and free</span></li><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Talk through your goals and experience</span></li><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Find the option that suits you</span></li></ul>
         </div>
-        <div hidden style="flex:1 1 300px; min-width:0; display:flex; flex-direction:column; gap:14px">
-          <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:22px; letter-spacing:-0.01em">Studios</h3>
-          <div style="border:1.5px dashed #7A5457; border-radius:16px; padding:18px 20px; display:flex; flex-direction:column; gap:4px">
-            <p style="font-size:16px; font-weight:600">[Studio name]</p>
-            <p style="font-size:14px; color:#D6BFBD">[Area]</p>
+<div class="premium-card" style="background:#141414; color:#FBF4F3; border-radius:28px; padding:40px; display:flex; flex-direction:column; gap:24px">
+          <div style="display:flex; flex-direction:column; gap:10px; align-items:center; text-align:center">
+            <span style="background:var(--accent); color:#FFFFFF; font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; padding:6px 12px; border-radius:999px">Open to all</span>
+            <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:32px; letter-spacing:-0.01em">Fitness assessment</h3>
+            <p style="font-size:16px; line-height:1.55; color:#E3CFCD; max-width:460px">An in-person assessment of where you are now, open to anyone, whether or not you train with me. No package needed.</p>
           </div>
-          <div style="border:1.5px dashed #7A5457; border-radius:16px; padding:18px 20px; display:flex; flex-direction:column; gap:4px">
-            <p style="font-size:16px; font-weight:600">[Studio name]</p>
-            <p style="font-size:14px; color:#D6BFBD">[Area]</p>
-          </div>
-          <div style="border:1.5px dashed #7A5457; border-radius:16px; padding:18px 20px; display:flex; flex-direction:column; gap:4px">
-            <p style="font-size:16px; font-weight:600">[Studio name]</p>
-            <p style="font-size:14px; color:#D6BFBD">[Area]</p>
-          </div>
+          <p hidden class="pkg-price" style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:40px; letter-spacing:-0.015em">[PRICE] <span style="font-family:'DM Sans',sans-serif; font-weight:400; font-size:16px; color:#E3CFCD; letter-spacing:0">one time</span></p>
+          <ul style="list-style:none; padding:0; display:flex; flex-direction:column; gap:14px; font-size:15px; line-height:1.4; flex:1 1 auto"><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>In person, one to one</span></li><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Included free when you buy a package</span></li></ul>
         </div>
-      </div>
-<div class="premium-card pkg-example" hidden style="background:#141414; color:#FBF4F3; border-radius:28px; padding:40px; display:flex; flex-wrap:wrap; gap:40px">
-        <div style="flex:1 1 340px; min-width:0; display:flex; flex-direction:column; gap:24px">
-          <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-start">
-            <span style="background:var(--accent); color:#FFFFFF; font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; padding:6px 12px; border-radius:999px">In person</span>
-            <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:32px; letter-spacing:-0.01em">[Package name]</h3>
-            <p style="font-size:16px; line-height:1.55; color:#E3CFCD; max-width:460px">[One line on who this package is for and how it differs.]</p>
+<div class="premium-card" style="background:#141414; color:#FBF4F3; border-radius:28px; padding:40px; display:flex; flex-direction:column; gap:24px">
+          <div style="display:flex; flex-direction:column; gap:10px; align-items:center; text-align:center">
+            <span style="background:var(--accent); color:#FFFFFF; font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; padding:6px 12px; border-radius:999px">Trial</span>
+            <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:32px; letter-spacing:-0.01em">Single session</h3>
+            <p style="font-size:16px; line-height:1.55; color:#E3CFCD; max-width:460px">A paid trial session to get to know each other, see how we work together and make sure we are the right fit.</p>
           </div>
-          <p hidden style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:40px; letter-spacing:-0.015em">[PRICE] <span style="font-family:'DM Sans',sans-serif; font-weight:400; font-size:16px; color:#E3CFCD; letter-spacing:0">[per session / per month]</span></p>
-          <ul style="list-style:none; padding:0; display:flex; flex-direction:column; gap:14px; font-size:15px; line-height:1.4"><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>[Number] sessions per week</span></li><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>[Session length]</span></li><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>[What else is included]</span></li></ul>
-          <div class="pkg-cta" style="display:flex; flex-direction:column; gap:10px; max-width:360px">
-            <a href="#consult" style="min-height:52px; display:flex; align-items:center; justify-content:center; background:var(--accent); color:#FFFFFF; font-weight:600; font-size:16px; border-radius:999px">Book a free consultation</a>
-            <p style="font-size:13px; color:#E3CFCD; text-align:center">Chat first, then pay when it feels right</p>
-          </div>
+          <p hidden class="pkg-price" style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:40px; letter-spacing:-0.015em">[PRICE] <span style="font-family:'DM Sans',sans-serif; font-weight:400; font-size:16px; color:#E3CFCD; letter-spacing:0">per session</span></p>
+          <ul style="list-style:none; padding:0; display:flex; flex-direction:column; gap:14px; font-size:15px; line-height:1.4; flex:1 1 auto"><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>1 session, 60 minutes</span></li><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Get to know your coach and how she works</span></li><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Find out if we are the right fit</span></li></ul>
         </div>
-        <div hidden style="flex:1 1 300px; min-width:0; display:flex; flex-direction:column; gap:14px">
-          <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:22px; letter-spacing:-0.01em">Studios</h3>
-          <div style="border:1.5px dashed #7A5457; border-radius:16px; padding:18px 20px; display:flex; flex-direction:column; gap:4px">
-            <p style="font-size:16px; font-weight:600">[Studio name]</p>
-            <p style="font-size:14px; color:#D6BFBD">[Area]</p>
+<div class="premium-card" style="background:#141414; color:#FBF4F3; border-radius:28px; padding:40px; display:flex; flex-direction:column; gap:24px">
+          <div style="display:flex; flex-direction:column; gap:10px; align-items:center; text-align:center">
+            <span style="background:var(--accent); color:#FFFFFF; font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; padding:6px 12px; border-radius:999px">Package</span>
+            <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:32px; letter-spacing:-0.01em">4 sessions</h3>
+            <p style="font-size:16px; line-height:1.55; color:#E3CFCD; max-width:460px">A simple start to build the habit and learn the basics with good technique.</p>
           </div>
-          <div style="border:1.5px dashed #7A5457; border-radius:16px; padding:18px 20px; display:flex; flex-direction:column; gap:4px">
-            <p style="font-size:16px; font-weight:600">[Studio name]</p>
-            <p style="font-size:14px; color:#D6BFBD">[Area]</p>
-          </div>
-          <div style="border:1.5px dashed #7A5457; border-radius:16px; padding:18px 20px; display:flex; flex-direction:column; gap:4px">
-            <p style="font-size:16px; font-weight:600">[Studio name]</p>
-            <p style="font-size:14px; color:#D6BFBD">[Area]</p>
-          </div>
+          <p hidden class="pkg-price" style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:40px; letter-spacing:-0.015em">[PRICE] <span style="font-family:'DM Sans',sans-serif; font-weight:400; font-size:16px; color:#E3CFCD; letter-spacing:0">4 sessions</span></p>
+          <ul style="list-style:none; padding:0; display:flex; flex-direction:column; gap:14px; font-size:15px; line-height:1.4; flex:1 1 auto"><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>4 sessions over 4 weeks</span></li><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>60-minute supervised sessions</span></li><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Everything listed below</span></li></ul>
         </div>
-      </div></div>
+<div class="premium-card" style="background:#141414; color:#FBF4F3; border-radius:28px; padding:40px; display:flex; flex-direction:column; gap:24px">
+          <div style="display:flex; flex-direction:column; gap:10px; align-items:center; text-align:center">
+            <span style="background:var(--accent); color:#FFFFFF; font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; padding:6px 12px; border-radius:999px">Package</span>
+            <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:32px; letter-spacing:-0.01em">8 sessions</h3>
+            <p style="font-size:16px; line-height:1.55; color:#E3CFCD; max-width:460px">More time together to build strength and confidence week by week.</p>
+          </div>
+          <p hidden class="pkg-price" style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:40px; letter-spacing:-0.015em">[PRICE] <span style="font-family:'DM Sans',sans-serif; font-weight:400; font-size:16px; color:#E3CFCD; letter-spacing:0">8 sessions</span></p>
+          <ul style="list-style:none; padding:0; display:flex; flex-direction:column; gap:14px; font-size:15px; line-height:1.4; flex:1 1 auto"><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>8 sessions over 5 weeks</span></li><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>60-minute supervised sessions</span></li><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Everything listed below</span></li></ul>
+        </div>
+<div class="premium-card" style="background:#141414; color:#FBF4F3; border-radius:28px; padding:40px; display:flex; flex-direction:column; gap:24px">
+          <div style="display:flex; flex-direction:column; gap:10px; align-items:center; text-align:center">
+            <span style="background:var(--accent); color:#FFFFFF; font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; padding:6px 12px; border-radius:999px">Package</span>
+            <h3 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:32px; letter-spacing:-0.01em">12 sessions</h3>
+            <p style="font-size:16px; line-height:1.55; color:#E3CFCD; max-width:460px">The most support, for steady progress and lasting results.</p>
+          </div>
+          <p hidden class="pkg-price" style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:40px; letter-spacing:-0.015em">[PRICE] <span style="font-family:'DM Sans',sans-serif; font-weight:400; font-size:16px; color:#E3CFCD; letter-spacing:0">12 sessions</span></p>
+          <ul style="list-style:none; padding:0; display:flex; flex-direction:column; gap:14px; font-size:15px; line-height:1.4; flex:1 1 auto"><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>12 sessions over 6 weeks</span></li><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>60-minute supervised sessions</span></li><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FBF4F3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Everything listed below</span></li></ul>
+        </div></div>
         <div class="pkg-nav">
           <button type="button" class="pkg-btn" id="pkg-prev" aria-label="Previous package"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
           <div class="pkg-dots" id="pkg-dots"></div>
           <button type="button" class="pkg-btn" id="pkg-next" aria-label="Next package"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         </div></div>
+      <div class="pkg-includes">
+        <h3>Every package includes</h3>
+        <ul><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Initial consultation and fitness assessment for new clients</span></li><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Personal training based on your goals</span></li><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>60-minute supervised sessions</span></li><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Exercise technique and education</span></li><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Progress monitoring and reporting</span></li><li style="display:flex; gap:12px; align-items:flex-start"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:1px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Training adjusted as you progress</span></li></ul>
+      </div>
+      <div class="pkg-cta pkg-cta-shared"><a href="#consult" class="pill pill-primary">Book a free consultation</a><p>Not sure which option suits you? We will work it out together.</p></div>
     </div>
   </section>
 
@@ -735,7 +736,7 @@ html.theme-light .theme-btn .ic-moon{display:block}
     <div style="flex:2 1 460px; min-width:0; display:flex; flex-direction:column; border-bottom:1px solid #E6CFCC">
       <details class="faq"><summary>Is this for me if I’m a beginner, or if I already train?</summary><p>Yes, both. Your plan starts from where you are. If you are new, we learn the basics step by step. If you already lift, we sharpen your technique and keep you progressing. Either way it stays simple and moves at your pace.</p></details>
       <details class="faq"><summary>What happens after I book a consultation?</summary><p>I message you on WhatsApp to arrange a short chat about your goals, your schedule and the studio that suits you best. There is no obligation to sign up.</p></details>
-      <details class="faq"><summary>Where do 1:1 Premium sessions happen?</summary><p>At partner studios, so you can train at the location that is easiest for you instead of travelling to one specific gym. Every session is 60 minutes.</p></details>
+      <details class="faq"><summary>Where do sessions happen?</summary><p>At partner studios, so you can train at the location that is easiest for you instead of travelling to one specific gym. Every session is 60 minutes.</p></details>
       <details class="faq" hidden><summary>Can I change or cancel my plan?</summary><p>[Your policy on upgrades, pausing and cancelling.]</p></details>
       <details class="faq" hidden><summary>What payment methods do you accept?</summary><p>[List the cards and wallets your gateway supports.]</p></details>
       <!-- Online coaching questions: hidden for now. Delete style="display:none" to show them again. -->
