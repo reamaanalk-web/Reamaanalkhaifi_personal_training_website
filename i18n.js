@@ -66,6 +66,8 @@ var AR = {
   '[Anything else included]': '[أي مزايا أخرى]',
   'Chat first, then pay when it feels right': 'نتحدث أولاً، ثم تدفعين عندما تشعرين أن الوقت مناسب',
   /* ---- Packages (sessions) ---- */
+  'Sessions are for ages 16 and above.': 'الجلسات متاحة لمن تبلغ أعمارهن 16 عاماً فأكثر.',
+  'Please enter your age in whole years.': 'يرجى إدخال العمر بالسنوات الكاملة.',
   'Age': 'العمر',
   'Technique & Independence (4 sessions)': 'التقنية والاستقلالية (4 جلسات)',
   'Fitness Foundations (8 sessions)': 'أساسيات اللياقة (8 جلسات)',
