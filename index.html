@@ -466,11 +466,13 @@ footer#contact>div>p{text-align:center}
 }
 @media (prefers-reduced-motion:reduce){.svc2-panel{animation:none}.svc2-card{transition:none}}
 /* Service cards (design: red header, pill, "Ideal for" strip) */
-.pkg-track{align-items:flex-start}
+.pkg-track{align-items:stretch}
+.pkg-track>.premium-card.svc{height:auto}
+.pkg-track>.premium-card.svc:not(.is-active){transform:none}
 .pkg-track>.premium-card.svc{position:relative;overflow:hidden;padding:0 !important;display:flex;flex-direction:column;gap:0;background:#141414;color:#FBF4F3;border-radius:28px;border:1px solid rgba(251,244,243,.10);text-align:center}
 .svc>div{align-items:stretch !important}
 .svc-head{padding:34px 26px 26px;background:linear-gradient(165deg,rgba(200,16,46,.42),rgba(200,16,46,.06) 75%);display:flex;flex-direction:column;align-items:center !important;gap:12px;border-bottom:1px solid rgba(251,244,243,.10)}
-.svc-reco .svc-head{padding-top:46px}
+.svc-head{padding-top:46px !important}
 .svc-pos{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#FFB3BF}
 .svc-title{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:30px;line-height:1.1;letter-spacing:-.01em}
 .svc-big{font-family:'Playfair Display',Georgia,serif;font-weight:700;display:flex;align-items:baseline;justify-content:center;gap:10px;line-height:.9}
@@ -480,7 +482,7 @@ footer#contact>div>p{text-align:center}
 .svc-body{padding:24px 26px 26px;display:flex;flex-direction:column;gap:16px;flex:1 1 auto}
 .svc-tagline{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:22px;line-height:1.25}
 .svc-promise{font-size:15.5px;line-height:1.6;color:#E3CFCD}
-.svc-usp{align-self:center;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#FFD9A8;border:1px solid rgba(255,217,168,.45);border-radius:999px;padding:6px 14px}
+.svc-usp{align-self:center;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:rgba(200,16,46,.35);border-radius:999px;padding:6px 14px}
 .svc-price{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:36px}
 .svc-price span{font-family:'DM Sans',sans-serif;font-weight:400;font-size:15px;color:#E3CFCD}
 .svc .svc-list{list-style:none;padding:18px 0 0;margin:0;border-top:1px solid rgba(251,244,243,.12);display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.4;text-align:start;align-self:stretch}
