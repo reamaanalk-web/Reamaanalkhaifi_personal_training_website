@@ -66,6 +66,7 @@ var AR = {
   '[Anything else included]': '[أي مزايا أخرى]',
   'Chat first, then pay when it feels right': 'نتحدث أولاً، ثم تدفعين عندما تشعرين أن الوقت مناسب',
   /* ---- Packages (sessions) ---- */
+  'A PDF report on your results': 'تقرير PDF بنتائجكِ',
   'Fitness assessment included': 'تقييم اللياقة مشمول',
   '30 to 45 minutes': 'من 30 إلى 45 دقيقة',
   'A written report on your results': 'تقرير مكتوب بنتائجكِ',
