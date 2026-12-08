@@ -25,6 +25,7 @@ var AR = {
   /* ---- Home: hero ---- */
   'Strength coaching for women': 'تدريب القوة للنساء',
   'Welcome back, {name}': 'أهلاً بعودتكِ يا {name}',
+  'Not you?': 'لستِ أنتِ؟',
   'Strong starts': 'القوة تبدأ',
   'simple.': 'بالبساطة.',
   '1:1 strength coaching for women at every level, at a studio near you.': 'تدريب قوة فردي للنساء من جميع المستويات، في استوديو قريب منكِ.',
