@@ -405,6 +405,63 @@ footer#contact>div>p{text-align:center}
 .pkg-includes h3{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:24px;text-align:center}
 .pkg-includes ul{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;font-size:15px;line-height:1.4}
 
+
+/* Services: compact cards (packages and standalone services) */
+.svc2{display:flex;flex-direction:column;gap:16px;max-width:860px;width:100%;margin-inline:auto}
+.svc2-label{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#E0445A;margin-top:8px}
+.svc2-grid{display:grid;gap:12px}
+.svc2-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.svc2-grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.svc2-card{position:relative;overflow:hidden;font:inherit;color:#FBF4F3;text-align:start;background:#1C1416;border:1px solid rgba(224,68,90,.45);border-radius:18px;padding:20px 18px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:border-color .2s ease,background-color .2s ease,transform .2s ease}
+.svc2-sacard{border-color:rgba(251,244,243,.16)}
+.svc2-card:focus-visible{outline:2px solid #FF6B7F;outline-offset:3px}
+@media (hover:hover){.svc2-card:hover{border-color:#E0445A;transform:translateY(-2px)}}
+.svc2-card[aria-expanded="true"]{border:2px solid var(--accent);background:#2A1418;padding:19px 17px}
+.svc2-n{font-size:44px;font-weight:700;line-height:1;color:#E0445A}
+.svc2-u{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#C9B5B3;margin-bottom:6px}
+.svc2-name{font-size:17px;font-weight:600;line-height:1.3}
+.svc2-sacard .svc2-name{font-size:19px}
+.svc2-line{font-size:14.5px;line-height:1.45;color:#C9B5B3;flex:1 1 auto}
+.svc2-wk{font-size:14.5px;color:#E3CFCD;border-top:1px solid rgba(224,68,90,.45);padding-top:12px;margin-top:10px}
+.svc2-reco{position:absolute;top:20px;right:-40px;width:150px;transform:rotate(45deg);background:var(--accent);color:#fff;text-align:center;font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 0;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+[dir=rtl] .svc2-reco{right:auto;left:-40px;transform:rotate(-45deg)}
+.svc2-detail:empty,.svc2-detail:not(:has(.svc2-panel:not([hidden]))){display:none}
+.svc2-panel{background:#141414;color:#FBF4F3;border:1px solid rgba(251,244,243,.12);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;gap:14px;padding:22px 22px 0;animation:svc2in .25s ease}
+@keyframes svc2in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.svc2-freq{align-self:flex-start;background:var(--accent);color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600}
+.svc2-tagline{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:21px;line-height:1.25}
+.svc2-promise{font-size:15px;line-height:1.6;color:#E3CFCD}
+.svc2-usp{align-self:flex-start;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#FFD9A8;border:1px solid rgba(255,217,168,.45);border-radius:999px;padding:5px 12px}
+.svc2-price{font-family:'Playfair Display',Georgia,serif;font-weight:700;font-size:32px}
+.svc2-price span{font-family:'DM Sans',sans-serif;font-weight:400;font-size:14px;color:#E3CFCD}
+.svc2-list{list-style:none;padding:14px 0 0;margin:0;border-top:1px solid rgba(251,244,243,.12);display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;font-size:14.5px;line-height:1.4}
+.svc2-list li{display:flex;gap:10px;align-items:flex-start}
+.svc2-list svg{flex:none;margin-top:2px}
+.svc2-ideal{margin:6px -22px 0;padding:14px 22px 18px;background:rgba(200,16,46,.14);font-size:14px;line-height:1.5}
+.svc2-ideal-label{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#FFB3BF;margin-bottom:3px}
+.svc2-hint{font-size:13.5px;color:#C9B5B3;text-align:center}
+.svc2-cta{border-top:1px solid rgba(251,244,243,.14);margin-top:10px;padding-top:32px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.svc2-cta h3{font-size:clamp(24px,3vw,30px);font-weight:700}
+.svc2-cta p{font-size:16px;line-height:1.5;opacity:.8;max-width:520px}
+.svc2-cta a{width:100%;max-width:640px;min-height:58px;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;font-weight:600;font-size:17px;border-radius:14px;margin-top:6px}
+@media (hover:hover){.svc2-cta a:hover{background:#A00D25}}
+.svc2-cta .svc2-small{font-size:14px;opacity:.7}
+@media (max-width:600px){
+  .svc2-grid{gap:9px}
+  .svc2-card{padding:16px 10px;border-radius:16px}
+  .svc2-card[aria-expanded="true"]{padding:15px 9px}
+  .svc2-name{overflow-wrap:break-word}
+  .svc2-reco{top:16px;right:-44px;font-size:7.5px;width:140px}
+  [dir=rtl] .svc2-reco{left:-44px}
+  .svc2-n{font-size:34px}
+  .svc2-u{font-size:11px}
+  .svc2-pkcard .svc2-name{font-size:12.5px;letter-spacing:-.01em}
+  .svc2-sacard .svc2-name{font-size:16px}
+  .svc2-line,.svc2-wk{font-size:13px}
+  .svc2-list{grid-template-columns:1fr}
+  .svc2-panel{padding:20px 18px 0}.svc2-ideal{margin-inline:-18px;padding-inline:18px}
+}
+@media (prefers-reduced-motion:reduce){.svc2-panel{animation:none}.svc2-card{transition:none}}
 /* Service cards (design: red header, pill, "Ideal for" strip) */
 .pkg-track{align-items:flex-start}
 .pkg-track>.premium-card.svc{position:relative;overflow:hidden;padding:0 !important;display:flex;flex-direction:column;gap:0;background:#141414;color:#FBF4F3;border-radius:28px;border:1px solid rgba(251,244,243,.10);text-align:center}
@@ -601,8 +658,8 @@ html.theme-light .theme-btn .ic-moon{display:block}
   <section id="plans" style="background:#FFFFFF">
     <div class="reveal" style="max-width:1200px; margin:0 auto; padding:88px 24px; display:flex; flex-direction:column; gap:64px">
       <div class="plans-head" style="display:flex; flex-direction:column; gap:12px; max-width:640px; margin-inline:auto; text-align:center">
-        <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(32px, 4vw, 44px); letter-spacing:-0.015em; line-height:1.08">Train with me</h2>
-        <p style="font-size:18px; line-height:1.55; color:#5C4A4C">Face-to-face coaching for women, at the private studio that is easiest for you, with the same coach every session.</p>
+        <h2 style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:clamp(32px, 4vw, 44px); letter-spacing:-0.015em; line-height:1.08">Find the right training for you.</h2>
+        <p style="font-size:18px; line-height:1.55; color:#5C4A4C">Personal training designed around your goals, experience and lifestyle.</p>
       </div>
 
       <!-- Online coaching: hidden for now. To show it again, change "display:none;" to "display:flex;" on the next line. -->
@@ -671,97 +728,21 @@ html.theme-light .theme-btn .ic-moon{display:block}
         </div>
       </div>
 
-      <div class="pkg-carousel"><div class="pkg-track" id="pkg-track" tabindex="0" aria-label="Packages">
-        <div class="premium-card svc">
-          <div class="svc-head">
-            <p class="svc-pos">Complimentary</p>
-            <h3 class="svc-title">Initial Consultation</h3>
-            <p class="svc-pill">Free · Online</p>
-          </div>
-          <div class="svc-body">
-            <p class="svc-promise">A complimentary online consultation to discuss your goals, training history and availability, and to recommend the most suitable option.</p>
-            <ul class="svc-list"><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Discuss your goals, experience and lifestyle</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Talk through your availability and expectations</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Receive a recommendation for the most suitable service</span></li></ul>
-          </div>
-          <div class="svc-ideal"><p class="svc-ideal-label">Ideal for</p><p>Anyone unsure which service is right for them.</p></div>
+      <div class="svc2">
+        <p class="svc2-label">Personal training packages</p>
+        <div class="svc2-grid svc2-grid-3"><button type="button" class="svc2-card svc2-pkcard" data-svc="technique" aria-expanded="false" aria-controls="svc2-pk-detail"><span class="svc2-n">4</span><span class="svc2-u">Sessions</span><span class="svc2-name">Technique &amp; Independence</span><span class="svc2-line">Improve the way you train.</span><span class="svc2-wk">4 weeks</span></button><button type="button" class="svc2-card svc2-pkcard" data-svc="foundations" aria-expanded="false" aria-controls="svc2-pk-detail"><span class="svc2-n">8</span><span class="svc2-u">Sessions</span><span class="svc2-name">Fitness Foundations</span><span class="svc2-line">Build confidence and consistency.</span><span class="svc2-wk">4 weeks</span></button><button type="button" class="svc2-card svc2-pkcard is-reco" data-svc="complete" aria-expanded="false" aria-controls="svc2-pk-detail"><span class="svc2-reco">Recommended</span><span class="svc2-n">18</span><span class="svc2-u">Sessions</span><span class="svc2-name">Complete Coaching</span><span class="svc2-line">Train towards your goals.</span><span class="svc2-wk">6 weeks</span></button></div>
+        <div class="svc2-detail" id="svc2-pk-detail"><div class="svc2-panel" data-panel="technique" hidden><p class="svc2-freq">1× per week · 4 weeks</p><p class="svc2-tagline">Learn with a coach. Train with confidence.</p><p class="svc2-promise">Get hands-on guidance to improve your technique across the five fundamental movement patterns: push, pull, squat, press and hinge. Expand your fitness knowledge and feel more confident training independently.</p><p class="svc2-usp">Focus: Technique &amp; Education</p><p hidden class="pkg-price svc2-price">[PRICE] <span>per package</span></p><ul class="svc2-list"><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>4 × 60-minute personal training sessions</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Initial fitness assessment</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Personalised technique coaching</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Exercise education and practical guidance</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Exercise technique feedback</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Recommendations for independent training</span></li></ul><div class="svc2-ideal"><p class="svc2-ideal-label">Ideal for</p><p>Gym-goers who want to improve their technique and training knowledge without committing to regular personal training.</p></div></div><div class="svc2-panel" data-panel="foundations" hidden><p class="svc2-freq">2× per week · 4 weeks</p><p class="svc2-tagline">Build confidence. Build consistency.</p><p class="svc2-promise">Start your fitness journey with the right guidance. Learn how to use gym equipment, understand the basics of exercise and build a training routine that fits into your lifestyle.</p><p class="svc2-usp">Focus: Fundamentals &amp; Consistency</p><p hidden class="pkg-price svc2-price">[PRICE] <span>per package</span></p><ul class="svc2-list"><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>8 × 60-minute personal training sessions</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Initial fitness assessment</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Personalised training programme</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Introduction to gym equipment</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Exercise fundamentals and technique coaching</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Progress tracking and feedback</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Training programme adjustments</span></li></ul><div class="svc2-ideal"><p class="svc2-ideal-label">Ideal for</p><p>Beginners looking to feel more comfortable in the gym, learn how to exercise and build a consistent fitness routine with professional support.</p></div></div><div class="svc2-panel" data-panel="complete" hidden><p class="svc2-freq">3× per week · 6 weeks</p><p class="svc2-tagline">Commit to yourself. Train towards results.</p><p class="svc2-promise">Dedicate six weeks to your fitness goals with personalised workouts, consistent coaching and ongoing support. Every session is planned around you, helping you build healthy habits and work towards measurable progress.</p><p class="svc2-usp">Focus: Goals &amp; Results</p><p hidden class="pkg-price svc2-price">[PRICE] <span>per package</span></p><ul class="svc2-list"><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>18 × 60-minute personal training sessions</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Initial fitness assessment</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Personalised, goal-based training programme</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Exercise technique coaching</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Progress tracking and reporting</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Ongoing training programme adjustments</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>End-of-package fitness reassessment</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Recommendations for continued progress</span></li></ul><div class="svc2-ideal"><p class="svc2-ideal-label">Ideal for</p><p>Individuals ready to commit to their fitness goals through a complete personal training experience, without the need for a separate gym membership for their workouts.</p></div></div></div>
+        <p class="svc2-label">Standalone services</p>
+        <div class="svc2-grid svc2-grid-2"><button type="button" class="svc2-card svc2-sacard" data-svc="assessment" aria-expanded="false" aria-controls="svc2-sa-detail"><span class="svc2-name">Fitness Assessment</span><span class="svc2-line">Understand your current fitness level.</span></button><button type="button" class="svc2-card svc2-sacard" data-svc="single" aria-expanded="false" aria-controls="svc2-sa-detail"><span class="svc2-name">Single Session</span><span class="svc2-line">One-to-one coaching without a package commitment.</span></button></div>
+        <div class="svc2-detail" id="svc2-sa-detail"><div class="svc2-panel" data-panel="assessment" hidden><p class="svc2-freq">30–45 minutes · One-off</p><p class="svc2-promise">A comprehensive in-person evaluation of your current fitness level, available with or without a training package.</p><p hidden class="pkg-price svc2-price">[PRICE] <span>per assessment</span></p><ul class="svc2-list"><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>In person, one-to-one</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Establishes your starting point and training needs</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Detailed PDF report of results</span></li></ul><div class="svc2-ideal"><p class="svc2-ideal-label">Ideal for</p><p>Anyone who wants to understand their current fitness level.</p></div></div><div class="svc2-panel" data-panel="single" hidden><p class="svc2-freq">60 minutes · On demand</p><p class="svc2-promise">A one-off personal training session for flexible coaching without a package, and an easy way to experience the coaching approach before committing.</p><p hidden class="pkg-price svc2-price">[PRICE] <span>per session</span></p><ul class="svc2-list"><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>1 × 60-minute personal training session</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Fully supervised, one-to-one</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>No package required</span></li></ul><div class="svc2-ideal"><p class="svc2-ideal-label">Ideal for</p><p>Anyone who wants coaching without committing to a package.</p></div></div></div>
+        <p class="svc2-hint">Tap any option to see what's included.</p>
+        <div class="svc2-cta">
+          <h3>Not sure where to start?</h3>
+          <p>Let's talk about your goals and find the right training option for you.</p>
+          <a href="#consult">Book your free consultation</a>
+          <p class="svc2-small">Free · Online · No commitment</p>
         </div>
-        <div class="premium-card svc">
-          <div class="svc-head">
-            <p class="svc-pos">Standalone</p>
-            <h3 class="svc-title">Fitness Assessment</h3>
-            <p class="svc-pill">30–45 minutes · One-off</p>
-          </div>
-          <div class="svc-body">
-            <p class="svc-promise">A comprehensive in-person evaluation of your current fitness level, available with or without a training package.</p>
-            <p hidden class="pkg-price svc-price">[PRICE] <span>per assessment</span></p>
-            <ul class="svc-list"><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>In person, one-to-one</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Establishes your starting point and training needs</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Detailed PDF report of results</span></li></ul>
-          </div>
-          <div class="svc-ideal"><p class="svc-ideal-label">Ideal for</p><p>Anyone who wants to understand their current fitness level.</p></div>
-        </div>
-        <div class="premium-card svc">
-          <div class="svc-head">
-            <p class="svc-pos">Flexible</p>
-            <h3 class="svc-title">Single Session</h3>
-            <p class="svc-pill">60 minutes · On demand</p>
-          </div>
-          <div class="svc-body">
-            <p class="svc-promise">A one-off personal training session for flexible coaching without a package, and an easy way to experience the coaching approach before committing.</p>
-            <p hidden class="pkg-price svc-price">[PRICE] <span>per session</span></p>
-            <ul class="svc-list"><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>1 × 60-minute personal training session</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Fully supervised, one-to-one</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>No package required</span></li></ul>
-          </div>
-          <div class="svc-ideal"><p class="svc-ideal-label">Ideal for</p><p>Anyone who wants coaching without committing to a package.</p></div>
-        </div>
-        <div class="premium-card svc">
-          <div class="svc-head">
-            <p class="svc-pos">Technique &amp; Independence</p>
-            <h3 class="svc-big"><span class="svc-num">4</span> <span class="svc-unit">sessions</span></h3>
-            <p class="svc-pill">1× per week · 4 weeks</p>
-          </div>
-          <div class="svc-body">
-            <p class="svc-tagline">Learn with a coach. Train with confidence.</p>
-            <p class="svc-promise">Get hands-on guidance to improve your technique across the five fundamental movement patterns: push, pull, squat, press and hinge. Expand your fitness knowledge and feel more confident training independently.</p>
-            <p class="svc-usp">Focus: Technique &amp; Education</p>
-            <p hidden class="pkg-price svc-price">[PRICE] <span>per package</span></p>
-            <ul class="svc-list"><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>4 × 60-minute personal training sessions</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Initial fitness assessment</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Personalised technique coaching</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Exercise education and practical guidance</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Exercise technique feedback</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Recommendations for independent training</span></li></ul>
-          </div>
-          <div class="svc-ideal"><p class="svc-ideal-label">Ideal for</p><p>Gym-goers who want to improve their technique and training knowledge without committing to regular personal training.</p></div>
-        </div>
-        <div class="premium-card svc">
-          <div class="svc-head">
-            <p class="svc-pos">Fitness Foundations</p>
-            <h3 class="svc-big"><span class="svc-num">8</span> <span class="svc-unit">sessions</span></h3>
-            <p class="svc-pill">2× per week · 4 weeks</p>
-          </div>
-          <div class="svc-body">
-            <p class="svc-tagline">Build confidence. Build consistency.</p>
-            <p class="svc-promise">Start your fitness journey with the right guidance. Learn how to use gym equipment, understand the basics of exercise and build a training routine that fits into your lifestyle.</p>
-            <p class="svc-usp">Focus: Fundamentals &amp; Consistency</p>
-            <p hidden class="pkg-price svc-price">[PRICE] <span>per package</span></p>
-            <ul class="svc-list"><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>8 × 60-minute personal training sessions</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Initial fitness assessment</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Personalised training programme</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Introduction to gym equipment</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Exercise fundamentals and technique coaching</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Progress tracking and feedback</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Training programme adjustments</span></li></ul>
-          </div>
-          <div class="svc-ideal"><p class="svc-ideal-label">Ideal for</p><p>Beginners looking to feel more comfortable in the gym, learn how to exercise and build a consistent fitness routine with professional support.</p></div>
-        </div>
-        <div class="premium-card svc svc-reco">
-          <div class="svc-ribbon" aria-hidden="true">Recommended</div>
-          <div class="svc-head">
-            <p class="svc-pos">Complete Coaching</p>
-            <h3 class="svc-big"><span class="svc-num">18</span> <span class="svc-unit">sessions</span></h3>
-            <p class="svc-pill">3× per week · 6 weeks</p>
-          </div>
-          <div class="svc-body">
-            <p class="svc-tagline">Commit to yourself. Train towards results.</p>
-            <p class="svc-promise">Dedicate six weeks to your fitness goals with personalised workouts, consistent coaching and ongoing support. Every session is planned around you, helping you build healthy habits and work towards measurable progress.</p>
-            <p class="svc-usp">Focus: Goals &amp; Results</p>
-            <p hidden class="pkg-price svc-price">[PRICE] <span>per package</span></p>
-            <ul class="svc-list"><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>18 × 60-minute personal training sessions</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Initial fitness assessment</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Personalised, goal-based training programme</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Exercise technique coaching</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Progress tracking and reporting</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Ongoing training programme adjustments</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>End-of-package fitness reassessment</span></li><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8102E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none; margin-top:2px"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Recommendations for continued progress</span></li></ul>
-          </div>
-          <div class="svc-ideal"><p class="svc-ideal-label">Ideal for</p><p>Individuals ready to commit to their fitness goals through a complete personal training experience, without the need for a separate gym membership for their workouts.</p></div>
-        </div></div>
-        <div class="pkg-nav">
-          <button type="button" class="pkg-btn" id="pkg-prev" aria-label="Previous package"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <div class="pkg-dots" id="pkg-dots"></div>
-          <button type="button" class="pkg-btn" id="pkg-next" aria-label="Next package"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-        </div></div>
-      <div class="pkg-cta pkg-cta-shared"><a href="#consult" class="pill pill-primary">Book a free consultation</a><p>Unsure which option is right for you? The free consultation will help you find the service that best fits your goals.</p></div>
+      </div>
     </div>
   </section>
 
@@ -1169,6 +1150,22 @@ html.theme-light .theme-btn .ic-moon{display:block}
   track.addEventListener('keydown',function(e){ if(e.key==='ArrowRight'){ e.preventDefault(); go(cur+(rtl()?-1:1)); } if(e.key==='ArrowLeft'){ e.preventDefault(); go(cur+(rtl()?1:-1)); } });
   var t; track.addEventListener('scroll',function(){ clearTimeout(t); t=setTimeout(update,60); },{passive:true});
   addEventListener('resize',update); update();
+})();
+</script>
+<script>
+(function(){
+  var cards=[].slice.call(document.querySelectorAll('.svc2-card'));
+  if(!cards.length) return;
+  function open(card){
+    var id=card.getAttribute('data-svc'), was=card.getAttribute('aria-expanded')==='true';
+    cards.forEach(function(c){ c.setAttribute('aria-expanded','false'); });
+    [].forEach.call(document.querySelectorAll('.svc2-panel'),function(p){ p.hidden=true; });
+    if(was) return;
+    card.setAttribute('aria-expanded','true');
+    var p=document.querySelector('.svc2-panel[data-panel="'+id+'"]'); if(p) p.hidden=false;
+    if(window.bbrTrack) bbrTrack('service-open',{service:id});
+  }
+  cards.forEach(function(c){ c.addEventListener('click',function(){ open(c); }); });
 })();
 </script>
 </body>
