@@ -888,7 +888,7 @@ html.theme-light .theme-btn .ic-moon{display:block}
           <div style="display:flex; flex-wrap:wrap; gap:20px">
             <div class="field"><label for="c-name">Full name</label><input id="c-name" name="name" type="text" autocomplete="name" required></div>
             <div class="field"><label for="c-phone">WhatsApp number</label><input id="c-phone" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" placeholder="+968" required></div>
-            <div class="field field-age"><label for="c-age">Age</label><input id="c-age" name="age" type="number" inputmode="numeric" min="16" step="1" required></div>
+            <div class="field field-age"><label for="c-age">Age</label><input id="c-age" name="age" type="number" inputmode="numeric" min="18" step="1" required></div>
           </div>
           <div class="field" style="flex:none"><label for="c-goal">Main goal</label>
             <select id="c-goal" name="goal" required>
@@ -1249,7 +1249,7 @@ html.theme-light .theme-btn .ic-moon{display:block}
   function msg(){
     var I=window.rkI18n;
     var v=age.value.trim(), n=Number(v);
-    if(v!=='' && (isNaN(n) || n<16)) age.setCustomValidity(I&&I.t?I.t('Sessions are for ages 16 and above.'):'Sessions are for ages 16 and above.');
+    if(v!=='' && (isNaN(n) || n<18)) age.setCustomValidity(I&&I.t?I.t('Sessions are for ages 18 and above.'):'Sessions are for ages 18 and above.');
     else if(v!=='' && n%1!==0) age.setCustomValidity(I&&I.t?I.t('Please enter your age in whole years.'):'Please enter your age in whole years.');
     else age.setCustomValidity('');
   }
