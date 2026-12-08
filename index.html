@@ -363,7 +363,7 @@ body>div>header .lang-btn,body>div>header .menu-btn{color:var(--ink);border-colo
 .thanks-card{background:#1A0E10;color:var(--ink)}
 .thanks-when{background:#241316 !important;border-color:var(--line) !important;color:var(--ink) !important}
 </style>
-<style>.premium-card{max-width:760px;width:100%;margin-inline:auto;box-sizing:border-box}[hidden]{display:none !important}</style>
+<style>.premium-card{max-width:760px;width:100%;margin-inline:auto;box-sizing:border-box}[hidden]{display:none !important}.field-age{flex:0 0 120px !important;min-width:0}@media (max-width:600px){.field-age{flex:1 1 100% !important}}</style>
 <style>
 /* Centred section headings */
 .sec-head{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:clamp(32px,4vw,52px)}
@@ -888,6 +888,7 @@ html.theme-light .theme-btn .ic-moon{display:block}
           <div style="display:flex; flex-wrap:wrap; gap:20px">
             <div class="field"><label for="c-name">Full name</label><input id="c-name" name="name" type="text" autocomplete="name" required></div>
             <div class="field"><label for="c-phone">WhatsApp number</label><input id="c-phone" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" placeholder="+968" required></div>
+            <div class="field field-age"><label for="c-age">Age</label><input id="c-age" name="age" type="number" inputmode="numeric" min="16" max="90" step="1" required></div>
           </div>
           <div class="field" style="flex:none"><label for="c-goal">Main goal</label>
             <select id="c-goal" name="goal" required>
@@ -906,7 +907,11 @@ html.theme-light .theme-btn .ic-moon{display:block}
             <div class="field"><label for="c-plan">Interested in</label>
               <select id="c-plan" name="interested_in" required>
                 <option value="">Choose one</option>
-                <option value="1:1 Premium (in studio)">1:1 Premium (in studio)</option>
+                <option value="Technique &amp; Independence (4 sessions)">Technique &amp; Independence (4 sessions)</option>
+                <option value="Fitness Foundations (8 sessions)">Fitness Foundations (8 sessions)</option>
+                <option value="Complete Coaching (18 sessions)">Complete Coaching (18 sessions)</option>
+                <option value="Fitness Assessment">Fitness Assessment</option>
+                <option value="Single Session">Single Session</option>
                 <option value="Not sure yet">Not sure yet</option>
               </select></div>
             <div class="field"><label for="c-exp">Training experience</label>

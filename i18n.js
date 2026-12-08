@@ -66,6 +66,10 @@ var AR = {
   '[Anything else included]': '[أي مزايا أخرى]',
   'Chat first, then pay when it feels right': 'نتحدث أولاً، ثم تدفعين عندما تشعرين أن الوقت مناسب',
   /* ---- Packages (sessions) ---- */
+  'Age': 'العمر',
+  'Technique & Independence (4 sessions)': 'التقنية والاستقلالية (4 جلسات)',
+  'Fitness Foundations (8 sessions)': 'أساسيات اللياقة (8 جلسات)',
+  'Complete Coaching (18 sessions)': 'التدريب المتكامل (18 جلسة)',
   'Find the right training for you.': 'اختاري التدريب المناسب لكِ.',
   'Personal training designed around your goals, experience and lifestyle.': 'تدريب شخصي مصمم حول أهدافكِ وخبرتكِ ونمط حياتكِ.',
   'Personal training packages': 'باقات التدريب الشخصي',
