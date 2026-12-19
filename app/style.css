@@ -636,3 +636,9 @@ a.dbox:active,.dbox a.drow:active{background:var(--soft)}
 .bell:active{background:var(--soft)}
 .bell-n{position:absolute;top:2px;inset-inline-end:2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;line-height:1;box-shadow:0 0 0 2px var(--bg)}
 .bell-n[hidden]{display:none}
+
+/* consultation requests: slide left to dismiss */
+.creqwrap{margin:0 0 12px}
+.creqwrap .bcard{border-radius:16px;margin:0}
+.rlist .bcard .wrow.creqcard{display:block;padding:0;margin:0;border:1px solid var(--line)!important;border-radius:16px;background:var(--bg)}
+.creqwrap .wacts{inset-block:1px}
