@@ -390,7 +390,9 @@ let lastScreen = null;
 function render(v, tab) {
   const tabs = v.tabs === false ? '' : `<nav class="tb">${TABS[S.me.role].map(([r, ic]) => `<a href="#/${r}" class="${r === tab ? 'on' : ''}">${icon(ic)}<span>${t('tab_' + r)}</span></a>`).join('')}</nav>`;
   const app = $('#app'), now = S.route, same = now === lastScreen || v.keepScroll;
-  const dir = same ? 'none' : DETAIL.includes(now) && !DETAIL.includes(lastScreen) ? 'fwd' : DETAIL.includes(lastScreen) && !DETAIL.includes(now) ? 'back' : 'fade';
+  const tabIx = r => (TABS[S.me.role] || []).findIndex(([x]) => x === r);
+  const dir = same ? 'none' : DETAIL.includes(now) && !DETAIL.includes(lastScreen) ? 'fwd' : DETAIL.includes(lastScreen) && !DETAIL.includes(now) ? 'back'
+    : tabIx(now) >= 0 && tabIx(lastScreen) >= 0 ? (tabIx(now) > tabIx(lastScreen) ? 'tabfwd' : 'tabback') : 'fade';   // bottom tabs slide toward the side you tapped
   S.prevRoute = lastScreen; lastScreen = now;
   const paint = () => {
     app.className = v.tabs === false ? 'notabs' : '';
@@ -398,7 +400,12 @@ function render(v, tab) {
     if (!v.keepScroll) window.scrollTo(0, 0);
     v.after?.(app);
   };
-  if (dir === 'none' || REDUCE) return paint();
+  if (dir === 'none' || REDUCE) {
+    paint();
+    // filters on the same screen (exercise chips, library categories): the part that changed eases in
+    if (!REDUCE && v.keepScroll && now === S.prevRoute) app.querySelectorAll('[data-soft]').forEach(e => e.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }));
+    return;
+  }
   document.documentElement.dataset.nav = dir;
   if (document.startViewTransition) { const vt = document.startViewTransition(paint); vt.ready?.catch(() => {}); vt.finished?.catch(() => {}); vt.updateCallbackDone?.catch(() => {}); return; }
   paint();
@@ -617,7 +624,7 @@ async function vProgress(_, q) {
     <h1 class="h">${t('your_progress')}</h1>
     <div class="st"><div><b>${done.length}</b>${t('workouts')}</div><div><b>${streak}</b>${t('week_streak')}</div><div><b>${bests}</b>${t('new_bests')}</div></div>
     ${names.length ? `<div class="chips scroll">${names.map(n => `<a class="chip ${n === pick ? 'on' : ''}" href="#/progress?x=${encodeURIComponent(n)}">${esc(n)}</a>`).join('')}</div>
-    <div class="chart"><b>${esc(pick)}</b>${gain ? `<span class="gain">${gain > 0 ? '+' : ''}${+gain.toFixed(1)} ${t('kg')}</span>` : ''}<div id="ch" class="chbox"></div></div>` : ''}
+    <div class="chart" data-soft><b>${esc(pick)}</b>${gain ? `<span class="gain">${gain > 0 ? '+' : ''}${+gain.toFixed(1)} ${t('kg')}</span>` : ''}<div id="ch" class="chbox"></div></div>` : ''}
     <div class="lbl">${t('recent_workouts')}</div>
     ${done.slice(0, 12).map(a => `<a class="row" href="#/do/${a.id}"><span>${esc(a.workout.name)}<small>${esc(relDay(a.scheduled_on))}</small></span>${bestIn.has(a.id) ? `<em class="best">${t('new_best')}</em>` : ''}</a>`).join('')}`;
   return { body, keepScroll: !!q.get('x'), after: el => { const box = $('#ch', el); if (box && s.length) { const ro = new ResizeObserver(() => drawChart(box, s)); ro.observe(box); } } };
@@ -828,7 +835,7 @@ async function vWorkouts(_, q) {
     const body = `<h1 class="h">${t('tab_workouts')}</h1>${seg('lib')}<div class="segbody">
       <p class="hi" style="margin:0 0 10px">${t('library_sub')}</p>
       <div class="chips scroll">${['all', ...window.LIBRARY_CATS].map(c => `<a class="chip ${c === cat ? 'on' : ''}" href="#/workouts?tab=lib${c === 'all' ? '' : '&c=' + c}">${t('cat_' + c)}</a>`).join('')}</div>
-      ${items.map(L => `<a class="lcard" href="#/lib/${L.id}"><span class="lcat">${t('cat_' + L.cat)} · ${t('lvl_' + L.level)}</span><b>${esc(libName(L))}</b><small>${esc(L.desc[S.lang] || L.desc.en)}</small><small class="lmeta">${t('n_exercises', { n: L.ex.length })} · ${t('about_min', { n: estMin(libWorkout(L).exercises) })} · ${t('eq_' + L.equip)}</small></a>`).join('')}</div>`;
+      <div data-soft>${items.map(L => `<a class="lcard" href="#/lib/${L.id}"><span class="lcat">${t('cat_' + L.cat)} · ${t('lvl_' + L.level)}</span><b>${esc(libName(L))}</b><small>${esc(L.desc[S.lang] || L.desc.en)}</small><small class="lmeta">${t('n_exercises', { n: L.ex.length })} · ${t('about_min', { n: estMin(libWorkout(L).exercises) })} · ${t('eq_' + L.equip)}</small></a>`).join('')}</div></div>`;
     return { body, keepScroll: !!q.get('c'), after: el => segSlide(el, 'lib') };
   }
   const ws = await api.workouts();

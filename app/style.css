@@ -251,6 +251,10 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 @keyframes nav-in-right{from{opacity:0;transform:translateX(22%)}}
 @keyframes nav-out-right{to{opacity:0;transform:translateX(18%)}}
 @keyframes nav-in-left{from{opacity:0;transform:translateX(-22%)}}
+@keyframes tab-out-left{to{opacity:0;transform:translateX(-40px)}}
+@keyframes tab-in-right{from{opacity:0;transform:translateX(40px)}}
+@keyframes tab-out-right{to{opacity:0;transform:translateX(40px)}}
+@keyframes tab-in-left{from{opacity:0;transform:translateX(-40px)}}
 @keyframes nav-fade-out{to{opacity:0}}
 @keyframes nav-fade-in{from{opacity:0;transform:translateY(6px)}}
 html[data-nav=fwd]::view-transition-old(root){animation-name:nav-out-left}
@@ -259,17 +263,33 @@ html[data-nav=back]::view-transition-old(root){animation-name:nav-out-right}
 html[data-nav=back]::view-transition-new(root){animation-name:nav-in-left}
 html[data-nav=fade]::view-transition-old(root){animation-name:nav-fade-out;animation-duration:.16s}
 html[data-nav=fade]::view-transition-new(root){animation-name:nav-fade-in;animation-duration:.24s}
+html[data-nav=tabfwd]::view-transition-old(root){animation-name:tab-out-left;animation-duration:.2s}
+html[data-nav=tabfwd]::view-transition-new(root){animation-name:tab-in-right;animation-duration:.32s}
+html[data-nav=tabback]::view-transition-old(root){animation-name:tab-out-right;animation-duration:.2s}
+html[data-nav=tabback]::view-transition-new(root){animation-name:tab-in-left;animation-duration:.32s}
+[dir=rtl][data-nav=tabfwd]::view-transition-old(root){animation-name:tab-out-right}
+[dir=rtl][data-nav=tabfwd]::view-transition-new(root){animation-name:tab-in-left}
+[dir=rtl][data-nav=tabback]::view-transition-old(root){animation-name:tab-out-left}
+[dir=rtl][data-nav=tabback]::view-transition-new(root){animation-name:tab-in-right}
+/* the BBR mark at the top stays put while the screen changes underneath */
+.brandbar{view-transition-name:brandbar}
+::view-transition-group(brandbar),::view-transition-old(brandbar),::view-transition-new(brandbar){animation:none}
+::view-transition-old(brandbar){display:none}
 [dir=rtl][data-nav=fwd]::view-transition-old(root){animation-name:nav-out-right}
 [dir=rtl][data-nav=fwd]::view-transition-new(root){animation-name:nav-in-left}
 [dir=rtl][data-nav=back]::view-transition-old(root){animation-name:nav-out-left}
 [dir=rtl][data-nav=back]::view-transition-new(root){animation-name:nav-in-right}
 /* Fallback for phones without view transitions */
-.main.enter-fwd{animation:nav-in-right .28s cubic-bezier(.2,.7,.2,1)}
-.main.enter-back{animation:nav-in-left .28s cubic-bezier(.2,.7,.2,1)}
-.main.enter-fade{animation:nav-fade-in .24s ease}
+.main.enter-fwd>:not(.brandbar){animation:nav-in-right .28s cubic-bezier(.2,.7,.2,1)}
+.main.enter-back>:not(.brandbar){animation:nav-in-left .28s cubic-bezier(.2,.7,.2,1)}
+.main.enter-fade>:not(.brandbar){animation:nav-fade-in .24s ease}
+.main.enter-tabfwd>:not(.brandbar){animation:tab-in-right .32s cubic-bezier(.2,.8,.2,1)}
+.main.enter-tabback>:not(.brandbar){animation:tab-in-left .32s cubic-bezier(.2,.8,.2,1)}
+[dir=rtl] .main.enter-tabfwd>:not(.brandbar){animation-name:tab-in-left}
+[dir=rtl] .main.enter-tabback>:not(.brandbar){animation-name:tab-in-right}
 /* Steps inside a screen (login code, invite sent) */
 .step-in{animation:nav-fade-in .3s cubic-bezier(.2,.7,.2,1)}
-@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}.main[class*=enter-],.step-in{animation:none}}
+@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}.main[class*=enter-]>*,.step-in{animation:none}}
 
 .btn.danger-btn{background:transparent;color:#E5484D;border:1.5px solid rgba(229,72,77,.55);margin-top:22px}
 .btn.danger-btn:hover,.btn.danger-btn:active{background:rgba(229,72,77,.1)}
