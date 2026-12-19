@@ -436,9 +436,9 @@ const Wake = {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.route === 'do') Wake.on(); });
 
 // ───────── routing ─────────
-const routes = { plan: vPlan, today: vToday, do: vDo, progress: vProgress, profile: vProfile, clients: vClients, client: vClient, invite: vInvite, workouts: vWorkouts, lib: vLib, edit: vEdit, assign: vAssign };
-const TAB_OF = { today: 'today', do: 'today', progress: 'progress', profile: 'profile', clients: 'clients', client: 'clients', plan: 'clients', invite: 'clients', workouts: 'workouts', lib: 'workouts', edit: 'workouts', assign: 'workouts' };
-const CLIENT_ONLY = ['today', 'do', 'progress'], COACH_ONLY = ['clients', 'client', 'plan', 'invite', 'workouts', 'lib', 'edit', 'assign'];
+const routes = { card: vCard, plan: vPlan, today: vToday, do: vDo, progress: vProgress, profile: vProfile, clients: vClients, client: vClient, invite: vInvite, workouts: vWorkouts, lib: vLib, edit: vEdit, assign: vAssign };
+const TAB_OF = { today: 'today', do: 'today', progress: 'progress', profile: 'profile', clients: 'clients', client: 'clients', card: 'clients', plan: 'clients', invite: 'clients', workouts: 'workouts', lib: 'workouts', edit: 'workouts', assign: 'workouts' };
+const CLIENT_ONLY = ['today', 'do', 'progress'], COACH_ONLY = ['clients', 'client', 'card', 'plan', 'invite', 'workouts', 'lib', 'edit', 'assign'];
 const TABS = { client: [['today', 'tToday'], ['progress', 'tProgress'], ['profile', 'me']], coach: [['clients', 'tClients'], ['workouts', 'tWorkouts'], ['profile', 'me']] };
 
 async function route() {
@@ -466,7 +466,7 @@ async function route() {
 }
 // Smooth screen changes: opening a detail screen slides in from the side, going back slides
 // the other way, switching tabs cross-fades. Updates within the same screen don't animate.
-const DETAIL = ['do', 'client', 'plan', 'invite', 'lib', 'edit', 'assign'];
+const DETAIL = ['do', 'client', 'card', 'plan', 'invite', 'lib', 'edit', 'assign'];
 const REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 let lastScreen = null;
 function render(v, tab) {
@@ -859,7 +859,7 @@ async function vClient(id) {
   };
   const wa = waLink(c.phone, t('wa_hello', { name: (c.full_name || '').split(' ')[0] }));
   const body = `<div class="top"><a href="#/clients">‹ ${t('tab_clients')}</a><span></span></div>
-    <div class="prof">${avatar(c)}<div>${esc(c.full_name)}<small>${c.goal ? esc(t('goal_x', { g: c.goal })) : esc(c.email)}</small></div></div>
+    <div class="prof">${avatar(c)}<a class="pname" href="#/card/${c.id}">${esc(c.full_name)} <span class="chev" aria-hidden="true">›</span><small>${c.goal ? esc(t('goal_x', { g: c.goal })) : esc(c.email)}</small></a></div>
     ${c.active ? '' : `<p class="err">${t('client_removed')}</p>`}
     ${weekStrip(ymd(t0), marks).replace('class="wk"', 'class="wk cc"')}
     <div class="clegend">${['today', 'up', 'done', 'missed'].map(k => `<span class="st-${k}"><i></i>${t(k === 'up' ? 'upcoming' : k)}</span>`).join('')}</div>
@@ -978,6 +978,30 @@ const gearIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 // full chips ("You'll need") and a compact icon row for cards
 const gearChips = ex => { const g = gearOf(ex); return `<div class="gear"><div class="lbl">${t('you_need')}</div><div class="gchips">${(g.length ? g : ['bodyweight']).map(k => `<span class="gchip">${gearIcon(k)}<span>${t('gear_' + k)}</span></span>`).join('')}</div></div>`; };
 const gearRow = ex => { const g = gearOf(ex), list = g.length ? g : ['bodyweight']; return `<span class="grow">${list.slice(0, 6).map(k => `<span class="gmini">${gearIcon(k)}<span>${t('gear_' + k)}</span></span>`).join('')}${list.length > 6 ? `<em>+${list.length - 6}</em>` : ''}</span>`; };
+
+// ───────── COACH: client card (details, consultation answers, assessments) ─────────
+async function vCard(id) {
+  const c = await api.client(id);
+  if (!c) throw new Error(t('not_found'));
+  const since = c.created_at ? fmt(c.created_at.slice(0, 10), { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const row = (label, value) => value ? `<div class="kv"><span>${label}</span><b>${value}</b></div>` : '';
+  const wa = waLink(c.phone, '');
+  const body = `<div class="top"><a href="#/client/${c.id}">‹ ${esc((c.full_name || '').split(' ')[0])}</a><span></span></div>
+    <div class="cardhead">${avatar(c)}<div><h1 class="h">${esc(c.full_name)}</h1><small>${c.active ? t('active_client') : t('paused_client')}</small></div></div>
+    <div class="lbl">${t('client_details')}</div>
+    <div class="dbox kvbox">
+      ${row(t('name'), esc(c.full_name))}
+      ${row(t('email'), esc(c.email))}
+      ${row(t('phone'), wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener">${esc(c.phone)}</a>` : esc(c.phone || ''))}
+      ${row(t('goal'), esc(c.goal || ''))}
+      ${row(t('client_since'), esc(since))}
+    </div>
+    <div class="lbl">${t('consultation')}</div>
+    <div class="dbox emptybox"><b>${t('consult_none')}</b><p>${t('consult_soon')}</p></div>
+    <div class="lbl">${t('assessments')}</div>
+    <div class="dbox emptybox"><b>${t('assess_none')}</b><p>${t('assess_soon')}</p></div>`;
+  return { body };
+}
 
 // ───────── COACH: a client's year plan (annual phases + monthly/weekly plan) ─────────
 // Mirrors the NASM annual & monthly/weekly programming template. Every tap saves.
