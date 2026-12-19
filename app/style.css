@@ -506,3 +506,25 @@ a.row:active,a.cl:active{background:var(--soft)}
 .btn + .cl,.btn + .row,.two + .cl{margin-top:12px}
 .row>span:first-child{font-size:15px;font-weight:600}
 .row>span:first-child small{font-weight:400}
+
+/* one rounded box per date, everywhere: items on the same day share it, split by a thin line */
+.dbox{display:block;border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden;background:var(--bg);color:inherit}
+.dbox .dh{font-size:12px;font-weight:700;color:var(--mut);padding:11px 14px 0}
+.dbox .drow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 12px;font-size:15px;font-weight:600;color:var(--ink)}
+.dbox .drow + .drow{border-top:1px solid var(--soft);padding-top:12px}
+.dbox .drow em{font-style:normal;font-size:12px}
+a.dbox:active,.dbox a.drow:active{background:var(--soft)}
+/* coach: recent workouts inside a day box */
+.dbox>.di + .di{border-top:1px solid var(--soft)}
+.dbox .blk,.dbox .blk[class*=st-]{border:0!important;border-radius:0;margin:0;padding:10px 14px 12px 24px}
+.dbox .blk[class*=st-]::before{top:12px;bottom:12px}
+.dbox .rlist{margin:0}
+.dbox .rlist .bcard{border-radius:0;margin:0}
+.dbox .rlist .bcard .wrow.blk{border:0!important;border-radius:0;padding:10px 14px 12px 24px}
+/* coach: coming up inside a day box */
+.dbox .ulist .wcard{margin:0;border-radius:0}
+.dbox .ulist .wcard .wrow,.dbox .ulist .wcard[class*=st-] .wrow{border:0!important;border-radius:0;padding:12px 14px 13px 24px}
+.dbox .ulist .wcard + .wcard{border-top:1px solid var(--soft)}
+.dbox .wacts{inset-block:6px;padding-inline-end:6px}
+/* client Today: several workouts on one day in one dark card */
+.card .csec + .csec{border-top:1px solid rgba(255,255,255,.14);margin-top:14px;padding-top:14px}
