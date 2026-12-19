@@ -42,6 +42,11 @@ const ICONS = {
   grip: '<path d="M5 8h14M5 12h14M5 16h14"/>',
   send: '<path d="M4 12l16-8-6 16-3-6.5z"/><path d="M11 13.5L20 4"/>',
   heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  // bottom bar: client card + clipboard (coach), flame + trophy (client)
+  tClients: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.5 16.5c.6-1.8 2-2.7 3.5-2.7s2.9.9 3.5 2.7M14.5 10h4M14.5 13.5h3"/>',
+  tWorkouts: '<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M8.5 10h7M8.5 14h7M8.5 18h4"/>',
+  tToday: '<path d="M12 21.5a6.5 6.5 0 0 1-6.5-6.5c0-3.1 2-5 3.4-7.2.4 1.6 1.2 2.6 2.2 3.1.3-3.2 1.6-5.9 3.6-8.4.3 3.2 1.8 5.2 3.4 7.2 1.3 1.6 2.4 3.3 2.4 5.3a6.5 6.5 0 0 1-6.5 6.5z"/><path d="M12 21.5c-1.6 0-2.8-1.2-2.8-2.8 0-1.6 1.2-2.7 2-4.2.7.9 1.6 1.5 1.6 1.5s2 1 2 2.7c0 1.6-1.2 2.8-2.8 2.8z"/>',
+  tProgress: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a2.5 2.5 0 0 0 3 4M16 6h3a2.5 2.5 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/>',
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   cal: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/>'
@@ -419,7 +424,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 const routes = { plan: vPlan, today: vToday, do: vDo, progress: vProgress, profile: vProfile, clients: vClients, client: vClient, invite: vInvite, workouts: vWorkouts, lib: vLib, edit: vEdit, assign: vAssign };
 const TAB_OF = { today: 'today', do: 'today', progress: 'progress', profile: 'profile', clients: 'clients', client: 'clients', plan: 'clients', invite: 'clients', workouts: 'workouts', lib: 'workouts', edit: 'workouts', assign: 'workouts' };
 const CLIENT_ONLY = ['today', 'do', 'progress'], COACH_ONLY = ['clients', 'client', 'plan', 'invite', 'workouts', 'lib', 'edit', 'assign'];
-const TABS = { client: [['today', 'home'], ['progress', 'hist'], ['profile', 'me']], coach: [['clients', 'ppl'], ['workouts', 'lib'], ['profile', 'me']] };
+const TABS = { client: [['today', 'tToday'], ['progress', 'tProgress'], ['profile', 'me']], coach: [['clients', 'tClients'], ['workouts', 'tWorkouts'], ['profile', 'me']] };
 
 async function route() {
   if (!S.me) return;
