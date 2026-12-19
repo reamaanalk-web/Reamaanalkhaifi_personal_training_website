@@ -45,18 +45,28 @@
 
   // ─────────────── Real database (Supabase) ───────────────
   function supaApi(cfg) {
-    const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-    });
-    let uid = null;
-    const chk = ({ data, error }) => { if (error) throw error; return data; };
-    // Accounts saved on this device, so the owner can switch between her coach and client logins
-    // without a new email code. Each entry keeps that login's own session tokens.
-    const ACC = 'bbr_accounts';
+    // Each account saved on this device gets its own sign-in slot (its own Supabase client with its own
+    // storage), so every account stays signed in and renews itself. Switching only changes which slot is used.
+    // Slot "default" is the normal sign-in everyone already has.
+    const ACC = 'bbr_accounts', ACTIVE = 'bbr_active_slot';
     const accRead = () => { try { return JSON.parse(localStorage.getItem(ACC) || '{}') || {}; } catch (e) { return {}; } };
     const accWrite = a => { try { localStorage.setItem(ACC, JSON.stringify(a)); } catch (e) {} };
-    const keepTokens = sess => { if (!sess) return; const a = accRead(), id = sess.user?.id; if (a[id]) { a[id].access_token = sess.access_token; a[id].refresh_token = sess.refresh_token; accWrite(a); } };
-    sb.auth.onAuthStateChange((ev, sess) => { if (ev === 'TOKEN_REFRESHED' || ev === 'SIGNED_IN') keepTokens(sess); });
+    const clients = {};
+    let signOutFn = null;
+    const client = slot => {
+      if (clients[slot]) return clients[slot];
+      const opts = { persistSession: true, autoRefreshToken: true, detectSessionInUrl: slot === 'default' };
+      if (slot !== 'default') opts.storageKey = 'bbr-auth-' + slot;
+      const c = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: opts });
+      c.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && c === sb && signOutFn) signOutFn(); });
+      return (clients[slot] = c);
+    };
+    let slot = (() => { try { return localStorage.getItem(ACTIVE) || 'default'; } catch (e) { return 'default'; } })();
+    let sb = client(slot);
+    const use = sl => { slot = sl; sb = client(sl); try { localStorage.setItem(ACTIVE, sl); } catch (e) {} };
+    const dropSlot = sl => { delete clients[sl]; if (sl !== 'default') { try { localStorage.removeItem('bbr-auth-' + sl); } catch (e) {} } };
+    let uid = null;
+    const chk = ({ data, error }) => { if (error) throw error; return data; };
     const AS = 'id,client_id,scheduled_on,completed_at,client_note,workout:workouts(id,name,notes,exercises:workout_exercises(id,position,name,sets,reps,rest_sec,video_url,note,target_rpe))';
     const norm = a => a && ({ ...a, workout: a.workout ? sortEx(a.workout) : { name: '—', exercises: [] } });
     const normLog = l => ({ ...l, scheduled_on: l.assignment?.scheduled_on });
@@ -64,7 +74,7 @@
     return {
       demo: false,
       async session() { const { data } = await sb.auth.getSession(); uid = data.session?.user?.id || null; return data.session; },
-      onSignOut(fn) { sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') fn(); }); },
+      onSignOut(fn) { signOutFn = fn; },
       async sendCode(email) {
         const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
         if (error) throw error;
@@ -81,26 +91,33 @@
         }
         throw lastErr;
       },
-      async signOut() { const id = uid; try { await sb.auth.signOut(); } finally { const a = accRead(); delete a[id]; accWrite(a); uid = null; } },
+      async signOut() {
+        const id = uid, sl = slot;
+        try { await sb.auth.signOut(); } finally {
+          const a = accRead(); delete a[id]; accWrite(a); uid = null;
+          if (sl !== 'default') { dropSlot(sl); use('default'); }
+        }
+      },
       accounts() { const a = accRead(); return Object.keys(a).map(id => ({ id, name: a[id].name, email: a[id].email, role: a[id].role, current: id === uid })); },
       async saveAccount(me) {
-        const { data } = await sb.auth.getSession(); const sess = data.session; if (!sess || !me || sess.user.id !== me.id) return;
-        const a = accRead(); a[me.id] = { name: me.full_name || me.email, email: me.email, role: me.role, access_token: sess.access_token, refresh_token: sess.refresh_token }; accWrite(a);
+        const { data } = await sb.auth.getSession(); if (!data.session || !me || data.session.user.id !== me.id) return;
+        const a = accRead(), old = a[me.id];
+        if (old && old.slot && old.slot !== slot) {                       // same person signed in again in a new slot: retire the old one
+          try { await client(old.slot).auth.signOut({ scope: 'local' }); } catch (e) {}
+          dropSlot(old.slot);
+        }
+        a[me.id] = { name: me.full_name || me.email, email: me.email, role: me.role, slot };
+        accWrite(a);
       },
       async switchAccount(id) {
-        const a = accRead(), to = a[id]; if (!to) throw new Error('switch_failed');
-        const cur = (await sb.auth.getSession()).data.session; keepTokens(cur);
-        const { data, error } = await sb.auth.setSession({ access_token: to.access_token, refresh_token: to.refresh_token });
-        if (error || !data?.session) {
-          const b = accRead(); delete b[id]; accWrite(b);                         // that saved login has expired: forget it
-          if (cur) await sb.auth.setSession({ access_token: cur.access_token, refresh_token: cur.refresh_token });
-          throw new Error('switch_failed');
-        }
-        uid = data.session.user.id; keepTokens(data.session);
+        const a = accRead(), to = a[id]; if (!to || !to.slot) throw new Error('switch_failed');
+        const c = client(to.slot);
+        const { data } = await c.auth.getSession();
+        if (!data.session) { delete a[id]; accWrite(a); dropSlot(to.slot); throw new Error('switch_failed'); }
+        use(to.slot); uid = data.session.user.id;
       },
-      // Keep the current login saved and valid: do NOT sign it out (that would cancel its saved session).
-      // The next login simply replaces it on screen; the saved one stays ready to switch back to.
-      async addAccount() { keepTokens((await sb.auth.getSession()).data.session); },
+      // A fresh, empty slot for the next login. Every saved account stays signed in.
+      async addAccount() { use('s' + Date.now().toString(36)); uid = null; },
       async me() { return chk(await sb.from('profiles').select('*').eq('id', uid).maybeSingle()); },
       async updateMe(name, goal) { chk(await sb.rpc('update_my_profile', { p_name: name, p_goal: goal })); },
 
