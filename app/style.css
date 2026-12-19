@@ -464,3 +464,7 @@ html[data-nav=tabback]::view-transition-new(root){animation-name:tab-in-left;ani
 .ulist .wact,.rlist .wact{border-radius:16px}
 .ulist .wcard.dragging{box-shadow:none}
 .ugh{margin:14px 0 6px}
+/* reschedule pop-up: keep the date field and day chips inside the card on iPhone */
+.cfm-card.pday{overflow:hidden;box-sizing:border-box}
+.pday input[type=date]{box-sizing:border-box;width:100%;max-width:100%;min-width:0;-webkit-appearance:none;appearance:none;text-align:start;min-height:46px}
+.pday input[type=date]::-webkit-date-and-time-value{text-align:start}
