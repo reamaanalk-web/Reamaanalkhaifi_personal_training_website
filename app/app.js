@@ -797,7 +797,10 @@ async function vClient(id) {
   const [c, asg, logs] = await Promise.all([api.client(id), api.assignmentsRange(ymd(addDays(t0, -60)), ymd(addDays(t0, 60)), id), api.logsForClient(id)]);
   if (!c) throw new Error(t('not_found'));
   const { bestSet } = analyse(logs);
-  const marks = {}; asg.forEach(a => { marks[a.scheduled_on] = a.completed_at ? 'dn' : (marks[a.scheduled_on] || 'has'); });
+  // colour by date: done, missed (date passed, not done), today, upcoming
+  const stOf = a => a.completed_at ? 'done' : a.scheduled_on < ymd(t0) ? 'missed' : a.scheduled_on === ymd(t0) ? 'today' : 'up';
+  const RANK = { missed: 3, today: 2, up: 1, done: 0 };
+  const marks = {}; asg.forEach(a => { const st = stOf(a), cur = marks[a.scheduled_on]; if (!cur || RANK[st] > RANK[cur]) marks[a.scheduled_on] = st; });
   const upcoming = asg.filter(a => a.scheduled_on > ymd(t0) && !a.completed_at);
   const recent = asg.filter(a => a.scheduled_on <= ymd(t0) || a.completed_at).sort((x, y) => y.scheduled_on.localeCompare(x.scheduled_on)).slice(0, 10);
   const block = a => {
@@ -807,8 +810,8 @@ async function vClient(id) {
       const top = ls.filter(l => l.weight != null).sort((x, y) => y.weight - x.weight || (y.reps || 0) - (x.reps || 0))[0] || ls[0];
       return `<div class="lg"><span>${esc(e.name)}</span><b>${top ? esc(setText(top) + rpeTag(top.rpe)) : '—'}${top && bestSet[`${a.id}:${e.name}`] ? `<span class="pb">${t('best')}</span>` : ''}</b><em>${ls.length}/${e.sets}</em></div>`;
     }).join('');
-    const status = a.completed_at ? `<span class="tag ok">${t('done')}</span>` : a.scheduled_on < ymd(t0) ? `<span class="tag w">${t('missed')}</span>` : al.length ? `<span class="tag">${t('in_progress')}</span>` : `<span class="tag">${t('today')}</span>`;
-    return `<div class="blk"><div class="blkh"><b>${esc(a.workout.name)}</b>${status}</div><small class="hi">${esc(relDay(a.scheduled_on))}</small>${al.length || a.completed_at ? lines : ''}
+    const status = a.completed_at ? `<span class="tag st-done">${t('done')}</span>` : a.scheduled_on < ymd(t0) ? `<span class="tag st-missed">${t('missed')}</span>` : al.length ? `<span class="tag st-today">${t('in_progress')}</span>` : `<span class="tag st-today">${t('today')}</span>`;
+    return `<div class="blk st-${stOf(a)}"><div class="blkh"><b>${esc(a.workout.name)}</b>${status}</div><small class="hi">${esc(relDay(a.scheduled_on))}</small>${al.length || a.completed_at ? lines : ''}
       ${a.client_note ? `<div class="note"><b>${esc((c.full_name || '').split(' ')[0])}:</b> ${esc(a.client_note)}</div>` : ''}
       ${a.completed_at ? '' : `<div class="blkf"><button type="button" class="resch" data-mv="${a.id}" aria-label="${esc(t('reschedule'))}: ${esc(a.workout.name)}">${t('reschedule')}</button></div>`}</div>`;
   };
@@ -816,12 +819,13 @@ async function vClient(id) {
   const body = `<div class="top"><a href="#/clients">‹ ${t('tab_clients')}</a><span></span></div>
     <div class="prof">${avatar(c)}<div>${esc(c.full_name)}<small>${c.goal ? esc(t('goal_x', { g: c.goal })) : esc(c.email)}</small></div></div>
     ${c.active ? '' : `<p class="err">${t('client_removed')}</p>`}
-    ${weekStrip(ymd(t0), marks)}
+    ${weekStrip(ymd(t0), marks).replace('class="wk"', 'class="wk cc"')}
+    <div class="clegend">${['today', 'up', 'done', 'missed'].map(k => `<span class="st-${k}"><i></i>${t(k === 'up' ? 'upcoming' : k)}</span>`).join('')}</div>
     <div class="two">${wa ? `<a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">${t('whatsapp')}</a>` : ''}<a class="btn ${wa ? 'ghost' : ''}" href="#/assign?client=${c.id}">${t('assign_workout')}</a></div>
     <a class="btn ghost planbtn" href="#/plan/${c.id}">${icon('cal')} ${t('year_plan')}</a>
-    ${upcoming.length ? `<div class="lbl">${t('coming_up')}</div><div class="wlist ulist">${upcoming.map(a => `<div class="wcard" data-id="${a.id}"><div class="wacts"><button type="button" class="wact del" data-del="${a.id}" tabindex="-1" aria-label="${esc(t('remove'))}: ${esc(a.workout.name)}">${icon('trash')}<span>${t('remove')}</span></button></div><div class="wrow"><span>${esc(a.workout.name)}<small>${esc(relDay(a.scheduled_on))}</small></span><button type="button" class="resch" data-mv="${a.id}" aria-label="${esc(t('reschedule'))}: ${esc(a.workout.name)}">${t('reschedule')}</button></div></div>`).join('')}</div>${upcoming.length ? `<p class="hi wtip">${t('swipe_remove_tip')}</p>` : ''}` : `<p class="miss">${t('nothing_upcoming_long')}</p>`}
     <div class="lbl">${t('recent_workouts')}</div>
     ${recent.length ? recent.map(block).join('') : `<p class="hi">${t('no_workouts_yet')}</p>`}
+    ${upcoming.length ? `<div class="lbl">${t('coming_up')}</div><div class="wlist ulist">${upcoming.map(a => `<div class="wcard st-${stOf(a)}" data-id="${a.id}"><div class="wacts"><button type="button" class="wact mv" data-mv="${a.id}" tabindex="-1" aria-label="${esc(t('reschedule'))}: ${esc(a.workout.name)}">${icon('cal')}<span>${t('reschedule')}</span></button><button type="button" class="wact del" data-del="${a.id}" tabindex="-1" aria-label="${esc(t('remove'))}: ${esc(a.workout.name)}">${icon('trash')}<span>${t('remove')}</span></button></div><div class="wrow"><span>${esc(a.workout.name)}<small>${esc(relDay(a.scheduled_on))}</small></span></div></div>`).join('')}</div>${upcoming.length ? `<p class="hi wtip">${t('swipe_remove_tip')}</p>` : ''}` : `<p class="miss">${t('nothing_upcoming_long')}</p>`}
     <details class="help"><summary>${t('edit_details')}</summary>
       <form id="cf"><label class="lbl" for="cn">${t('name')}</label><input class="fld" id="cn" value="${esc(c.full_name)}" maxlength="80" required>
       <label class="lbl" for="cp">${t('phone')}</label><input class="fld" id="cp" type="tel" value="${esc(c.phone || '')}" placeholder="+966 5…">

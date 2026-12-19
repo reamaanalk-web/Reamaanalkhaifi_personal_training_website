@@ -419,3 +419,28 @@ html[data-nav=tabback]::view-transition-new(root){animation-name:tab-in-left;ani
 .ulist .wrow small{display:block;color:var(--mut);font-size:12px}
 .wact.del{background:var(--red);border:0;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .ulist .wcard{border-bottom:1px solid var(--soft)}
+.wact.mv{background:#5C4A4C;border:0;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+
+/* colour-coded workouts on a client's page (by date) */
+:root{--c-done:#2E9E6A;--c-missed:var(--red);--c-today:#E39B2D;--c-up:#6B7FA6}
+.blk[class*=st-]{border-inline-start:4px solid var(--c-up)}
+.blk.st-done{border-inline-start-color:var(--c-done)}
+.blk.st-missed{border-inline-start-color:var(--c-missed)}
+.blk.st-today{border-inline-start-color:var(--c-today)}
+.tag.st-done{background:color-mix(in srgb,var(--c-done) 16%,transparent);color:var(--c-done)}
+.tag.st-missed{background:color-mix(in srgb,var(--c-missed) 14%,transparent);color:var(--c-missed)}
+.tag.st-today{background:color-mix(in srgb,var(--c-today) 18%,transparent);color:#B5730F}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tag.st-today{color:var(--c-today)}}
+.ulist .wcard[class*=st-] .wrow{box-shadow:inset 4px 0 0 var(--c-up);padding-inline-start:12px}
+.ulist .wcard.st-today .wrow{box-shadow:inset 4px 0 0 var(--c-today)}
+.ulist .wcard.st-missed .wrow{box-shadow:inset 4px 0 0 var(--c-missed)}
+[dir=rtl] .ulist .wcard[class*=st-] .wrow{box-shadow:inset -4px 0 0 var(--c-up)}
+.wk.cc .done b::after{background:var(--c-done)}
+.wk.cc .missed b::after{background:var(--c-missed)}
+.wk.cc .today b::after{background:var(--c-today)}
+.wk.cc .up b::after{background:var(--c-up)}
+.wk.cc .td b::after{box-shadow:0 0 0 1.5px #fff}
+.clegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:-8px 0 14px;font-size:12px;color:var(--mut)}
+.clegend span{display:inline-flex;align-items:center;gap:5px}
+.clegend i{width:9px;height:9px;border-radius:50%;background:var(--c-up)}
+.clegend .st-done i{background:var(--c-done)}.clegend .st-missed i{background:var(--c-missed)}.clegend .st-today i{background:var(--c-today)}
