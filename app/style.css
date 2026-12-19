@@ -321,8 +321,10 @@ html[data-nav=fade]::view-transition-new(root){animation-name:nav-fade-in;animat
 .wrow.moving{transition:none}
 .wrow a{-webkit-user-drag:none;user-drag:none}
 .wrow>a:first-of-type{flex:1;min-width:0}
-.wact{position:absolute;inset-block:0;inset-inline-end:0;width:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--red);color:#fff;font-size:12px;font-weight:600}
+.wacts{position:absolute;inset-block:0;inset-inline-end:0;display:flex}
+.wact{width:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--red);color:#fff;font-size:12px;font-weight:600}
 .wact svg{width:20px;height:20px}
+.wact:not(.as){background:#5C4A4C}
 .wtip{font-size:12px;margin:14px 0 0;text-align:center}
 .grip{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:40px;margin-inline-start:-6px;padding:0;border:0;background:none;color:var(--mut);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
 .grip svg{width:20px;height:20px}

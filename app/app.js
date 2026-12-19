@@ -40,6 +40,7 @@ const ICONS = {
   bellOff: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0M3 3l18 18"/>',
   cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   grip: '<path d="M5 8h14M5 12h14M5 16h14"/>',
+  send: '<path d="M4 12l16-8-6 16-3-6.5z"/><path d="M11 13.5L20 4"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/>'
 };
 const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[k]}</svg>`;
@@ -833,15 +834,15 @@ async function vWorkouts(_, q) {
   const ws = await api.workouts();
   const body = `<h1 class="h">${t('tab_workouts')}</h1>${seg('mine')}
     <div class="two"><a class="btn" href="#/edit/new">+ ${t('new_workout')}</a><a class="btn ghost" href="#/workouts?tab=lib">${t('from_library')}</a></div>
-    ${ws.length ? `<div class="wlist">${ws.map(w => `<div class="wcard" data-id="${w.id}"><a class="wact" href="#/edit/new?copy=${w.id}" tabindex="-1" aria-label="${esc(t('duplicate'))}: ${esc(w.name)}">${icon('copy')}<span>${t('duplicate')}</span></a><div class="wrow">${ws.length > 1 ? `<button class="grip" type="button" aria-label="${esc(t('reorder'))}: ${esc(w.name)}" title="${esc(t('reorder'))}">${icon('grip')}</button>` : ''}<a href="#/edit/${w.id}" draggable="false"><b>${esc(w.name)}</b><small>${t('n_exercises', { n: w.exercises.length })} · ${esc(w.exercises.slice(0, 3).map(e => e.name).join(', '))}${w.exercises.length > 3 ? '…' : ''}</small></a><a class="chip on" href="#/assign/${w.id}">${t('assign')}</a></div></div>`).join('')}</div>`
+    ${ws.length ? `<div class="wlist">${ws.map(w => `<div class="wcard" data-id="${w.id}"><div class="wacts"><a class="wact as" href="#/assign/${w.id}" tabindex="-1" aria-label="${esc(t('assign'))}: ${esc(w.name)}">${icon('send')}<span>${t('assign')}</span></a><a class="wact" href="#/edit/new?copy=${w.id}" tabindex="-1" aria-label="${esc(t('duplicate'))}: ${esc(w.name)}">${icon('copy')}<span>${t('duplicate')}</span></a></div><div class="wrow">${ws.length > 1 ? `<button class="grip" type="button" aria-label="${esc(t('reorder'))}: ${esc(w.name)}" title="${esc(t('reorder'))}">${icon('grip')}</button>` : ''}<a href="#/edit/${w.id}" draggable="false"><b>${esc(w.name)}</b><small>${t('n_exercises', { n: w.exercises.length })} · ${esc(w.exercises.slice(0, 3).map(e => e.name).join(', '))}${w.exercises.length > 3 ? '…' : ''}</small></a></div></div>`).join('')}</div>`
       : `<div class="empty"><p>${t('no_workouts')}</p></div>`}${ws.length ? `<p class="hi wtip">${t('swipe_tip')}</p>` : ''}`;
   return { body, after: el => { const list = $('.wlist', el); if (list) { bindReorder(list); bindSwipe(list); } } };
 }
 
 // Slide a workout sideways to show its Duplicate button underneath; tap it to copy the workout.
 function bindSwipe(list) {
-  const W = 88, rtl = () => document.documentElement.dir === 'rtl';
-  const closeAll = except => list.querySelectorAll('.wcard.open').forEach(c => { if (c !== except) { c.classList.remove('open'); $('.wrow', c).style.transform = ''; $('.wact', c).tabIndex = -1; } });
+  const W = 168, rtl = () => document.documentElement.dir === 'rtl';
+  const closeAll = except => list.querySelectorAll('.wcard.open').forEach(c => { if (c !== except) { c.classList.remove('open'); $('.wrow', c).style.transform = ''; c.querySelectorAll('.wact').forEach(a => { a.tabIndex = -1; }); } });
   list.closeSwipes = closeAll;
   let swiped = 0;
   document.addEventListener('pointerdown', e => { if (!e.target.closest('.wcard.open')) closeAll(); });
@@ -861,7 +862,7 @@ function bindSwipe(list) {
       if (mode !== 'x') return;
       swiped = Date.now(); row.classList.remove('moving');
       const open = off > W / 2;
-      card.classList.toggle('open', open); $('.wact', card).tabIndex = open ? 0 : -1;
+      card.classList.toggle('open', open); card.querySelectorAll('.wact').forEach(a => { a.tabIndex = open ? 0 : -1; });
       row.style.transform = open ? `translateX(${W * sign}px)` : '';
     };
     row.addEventListener('pointermove', move); row.addEventListener('pointerup', end); row.addEventListener('pointercancel', end);
