@@ -63,6 +63,25 @@ function niceErr(e) {
   return m || t('error_title');
 }
 async function busy(btn, fn) { if (btn.disabled) return; btn.disabled = true; try { await fn(); } catch (e) { console.error(e); toast(niceErr(e)); } finally { btn.disabled = false; } }
+// Small "Are you sure?" pop-up. Resolves true when the person confirms.
+function askConfirm({ title, text, ok, danger }) {
+  return new Promise(resolve => {
+    const wrap = document.createElement('div');
+    wrap.className = 'cfm';
+    wrap.innerHTML = `<div class="cfm-card" role="alertdialog" aria-modal="true" aria-labelledby="cfm-t" aria-describedby="cfm-d">
+      <h2 id="cfm-t">${esc(title)}</h2><p id="cfm-d">${esc(text)}</p>
+      <button type="button" class="btn${danger ? ' danger-solid' : ''}" data-ok>${esc(ok)}</button>
+      <button type="button" class="btn ghost" data-no>${esc(t('cancel'))}</button></div>`;
+    const done = v => { document.removeEventListener('keydown', key); wrap.classList.add('out'); setTimeout(() => wrap.remove(), 180); resolve(v); };
+    const key = e => { if (e.key === 'Escape') done(false); };
+    wrap.addEventListener('click', e => { if (e.target === wrap) done(false); });
+    wrap.querySelector('[data-ok]').onclick = () => done(true);
+    wrap.querySelector('[data-no]').onclick = () => done(false);
+    document.addEventListener('keydown', key);
+    document.body.appendChild(wrap);
+    wrap.querySelector('[data-no]').focus();
+  });
+}
 function armed(btn, fn) {
   btn.addEventListener('click', () => {
     if (!btn.dataset.armed) {
@@ -562,7 +581,10 @@ async function vProfile() {
       S.me = await api.me(); toast(t('saved')); route();
     }); };
     $$('[data-l]', el).forEach(b => b.onclick = () => { S.lang = b.dataset.l; store.set('lang', S.lang); applyLang(); route(); });
-    $('#out', el).onclick = () => busy($('#out', el), async () => { forgetMe(); await api.signOut(); location.hash = ''; vLogin(); });
+    $('#out', el).onclick = async () => {
+      if (!await askConfirm({ title: t('out_title'), text: t('out_text'), ok: t('sign_out'), danger: true })) return;
+      busy($('#out', el), async () => { forgetMe(); await api.signOut(); location.hash = ''; vLogin(); });
+    };
     $('#reset', el)?.addEventListener('click', () => busy($('#reset', el), async () => { await api.resetDemo(); toast(t('saved')); route(); }));
   } };
 }

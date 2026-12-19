@@ -273,3 +273,12 @@ html[data-nav=fade]::view-transition-new(root){animation-name:nav-fade-in;animat
 
 .btn.danger-btn{background:transparent;color:#E5484D;border:1.5px solid rgba(229,72,77,.55);margin-top:22px}
 .btn.danger-btn:hover,.btn.danger-btn:active{background:rgba(229,72,77,.1)}
+
+.cfm{position:fixed;inset:0;z-index:200;background:rgba(10,6,7,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom));animation:cfmIn .18s ease}
+.cfm-card{width:100%;max-width:420px;background:var(--bg,#fff);color:var(--ink,#141414);border-radius:22px;padding:22px 18px 14px;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:cfmUp .22s ease}
+.cfm-card h2{font-size:19px;margin:0 0 6px}
+.cfm-card p{margin:0 0 8px;color:var(--mut,#5C4A4C);line-height:1.5;font-size:15px}
+.btn.danger-solid{background:#D92D3A}
+.cfm.out{opacity:0;transition:opacity .18s}
+@keyframes cfmIn{from{opacity:0}}@keyframes cfmUp{from{transform:translateY(24px)}}
+@media (prefers-reduced-motion:reduce){.cfm,.cfm-card{animation:none}}
