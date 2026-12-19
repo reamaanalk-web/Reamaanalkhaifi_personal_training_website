@@ -919,7 +919,7 @@ async function vPlan(id, q) {
       try { await api.savePlan(id, yr, P); status(t('saved')); } catch (e) { console.error(e); status(''); toast(niceErr(e)); }
     }, 500); };
     const flip = (arr, k, b) => { const i = arr.indexOf(k); if (i >= 0) arr.splice(i, 1); else arr.push(k); b.classList.toggle('on', i < 0); b.setAttribute('aria-pressed', String(i < 0)); };
-    el.addEventListener('click', e => {
+    $('.main', el).addEventListener('click', e => {   // on this screen only (the app container outlives every screen)
       const b = e.target.closest('.pc'); if (!b) return;
       if (b.dataset.a) { P.annual = P.annual || []; flip(P.annual, b.dataset.a, b); }
       else { const mo = P.months[m] = P.months[m] || { note: '', cells: [] }; flip(mo.cells, b.dataset.w, b); }
