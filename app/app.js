@@ -170,6 +170,14 @@ document.addEventListener('pointerdown', e => {
 }, true);
 // the click that follows the second tap shouldn't also open Profile
 document.addEventListener('click', e => { if (Date.now() < eatClickUntil && onProfileTab(e.clientX, e.clientY)) { e.preventDefault(); e.stopPropagation(); } }, true);
+// Foldable boxes: tap the header to minimise or open; boxes with a data-fold key remember it
+const isMin = k => store.get('min-' + k) === '1';
+document.addEventListener('click', e => {
+  const h = e.target.closest('.dbox.fold > .dh'); if (!h) return;
+  const box = h.parentElement, min = !box.classList.contains('min');
+  box.classList.toggle('min', min); h.setAttribute('aria-expanded', String(!min));
+  if (box.dataset.fold) store.set('min-' + box.dataset.fold, min ? '1' : '0');
+});
 // Tap someone's photo to see it big (not your own, which opens the photo picker). Tap anywhere or swipe to close.
 document.addEventListener('click', e => {
   const img = e.target.closest('.av img'); if (!img || img.closest('.avpick')) return;
@@ -879,8 +887,8 @@ async function vClient(id) {
     <div class="two">${wa ? `<a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">${t('whatsapp')}</a>` : ''}<a class="btn ${wa ? 'ghost' : ''}" href="#/assign?client=${c.id}">${t('assign_workout')}</a></div>
     <a class="btn ghost planbtn" href="#/plan/${c.id}">${icon('cal')} ${t('year_plan')}</a>
     <div class="lbl">${t('recent_workouts')}</div>
-    ${recent.length ? byDay(recent).map(([d, as]) => `<div class="dbox"><div class="dh">${esc(relDay(d))}</div>${as.map(block).join('')}</div>`).join('') : `<p class="hi">${t('no_workouts_yet')}</p>`}
-    ${upcoming.length ? `<div class="lbl">${t('coming_up')}</div>${byDay(upcoming).map(([d, as]) => `<div class="dbox"><div class="dh">${esc(relDay(d))}</div><div class="wlist ulist">${as.map(a => `<div class="wcard st-${stOf(a)}" data-id="${a.id}"><div class="wacts"><button type="button" class="wact mv" data-mv="${a.id}" tabindex="-1" aria-label="${esc(t('reschedule'))}: ${esc(a.workout.name)}">${icon('cal')}<span>${t('reschedule')}</span></button><button type="button" class="wact del" data-del="${a.id}" tabindex="-1" aria-label="${esc(t('remove'))}: ${esc(a.workout.name)}">${icon('trash')}<span>${t('remove')}</span></button></div><div class="wrow"><span>${esc(a.workout.name)}</span></div></div>`).join('')}</div></div>`).join('')}<p class="hi wtip">${t('swipe_remove_tip')}</p>` : `<p class="miss">${t('nothing_upcoming_long')}</p>`}
+    ${recent.length ? byDay(recent).map(([d, as]) => `<div class="dbox fold"><div class="dh">${esc(relDay(d))}</div>${as.map(block).join('')}</div>`).join('') : `<p class="hi">${t('no_workouts_yet')}</p>`}
+    ${upcoming.length ? `<div class="lbl">${t('coming_up')}</div>${byDay(upcoming).map(([d, as]) => `<div class="dbox fold"><div class="dh">${esc(relDay(d))}</div><div class="wlist ulist">${as.map(a => `<div class="wcard st-${stOf(a)}" data-id="${a.id}"><div class="wacts"><button type="button" class="wact mv" data-mv="${a.id}" tabindex="-1" aria-label="${esc(t('reschedule'))}: ${esc(a.workout.name)}">${icon('cal')}<span>${t('reschedule')}</span></button><button type="button" class="wact del" data-del="${a.id}" tabindex="-1" aria-label="${esc(t('remove'))}: ${esc(a.workout.name)}">${icon('trash')}<span>${t('remove')}</span></button></div><div class="wrow"><span>${esc(a.workout.name)}</span></div></div>`).join('')}</div></div>`).join('')}<p class="hi wtip">${t('swipe_remove_tip')}</p>` : `<p class="miss">${t('nothing_upcoming_long')}</p>`}
     <details class="help"><summary>${t('edit_details')}</summary>
       <form id="cf"><label class="lbl" for="cn">${t('name')}</label><input class="fld" id="cn" value="${esc(c.full_name)}" maxlength="80" required>
       <label class="lbl" for="cp">${t('phone')}</label><input class="fld" id="cp" type="tel" value="${esc(c.phone || '')}" placeholder="+966 5…">
@@ -1003,20 +1011,15 @@ async function vCard(id) {
   const consultFields = ['age', 'area', 'goal', 'experience', 'why', 'interested_in', 'language', 'preferred_time', 'message'];
   const body = `<div class="top"><a href="#/client/${c.id}">‹ ${esc((c.full_name || '').split(' ')[0])}</a><span></span></div>
     <div class="cardhead">${avatar(c)}<div><h1 class="h">${esc(c.full_name)}</h1><small>${c.active ? t('active_client') : t('paused_client')}</small></div></div>
-    <div class="lbl">${t('client_details')}</div>
-    <div class="dbox kvbox">
+    <div class="dbox kvbox fold ${isMin('card-details') ? 'min' : ''}" data-fold="card-details"><div class="dh">${t('client_details')}</div>
       ${row(t('name'), esc(c.full_name || ''))}
       ${row(t('email'), esc(c.email || ''))}
       ${row(t('phone'), c.phone ? (wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener">${esc(c.phone)}</a>` : esc(c.phone)) : '')}
       ${row(t('goal'), esc(c.goal || ''))}
       ${row(t('client_since'), esc(since))}
     </div>
-    <div class="lbl">${t('consultation')}</div>
-    <div class="dbox kvbox">${consultFields.map(f => row(t('cf_' + f), '')).join('')}</div>
-    <p class="hi boxnote">${t('consult_soon')}</p>
-    <div class="lbl">${t('assessments')}</div>
-    <div class="dbox kvbox">${row(t('last_assessment'), '')}${row(t('next_assessment'), '')}</div>
-    <p class="hi boxnote">${t('assess_soon')}</p>`;
+    <div class="dbox kvbox fold ${isMin('card-consult') ? 'min' : ''}" data-fold="card-consult"><div class="dh">${t('consultation')}</div>${consultFields.map(f => row(t('cf_' + f), '')).join('')}<p class="hi boxnote">${t('consult_soon')}</p></div>
+    <div class="dbox kvbox fold ${isMin('card-assess') ? 'min' : ''}" data-fold="card-assess"><div class="dh">${t('assessments')}</div>${row(t('last_assessment'), '')}${row(t('next_assessment'), '')}<p class="hi boxnote">${t('assess_soon')}</p></div>`;
   return { body };
 }
 
