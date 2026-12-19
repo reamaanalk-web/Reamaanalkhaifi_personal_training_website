@@ -957,7 +957,7 @@ const gearOf = exercises => { const found = new Set(); (exercises || []).forEach
 const gearIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${GEAR_ICONS[k]}</svg>`;
 // full chips ("You'll need") and a compact icon row for cards
 const gearChips = ex => { const g = gearOf(ex); return `<div class="gear"><div class="lbl">${t('you_need')}</div><div class="gchips">${(g.length ? g : ['bodyweight']).map(k => `<span class="gchip">${gearIcon(k)}<span>${t('gear_' + k)}</span></span>`).join('')}</div></div>`; };
-const gearRow = ex => { const g = gearOf(ex); return `<span class="grow" aria-label="${esc(t('you_need'))}: ${esc((g.length ? g : ['bodyweight']).map(k => t('gear_' + k)).join(', '))}">${(g.length ? g : ['bodyweight']).slice(0, 6).map(k => gearIcon(k)).join('')}${g.length > 6 ? `<em>+${g.length - 6}</em>` : ''}</span>`; };
+const gearRow = ex => { const g = gearOf(ex), list = g.length ? g : ['bodyweight']; return `<span class="grow">${list.slice(0, 6).map(k => `<span class="gmini">${gearIcon(k)}<span>${t('gear_' + k)}</span></span>`).join('')}${list.length > 6 ? `<em>+${list.length - 6}</em>` : ''}</span>`; };
 
 // ───────── COACH: a client's year plan (annual phases + monthly/weekly plan) ─────────
 // Mirrors the NASM annual & monthly/weekly programming template. Every tap saves.

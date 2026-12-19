@@ -566,3 +566,6 @@ a.dbox:active,.dbox a.drow:active{background:var(--soft)}
 .note .gear .lbl{font-size:13px;margin:0 0 6px}
 .gnote .gear{margin:0;padding-top:0;border-top:0}
 .gnote{margin-top:8px}
+.grow{flex-wrap:wrap;gap:5px}
+.gmini{display:inline-flex;align-items:center;gap:4px;background:var(--tint);border-radius:999px;padding:3px 8px 3px 6px;font-size:11px;font-weight:600;color:var(--ink);white-space:nowrap}
+.gmini svg{width:14px;height:14px;color:var(--red)}
