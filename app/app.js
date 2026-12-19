@@ -301,7 +301,7 @@ function render(v, tab) {
   lastScreen = now;
   const paint = () => {
     app.className = v.tabs === false ? 'notabs' : '';
-    app.innerHTML = `<main class="main">${api.demo ? `<div class="demo">${t('demo_banner')}</div>` : ''}${v.body}</main>${tabs}`;
+    app.innerHTML = `<main class="main"><div class="brandbar" aria-label="BBR"><img class="brand-ic" src="icons/icon.svg" alt="" width="26" height="26"><span class="brand-wm">BBR</span></div>${api.demo ? `<div class="demo">${t('demo_banner')}</div>` : ''}${v.body}</main>${tabs}`;
     if (!v.keepScroll) window.scrollTo(0, 0);
     v.after?.(app);
   };
