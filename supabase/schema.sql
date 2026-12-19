@@ -309,3 +309,18 @@ grant execute on function public.reorder_workouts(uuid[]) to authenticated;
 -- client_name: a short name clients see (the coach keeps the full name). minutes: reserved, not used by the app.
 alter table public.workouts add column if not exists client_name text check (client_name is null or length(client_name) <= 120);
 alter table public.workouts add column if not exists minutes int check (minutes is null or minutes between 1 and 300);
+
+-- ───────────────────────── Client year plans ─────────────────────────
+-- One row per client per year: the annual phase grid, the monthly/weekly grid and notes, stored as JSON.
+create table if not exists public.client_plans (
+  client_id  uuid not null references public.profiles (id) on delete cascade,
+  year       int  not null check (year between 2000 and 2100),
+  data       jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  primary key (client_id, year)
+);
+alter table public.client_plans enable row level security;
+drop policy if exists "coach manages plans" on public.client_plans;
+create policy "coach manages plans" on public.client_plans for all to authenticated
+  using (public.is_coach()) with check (public.is_coach());
+grant select, insert, update, delete on public.client_plans to authenticated;

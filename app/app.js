@@ -396,9 +396,9 @@ const Wake = {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.route === 'do') Wake.on(); });
 
 // ───────── routing ─────────
-const routes = { today: vToday, do: vDo, progress: vProgress, profile: vProfile, clients: vClients, client: vClient, invite: vInvite, workouts: vWorkouts, lib: vLib, edit: vEdit, assign: vAssign };
-const TAB_OF = { today: 'today', do: 'today', progress: 'progress', profile: 'profile', clients: 'clients', client: 'clients', invite: 'clients', workouts: 'workouts', lib: 'workouts', edit: 'workouts', assign: 'workouts' };
-const CLIENT_ONLY = ['today', 'do', 'progress'], COACH_ONLY = ['clients', 'client', 'invite', 'workouts', 'lib', 'edit', 'assign'];
+const routes = { plan: vPlan, today: vToday, do: vDo, progress: vProgress, profile: vProfile, clients: vClients, client: vClient, invite: vInvite, workouts: vWorkouts, lib: vLib, edit: vEdit, assign: vAssign };
+const TAB_OF = { today: 'today', do: 'today', progress: 'progress', profile: 'profile', clients: 'clients', client: 'clients', plan: 'clients', invite: 'clients', workouts: 'workouts', lib: 'workouts', edit: 'workouts', assign: 'workouts' };
+const CLIENT_ONLY = ['today', 'do', 'progress'], COACH_ONLY = ['clients', 'client', 'plan', 'invite', 'workouts', 'lib', 'edit', 'assign'];
 const TABS = { client: [['today', 'home'], ['progress', 'hist'], ['profile', 'me']], coach: [['clients', 'ppl'], ['workouts', 'lib'], ['profile', 'me']] };
 
 async function route() {
@@ -426,7 +426,7 @@ async function route() {
 }
 // Smooth screen changes: opening a detail screen slides in from the side, going back slides
 // the other way, switching tabs cross-fades. Updates within the same screen don't animate.
-const DETAIL = ['do', 'client', 'invite', 'lib', 'edit', 'assign'];
+const DETAIL = ['do', 'client', 'plan', 'invite', 'lib', 'edit', 'assign'];
 const REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 let lastScreen = null;
 function render(v, tab) {
@@ -816,6 +816,7 @@ async function vClient(id) {
     ${c.active ? '' : `<p class="err">${t('client_removed')}</p>`}
     ${weekStrip(ymd(t0), marks)}
     <div class="two">${wa ? `<a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">${t('whatsapp')}</a>` : ''}<a class="btn ${wa ? 'ghost' : ''}" href="#/assign?client=${c.id}">${t('assign_workout')}</a></div>
+    <a class="btn ghost planbtn" href="#/plan/${c.id}">${icon('cal')} ${t('year_plan')}</a>
     ${upcoming.length ? `<div class="lbl">${t('coming_up')}</div>${upcoming.map(a => `<div class="row"><span>${esc(a.workout.name)}<small>${esc(relDay(a.scheduled_on))}</small></span><button type="button" class="icbtn sm" data-mv="${a.id}" aria-label="${esc(t('reschedule'))}: ${esc(a.workout.name)}" title="${esc(t('reschedule'))}">${icon('cal')}</button><button type="button" class="x" data-del="${a.id}" aria-label="${t('remove')}">✕</button></div>`).join('')}` : `<p class="miss">${t('nothing_upcoming_long')}</p>`}
     <div class="lbl">${t('recent_workouts')}</div>
     ${recent.length ? recent.map(block).join('') : `<p class="hi">${t('no_workouts_yet')}</p>`}
@@ -869,6 +870,63 @@ async function vInvite() {
         <a class="link" href="#/clients">${t('done')}</a>`;
       $('#copy', d).onclick = async () => { try { await navigator.clipboard.writeText(msg); toast(t('copied')); } catch (er) { $('#msg', d).select(); toast(t('copy_manual')); } };
     }); };
+  } };
+}
+
+// ───────── COACH: a client's year plan (annual phases + monthly/weekly plan) ─────────
+// Mirrors the NASM annual & monthly/weekly programming template. Every tap saves.
+const PHASES = [1, 2, 3, 4, 5];
+const LEVEL_OF = { 1: 'stab', 2: 'str', 3: 'str', 4: 'str', 5: 'pow' };
+async function vPlan(id, q) {
+  const yr = +q.get('y') || today().getFullYear();
+  const [c, saved] = await Promise.all([api.client(id), api.plan(id, yr)]);
+  if (!c) throw new Error(t('not_found'));
+  const P = { goal: '', annual: [], months: {}, ...(saved || {}) };
+  const m = Math.min(12, Math.max(1, +q.get('m') || (yr === today().getFullYear() ? today().getMonth() + 1 : 1)));
+  const has = (arr, k) => (arr || []).includes(k);
+  const month = P.months[m] || { note: '', cells: [] };
+  const mName = i => fmt(new Date(yr, i - 1, 1), { month: 'short' });
+  // annual grid: phases down, months across
+  const annual = `<div class="pgrid-wrap"><table class="pgrid ann"><thead><tr><th class="ph"></th>${Array.from({ length: 12 }, (_, i) => `<th class="${i + 1 === m ? 'cur' : ''}">${esc(mName(i + 1))}</th>`).join('')}</tr></thead><tbody>
+    ${PHASES.map(ph => `<tr class="lv-${LEVEL_OF[ph]}"><th class="ph"><b>${ph}</b><span>${t('phase_' + ph)}</span></th>${Array.from({ length: 12 }, (_, i) => { const k = `${ph}-${i + 1}`; return `<td><button type="button" class="pc ${has(P.annual, k) ? 'on' : ''}" data-a="${k}" aria-label="${esc(t('phase_' + ph) + ', ' + mName(i + 1))}" aria-pressed="${has(P.annual, k)}"></button></td>`; }).join('')}</tr>`).join('')}
+    </tbody></table></div>`;
+  // the weeks of the chosen month (weeks start the same day as the rest of the app)
+  const first = new Date(yr, m - 1, 1), last = new Date(yr, m, 0);
+  const weeks = []; for (let w = weekStart(first); w <= last; w = addDays(w, 7)) weeks.push(w);
+  const ROWS = [...PHASES.map(ph => ['p' + ph, `${ph}`]), ['cardio', t('cardio')], ['reassess', t('reassess_short')]];
+  const weekGrid = (w, wi) => `<div class="pweek"><div class="lbl">${t('week_n', { n: wi + 1 })} <small>${esc(fmt(w, { day: 'numeric', month: 'short' }))}</small></div>
+    <div class="pgrid-wrap"><table class="pgrid wkg"><thead><tr><th class="ph"></th>${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = addDays(w, i), out = d.getMonth() !== m - 1; return `<th class="${out ? 'out' : ''} ${ymd(d) === ymd(today()) ? 'cur' : ''}">${esc(fmt(d, { weekday: 'narrow' }))}<small>${d.getDate()}</small></th>`; }).join('')}</tr></thead><tbody>
+    ${ROWS.map(([r, label]) => `<tr class="r-${r}"><th class="ph">${r.startsWith('p') ? `<b>${label}</b>` : `<span>${esc(label)}</span>`}</th>${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = addDays(w, i), k = `${r}@${ymd(d)}`, out = d.getMonth() !== m - 1; return `<td class="${out ? 'out' : ''}"><button type="button" class="pc ${has(month.cells, k) ? 'on' : ''}" data-w="${k}" aria-label="${esc((r.startsWith('p') ? t('phase_' + r.slice(1)) : label) + ', ' + fmt(d, { weekday: 'long', day: 'numeric', month: 'short' }))}" aria-pressed="${has(month.cells, k)}"></button></td>`; }).join('')}</tr>`).join('')}
+    </tbody></table></div></div>`;
+  const body = `<div class="top"><a href="#/client/${c.id}">‹ ${esc(c.full_name)}</a><span class="psave" id="psave"></span></div>
+    <h1 class="h">${t('year_plan')}</h1>
+    <div class="pyear"><a class="icbtn" href="#/plan/${c.id}?y=${yr - 1}&m=${m}" aria-label="${yr - 1}">‹</a><b>${yr}</b><a class="icbtn" href="#/plan/${c.id}?y=${yr + 1}&m=${m}" aria-label="${yr + 1}">›</a></div>
+    <label class="lbl" for="pgoal">${t('goal')}</label><input class="fld" id="pgoal" value="${esc(P.goal || c.goal || '')}" maxlength="200" placeholder="${t('plan_goal_ph')}">
+    <div class="lbl">${t('annual_plan')}</div>
+    ${annual}
+    <div class="plegend">${PHASES.map(ph => `<span><b>${ph}</b> ${t('phase_' + ph)}</span>`).join('')}</div>
+    <div class="lbl">${t('monthly_plan')}</div>
+    <div class="chips scroll pmonths">${Array.from({ length: 12 }, (_, i) => `<a class="chip ${i + 1 === m ? 'on' : ''}" href="#/plan/${c.id}?y=${yr}&m=${i + 1}">${esc(mName(i + 1))}${P.months[i + 1]?.cells?.length ? ' •' : ''}</a>`).join('')}</div>
+    <div data-soft>
+    <label class="lbl" for="pnote">${t('month_note', { m: fmt(first, { month: 'long' }) })}</label><input class="fld" id="pnote" value="${esc(month.note || '')}" maxlength="200" placeholder="${t('month_note_ph')}">
+    ${weeks.map(weekGrid).join('')}
+    </div>`;
+  return { body, keepScroll: q.has('m') || q.has('y'), after: el => {
+    const on = $('.pmonths .chip.on', el); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+    let timer = 0;
+    const status = txt => { const s = $('#psave', el); if (s) s.textContent = txt; };
+    const save = () => { clearTimeout(timer); status(t('saving')); timer = setTimeout(async () => {
+      try { await api.savePlan(id, yr, P); status(t('saved')); } catch (e) { console.error(e); status(''); toast(niceErr(e)); }
+    }, 500); };
+    const flip = (arr, k, b) => { const i = arr.indexOf(k); if (i >= 0) arr.splice(i, 1); else arr.push(k); b.classList.toggle('on', i < 0); b.setAttribute('aria-pressed', String(i < 0)); };
+    el.addEventListener('click', e => {
+      const b = e.target.closest('.pc'); if (!b) return;
+      if (b.dataset.a) { P.annual = P.annual || []; flip(P.annual, b.dataset.a, b); }
+      else { const mo = P.months[m] = P.months[m] || { note: '', cells: [] }; flip(mo.cells, b.dataset.w, b); }
+      save();
+    });
+    $('#pgoal', el).addEventListener('input', e => { P.goal = e.target.value; save(); });
+    $('#pnote', el).addEventListener('input', e => { const mo = P.months[m] = P.months[m] || { note: '', cells: [] }; mo.note = e.target.value; save(); });
   } };
 }
 

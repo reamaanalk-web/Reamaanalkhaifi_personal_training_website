@@ -381,3 +381,32 @@ html[data-nav=tabback]::view-transition-new(root){animation-name:tab-in-left;ani
 /* your photo in the bottom bar instead of the Profile icon */
 .tb .tbav{width:22px;height:22px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1.5px var(--line);transition:box-shadow .2s}
 .tb a.on .tbav{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--red)}
+
+/* year plan */
+.planbtn{display:flex;align-items:center;justify-content:center;gap:8px}.planbtn svg{width:18px;height:18px}
+.psave{font-size:12px;color:var(--mut)}
+.pyear{display:flex;align-items:center;justify-content:center;gap:18px;margin:4px 0 6px}.pyear b{font-size:20px}
+.pgrid-wrap{overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}.pgrid-wrap::-webkit-scrollbar{display:none}
+.pgrid{border-collapse:separate;border-spacing:3px;width:100%}
+.pgrid th{font-size:11px;font-weight:600;color:var(--mut);text-align:center;padding:2px 0;white-space:nowrap}
+.pgrid th small{display:block;font-size:10px;font-weight:500}
+.pgrid th.cur{color:var(--red)}
+.pgrid th.ph{text-align:start;position:sticky;inset-inline-start:0;background:var(--bg);z-index:1;padding-inline-end:6px}
+.pgrid th.ph b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--tint);color:var(--ink);font-size:12px}
+.pgrid.ann th.ph span{display:none}
+.pgrid.wkg th.ph span{font-size:11px;color:var(--ink)}
+.pgrid td{padding:0}
+.pc{display:block;width:100%;min-width:22px;height:26px;border-radius:7px;border:1px solid var(--line);background:var(--bg);cursor:pointer;padding:0;transition:background .15s,border-color .15s,transform .1s}
+.pc:active{transform:scale(.92)}
+.pc.on{background:var(--red);border-color:var(--red)}
+.lv-stab .pc.on{background:#5C4A4C;border-color:#5C4A4C}
+.lv-pow .pc.on{background:#141414;border-color:#141414}
+.r-cardio .pc.on{background:#5C4A4C;border-color:#5C4A4C}
+.r-reassess .pc.on{background:#141414;border-color:#141414}
+[data-theme=dark] .lv-pow .pc.on,[data-theme=dark] .r-reassess .pc.on{background:#f3eaea;border-color:#f3eaea}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lv-pow .pc.on,:root:not([data-theme=light]) .r-reassess .pc.on{background:#f3eaea;border-color:#f3eaea}}
+.pgrid td.out .pc{opacity:.35}
+.pgrid th.out{opacity:.4}
+.plegend{display:flex;flex-wrap:wrap;gap:6px 12px;margin:10px 0 4px;font-size:12px;color:var(--mut)}
+.plegend b{color:var(--ink)}
+.pweek{margin-top:6px}.pweek .lbl small{font-weight:500;color:var(--mut)}
