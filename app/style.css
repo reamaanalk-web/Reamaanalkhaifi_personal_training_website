@@ -468,3 +468,15 @@ html[data-nav=tabback]::view-transition-new(root){animation-name:tab-in-left;ani
 .cfm-card.pday{overflow:hidden;box-sizing:border-box}
 .pday input[type=date]{box-sizing:border-box;width:100%;max-width:100%;min-width:0;-webkit-appearance:none;appearance:none;text-align:start;min-height:46px}
 .pday input[type=date]::-webkit-date-and-time-value{text-align:start}
+
+/* My workouts: rounded cards and rounded slide-out buttons, like the client page */
+.wlist:not(.ulist):not(.rlist) .wcard{border:0;border-radius:16px;margin-bottom:8px;background:transparent}
+.wlist:not(.ulist):not(.rlist) .wrow{border:1px solid var(--line);border-radius:16px;padding:12px 12px 12px 8px}
+.wlist:not(.ulist):not(.rlist) .grip{margin-inline-start:0}
+.wlist:not(.ulist):not(.rlist) .wacts{gap:6px;padding-inline-start:6px;background:transparent}
+.wlist:not(.ulist):not(.rlist) .wact{border-radius:16px}
+.wlist:not(.ulist):not(.rlist) .wcard.dragging{box-shadow:none}
+.wlist:not(.ulist):not(.rlist) .wcard.dragging .wrow{box-shadow:0 10px 28px rgba(0,0,0,.22);border-color:transparent}
+.wlist:not(.ulist):not(.rlist){margin-top:14px}
+.wlist:not(.ulist):not(.rlist) .wcard.dragging{overflow:visible}
+.wlist:not(.ulist):not(.rlist) .wcard.dragging .wrow{border-color:var(--line);box-shadow:0 12px 30px rgba(0,0,0,.25)}

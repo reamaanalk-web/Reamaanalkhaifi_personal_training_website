@@ -1040,7 +1040,7 @@ function bindReorder(list) {
     const g = e.target.closest('.grip'); if (!g || e.button > 0) return;
     e.preventDefault(); list.closeSwipes && list.closeSwipes();
     const card = g.closest('.wcard'), cards = [...list.querySelectorAll('.wcard')], from = cards.indexOf(card);
-    const tops = cards.map(c => c.getBoundingClientRect().top + scrollY), hs = cards.map(c => c.offsetHeight), h = hs[from];
+    const tops = cards.map(c => c.getBoundingClientRect().top + scrollY), hs = cards.map(c => c.offsetHeight), h = hs[from]; const step = h + (parseFloat(getComputedStyle(card).marginBottom) || 0);   // card height plus the gap below it
     const y0 = e.clientY, s0 = scrollY, maxDy = tops[cards.length - 1] + hs[cards.length - 1] - h - tops[from], minDy = tops[0] - tops[from];
     let y = y0, to = from, raf = 0, done = false;
     try { g.setPointerCapture(e.pointerId); } catch (_) {}
@@ -1051,7 +1051,7 @@ function bindReorder(list) {
       to = from;
       cards.forEach((c, i) => { const ci = tops[i] + hs[i] / 2; if (i < from && mid < ci) to = Math.min(to, i); if (i > from && mid > ci) to = Math.max(to, i); });
       card.style.transform = `translateY(${dy}px)`;
-      cards.forEach((c, i) => { if (c !== card) c.style.transform = from < to && i > from && i <= to ? `translateY(${-h}px)` : to < from && i >= to && i < from ? `translateY(${h}px)` : ''; });
+      cards.forEach((c, i) => { if (c !== card) c.style.transform = from < to && i > from && i <= to ? `translateY(${-step}px)` : to < from && i >= to && i < from ? `translateY(${step}px)` : ''; });
     };
     const tick = () => {   // scroll the page when the card is held near the top or the bottom
       if (done) return;
