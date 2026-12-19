@@ -833,7 +833,7 @@ async function vWorkouts(_, q) {
   }
   const ws = await api.workouts();
   const body = `<h1 class="h">${t('tab_workouts')}</h1>${seg('mine')}
-    <div class="two"><a class="btn" href="#/edit/new">+ ${t('new_workout')}</a><a class="btn ghost" href="#/workouts?tab=lib">${t('from_library')}</a></div>
+    <a class="btn wnew" href="#/edit/new">+ ${t('new_workout')}</a>
     ${ws.length ? `<div class="wlist">${ws.map(w => `<div class="wcard" data-id="${w.id}"><div class="wacts"><a class="wact as" href="#/assign/${w.id}" tabindex="-1" aria-label="${esc(t('assign'))}: ${esc(w.name)}">${icon('send')}<span>${t('assign')}</span></a><a class="wact" href="#/edit/new?copy=${w.id}" tabindex="-1" aria-label="${esc(t('duplicate'))}: ${esc(w.name)}">${icon('copy')}<span>${t('duplicate')}</span></a></div><div class="wrow">${ws.length > 1 ? `<button class="grip" type="button" aria-label="${esc(t('reorder'))}: ${esc(w.name)}" title="${esc(t('reorder'))}">${icon('grip')}</button>` : ''}<a href="#/edit/${w.id}" draggable="false"><b>${esc(w.name)}</b><small>${t('n_exercises', { n: w.exercises.length })} · ${esc(w.exercises.slice(0, 3).map(e => e.name).join(', '))}${w.exercises.length > 3 ? '…' : ''}</small></a></div></div>`).join('')}</div>`
       : `<div class="empty"><p>${t('no_workouts')}</p></div>`}${ws.length ? `<p class="hi wtip">${t('swipe_tip')}</p>` : ''}`;
   return { body, after: el => { const list = $('.wlist', el); if (list) { bindReorder(list); bindSwipe(list); } } };
