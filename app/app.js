@@ -194,10 +194,17 @@ const weekStrip = (sel, marks, link) => {
   }).join('')}</div>`;
 };
 const ytId = u => { const m = String(u || '').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/); return m ? m[1] : null; };
-// Time estimate: every working set takes 1.5 to 2 minutes (the set plus its rest), shown as a range.
-// Warm-up and cool-down are not included.
-const estMin = ex => { const sets = ex.reduce((n, e) => n + (+e.sets || 0), 0), r5 = m => Math.max(5, Math.round(m / 5) * 5);
-  const lo = r5(sets * 1.5), hi = Math.max(lo + 5, r5(sets * 2)); return `${lo}–${hi}`; };
+// Time estimate (warm-up and cool-down not included):
+//   each working set takes SET_MIN to SET_MAX minutes, plus the exercise's own rest after every set
+//   except the very last one of the workout. Rounded to the nearest 5 minutes and shown as a range.
+const SET_MIN = 1.5, SET_MAX = 2;   // minutes per working set
+const estMin = ex => {
+  const sets = ex.reduce((n, e) => n + (+e.sets || 0), 0);
+  const rest = ex.reduce((n, e) => n + (+e.sets || 0) * (+e.rest_sec || 0), 0) - (+ex[ex.length - 1]?.rest_sec || 0);
+  const r5 = m => Math.max(5, Math.round(m / 5) * 5), restMin = Math.max(0, rest) / 60;
+  const lo = r5(sets * SET_MIN + restMin), hi = Math.max(lo + 5, r5(sets * SET_MAX + restMin));
+  return `${lo}–${hi}`;
+};
 const wMin = w => estMin(w.exercises || []);
 // Clients see the short name when the coach gave one; the coach always sees the full name.
 const wName = w => (S.me?.role === 'client' && w.client_name) || w.name;
@@ -847,7 +854,7 @@ async function vWorkouts(_, q) {
   const ws = await api.workouts();
   const body = `<h1 class="h">${t('tab_workouts')}</h1>${seg('mine')}<div class="segbody">
     <a class="btn wnew" href="#/edit/new">+ ${t('new_workout')}</a>
-    ${ws.length ? `<div class="wlist">${ws.map(w => `<div class="wcard" data-id="${w.id}"><div class="wacts"><a class="wact as" href="#/assign/${w.id}" tabindex="-1" aria-label="${esc(t('assign'))}: ${esc(w.name)}">${icon('send')}<span>${t('assign')}</span></a><a class="wact" href="#/edit/new?copy=${w.id}" tabindex="-1" aria-label="${esc(t('duplicate'))}: ${esc(w.name)}">${icon('copy')}<span>${t('duplicate')}</span></a></div><div class="wrow">${ws.length > 1 ? `<button class="grip" type="button" aria-label="${esc(t('reorder'))}: ${esc(w.name)}" title="${esc(t('reorder'))}">${icon('grip')}</button>` : ''}<a href="#/edit/${w.id}" draggable="false"><b>${esc(w.name)}</b><small>${t('n_exercises', { n: w.exercises.length })} · ${esc(w.exercises.slice(0, 3).map(e => e.name).join(', '))}${w.exercises.length > 3 ? '…' : ''}</small></a></div></div>`).join('')}</div>`
+    ${ws.length ? `<div class="wlist">${ws.map(w => `<div class="wcard" data-id="${w.id}"><div class="wacts"><a class="wact as" href="#/assign/${w.id}" tabindex="-1" aria-label="${esc(t('assign'))}: ${esc(w.name)}">${icon('send')}<span>${t('assign')}</span></a><a class="wact" href="#/edit/new?copy=${w.id}" tabindex="-1" aria-label="${esc(t('duplicate'))}: ${esc(w.name)}">${icon('copy')}<span>${t('duplicate')}</span></a></div><div class="wrow">${ws.length > 1 ? `<button class="grip" type="button" aria-label="${esc(t('reorder'))}: ${esc(w.name)}" title="${esc(t('reorder'))}">${icon('grip')}</button>` : ''}<a href="#/edit/${w.id}" draggable="false"><b>${esc(w.name)}</b><small>${t('n_exercises', { n: w.exercises.length })} · ${t('about_min', { n: wMin(w) })} · ${esc(w.exercises.slice(0, 3).map(e => e.name).join(', '))}${w.exercises.length > 3 ? '…' : ''}</small></a></div></div>`).join('')}</div>`
       : `<div class="empty"><p>${t('no_workouts')}</p></div>`}${ws.length ? `<p class="hi wtip">${t('swipe_tip')}</p>` : ''}</div>`;
   return { body, after: el => { segSlide(el, 'mine'); const list = $('.wlist', el); if (list) { bindReorder(list); bindSwipe(list); } } };
 }
