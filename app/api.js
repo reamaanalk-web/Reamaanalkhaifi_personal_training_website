@@ -19,7 +19,7 @@
   // so other people's changes still show up.
   function withMemory(base) {
     const READS = ['me', 'myAssignments', 'assignment', 'logsFor', 'myLogs', 'clients', 'client', 'invites', 'assignmentsRange', 'logsForClient', 'workouts'];
-    const KEEP = ['session', 'sendCode', 'verifyCode', 'onSignOut'];   // not data: pass straight through
+    const KEEP = ['session', 'sendCode', 'verifyCode', 'onSignOut', 'accounts', 'saveAccount'];   // not data: pass straight through
     const TTL = 60 * 1000;
     let mem = new Map();
     const forget = () => { mem = new Map(); };
@@ -50,6 +50,13 @@
     });
     let uid = null;
     const chk = ({ data, error }) => { if (error) throw error; return data; };
+    // Accounts saved on this device, so the owner can switch between her coach and client logins
+    // without a new email code. Each entry keeps that login's own session tokens.
+    const ACC = 'bbr_accounts';
+    const accRead = () => { try { return JSON.parse(localStorage.getItem(ACC) || '{}') || {}; } catch (e) { return {}; } };
+    const accWrite = a => { try { localStorage.setItem(ACC, JSON.stringify(a)); } catch (e) {} };
+    const keepTokens = sess => { if (!sess) return; const a = accRead(), id = sess.user?.id; if (a[id]) { a[id].access_token = sess.access_token; a[id].refresh_token = sess.refresh_token; accWrite(a); } };
+    sb.auth.onAuthStateChange((ev, sess) => { if (ev === 'TOKEN_REFRESHED' || ev === 'SIGNED_IN') keepTokens(sess); });
     const AS = 'id,client_id,scheduled_on,completed_at,client_note,workout:workouts(id,name,notes,exercises:workout_exercises(id,position,name,sets,reps,rest_sec,video_url,note,target_rpe))';
     const norm = a => a && ({ ...a, workout: a.workout ? sortEx(a.workout) : { name: '—', exercises: [] } });
     const normLog = l => ({ ...l, scheduled_on: l.assignment?.scheduled_on });
@@ -74,7 +81,24 @@
         }
         throw lastErr;
       },
-      async signOut() { try { await sb.auth.signOut(); } finally { uid = null; } },
+      async signOut() { const id = uid; try { await sb.auth.signOut(); } finally { const a = accRead(); delete a[id]; accWrite(a); uid = null; } },
+      accounts() { const a = accRead(); return Object.keys(a).map(id => ({ id, name: a[id].name, email: a[id].email, role: a[id].role, current: id === uid })); },
+      async saveAccount(me) {
+        const { data } = await sb.auth.getSession(); const sess = data.session; if (!sess || !me || sess.user.id !== me.id) return;
+        const a = accRead(); a[me.id] = { name: me.full_name || me.email, email: me.email, role: me.role, access_token: sess.access_token, refresh_token: sess.refresh_token }; accWrite(a);
+      },
+      async switchAccount(id) {
+        const a = accRead(), to = a[id]; if (!to) throw new Error('switch_failed');
+        const cur = (await sb.auth.getSession()).data.session; keepTokens(cur);
+        const { data, error } = await sb.auth.setSession({ access_token: to.access_token, refresh_token: to.refresh_token });
+        if (error || !data?.session) {
+          const b = accRead(); delete b[id]; accWrite(b);                         // that saved login has expired: forget it
+          if (cur) await sb.auth.setSession({ access_token: cur.access_token, refresh_token: cur.refresh_token });
+          throw new Error('switch_failed');
+        }
+        uid = data.session.user.id; keepTokens(data.session);
+      },
+      async addAccount() { keepTokens((await sb.auth.getSession()).data.session); await sb.auth.signOut({ scope: 'local' }); uid = null; },
       async me() { return chk(await sb.from('profiles').select('*').eq('id', uid).maybeSingle()); },
       async updateMe(name, goal) { chk(await sb.rpc('update_my_profile', { p_name: name, p_goal: goal })); },
 
@@ -146,7 +170,11 @@
       onSignOut() {},
       async demoLogin(role) { uid = role === 'coach' ? 'coach' : 'sara'; save(); },
       async resetDemo() { D = seed(); save(); },
-      async signOut() { uid = null; save(); },
+      async signOut() { const ids = JSON.parse(localStorage.getItem('bbr_demo_acc') || '[]').filter(x => x !== uid); localStorage.setItem('bbr_demo_acc', JSON.stringify(ids)); uid = null; save(); },
+      accounts() { const ids = JSON.parse(localStorage.getItem('bbr_demo_acc') || '[]'); return ids.map(id => { const p = D.profiles.find(x => x.id === id); return p && { id, name: p.full_name, email: p.email, role: p.role, current: id === uid }; }).filter(Boolean); },
+      async saveAccount(me) { const ids = JSON.parse(localStorage.getItem('bbr_demo_acc') || '[]'); if (me && !ids.includes(me.id)) { ids.push(me.id); localStorage.setItem('bbr_demo_acc', JSON.stringify(ids)); } },
+      async switchAccount(id) { uid = id; save(); return wait(); },
+      async addAccount() { uid = null; save(); },
       async me() { return wait(D.profiles.find(p => p.id === uid) || null); },
       async updateMe(name, goal) { const p = D.profiles.find(p => p.id === uid); p.full_name = name.trim().slice(0, 80); p.goal = (goal || '').trim() || null; save(); return wait(); },
       async myAssignments(from, to) { return wait(D.assignments.filter(a => a.client_id === uid && a.scheduled_on >= from && a.scheduled_on <= to).sort(byDate).map(asg)); },

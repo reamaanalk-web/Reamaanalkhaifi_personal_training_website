@@ -291,3 +291,6 @@ html[data-nav=fade]::view-transition-new(root){animation-name:nav-fade-in;animat
 .icbtn svg{width:18px;height:18px}
 .icbtn:active{background:var(--soft)}
 @media (hover:hover){.icbtn:hover{border-color:var(--red);color:var(--red)}}
+
+.row.acc{align-items:center}
+.login .or{text-align:center;font-size:13px;color:var(--mut);margin:14px 0 4px}

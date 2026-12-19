@@ -64,6 +64,27 @@ function niceErr(e) {
   return m || t('error_title');
 }
 async function busy(btn, fn) { if (btn.disabled) return; btn.disabled = true; try { await fn(); } catch (e) { console.error(e); toast(niceErr(e)); } finally { btn.disabled = false; } }
+// ───────── switching between saved accounts ─────────
+function otherAccounts() { try { return (api.accounts?.() || []).filter(a => !a.current); } catch (e) { return []; } }
+async function switchTo(acc) {
+  try { await api.switchAccount(acc.id); }
+  catch (e) { toast(t('switch_failed')); return route(); }
+  api.forget?.(); forgetMe(); S.me = null;
+  history.replaceState(null, '', '#/');
+  await loadMe();
+  toast(t('switched_to', { name: (acc.name || '').split(' ')[0] }));
+}
+// Double-tap the Profile tab to jump to the other saved account (like Instagram)
+let lastProfileTap = 0;
+document.addEventListener('click', e => {
+  const a = e.target.closest('.tb a[href="#/profile"]'); if (!a) return;
+  const now = Date.now();
+  if (now - lastProfileTap < 400) {
+    const others = otherAccounts();
+    if (others.length) { e.preventDefault(); lastProfileTap = 0; switchTo(others[0]); return; }
+  }
+  lastProfileTap = now;
+});
 // Small "Are you sure?" pop-up. Resolves true when the person confirms.
 function askConfirm({ title, text, ok, danger }) {
   return new Promise(resolve => {
@@ -330,10 +351,13 @@ function vLogin(msg) {
         <input class="fld code" id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" required>
         <button class="btn" type="submit">${t('log_in')}</button>
         <button class="link" type="button" id="other">${t('other_email')}</button></form>`;
+  const saved = (api.accounts?.() || []);
+  const savedHtml = saved.length ? `<div class="lbl">${t('saved_accounts')}</div>${saved.map(a => `<button type="button" class="btn ghost" data-cont="${esc(a.id)}">${esc(t('continue_as', { name: a.name }))}</button>`).join('')}<div class="or">${t('or_new_login')}</div>` : '';
   trackScreen('login');
-  app.innerHTML = `<main class="main login">${langBtn}${logo}<h1 class="vh">${t('app_name')}</h1><p class="sub">${api.demo ? '' : t('login_sub')}</p>${msg ? `<p class="err">${esc(msg)}</p>` : ''}${body}</main>`;
+  app.innerHTML = `<main class="main login">${langBtn}${logo}<h1 class="vh">${t('app_name')}</h1><p class="sub">${api.demo ? '' : t('login_sub')}</p>${msg ? `<p class="err">${esc(msg)}</p>` : ''}${savedHtml}${body}</main>`;
   if (ARABIC) $('#lang').onclick = () => { S.lang = S.lang === 'ar' ? 'en' : 'ar'; store.set('lang', S.lang); applyLang(); vLogin(msg); };
   $$('[data-demo]').forEach(b => b.onclick = () => busy(b, async () => { await api.demoLogin(b.dataset.demo); await loadMe(); }));
+  $$('[data-cont]').forEach(b => b.onclick = () => busy(b, () => switchTo(saved.find(a => a.id === b.dataset.cont))));
   if (api.demo) return;
   let email = '';
   $('#f1').onsubmit = e => { e.preventDefault(); const b = $('#f1 button'); busy(b, async () => {
@@ -349,6 +373,7 @@ async function loadMe() {
   if (!me || !me.active) { forgetMe(); await api.signOut(); return vLogin(t(me ? 'err_removed' : 'err_not_invited')); }
   const changed = !S.me || S.me.role !== me.role || S.me.id !== me.id;
   S.me = me; rememberMe(me);
+  try { await api.saveAccount?.(me); } catch (e) {}
   if (changed) route();
 }
 // Speed: remember who is logged in on this phone, so the app can open straight to their screen
@@ -566,6 +591,11 @@ function drawChart(box, s) {
 // ───────── profile (both) ─────────
 async function vProfile() {
   const me = S.me, coach = me.role === 'coach';
+  const accs = api.accounts?.() || [];
+  const accBlock = coach || accs.length > 1 ? `<div class="lbl">${t('accounts')}</div>
+    ${accs.map(a => `<div class="row acc"><span>${esc(a.name)}<small>${t(a.role === 'coach' ? 'role_coach' : 'role_client')} · ${esc(a.email)}</small></span>${a.current ? `<em class="tag ok">${t('acc_current')}</em>` : `<button type="button" class="chip on" data-sw="${esc(a.id)}">${t('acc_switch')}</button>`}</div>`).join('')}
+    <button type="button" class="btn ghost" id="addacc">+ ${t('add_account')}</button>
+    ${accs.length > 1 ? `<p class="hi">${t('switch_tip')}</p>` : ''}` : '';
   const body = `<h1 class="h">${t('tab_profile')}</h1>
     <div class="prof">${avatar(me)}<div>${esc(me.full_name)}<small>${esc(me.email)}</small></div></div>
     <form id="pf"><label class="lbl" for="pn">${t('your_name')}</label><input class="fld" id="pn" value="${esc(me.full_name)}" maxlength="80" required>
@@ -573,6 +603,7 @@ async function vProfile() {
     <button class="btn" type="submit">${t('save')}</button></form>
     ${ARABIC ? `<div class="lbl">${t('language')}</div>
     <div class="seg"><button type="button" data-l="en" class="${S.lang === 'en' ? 'on' : ''}">English</button><button type="button" data-l="ar" class="${S.lang === 'ar' ? 'on' : ''}">العربية</button></div>` : ''}
+    ${accBlock}
     <details class="help"><summary>${t('install_title')}</summary><p>${t('install_ios')}</p><p>${t('install_android')}</p></details>
     ${api.demo ? `<button type="button" class="btn ghost" id="reset">${t('reset_demo')}</button>` : ''}
     <button type="button" class="btn ghost" id="out">${t('sign_out')}</button>`;
@@ -582,6 +613,8 @@ async function vProfile() {
       S.me = await api.me(); toast(t('saved')); route();
     }); };
     $$('[data-l]', el).forEach(b => b.onclick = () => { S.lang = b.dataset.l; store.set('lang', S.lang); applyLang(); route(); });
+    $$('[data-sw]', el).forEach(b => b.onclick = () => busy(b, () => switchTo(accs.find(a => a.id === b.dataset.sw))));
+    $('#addacc', el)?.addEventListener('click', () => busy($('#addacc', el), async () => { await api.addAccount(); forgetMe(); history.replaceState(null, '', '#/'); vLogin(); }));
     $('#out', el).onclick = async () => {
       if (!await askConfirm({ title: t('out_title'), text: t('out_text'), ok: t('sign_out'), danger: true })) return;
       busy($('#out', el), async () => { forgetMe(); await api.signOut(); location.hash = ''; vLogin(); });
