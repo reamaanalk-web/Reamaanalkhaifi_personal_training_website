@@ -163,7 +163,7 @@
       },
       async reorderWorkouts(ids) { chk(await sb.rpc('reorder_workouts', { p_ids: ids })); },
       async saveWorkout(w) {
-        let id = w.id;
+        let id = w.id; extra = true;   // check again on every save, in case the setup was just run
         const fields = x => ({ name: w.name, notes: w.notes || null, ...(x ? { client_name: w.client_name || null } : {}) });
         if (id) chk(await tryX(x => sb.from('workouts').update(fields(x)).eq('id', id)));
         else id = chk(await tryX(x => sb.from('workouts').insert(fields(x)).select('id').single())).id;
@@ -175,6 +175,7 @@
         const upd = rows.filter(r => r.id), ins = rows.filter(r => !r.id);
         if (upd.length) chk(await sb.from('workout_exercises').upsert(upd));
         if (ins.length) chk(await sb.from('workout_exercises').insert(ins));
+        if (!extra && w.client_name) throw new Error('needs_setup: client_name');   // everything else saved; the short name needs the setup
         return id;
       },
       async archiveWorkout(id) { chk(await sb.from('workouts').update({ archived: true }).eq('id', id)); },

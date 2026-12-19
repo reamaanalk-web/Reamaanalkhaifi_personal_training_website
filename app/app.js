@@ -129,7 +129,7 @@ function niceErr(e) {
   if (/not_invited|database error saving new user/i.test(m)) return t('err_not_invited');
   if (/rate limit|security purposes|seconds/i.test(m)) return t('err_rate');
   if (/expired|invalid/i.test(m) && /otp|token|code/i.test(m)) return t('err_code');
-  if (/delete_client|could not find the function/i.test(m)) return t('err_needs_setup');
+  if (/delete_client|could not find the function|needs_setup/i.test(m)) return t('err_needs_setup');
   if (/duplicate key/i.test(m)) return t('err_duplicate');
   if (/failed to fetch|network/i.test(m)) return t('err_offline');
   return m || t('error_title');
