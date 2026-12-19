@@ -456,9 +456,9 @@ const Wake = {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.route === 'do') Wake.on(); });
 
 // ───────── routing ─────────
-const routes = { card: vCard, plan: vPlan, today: vToday, do: vDo, progress: vProgress, profile: vProfile, clients: vClients, client: vClient, invite: vInvite, workouts: vWorkouts, lib: vLib, edit: vEdit, assign: vAssign };
-const TAB_OF = { today: 'today', do: 'today', progress: 'progress', profile: 'profile', clients: 'clients', client: 'clients', card: 'clients', plan: 'clients', invite: 'clients', workouts: 'workouts', lib: 'workouts', edit: 'workouts', assign: 'workouts' };
-const CLIENT_ONLY = ['today', 'do', 'progress'], COACH_ONLY = ['clients', 'client', 'card', 'plan', 'invite', 'workouts', 'lib', 'edit', 'assign'];
+const routes = { consults: vConsults, card: vCard, plan: vPlan, today: vToday, do: vDo, progress: vProgress, profile: vProfile, clients: vClients, client: vClient, invite: vInvite, workouts: vWorkouts, lib: vLib, edit: vEdit, assign: vAssign };
+const TAB_OF = { today: 'today', do: 'today', progress: 'progress', profile: 'profile', clients: 'clients', client: 'clients', card: 'clients', consults: 'clients', plan: 'clients', invite: 'clients', workouts: 'workouts', lib: 'workouts', edit: 'workouts', assign: 'workouts' };
+const CLIENT_ONLY = ['today', 'do', 'progress'], COACH_ONLY = ['clients', 'client', 'card', 'consults', 'plan', 'invite', 'workouts', 'lib', 'edit', 'assign'];
 const TABS = { client: [['today', 'tToday'], ['progress', 'tProgress'], ['profile', 'me']], coach: [['clients', 'tClients'], ['workouts', 'tWorkouts'], ['profile', 'me']] };
 
 async function route() {
@@ -486,7 +486,7 @@ async function route() {
 }
 // Smooth screen changes: opening a detail screen slides in from the side, going back slides
 // the other way, switching tabs cross-fades. Updates within the same screen don't animate.
-const DETAIL = ['do', 'client', 'card', 'plan', 'invite', 'lib', 'edit', 'assign'];
+const DETAIL = ['do', 'client', 'card', 'consults', 'plan', 'invite', 'lib', 'edit', 'assign'];
 const REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 let lastScreen = null;
 function render(v, tab) {
@@ -837,7 +837,8 @@ function clientStatus(c, asg) {
 }
 async function vClients() {
   const ws = weekStart(today());
-  const [clients, invites, asg] = await Promise.all([api.clients(), api.invites(), api.assignmentsRange(ymd(addDays(today(), -90)), ymd(addDays(ws, 6)))]);
+  const [clients, invites, asg, consults] = await Promise.all([api.clients(), api.invites(), api.assignmentsRange(ymd(addDays(today(), -90)), ymd(addDays(ws, 6))), api.consultations()]);
+  const openReq = consults.filter(r => !consultMatch(r, clients, invites));
   const active = clients.filter(c => c.active), gone = clients.filter(c => !c.active);
   const emails = new Set(clients.map(c => c.email));
   const pending = invites.filter(i => !emails.has(i.email));
@@ -846,6 +847,7 @@ async function vClients() {
   const body = `<p class="hi">${t('this_week')}</p><h1 class="h">${t('your_clients')}</h1>
     <div class="st"><div><b>${active.length}</b>${t('active')}</div><div><b>${due ? Math.round(dd / due * 100) + '%' : '–'}</b>${t('workouts_done')}</div><div><b>${rows.filter(r => r.s.warn).length}</b>${t('need_nudge')}</div></div>
     <a class="btn" href="#/invite">+ ${t('invite_client')}</a>
+    ${consults.length ? `<a class="dbox creq" href="#/consults"><div class="dh">${t('consult_requests')}</div><div class="drow"><span>${openReq.length ? `<b class="newdot">${openReq.length}</b> ${t(openReq.length === 1 ? 'new_one' : 'new_many')}` : t('all_handled')}<small>${esc(t('latest_from', { name: consults[0].name || '—', d: relDay(ymd(new Date(consults[0].created_at))) }))}</small></span><em>›</em></div></a>` : ''}
     ${rows.length ? rows.map(({ c, s }) => `<a class="cl" href="#/client/${c.id}">${avatar(c)}<div>${esc(c.full_name)}<small class="${s.warn ? 'w' : ''}">${esc(s.txt)}</small></div>${ring(s.wkDone, s.wk)}</a>`).join('')
       : `<div class="empty"><p>${t('no_clients')}</p></div>`}
     ${pending.length ? `<div class="lbl">${t('waiting_login')}</div>${pending.map(i => `<div class="cl pend"><div class="av ghost">${esc(initials(i.full_name))}</div><div>${esc(i.full_name)}<small>${esc(i.email)}</small></div><button type="button" class="x" data-rm="${esc(i.email)}" aria-label="${t('remove')}">✕</button></div>`).join('')}` : ''}
@@ -917,13 +919,13 @@ async function vClient(id) {
 }
 
 // ───────── COACH: invite ─────────
-async function vInvite() {
+async function vInvite(_, q) {
   const link = location.origin + location.pathname;
   const body = `<div class="top"><a href="#/clients">‹ ${t('tab_clients')}</a><span></span></div>
     <h1 class="h">${t('invite_client')}</h1><p class="hi" style="margin-bottom:12px">${t('invite_sub')}</p>
-    <form id="inv"><label class="lbl" for="in">${t('name')}</label><input class="fld" id="in" required maxlength="80" autocomplete="off">
-      <label class="lbl" for="ie">${t('email')}</label><input class="fld" id="ie" type="email" required inputmode="email" autocomplete="off">
-      <label class="lbl" for="ip">${t('phone_optional')}</label><input class="fld" id="ip" type="tel" placeholder="+966 5…" autocomplete="off">
+    <form id="inv"><label class="lbl" for="in">${t('name')}</label><input class="fld" id="in" required maxlength="80" autocomplete="off" value="${esc(q?.get('name') || '')}">
+      <label class="lbl" for="ie">${t('email')}</label><input class="fld" id="ie" type="email" required inputmode="email" autocomplete="off" value="${esc(q?.get('email') || '')}">
+      <label class="lbl" for="ip">${t('phone_optional')}</label><input class="fld" id="ip" type="tel" placeholder="+968 9…" autocomplete="off" value="${esc(q?.get('phone') || '')}">
       <button class="btn" type="submit">${t('save_invite')}</button></form>
     <div id="done" hidden></div>`;
   return { body, after: el => {
@@ -1000,6 +1002,35 @@ const gearIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
 const gearChips = ex => { const g = gearOf(ex); return `<div class="gear"><div class="lbl">${t('you_need')}</div><div class="gchips">${(g.length ? g : ['bodyweight']).map(k => `<span class="gchip">${gearIcon(k)}<span>${t('gear_' + k)}</span></span>`).join('')}</div></div>`; };
 const gearRow = ex => { const g = gearOf(ex), list = g.length ? g : ['bodyweight']; return `<span class="grow">${list.slice(0, 6).map(k => `<span class="gmini">${gearIcon(k)}<span>${t('gear_' + k)}</span></span>`).join('')}${list.length > 6 ? `<em>+${list.length - 6}</em>` : ''}</span>`; };
 
+// ───────── COACH: consultation requests from the website ─────────
+// Is this request from someone already in the app? Same email, same phone (last 8 digits) or same first two name words.
+const nameKey = n => String(n || '').toLowerCase().replace(/[’`]/g, "'").split(/\s+/).filter(w => w.length > 1 && w !== '-').slice(0, 2).join(' ');
+function consultMatch(r, clients, invites) {
+  const d = String(r.phone_digits || r.whatsapp || '').replace(/\D/g, '').slice(-8), em = String(r.email || '').toLowerCase(), nk = nameKey(r.name);
+  const hit = p => (em && String(p.email || '').toLowerCase() === em) || (d.length >= 7 && String(p.phone || '').replace(/\D/g, '').endsWith(d)) || (nk && nameKey(p.full_name) === nk);
+  return clients.find(hit) ? { kind: 'client', who: clients.find(hit) } : invites.find(hit) ? { kind: 'invited', who: invites.find(hit) } : null;
+}
+async function vConsults() {
+  const [list, clients, invites] = await Promise.all([api.consultations(), api.clients(), api.invites()]);
+  const WHY = { new: 'why_new', strong: 'why_strong', shape: 'why_shape', back: 'why_back' };
+  const row = (label, v) => v ? `<div class="kv"><span>${label}</span><b>${v}</b></div>` : '';
+  const card = r => {
+    const m = consultMatch(r, clients, invites), wa = waLink(r.whatsapp, t('wa_hello', { name: (r.name || '').split(' ')[0] }));
+    const when = r.preferred_date ? fmt(r.preferred_date, { weekday: 'short', day: 'numeric', month: 'short' }) + (r.preferred_time ? ' · ' + r.preferred_time : '') : (r.preferred_time || '');
+    const inv = `#/invite?name=${encodeURIComponent(r.name || '')}&email=${encodeURIComponent(r.email || '')}&phone=${encodeURIComponent(r.whatsapp || '')}`;
+    return `<div class="dbox kvbox creqcard">
+      <div class="dh crh"><span>${esc(r.name || '—')}<small>${esc(t('sent_on', { d: relDay(ymd(new Date(r.created_at))) }))}</small></span>${m ? `<span class="tag st-done">${t(m.kind === 'client' ? 'already_client' : 'already_invited')}</span>` : `<span class="tag st-today">${t('new_tag')}</span>`}</div>
+      ${row(t('cf_preferred_time'), esc(when))}${row(t('cf_goal'), esc(r.goal || ''))}${row(t('cf_interested_in'), esc(r.interested_in || ''))}${row(t('cf_age'), esc(r.age || ''))}${row(t('cf_area'), esc(r.area || ''))}${row(t('phone'), esc(r.whatsapp || ''))}
+      <details class="crmore"><summary>${t('more_answers')}</summary>${row(t('cf_experience'), esc(r.experience || ''))}${row(t('cf_why'), esc(r.why ? (WHY[r.why] ? t(WHY[r.why]) : r.why) : ''))}${row(t('email'), esc(r.email || ''))}${row(t('cf_language'), esc(r.language || ''))}${row(t('cf_message'), esc(r.message || ''))}</details>
+      <div class="cracts">${m && m.kind === 'client' ? `<a class="btn ghost" href="#/card/${m.who.id}">${t('open_card')}</a>` : m ? '' : `<a class="btn" href="${inv}">${t('invite_as_client')}</a>`}${wa ? `<a class="btn ghost" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
+    </div>`;
+  };
+  const body = `<div class="top"><a href="#/clients">‹ ${t('tab_clients')}</a><span></span></div>
+    <h1 class="h">${t('consult_requests')}</h1><p class="hi" style="margin:0 0 12px">${t('consult_requests_sub')}</p>
+    ${list.length ? list.map(card).join('') : `<div class="empty"><p>${t('no_consults')}</p></div>`}`;
+  return { body };
+}
+
 // ───────── COACH: client card (details, consultation answers, assessments) ─────────
 async function vCard(id) {
   let c = await api.client(id);
@@ -1033,7 +1064,7 @@ async function vCard(id) {
       ${row(t('goal'), esc(c.goal || ''))}
       ${row(t('client_since'), esc(since))}
     </div>
-    <div class="dbox kvbox fold ${isMin('card-consult') ? 'min' : ''}" data-fold="card-consult"><div class="dh">${t('consultation')}</div>${consultFields.map(f => row(t('cf_' + f), consVal(f))).join('')}<p class="hi boxnote">${cons ? esc(t('consult_from', { d: fmt(cons.created_at.slice(0, 10), { day: 'numeric', month: 'long', year: 'numeric' }) })) : t('consult_soon')}</p></div>
+    <div class="dbox kvbox fold ${isMin('card-consult') ? 'min' : ''}" data-fold="card-consult"><div class="dh">${t('consultation')}</div>${consultFields.map(f => row(t('cf_' + f), consVal(f))).join('')}<p class="hi boxnote">${cons ? esc(t('consult_from', { d: fmt(new Date(cons.created_at), { day: 'numeric', month: 'long', year: 'numeric' }) })) : t('consult_soon')}</p></div>
     <div class="dbox kvbox fold ${isMin('card-assess') ? 'min' : ''}" data-fold="card-assess"><div class="dh">${t('assessments')}</div>${row(t('last_assessment'), '')}${row(t('next_assessment'), '')}<p class="hi boxnote">${t('assess_soon')}</p></div>`;
   return { body };
 }
