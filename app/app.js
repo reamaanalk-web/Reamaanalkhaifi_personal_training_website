@@ -41,6 +41,7 @@ const ICONS = {
   cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   grip: '<path d="M5 8h14M5 12h14M5 16h14"/>',
   send: '<path d="M4 12l16-8-6 16-3-6.5z"/><path d="M11 13.5L20 4"/>',
+  cal: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/>'
 };
 const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[k]}</svg>`;
@@ -173,6 +174,33 @@ function askConfirm({ title, text, ok, danger }) {
     document.addEventListener('keydown', key);
     document.body.appendChild(wrap);
     wrap.querySelector('[data-no]').focus();
+  });
+}
+// Pick a new day for an assigned workout: the next three weeks as day chips, or any date.
+function pickDay({ title, text, current }) {
+  return new Promise(resolve => {
+    const t0 = today(), days = Array.from({ length: 21 }, (_, i) => addDays(t0, i));
+    let pick = current;
+    const wrap = document.createElement('div');
+    wrap.className = 'cfm';
+    wrap.innerHTML = `<div class="cfm-card pday" role="dialog" aria-modal="true" aria-labelledby="pd-t">
+      <h2 id="pd-t">${esc(title)}</h2><p>${esc(text)}</p>
+      <div class="pdays">${days.map(d => { const s = ymd(d); return `<button type="button" data-d="${s}" class="${s === current ? 'cur' : ''}"><span>${esc(fmt(d, { weekday: 'short' }))}</span><b>${d.getDate()}</b><small>${esc(fmt(d, { month: 'short' }))}</small></button>`; }).join('')}</div>
+      <label class="lbl" for="pd-o">${t('other_date')}</label><input class="fld" id="pd-o" type="date" value="${esc(current)}">
+      <button type="button" class="btn" data-ok disabled>${t('move_btn')}</button>
+      <button type="button" class="btn ghost" data-no>${t('cancel')}</button></div>`;
+    const ok = wrap.querySelector('[data-ok]'), other = wrap.querySelector('#pd-o');
+    const sel = s => { pick = s; wrap.querySelectorAll('.pdays button').forEach(b => b.classList.toggle('on', b.dataset.d === s)); if (other.value !== s) other.value = s; ok.disabled = !s || s === current; };
+    wrap.querySelector('.pdays').addEventListener('click', e => { const b = e.target.closest('button'); if (b) sel(b.dataset.d); });
+    other.addEventListener('change', () => sel(other.value));
+    const done = v => { document.removeEventListener('keydown', key); wrap.classList.add('out'); setTimeout(() => wrap.remove(), 180); resolve(v); };
+    const key = e => { if (e.key === 'Escape') done(null); };
+    wrap.addEventListener('click', e => { if (e.target === wrap) done(null); });
+    ok.onclick = () => done(pick);
+    wrap.querySelector('[data-no]').onclick = () => done(null);
+    document.addEventListener('keydown', key);
+    document.body.appendChild(wrap);
+    const cur = wrap.querySelector('.pdays .cur'); if (cur) cur.scrollIntoView({ inline: 'center', block: 'nearest' });
   });
 }
 function armed(btn, fn) {
@@ -778,7 +806,7 @@ async function vClient(id) {
       return `<div class="lg"><span>${esc(e.name)}</span><b>${top ? esc(setText(top) + rpeTag(top.rpe)) : '—'}${top && bestSet[`${a.id}:${e.name}`] ? `<span class="pb">${t('best')}</span>` : ''}</b><em>${ls.length}/${e.sets}</em></div>`;
     }).join('');
     const status = a.completed_at ? `<span class="tag ok">${t('done')}</span>` : a.scheduled_on < ymd(t0) ? `<span class="tag w">${t('missed')}</span>` : al.length ? `<span class="tag">${t('in_progress')}</span>` : `<span class="tag">${t('today')}</span>`;
-    return `<div class="blk"><div class="blkh"><b>${esc(a.workout.name)}</b>${status}</div><small class="hi">${esc(relDay(a.scheduled_on))}</small>${al.length || a.completed_at ? lines : ''}
+    return `<div class="blk"><div class="blkh"><b>${esc(a.workout.name)}</b>${status}</div><small class="hi">${esc(relDay(a.scheduled_on))}${a.completed_at ? '' : ` · <button type="button" class="link resch" data-mv="${a.id}">${t('reschedule')}</button>`}</small>${al.length || a.completed_at ? lines : ''}
       ${a.client_note ? `<div class="note"><b>${esc((c.full_name || '').split(' ')[0])}:</b> ${esc(a.client_note)}</div>` : ''}</div>`;
   };
   const wa = waLink(c.phone, t('wa_hello', { name: (c.full_name || '').split(' ')[0] }));
@@ -787,7 +815,7 @@ async function vClient(id) {
     ${c.active ? '' : `<p class="err">${t('client_removed')}</p>`}
     ${weekStrip(ymd(t0), marks)}
     <div class="two">${wa ? `<a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">${t('whatsapp')}</a>` : ''}<a class="btn ${wa ? 'ghost' : ''}" href="#/assign?client=${c.id}">${t('assign_workout')}</a></div>
-    ${upcoming.length ? `<div class="lbl">${t('coming_up')}</div>${upcoming.map(a => `<div class="row"><span>${esc(a.workout.name)}<small>${esc(relDay(a.scheduled_on))}</small></span><button type="button" class="x" data-del="${a.id}" aria-label="${t('remove')}">✕</button></div>`).join('')}` : `<p class="miss">${t('nothing_upcoming_long')}</p>`}
+    ${upcoming.length ? `<div class="lbl">${t('coming_up')}</div>${upcoming.map(a => `<div class="row"><span>${esc(a.workout.name)}<small>${esc(relDay(a.scheduled_on))}</small></span><button type="button" class="icbtn sm" data-mv="${a.id}" aria-label="${esc(t('reschedule'))}: ${esc(a.workout.name)}" title="${esc(t('reschedule'))}">${icon('cal')}</button><button type="button" class="x" data-del="${a.id}" aria-label="${t('remove')}">✕</button></div>`).join('')}` : `<p class="miss">${t('nothing_upcoming_long')}</p>`}
     <div class="lbl">${t('recent_workouts')}</div>
     ${recent.length ? recent.map(block).join('') : `<p class="hi">${t('no_workouts_yet')}</p>`}
     <details class="help"><summary>${t('edit_details')}</summary>
@@ -801,6 +829,12 @@ async function vClient(id) {
       <p class="hi">${t('delete_explain')}</p></details>`;
   return { body, after: el => {
     $$('[data-del]', el).forEach(b => armed(b, async () => { await api.deleteAssignment(b.dataset.del); toast(t('removed')); route(); }));
+    $$('[data-mv]', el).forEach(b => { b.onclick = async () => {
+      const a = asg.find(x => x.id === b.dataset.mv); if (!a) return;
+      const d = await pickDay({ title: t('move_title'), text: t('move_text', { w: a.workout.name, d: fmt(a.scheduled_on, { weekday: 'long', day: 'numeric', month: 'short' }) }), current: a.scheduled_on });
+      if (!d) return;
+      busy(b, async () => { await api.moveAssignment(a.id, d); toast(t('moved_to', { d: fmt(d, { weekday: 'long', day: 'numeric', month: 'short' }) })); route(); });
+    }; });
     $('#cf', el).onsubmit = e => { e.preventDefault(); busy($('#cf button', el), async () => {
       await api.updateClient(id, { full_name: $('#cn', el).value.trim(), phone: $('#cp', el).value.trim() || null, goal: $('#cg', el).value.trim() || null });
       toast(t('saved')); route();
@@ -1104,7 +1138,7 @@ async function vAssign(wid, q) {
 // ───────── anonymous usage statistics (Umami) ─────────
 // Screens by name and a few actions; never IDs, emails, codes or anything typed. Off in demo mode.
 const EVENT = { deleteClient: 'client-deleted', saveSet: 'set-logged', complete: 'workout-finished', invite: 'client-invited', assign: 'workout-assigned', saveWorkout: 'workout-saved',
-  archiveWorkout: 'workout-archived', deleteAssignment: 'assignment-removed', updateClient: 'client-updated', updateMe: 'profile-updated', removeInvite: 'invite-removed', signOut: 'logged-out' };
+  archiveWorkout: 'workout-archived', deleteAssignment: 'assignment-removed', moveAssignment: 'assignment-moved', updateClient: 'client-updated', updateMe: 'profile-updated', removeInvite: 'invite-removed', signOut: 'logged-out' };
 const trackQ = [];
 function track(name, data) {
   if (api && api.demo) return;

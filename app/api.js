@@ -183,6 +183,7 @@
         const rows = clientIds.flatMap(c => dates.map(d => ({ workout_id: workoutId, client_id: c, scheduled_on: d })));
         chk(await sb.from('assignments').insert(rows));
       },
+      async moveAssignment(id, day) { chk(await sb.from('assignments').update({ scheduled_on: day }).eq('id', id)); },
       async deleteAssignment(id) { chk(await sb.from('assignments').delete().eq('id', id)); }
     };
   }
@@ -260,6 +261,7 @@
       async archiveWorkout(wid) { D.workouts.find(w => w.id === wid).archived = true; save(); return wait(); },
       async reorderWorkouts(ids) { const moved = ids.map(x => D.workouts.find(w => w.id === x)).filter(Boolean); D.workouts = [...moved, ...D.workouts.filter(w => !ids.includes(w.id))]; save(); return wait(); },
       async assign(wid, cids, dates) { cids.forEach(c => dates.forEach(d => D.assignments.push({ id: id(), workout_id: wid, client_id: c, scheduled_on: d, completed_at: null, client_note: null }))); save(); return wait(); },
+      async moveAssignment(aid, day) { const a = D.assignments.find(x => x.id === aid); if (a) a.scheduled_on = day; save(); return wait(); },
       async deleteAssignment(aid) { D.assignments = D.assignments.filter(a => a.id !== aid); D.logs = D.logs.filter(l => l.assignment_id !== aid); save(); return wait(); }
     };
   }
