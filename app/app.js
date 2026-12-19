@@ -46,6 +46,64 @@ const COLORS = ['#C8102E', '#5C4A4C', '#A50D26', '#7A5457', '#141414', '#9C5A60'
 const initials = n => (n || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
 const avatar = p => { let h = 0; for (const c of p.id || p.email || '') h = (h * 31 + c.charCodeAt(0)) >>> 0; return p.avatar_url ? `<div class="av"><img src="${esc(p.avatar_url)}" alt="" loading="lazy"></div>` : `<div class="av" style="background:${COLORS[h % COLORS.length]}">${esc(initials(p.full_name))}</div>`; };
 // Square, small JPEG from a picked photo (keeps uploads fast and light)
+// Photo editor: move (drag) and resize (pinch, mouse wheel or slider) the photo inside a circle.
+// Resolves with a square JPEG of what is inside the circle, or null if cancelled.
+function cropPhoto(file, size = 320) {
+  return new Promise(resolve => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onerror = () => { URL.revokeObjectURL(url); toast(t('err_photo_read')); resolve(null); };
+    img.onload = () => {
+      const wrap = document.createElement('div');
+      wrap.className = 'crop';
+      wrap.innerHTML = `<div class="crop-card" role="dialog" aria-modal="true" aria-labelledby="crop-t">
+        <h2 id="crop-t">${esc(t('crop_title'))}</h2><p>${esc(t('crop_hint'))}</p>
+        <div class="crop-vp"><img alt="" draggable="false"><div class="crop-ring" aria-hidden="true"></div></div>
+        <label class="crop-zoom"><span aria-hidden="true">−</span><input type="range" min="1" max="4" step="0.01" value="1" aria-label="${esc(t('crop_zoom'))}"><span aria-hidden="true">+</span></label>
+        <div class="two"><button type="button" class="btn ghost" data-no>${esc(t('cancel'))}</button><button type="button" class="btn" data-ok>${esc(t('save'))}</button></div></div>`;
+      document.body.appendChild(wrap);
+      const vp = wrap.querySelector('.crop-vp'), pic = vp.querySelector('img'), range = wrap.querySelector('input');
+      pic.src = url;
+      const W = img.naturalWidth, H = img.naturalHeight;
+      let V = vp.clientWidth, base = V / Math.min(W, H), z = 1, x = 0, y = 0;
+      const sc = () => base * z;
+      const clamp = () => { const w = W * sc(), h = H * sc(); x = Math.min(0, Math.max(V - w, x)); y = Math.min(0, Math.max(V - h, y)); };
+      const draw = () => { clamp(); pic.style.transform = `translate(${x}px,${y}px) scale(${sc()})`; range.value = z; };
+      const zoomTo = (nz, cx = V / 2, cy = V / 2) => {      // zoom around a point inside the circle
+        nz = Math.min(4, Math.max(1, nz)); const k = nz / z;
+        x = cx - (cx - x) * k; y = cy - (cy - y) * k; z = nz; draw();
+      };
+      x = (V - W * sc()) / 2; y = (V - H * sc()) / 2; draw();
+
+      const pts = new Map(); let pinch = null;
+      const rel = e => { const r = vp.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      vp.addEventListener('pointerdown', e => { vp.setPointerCapture(e.pointerId); pts.set(e.pointerId, rel(e)); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z }; } });
+      vp.addEventListener('pointermove', e => {
+        if (!pts.has(e.pointerId)) return;
+        const prev = pts.get(e.pointerId), now = rel(e); pts.set(e.pointerId, now);
+        if (pts.size === 1) { x += now[0] - prev[0]; y += now[1] - prev[1]; draw(); }
+        else if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); zoomTo(pinch.z * d / pinch.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }
+      });
+      const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; };
+      vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
+      vp.addEventListener('wheel', e => { e.preventDefault(); const [cx, cy] = rel(e); zoomTo(z * (e.deltaY < 0 ? 1.08 : 1 / 1.08), cx, cy); }, { passive: false });
+      range.addEventListener('input', () => zoomTo(+range.value));
+
+      const done = async ok => {
+        let out = null;
+        if (ok) {
+          const c = document.createElement('canvas'); c.width = c.height = size;
+          const s2 = sc(); c.getContext('2d').drawImage(img, -x / s2, -y / s2, V / s2, V / s2, 0, 0, size, size);
+          out = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86));
+        }
+        URL.revokeObjectURL(url); wrap.remove(); resolve(out);
+      };
+      wrap.querySelector('[data-ok]').onclick = () => done(true);
+      wrap.querySelector('[data-no]').onclick = () => done(false);
+    };
+    img.src = url;
+  });
+}
 async function squareJpeg(file, size = 320) {
   const url = URL.createObjectURL(file);
   try {
@@ -628,7 +686,9 @@ async function vProfile() {
     $('#avf', el).onchange = async e => {
       const f = e.target.files && e.target.files[0]; if (!f) return;
       const box = $('.avpick', el); box.classList.add('busy');
-      try { await api.setAvatar(await squareJpeg(f)); S.me = await api.me(); rememberMe(S.me); toast(t('photo_saved')); route(); }
+      e.target.value = '';
+      const blob = await cropPhoto(f); if (!blob) { box.classList.remove('busy'); return; }
+      try { await api.setAvatar(blob); S.me = await api.me(); rememberMe(S.me); toast(t('photo_saved')); route(); }
       catch (err) { console.error(err); toast(/bucket|not found|avatar/i.test(String(err && err.message)) ? t('err_photo_setup') : niceErr(err)); box.classList.remove('busy'); }
     };
     $('#avrm', el)?.addEventListener('click', () => busy($('#avrm', el), async () => { await api.setAvatar(null); S.me = await api.me(); rememberMe(S.me); toast(t('photo_removed')); route(); }));
