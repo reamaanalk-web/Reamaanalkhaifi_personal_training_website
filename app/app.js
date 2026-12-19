@@ -498,9 +498,10 @@ function render(v, tab) {
   S.prevRoute = lastScreen; lastScreen = now;
   const paint = () => {
     app.className = v.tabs === false ? 'notabs' : '';
-    app.innerHTML = `<main class="main"><div class="brandbar"><span class="brand-wm" aria-label="BBR">BBR</span></div>${api.demo ? `<div class="demo">${t('demo_banner')}</div>` : ''}${v.body}</main>${tabs}`;
+    app.innerHTML = `<main class="main"><div class="brandbar"><span class="brand-wm" aria-label="BBR">BBR</span>${S.me.role === 'coach' ? `<a class="bell" href="#/consults" aria-label="${esc(t('consult_requests'))}">${icon('bell')}<b class="bell-n" hidden></b></a>` : ''}</div>${api.demo ? `<div class="demo">${t('demo_banner')}</div>` : ''}${v.body}</main>${tabs}`;
     if (!v.keepScroll) window.scrollTo(0, 0);
     setupWeekStrips(app);
+    if (S.me.role === 'coach') updateBell(app);
     v.after?.(app);
   };
   if (dir === 'none' || REDUCE) {
@@ -837,8 +838,7 @@ function clientStatus(c, asg) {
 }
 async function vClients() {
   const ws = weekStart(today());
-  const [clients, invites, asg, consults] = await Promise.all([api.clients(), api.invites(), api.assignmentsRange(ymd(addDays(today(), -90)), ymd(addDays(ws, 6))), api.consultations()]);
-  const openReq = consults.filter(r => !consultMatch(r, clients, invites));
+  const [clients, invites, asg] = await Promise.all([api.clients(), api.invites(), api.assignmentsRange(ymd(addDays(today(), -90)), ymd(addDays(ws, 6)))]);
   const active = clients.filter(c => c.active), gone = clients.filter(c => !c.active);
   const emails = new Set(clients.map(c => c.email));
   const pending = invites.filter(i => !emails.has(i.email));
@@ -847,7 +847,6 @@ async function vClients() {
   const body = `<p class="hi">${t('this_week')}</p><h1 class="h">${t('your_clients')}</h1>
     <div class="st"><div><b>${active.length}</b>${t('active')}</div><div><b>${due ? Math.round(dd / due * 100) + '%' : '–'}</b>${t('workouts_done')}</div><div><b>${rows.filter(r => r.s.warn).length}</b>${t('need_nudge')}</div></div>
     <a class="btn" href="#/invite">+ ${t('invite_client')}</a>
-    ${consults.length ? `<a class="dbox creq" href="#/consults"><div class="dh">${t('consult_requests')}</div><div class="drow"><span>${openReq.length ? `<b class="newdot">${openReq.length}</b> ${t(openReq.length === 1 ? 'new_one' : 'new_many')}` : t('all_handled')}<small>${esc(t('latest_from', { name: consults[0].name || '—', d: relDay(ymd(new Date(consults[0].created_at))) }))}</small></span><em>›</em></div></a>` : ''}
     ${rows.length ? rows.map(({ c, s }) => `<a class="cl" href="#/client/${c.id}">${avatar(c)}<div>${esc(c.full_name)}<small class="${s.warn ? 'w' : ''}">${esc(s.txt)}</small></div>${ring(s.wkDone, s.wk)}</a>`).join('')
       : `<div class="empty"><p>${t('no_clients')}</p></div>`}
     ${pending.length ? `<div class="lbl">${t('waiting_login')}</div>${pending.map(i => `<div class="cl pend"><div class="av ghost">${esc(initials(i.full_name))}</div><div>${esc(i.full_name)}<small>${esc(i.email)}</small></div><button type="button" class="x" data-rm="${esc(i.email)}" aria-label="${t('remove')}">✕</button></div>`).join('')}` : ''}
@@ -1009,6 +1008,16 @@ function consultMatch(r, clients, invites) {
   const d = String(r.phone_digits || r.whatsapp || '').replace(/\D/g, '').slice(-8), em = String(r.email || '').toLowerCase(), nk = nameKey(r.name);
   const hit = p => (em && String(p.email || '').toLowerCase() === em) || (d.length >= 7 && String(p.phone || '').replace(/\D/g, '').endsWith(d)) || (nk && nameKey(p.full_name) === nk);
   return clients.find(hit) ? { kind: 'client', who: clients.find(hit) } : invites.find(hit) ? { kind: 'invited', who: invites.find(hit) } : null;
+}
+// Bell in the top corner (coach): a red badge with the number of requests from people not in the app yet
+async function updateBell(root) {
+  const b = $('.bell-n', root); if (!b) return;
+  try {
+    const [list, clients, invites] = await Promise.all([api.consultations(), api.clients(), api.invites()]);
+    const n = list.filter(r => !consultMatch(r, clients, invites)).length;
+    b.textContent = n > 9 ? '9+' : String(n); b.hidden = !n;
+    b.parentElement.setAttribute('aria-label', n ? `${t('consult_requests')}: ${n} ${t(n === 1 ? 'new_one' : 'new_many')}` : t('consult_requests'));
+  } catch (e) { /* no badge if it can't load */ }
 }
 async function vConsults() {
   const [list, clients, invites] = await Promise.all([api.consultations(), api.clients(), api.invites()]);
