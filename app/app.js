@@ -391,7 +391,7 @@ function render(v, tab) {
   const tabs = v.tabs === false ? '' : `<nav class="tb">${TABS[S.me.role].map(([r, ic]) => `<a href="#/${r}" class="${r === tab ? 'on' : ''}">${icon(ic)}<span>${t('tab_' + r)}</span></a>`).join('')}</nav>`;
   const app = $('#app'), now = S.route, same = now === lastScreen || v.keepScroll;
   const dir = same ? 'none' : DETAIL.includes(now) && !DETAIL.includes(lastScreen) ? 'fwd' : DETAIL.includes(lastScreen) && !DETAIL.includes(now) ? 'back' : 'fade';
-  lastScreen = now;
+  S.prevRoute = lastScreen; lastScreen = now;
   const paint = () => {
     app.className = v.tabs === false ? 'notabs' : '';
     app.innerHTML = `<main class="main"><div class="brandbar"><span class="brand-wm" aria-label="BBR">BBR</span></div>${api.demo ? `<div class="demo">${t('demo_banner')}</div>` : ''}${v.body}</main>${tabs}`;
@@ -821,49 +821,78 @@ async function vInvite() {
 const libName = L => L.name[S.lang] || L.name.en;
 const libWorkout = L => ({ id: null, name: libName(L), notes: L.notes[S.lang] || L.notes.en, exercises: L.ex.map(([name, sets, reps, rest_sec, note, target_rpe]) => ({ name, sets, reps, rest_sec, video_url: '', note, target_rpe: target_rpe || null })) });
 async function vWorkouts(_, q) {
-  const seg = tab => `<div class="seg wseg"><a href="#/workouts" class="${tab === 'mine' ? 'on' : ''}">${t('my_workouts')}</a><a href="#/workouts?tab=lib" class="${tab === 'lib' ? 'on' : ''}">${t('library')}</a></div>`;
+  const seg = tab => `<div class="seg wseg ${tab}"><span class="pill" aria-hidden="true"></span><a href="#/workouts" class="${tab === 'mine' ? 'on' : ''}">${t('my_workouts')}</a><a href="#/workouts?tab=lib" class="${tab === 'lib' ? 'on' : ''}">${t('library')}</a></div>`;
   if (q.get('tab') === 'lib') {
     const cat = window.LIBRARY_CATS.includes(q.get('c')) ? q.get('c') : 'all';
     const items = window.LIBRARY.filter(L => cat === 'all' || L.cat === cat);
-    const body = `<h1 class="h">${t('tab_workouts')}</h1>${seg('lib')}
+    const body = `<h1 class="h">${t('tab_workouts')}</h1>${seg('lib')}<div class="segbody">
       <p class="hi" style="margin:0 0 10px">${t('library_sub')}</p>
       <div class="chips scroll">${['all', ...window.LIBRARY_CATS].map(c => `<a class="chip ${c === cat ? 'on' : ''}" href="#/workouts?tab=lib${c === 'all' ? '' : '&c=' + c}">${t('cat_' + c)}</a>`).join('')}</div>
-      ${items.map(L => `<a class="lcard" href="#/lib/${L.id}"><span class="lcat">${t('cat_' + L.cat)} · ${t('lvl_' + L.level)}</span><b>${esc(libName(L))}</b><small>${esc(L.desc[S.lang] || L.desc.en)}</small><small class="lmeta">${t('n_exercises', { n: L.ex.length })} · ${t('about_min', { n: estMin(libWorkout(L).exercises) })} · ${t('eq_' + L.equip)}</small></a>`).join('')}`;
-    return { body, keepScroll: !!q.get('c') };
+      ${items.map(L => `<a class="lcard" href="#/lib/${L.id}"><span class="lcat">${t('cat_' + L.cat)} · ${t('lvl_' + L.level)}</span><b>${esc(libName(L))}</b><small>${esc(L.desc[S.lang] || L.desc.en)}</small><small class="lmeta">${t('n_exercises', { n: L.ex.length })} · ${t('about_min', { n: estMin(libWorkout(L).exercises) })} · ${t('eq_' + L.equip)}</small></a>`).join('')}</div>`;
+    return { body, keepScroll: !!q.get('c'), after: el => segSlide(el, 'lib') };
   }
   const ws = await api.workouts();
-  const body = `<h1 class="h">${t('tab_workouts')}</h1>${seg('mine')}
+  const body = `<h1 class="h">${t('tab_workouts')}</h1>${seg('mine')}<div class="segbody">
     <a class="btn wnew" href="#/edit/new">+ ${t('new_workout')}</a>
     ${ws.length ? `<div class="wlist">${ws.map(w => `<div class="wcard" data-id="${w.id}"><div class="wacts"><a class="wact as" href="#/assign/${w.id}" tabindex="-1" aria-label="${esc(t('assign'))}: ${esc(w.name)}">${icon('send')}<span>${t('assign')}</span></a><a class="wact" href="#/edit/new?copy=${w.id}" tabindex="-1" aria-label="${esc(t('duplicate'))}: ${esc(w.name)}">${icon('copy')}<span>${t('duplicate')}</span></a></div><div class="wrow">${ws.length > 1 ? `<button class="grip" type="button" aria-label="${esc(t('reorder'))}: ${esc(w.name)}" title="${esc(t('reorder'))}">${icon('grip')}</button>` : ''}<a href="#/edit/${w.id}" draggable="false"><b>${esc(w.name)}</b><small>${t('n_exercises', { n: w.exercises.length })} · ${esc(w.exercises.slice(0, 3).map(e => e.name).join(', '))}${w.exercises.length > 3 ? '…' : ''}</small></a></div></div>`).join('')}</div>`
-      : `<div class="empty"><p>${t('no_workouts')}</p></div>`}${ws.length ? `<p class="hi wtip">${t('swipe_tip')}</p>` : ''}`;
-  return { body, after: el => { const list = $('.wlist', el); if (list) { bindReorder(list); bindSwipe(list); } } };
+      : `<div class="empty"><p>${t('no_workouts')}</p></div>`}${ws.length ? `<p class="hi wtip">${t('swipe_tip')}</p>` : ''}</div>`;
+  return { body, after: el => { segSlide(el, 'mine'); const list = $('.wlist', el); if (list) { bindReorder(list); bindSwipe(list); } } };
 }
 
-// Slide a workout sideways to show its Duplicate button underneath; tap it to copy the workout.
+// My workouts ⇄ Library: the white highlight glides across and the content slides in from that side.
+let lastSeg = null;
+function segSlide(el, tab) {
+  const prev = lastSeg; lastSeg = tab;
+  if (REDUCE || S.prevRoute !== 'workouts' || !prev || prev === tab) return;
+  const pill = $('.wseg .pill', el), body = $('.segbody', el), side = (tab === 'lib' ? 1 : -1) * (document.documentElement.dir === 'rtl' ? -1 : 1);
+  const ease = 'cubic-bezier(.2,.8,.2,1)';
+  if (pill) { const to = getComputedStyle(pill).transform; const from = tab === 'lib' ? 'translateX(0px)' : `translateX(${pill.offsetWidth + 4}px)`; pill.animate([{ transform: from }, { transform: to === 'none' ? 'translateX(0px)' : to }], { duration: 320, easing: ease }); }
+  if (body) body.animate([{ opacity: 0, transform: `translateX(${side * 36}px)` }, { opacity: 1, transform: 'none' }], { duration: 300, easing: ease });
+}
+
+// Slide a workout sideways to show Assign and Duplicate underneath. Follows the finger, a quick
+// flick opens or closes it, and tapping anywhere else (or scrolling) slides it shut.
+let swipeQuiet = 0, swiping = false;
 function bindSwipe(list) {
   const W = 168, rtl = () => document.documentElement.dir === 'rtl';
-  const closeAll = except => list.querySelectorAll('.wcard.open').forEach(c => { if (c !== except) { c.classList.remove('open'); $('.wrow', c).style.transform = ''; c.querySelectorAll('.wact').forEach(a => { a.tabIndex = -1; }); } });
+  const setOpen = (card, open) => {
+    card.classList.toggle('open', open);
+    $('.wrow', card).style.transform = open ? `translateX(${W * (rtl() ? 1 : -1)}px)` : '';
+    card.querySelectorAll('.wact').forEach(a => { a.tabIndex = open ? 0 : -1; });
+  };
+  const closeAll = except => list.querySelectorAll('.wcard.open').forEach(c => { if (c !== except) setOpen(c, false); });
   list.closeSwipes = closeAll;
-  let swiped = 0;
-  document.addEventListener('pointerdown', e => { if (!e.target.closest('.wcard.open')) closeAll(); });
-  list.addEventListener('click', e => { if (Date.now() - swiped < 350 && e.target.closest('.wrow')) { e.preventDefault(); e.stopPropagation(); } }, true);
+  if (!bindSwipe.once) {   // page-wide listeners, added once and always aimed at the list on screen
+    bindSwipe.once = true;
+    document.addEventListener('pointerdown', e => { const l = $('.wlist'); if (l && l.querySelector('.wcard.open') && !e.target.closest('.wcard.open')) { swipeQuiet = Date.now(); l.closeSwipes(); } }, true);
+    addEventListener('scroll', () => { if (!swiping) { const l = $('.wlist'); l && l.closeSwipes && l.closeSwipes(); } }, { passive: true });
+  }
+  // a tap that only closed an open workout shouldn't also open something
+  list.addEventListener('click', e => { if (Date.now() - swipeQuiet < 400 && e.target.closest('.wrow')) { e.preventDefault(); e.stopPropagation(); } }, true);
   list.addEventListener('pointerdown', e => {
     const row = e.target.closest('.wrow'); if (!row || e.target.closest('.grip') || e.button > 0) return;
-    const card = row.parentElement, sign = rtl() ? 1 : -1, x0 = e.clientX, y0 = e.clientY, base = card.classList.contains('open') ? W : 0;
-    let mode = '', off = base;
+    const card = row.parentElement, sign = rtl() ? 1 : -1, x0 = e.clientX, y0 = e.clientY;
+    const base = card.classList.contains('open') ? W : 0;
+    if (base) swipeQuiet = Date.now();   // tapping an open row just closes it
+    let mode = '', off = base, pts = [];
     const move = ev => {
       const dx = (ev.clientX - x0) * sign, dy = ev.clientY - y0;
-      if (!mode) { if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { mode = 'x'; closeAll(card); row.classList.add('moving'); try { row.setPointerCapture(ev.pointerId); } catch (_) {} } else if (Math.abs(dy) > 8) { mode = 'y'; return end(); } else return; }
-      off = Math.max(0, Math.min(W + 24, base + dx));
-      row.style.transform = `translateX(${off * sign}px)`;
+      if (!mode) {
+        if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy) * 1.2) { mode = 'x'; swiping = true; closeAll(card); row.classList.add('moving'); try { row.setPointerCapture(ev.pointerId); } catch (_) {} }
+        else if (Math.abs(dy) > 8) { mode = 'y'; return end(); }
+        else return;
+      }
+      let o = base + dx;
+      if (o > W) o = W + (o - W) * 0.3; else if (o < 0) o = o * 0.25;   // soft resistance past the ends
+      off = o; pts.push([ev.timeStamp, o]); if (pts.length > 6) pts.shift();
+      row.style.transform = `translateX(${o * sign}px)`;
     };
     const end = () => {
       row.removeEventListener('pointermove', move); row.removeEventListener('pointerup', end); row.removeEventListener('pointercancel', end);
-      if (mode !== 'x') return;
-      swiped = Date.now(); row.classList.remove('moving');
-      const open = off > W / 2;
-      card.classList.toggle('open', open); card.querySelectorAll('.wact').forEach(a => { a.tabIndex = open ? 0 : -1; });
-      row.style.transform = open ? `translateX(${W * sign}px)` : '';
+      if (mode !== 'x') { if (base && !mode) setOpen(card, false); return; }
+      swiping = false; swipeQuiet = Date.now(); row.classList.remove('moving');
+      const [t0, o0] = pts[0] || [0, off], [t1, o1] = pts[pts.length - 1] || [1, off], v = t1 > t0 ? (o1 - o0) / (t1 - t0) : 0;
+      setOpen(card, v > 0.35 ? true : v < -0.35 ? false : off > W * 0.4);
     };
     row.addEventListener('pointermove', move); row.addEventListener('pointerup', end); row.addEventListener('pointercancel', end);
   });
@@ -875,7 +904,7 @@ function bindReorder(list) {
   let saved = ids().join();
   const persist = async () => {
     const now = ids(); if (now.join() === saved) return;
-    try { await api.reorderWorkouts(now); saved = now.join(); toast(t('order_saved')); }
+    try { await api.reorderWorkouts(now); saved = now.join(); }
     catch (e) { console.error(e); toast(niceErr(e)); route(); }
   };
   list.addEventListener('keydown', e => {
