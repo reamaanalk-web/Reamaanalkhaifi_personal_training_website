@@ -609,7 +609,7 @@ async function vProfile() {
     <button type="button" class="btn ghost" id="addacc">+ ${t('add_account')}</button>
     ${accs.length > 1 ? `<p class="hi">${t('switch_tip')}</p>` : ''}` : '';
   const body = `<h1 class="h">${t('tab_profile')}</h1>
-    <div class="prof"><label class="avpick" aria-label="${t('change_photo')}">${avatar(me)}<span class="avcam" aria-hidden="true">${icon('cam')}</span><input type="file" id="avf" accept="image/*" hidden></label><div>${esc(me.full_name)}<small>${esc(me.email)}</small>${me.avatar_url ? `<button type="button" class="link" id="avrm">${t('remove_photo')}</button>` : `<small class="hint">${t('add_photo_hint')}</small>`}</div></div>
+    <div class="prof"><label class="avpick" aria-label="${t('change_photo')}">${avatar(me)}<span class="avcam" aria-hidden="true">${icon('cam')}</span><input type="file" id="avf" accept="image/*" hidden></label><div>${esc(me.full_name)}${me.avatar_url ? `<button type="button" class="link" id="avrm">${t('remove_photo')}</button>` : ''}</div></div>
     <form id="pf"><label class="lbl" for="pn">${t('your_name')}</label><input class="fld" id="pn" value="${esc(me.full_name)}" maxlength="80" required>
     ${coach ? '' : `<label class="lbl" for="pg">${t('your_goal')}</label><input class="fld" id="pg" value="${esc(me.goal || '')}" maxlength="200" placeholder="${t('goal_ph')}">`}
     <button class="btn" type="submit">${t('save')}</button></form>
