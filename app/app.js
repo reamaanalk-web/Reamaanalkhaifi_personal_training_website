@@ -1004,7 +1004,7 @@ const gearRow = ex => { const g = gearOf(ex), list = g.length ? g : ['bodyweight
 async function vCard(id) {
   let c = await api.client(id);
   if (!c) throw new Error(t('not_found'));
-  const cons = await api.consultationFor(c.email, c.phone);
+  const cons = await api.consultationFor(c.email, c.phone, c.full_name);
   // fill the client's empty details from the consultation (never overwrite what's already there)
   if (cons) {
     const fill = {};
