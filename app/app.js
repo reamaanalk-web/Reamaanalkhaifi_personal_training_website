@@ -811,9 +811,10 @@ async function vClient(id) {
       return `<div class="lg"><span>${esc(e.name)}</span><b>${top ? esc(setText(top) + rpeTag(top.rpe)) : '—'}${top && bestSet[`${a.id}:${e.name}`] ? `<span class="pb">${t('best')}</span>` : ''}</b><em>${ls.length}/${e.sets}</em></div>`;
     }).join('');
     const status = a.completed_at ? `<span class="tag st-done">${t('done')}</span>` : a.scheduled_on < ymd(t0) ? `<span class="tag st-missed">${t('missed')}</span>` : al.length ? `<span class="tag st-today">${t('in_progress')}</span>` : `<span class="tag st-today">${t('today')}</span>`;
-    return `<div class="blk st-${stOf(a)}"><div class="blkh"><b>${esc(a.workout.name)}</b>${status}</div><small class="hi">${esc(relDay(a.scheduled_on))}</small>${al.length || a.completed_at ? lines : ''}
-      ${a.client_note ? `<div class="note"><b>${esc((c.full_name || '').split(' ')[0])}:</b> ${esc(a.client_note)}</div>` : ''}
-      ${a.completed_at ? '' : `<div class="blkf"><button type="button" class="resch" data-mv="${a.id}" aria-label="${esc(t('reschedule'))}: ${esc(a.workout.name)}">${t('reschedule')}</button></div>`}</div>`;
+    const inner = `<div class="blkh"><b>${esc(a.workout.name)}</b>${status}</div><small class="hi">${esc(relDay(a.scheduled_on))}</small>${al.length || a.completed_at ? lines : ''}
+      ${a.client_note ? `<div class="note"><b>${esc((c.full_name || '').split(' ')[0])}:</b> ${esc(a.client_note)}</div>` : ''}`;
+    if (a.completed_at) return `<div class="blk st-done">${inner}</div>`;
+    return `<div class="wlist rlist"><div class="wcard bcard st-${stOf(a)}" data-id="${a.id}"><div class="wacts"><button type="button" class="wact mv" data-mv="${a.id}" tabindex="-1" aria-label="${esc(t('reschedule'))}: ${esc(a.workout.name)}">${icon('cal')}<span>${t('reschedule')}</span></button></div><div class="wrow blk st-${stOf(a)}">${inner}</div></div></div>`;
   };
   const wa = waLink(c.phone, t('wa_hello', { name: (c.full_name || '').split(' ')[0] }));
   const body = `<div class="top"><a href="#/clients">‹ ${t('tab_clients')}</a><span></span></div>
@@ -825,7 +826,7 @@ async function vClient(id) {
     <a class="btn ghost planbtn" href="#/plan/${c.id}">${icon('cal')} ${t('year_plan')}</a>
     <div class="lbl">${t('recent_workouts')}</div>
     ${recent.length ? recent.map(block).join('') : `<p class="hi">${t('no_workouts_yet')}</p>`}
-    ${upcoming.length ? `<div class="lbl">${t('coming_up')}</div><div class="wlist ulist">${upcoming.map(a => `<div class="wcard st-${stOf(a)}" data-id="${a.id}"><div class="wacts"><button type="button" class="wact mv" data-mv="${a.id}" tabindex="-1" aria-label="${esc(t('reschedule'))}: ${esc(a.workout.name)}">${icon('cal')}<span>${t('reschedule')}</span></button><button type="button" class="wact del" data-del="${a.id}" tabindex="-1" aria-label="${esc(t('remove'))}: ${esc(a.workout.name)}">${icon('trash')}<span>${t('remove')}</span></button></div><div class="wrow"><span>${esc(a.workout.name)}<small>${esc(relDay(a.scheduled_on))}</small></span></div></div>`).join('')}</div>${upcoming.length ? `<p class="hi wtip">${t('swipe_remove_tip')}</p>` : ''}` : `<p class="miss">${t('nothing_upcoming_long')}</p>`}
+    ${upcoming.length ? `<div class="lbl">${t('coming_up')}</div>${[...new Set(upcoming.map(a => a.scheduled_on))].map(d => `<div class="ugrp"><div class="ugh">${esc(relDay(d))}</div><div class="wlist ulist">${upcoming.filter(a => a.scheduled_on === d).map(a => `<div class="wcard st-${stOf(a)}" data-id="${a.id}"><div class="wacts"><button type="button" class="wact mv" data-mv="${a.id}" tabindex="-1" aria-label="${esc(t('reschedule'))}: ${esc(a.workout.name)}">${icon('cal')}<span>${t('reschedule')}</span></button><button type="button" class="wact del" data-del="${a.id}" tabindex="-1" aria-label="${esc(t('remove'))}: ${esc(a.workout.name)}">${icon('trash')}<span>${t('remove')}</span></button></div><div class="wrow"><span>${esc(a.workout.name)}</span></div></div>`).join('')}</div></div>`).join('')}<p class="hi wtip">${t('swipe_remove_tip')}</p>` : `<p class="miss">${t('nothing_upcoming_long')}</p>`}
     <details class="help"><summary>${t('edit_details')}</summary>
       <form id="cf"><label class="lbl" for="cn">${t('name')}</label><input class="fld" id="cn" value="${esc(c.full_name)}" maxlength="80" required>
       <label class="lbl" for="cp">${t('phone')}</label><input class="fld" id="cp" type="tel" value="${esc(c.phone || '')}" placeholder="+966 5…">
@@ -837,7 +838,7 @@ async function vClient(id) {
       <p class="hi">${t('delete_explain')}</p></details>`;
   return { body, after: el => {
     $$('[data-del]', el).forEach(b => { b.onclick = () => busy(b, async () => { await api.deleteAssignment(b.dataset.del); toast(t('removed')); route(); }); });
-    const ul = $('.ulist', el); if (ul) bindSwipe(ul);
+    $$('.ulist, .rlist', el).forEach(bindSwipe);
     $$('[data-mv]', el).forEach(b => { b.onclick = async () => {
       const a = asg.find(x => x.id === b.dataset.mv); if (!a) return;
       const d = await pickDay({ title: t('move_title'), text: t('move_text', { w: a.workout.name, d: fmt(a.scheduled_on, { weekday: 'long', day: 'numeric', month: 'short' }) }), current: a.scheduled_on });

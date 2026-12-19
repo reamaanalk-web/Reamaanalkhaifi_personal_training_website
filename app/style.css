@@ -444,3 +444,13 @@ html[data-nav=tabback]::view-transition-new(root){animation-name:tab-in-left;ani
 .clegend span{display:inline-flex;align-items:center;gap:5px}
 .clegend i{width:9px;height:9px;border-radius:50%;background:var(--c-up)}
 .clegend .st-done i{background:var(--c-done)}.clegend .st-missed i{background:var(--c-missed)}.clegend .st-today i{background:var(--c-today)}
+
+/* recent cards that slide for Reschedule */
+.rlist .bcard{border-radius:16px;margin-bottom:10px;border-bottom:0}
+.rlist .bcard .wrow.blk{display:block;margin:0;padding:12px;border-radius:16px;touch-action:pan-y}
+.rlist .bcard .wacts{border-radius:16px;overflow:hidden}
+.rlist .bcard .wact{height:100%}
+/* coming up, grouped by day */
+.ugrp{margin-bottom:6px}
+.ugh{font-size:12px;font-weight:700;color:var(--mut);letter-spacing:.02em;margin:12px 0 2px}
+.ulist .wrow{padding:13px 0}
