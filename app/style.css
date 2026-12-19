@@ -552,3 +552,17 @@ a.dbox:active,.dbox a.drow:active{background:var(--soft)}
 .lcard{position:relative}
 .lcard .heart{position:absolute;top:10px;inset-inline-end:10px;width:34px;height:34px}
 .lcard .lcat,.lcard b{padding-inline-end:40px}
+
+/* equipment: "You'll need" chips and a compact icon row on cards */
+.gear{margin:12px 0 4px}
+.gear .lbl{margin-top:0}
+.gchips{display:flex;flex-wrap:wrap;gap:6px}
+.gchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 11px 6px 8px;font-size:13px;font-weight:600;color:var(--ink);background:var(--bg)}
+.gchip svg{width:18px;height:18px;color:var(--red);flex:none}
+.grow{display:flex;align-items:center;gap:6px;margin-top:6px;color:var(--mut)}
+.grow svg{width:17px;height:17px}
+.grow em{font-style:normal;font-size:11px;font-weight:600}
+.note .gear{margin:10px 0 2px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+.note .gear .lbl{font-size:13px;margin:0 0 6px}
+.gnote .gear{margin:0;padding-top:0;border-top:0}
+.gnote{margin-top:8px}

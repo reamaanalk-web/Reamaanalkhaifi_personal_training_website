@@ -902,6 +902,63 @@ async function vInvite() {
   } };
 }
 
+// ───────── equipment: worked out from the exercise names, each with its own icon ─────────
+const GEAR_ICONS = {
+  barbell: '<path d="M2 12h20M5 8v8M8 6v12M16 6v12M19 8v8"/>',
+  dumbbells: '<path d="M6.5 12h11M4 9v6M7 7.5v9M17 7.5v9M20 9v6"/>',
+  kettlebell: '<path d="M9 7a3 3 0 0 1 6 0"/><path d="M8 9.5h8l1.5 2.5a6 6 0 1 1-11 0z"/>',
+  cable: '<circle cx="12" cy="4.5" r="2"/><path d="M12 6.5v9M9 15.5h6M5 3v18M5 3h14"/>',
+  machine: '<rect x="4" y="3" width="6" height="18" rx="1.5"/><path d="M4 8h6M4 12h6M4 16h6M10 10h6v8"/>',
+  bench: '<path d="M3 11h18M6 11v7M18 11v7M9 11l2-4h6"/>',
+  box: '<path d="M4 9l8-4 8 4v8l-8 4-8-4z"/><path d="M4 9l8 4 8-4M12 13v8"/>',
+  band: '<path d="M7 5c-3 0-4 3-4 7s1 7 4 7h10c3 0 4-3 4-7s-1-7-4-7z"/><path d="M7 8.5c-1.5 0-2 1.5-2 3.5s.5 3.5 2 3.5h10c1.5 0 2-1.5 2-3.5s-.5-3.5-2-3.5z"/>',
+  stabilityball: '<circle cx="12" cy="12" r="8"/><path d="M5 9c4 2 10 2 14 0M5 15c4-2 10-2 14 0"/>',
+  medball: '<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/>',
+  mat: '<rect x="3" y="14" width="18" height="6" rx="1"/><circle cx="18" cy="9" r="3.5"/><path d="M14.5 9H5"/>',
+  foamroller: '<rect x="3" y="9" width="18" height="6" rx="3"/><path d="M7 9v6M11 9v6M15 9v6"/>',
+  treadmill: '<path d="M3 18h15l3-4M16 4l2 10M5 18v2M18 18v2"/>',
+  bike: '<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8l3 8M14 5h3"/>',
+  rower: '<path d="M3 17h18M6 17l4-6h5M15 11l3-4M12 14h4"/><circle cx="6" cy="17" r="1.5"/>',
+  stairs: '<path d="M4 20h4v-4h4v-4h4V8h4"/>',
+  jumprope: '<path d="M5 4v5M19 4v5M5 9c0 9 14 9 14 0"/>',
+  ladder: '<path d="M7 3v18M17 3v18M7 7h10M7 11h10M7 15h10M7 19h10"/>',
+  cones: '<path d="M9 20l3-14 3 14M7 20h10M10 14h4"/>',
+  pullupbar: '<path d="M3 5h18M6 5v-2M18 5v-2M9 5v4M15 5v4"/><circle cx="12" cy="13" r="2.5"/>',
+  abwheel: '<circle cx="12" cy="13" r="5"/><circle cx="12" cy="13" r="1.5"/><path d="M4 13h3M17 13h3"/>',
+  strap: '<path d="M4 6c4 0 4 12 8 12s4-12 8-12"/><path d="M4 4v4M20 4v4"/>',
+  bodyweight: '<circle cx="12" cy="5" r="2"/><path d="M12 7v7M8 10h8M12 14l-3 6M12 14l3 6"/>'
+};
+// order = how they're listed; each test looks at the lower-case exercise name
+const GEAR = [
+  ['barbell', n => /barbell|back squat|front squat|^deadlift|weighted pull-up/.test(n) || (/bench press/.test(n) && !/dumbbell|machine/.test(n))],
+  ['dumbbells', n => /dumbbell|goblet|hammer curl|lateral raise|rear delt|biceps curl|scaption|floor press|single-arm row|farmer carry|bulgarian split squat|overhead triceps extension|chest-supported/.test(n)],
+  ['kettlebell', n => /kettlebell|suitcase carry|half-kneeling press/.test(n)],
+  ['cable', n => /cable|pushdown|face pull|pallof|woodchop|\bchop\b|straight-arm pulldown/.test(n)],
+  ['machine', n => /machine|leg press|leg extension|leg curl|lat pulldown|assisted pull-up|back extension/.test(n) && !/rowing machine/.test(n)],
+  ['bench', n => /bench|incline (dumbbell|press|push-up)|hip thrust|bulgarian|chest-supported/.test(n)],
+  ['box', n => /box jump|depth jump|step-up/.test(n)],
+  ['band', n => /band|clamshell|donkey kick|fire hydrant|frog pump/.test(n)],
+  ['stabilityball', n => /ball wall squat|ball dumbbell|ball cobra|stability ball/.test(n)],
+  ['medball', n => /medicine ball/.test(n)],
+  ['foamroller', n => /foam roll/.test(n)],
+  ['treadmill', n => (/treadmill|\brun\b|\bjog\b|power walk/.test(n)) && !/cone/.test(n)],
+  ['bike', n => /\bbike\b|\bride\b/.test(n)],
+  ['rower', n => /rowing|easy row|hard row|cool-down row/.test(n)],
+  ['stairs', n => /stair|steady climb|warm-up climb/.test(n)],
+  ['jumprope', n => /jump rope/.test(n)],
+  ['ladder', n => /ladder|in-in-out-out|ickey|two feet in each square|lateral in-out/.test(n)],
+  ['cones', n => /cone|shuttle|t-drill|box drill|zig-zag/.test(n)],
+  ['pullupbar', n => /pull-up|hanging/.test(n) && !/assisted|weighted/.test(n)],
+  ['abwheel', n => /ab wheel/.test(n)],
+  ['strap', n => /strap/.test(n)],
+  ['mat', n => /plank|dead bug|bird dog|bridge|crunch|hundred|roll-up|rolling like|leg circle|single-leg stretch|double-leg stretch|scissors|criss-cross|spine stretch|\bsaw\b|swan|swimming|teaser|side-lying|cobra|child|cat-cow|pose|pelvic|knee-to-chest|figure-four|twist|frog stretch|lying|supine|heel tap|mermaid|rest position|happy baby|relaxation|downward dog|pigeon|forward fold|butterfly|90\/90|thread the needle|quadruped|open book|clamshell|donkey|fire hydrant|frog pump|mountain climber|push-up|v-up/.test(n)]
+];
+const gearOf = exercises => { const found = new Set(); (exercises || []).forEach(e => { const n = String(e.name || '').toLowerCase(); GEAR.forEach(([k, test]) => { if (test(n)) found.add(k); }); }); return GEAR.map(([k]) => k).filter(k => found.has(k)); };
+const gearIcon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${GEAR_ICONS[k]}</svg>`;
+// full chips ("You'll need") and a compact icon row for cards
+const gearChips = ex => { const g = gearOf(ex); return `<div class="gear"><div class="lbl">${t('you_need')}</div><div class="gchips">${(g.length ? g : ['bodyweight']).map(k => `<span class="gchip">${gearIcon(k)}<span>${t('gear_' + k)}</span></span>`).join('')}</div></div>`; };
+const gearRow = ex => { const g = gearOf(ex); return `<span class="grow" aria-label="${esc(t('you_need'))}: ${esc((g.length ? g : ['bodyweight']).map(k => t('gear_' + k)).join(', '))}">${(g.length ? g : ['bodyweight']).slice(0, 6).map(k => gearIcon(k)).join('')}${g.length > 6 ? `<em>+${g.length - 6}</em>` : ''}</span>`; };
+
 // ───────── COACH: a client's year plan (annual phases + monthly/weekly plan) ─────────
 // Mirrors the NASM annual & monthly/weekly programming template. Every tap saves.
 const PHASES = [1, 2, 3, 4, 5];
@@ -984,13 +1041,13 @@ async function vWorkouts(_, q) {
     const body = `<h1 class="h">${t('tab_workouts')}</h1>${seg('lib')}<div class="segbody">
       <p class="hi" style="margin:0 0 10px">${t('library_sub')}</p>
       <div class="chips scroll">${['all', ...window.LIBRARY_CATS].map(c => `<a class="chip ${c === cat ? 'on' : ''}" href="#/workouts?tab=lib${c === 'all' ? '' : '&c=' + c}">${t('cat_' + c)}</a>`).join('')}</div>
-      <div data-soft>${items.map(L => `<a class="lcard" href="#/lib/${L.id}">${heartBtn(L, isFav(L, favs))}<span class="lcat">${t('cat_' + L.cat)} · ${t('lvl_' + L.level)}</span><b>${esc(libName(L))}</b><small>${esc(L.desc[S.lang] || L.desc.en)}</small><small class="lmeta">${t('n_exercises', { n: L.ex.length })} · ${t('about_min', { n: estMin(libWorkout(L).exercises) })} · ${t('eq_' + L.equip)}</small></a>`).join('')}</div></div>`;
+      <div data-soft>${items.map(L => `<a class="lcard" href="#/lib/${L.id}">${heartBtn(L, isFav(L, favs))}<span class="lcat">${t('cat_' + L.cat)} · ${t('lvl_' + L.level)}</span><b>${esc(libName(L))}</b><small>${esc(L.desc[S.lang] || L.desc.en)}</small>${gearRow(libWorkout(L).exercises)}<small class="lmeta">${t('n_exercises', { n: L.ex.length })} · ${t('about_min', { n: estMin(libWorkout(L).exercises) })} · ${t('eq_' + L.equip)}</small></a>`).join('')}</div></div>`;
     return { body, keepScroll: !!q.get('c'), after: el => { segSlide(el, 'lib'); const box = $('.segbody', el); if (box) bindHearts(box, favs, (id, on) => { if (cat === 'favorites' && !on) { const card = box.querySelector(`[data-fav="${id}"]`)?.closest('.lcard'); if (card) card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200 }).onfinish = () => card.remove(); } }); } };
   }
   const ws = await api.workouts();
   const body = `<h1 class="h">${t('tab_workouts')}</h1>${seg('mine')}<div class="segbody">
     <a class="btn wnew" href="#/edit/new">+ ${t('new_workout')}</a>
-    ${ws.length ? `<div class="wlist">${ws.map(w => `<div class="wcard" data-id="${w.id}"><div class="wacts"><a class="wact as" href="#/assign/${w.id}" tabindex="-1" aria-label="${esc(t('assign'))}: ${esc(w.name)}">${icon('send')}<span>${t('assign')}</span></a><a class="wact" href="#/edit/new?copy=${w.id}" tabindex="-1" aria-label="${esc(t('duplicate'))}: ${esc(w.name)}">${icon('copy')}<span>${t('duplicate')}</span></a></div><div class="wrow">${ws.length > 1 ? `<button class="grip" type="button" aria-label="${esc(t('reorder'))}: ${esc(w.name)}" title="${esc(t('reorder'))}">${icon('grip')}</button>` : ''}<a href="#/edit/${w.id}" draggable="false"><b>${esc(w.name)}</b><small>${t('n_exercises', { n: w.exercises.length })} · ${t('about_min', { n: wMin(w) })} · ${esc(w.exercises.slice(0, 3).map(e => e.name).join(', '))}${w.exercises.length > 3 ? '…' : ''}</small></a></div></div>`).join('')}</div>`
+    ${ws.length ? `<div class="wlist">${ws.map(w => `<div class="wcard" data-id="${w.id}"><div class="wacts"><a class="wact as" href="#/assign/${w.id}" tabindex="-1" aria-label="${esc(t('assign'))}: ${esc(w.name)}">${icon('send')}<span>${t('assign')}</span></a><a class="wact" href="#/edit/new?copy=${w.id}" tabindex="-1" aria-label="${esc(t('duplicate'))}: ${esc(w.name)}">${icon('copy')}<span>${t('duplicate')}</span></a></div><div class="wrow">${ws.length > 1 ? `<button class="grip" type="button" aria-label="${esc(t('reorder'))}: ${esc(w.name)}" title="${esc(t('reorder'))}">${icon('grip')}</button>` : ''}<a href="#/edit/${w.id}" draggable="false"><b>${esc(w.name)}</b><small>${t('n_exercises', { n: w.exercises.length })} · ${t('about_min', { n: wMin(w) })} · ${esc(w.exercises.slice(0, 3).map(e => e.name).join(', '))}${w.exercises.length > 3 ? '…' : ''}</small>${gearRow(w.exercises)}</a></div></div>`).join('')}</div>`
       : `<div class="empty"><p>${t('no_workouts')}</p></div>`}${ws.length ? `<p class="hi wtip">${t('swipe_tip')}</p>` : ''}</div>`;
   return { body, after: el => { segSlide(el, 'mine'); const list = $('.wlist', el); if (list) { bindReorder(list); bindSwipe(list); } } };
 }
@@ -1118,7 +1175,7 @@ async function vLib(id) {
     <h1 class="h" style="margin-top:4px">${esc(w.name)}</h1>
     <p class="sub">${esc(L.desc[S.lang] || L.desc.en)}</p>
     <div class="st"><div><b>${w.exercises.length}</b>${t('exercises')}</div><div><b>${w.exercises.reduce((s, e) => s + e.sets, 0)}</b>${t('sets')}</div><div><b>${wMin(w)}</b>${t('minutes')}</div></div>
-    <div class="note"><b>${t('notes_label')}</b> ${esc(w.notes)}</div>
+    <div class="note"><b>${t('notes_label')}</b> ${esc(w.notes)}${gearChips(w.exercises)}</div>
     ${w.exercises.map((e, k) => `<div class="ex lex"><div class="n">${k + 1}</div><span>${esc(e.name)}${e.note ? `<small>${esc(e.note)}</small>` : ''}</span><em>${esc(e.sets)} × ${esc(e.reps)}${e.rest_sec ? `<br>${t('rest')} ${e.rest_sec} s` : ''}</em></div>`).join('')}
     <div class="savebar"><a class="btn ghost" href="#/edit/new?lib=${L.id}">${t('use_edit')}</a><button type="button" class="btn" id="la">${t('add_assign')}</button></div>`;
   return { body, after: el => { bindHearts($('.top', el), favs); $('#la', el).onclick = () => busy($('#la', el), async () => { const wid = await api.saveWorkout(w); toast(t('added')); go(`#/assign/${wid}`); }); } };
@@ -1161,13 +1218,16 @@ async function vEdit(id, q) {
     <label class="lbl" for="wc">${t('client_name')}</label><input class="fld" id="wc" value="${esc(w.client_name || '')}" maxlength="120" placeholder="${t('client_name_ph')}">
     <small class="fhint">${t('client_name_hint')}</small>
     <label class="lbl" for="wo">${t('workout_notes')}</label><input class="fld" id="wo" value="${esc(w.notes || '')}" maxlength="300" placeholder="${t('workout_notes_ph')}">
+    <div id="gearbox" class="note gnote">${gearChips(w.exercises)}</div>
     <div class="lbl">${t('exercises')}</div><div id="exl">${list()}</div>
     <button type="button" class="link add" id="addx">+ ${t('add_exercise')}</button>
     <datalist id="exnames">${[...new Set([...COMMON, ...window.LIBRARY.flatMap(L => L.ex.map(x => x[0]))])].sort().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
     <div class="savebar"><button type="button" class="btn ghost" id="sv">${t('save')}</button><button type="button" class="btn" id="sva">${t('save_assign')}</button></div>
     ${w.id ? `<button type="button" class="link danger" id="arc">${t('delete_workout')}</button>` : ''}`;
   return { body, after: el => {
-    const redraw = () => { $('#exl', el).innerHTML = list(); };
+    const gear = () => { const g = $('#gearbox', el); if (g) g.innerHTML = gearChips(collect(el).exercises.filter(e => e.name)); };
+    const redraw = () => { $('#exl', el).innerHTML = list(); gear(); };
+    $('#exl', el).addEventListener('input', e => { if (e.target.classList.contains('en')) gear(); });
     $('#exl', el).addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       w = collect(el); const k = +b.closest('.exc').dataset.k;
