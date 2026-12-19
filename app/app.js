@@ -910,6 +910,8 @@ function stepIn(el) { if (!el || REDUCE) return; el.classList.remove('step-in');
 document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
 async function boot() {
+  // Ask the phone to keep this app's saved data (logins) even when storage runs low
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {}); } catch (e) {}
   S.lang = !ARABIC ? 'en' : store.get('lang') || ((navigator.language || '').startsWith('ar') ? 'ar' : 'en');
   applyLang();
   api = window.makeApi(window.APP_CONFIG || {});
