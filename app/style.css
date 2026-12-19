@@ -596,3 +596,5 @@ a.dbox:active,.dbox a.drow:active{background:var(--soft)}
 .emptybox{padding:14px}
 .emptybox b{display:block;font-size:15px}
 .emptybox p{margin:4px 0 0;font-size:13px;color:var(--mut);line-height:1.45}
+.kv b.ph{color:var(--mut);font-weight:400;font-style:italic;opacity:.8}
+.boxnote{font-size:12px;margin:-2px 2px 6px;line-height:1.45}

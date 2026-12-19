@@ -984,22 +984,26 @@ async function vCard(id) {
   const c = await api.client(id);
   if (!c) throw new Error(t('not_found'));
   const since = c.created_at ? fmt(c.created_at.slice(0, 10), { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-  const row = (label, value) => value ? `<div class="kv"><span>${label}</span><b>${value}</b></div>` : '';
+  // every field always shows; missing data gets a muted placeholder
+  const row = (label, value) => `<div class="kv"><span>${label}</span>${value ? `<b>${value}</b>` : `<b class="ph">${t('not_added')}</b>`}</div>`;
   const wa = waLink(c.phone, '');
+  const consultFields = ['age', 'area', 'goal', 'experience', 'why', 'interested_in', 'language', 'preferred_time', 'message'];
   const body = `<div class="top"><a href="#/client/${c.id}">‹ ${esc((c.full_name || '').split(' ')[0])}</a><span></span></div>
     <div class="cardhead">${avatar(c)}<div><h1 class="h">${esc(c.full_name)}</h1><small>${c.active ? t('active_client') : t('paused_client')}</small></div></div>
     <div class="lbl">${t('client_details')}</div>
     <div class="dbox kvbox">
-      ${row(t('name'), esc(c.full_name))}
-      ${row(t('email'), esc(c.email))}
-      ${row(t('phone'), wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener">${esc(c.phone)}</a>` : esc(c.phone || ''))}
+      ${row(t('name'), esc(c.full_name || ''))}
+      ${row(t('email'), esc(c.email || ''))}
+      ${row(t('phone'), c.phone ? (wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener">${esc(c.phone)}</a>` : esc(c.phone)) : '')}
       ${row(t('goal'), esc(c.goal || ''))}
       ${row(t('client_since'), esc(since))}
     </div>
     <div class="lbl">${t('consultation')}</div>
-    <div class="dbox emptybox"><b>${t('consult_none')}</b><p>${t('consult_soon')}</p></div>
+    <div class="dbox kvbox">${consultFields.map(f => row(t('cf_' + f), '')).join('')}</div>
+    <p class="hi boxnote">${t('consult_soon')}</p>
     <div class="lbl">${t('assessments')}</div>
-    <div class="dbox emptybox"><b>${t('assess_none')}</b><p>${t('assess_soon')}</p></div>`;
+    <div class="dbox kvbox">${row(t('last_assessment'), '')}${row(t('next_assessment'), '')}</div>
+    <p class="hi boxnote">${t('assess_soon')}</p>`;
   return { body };
 }
 
