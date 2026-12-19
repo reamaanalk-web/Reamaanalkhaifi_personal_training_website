@@ -270,3 +270,6 @@ html[data-nav=fade]::view-transition-new(root){animation-name:nav-fade-in;animat
 /* Steps inside a screen (login code, invite sent) */
 .step-in{animation:nav-fade-in .3s cubic-bezier(.2,.7,.2,1)}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}.main[class*=enter-],.step-in{animation:none}}
+
+.btn.danger-btn{background:transparent;color:#E5484D;border:1.5px solid rgba(229,72,77,.55);margin-top:22px}
+.btn.danger-btn:hover,.btn.danger-btn:active{background:rgba(229,72,77,.1)}

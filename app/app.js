@@ -57,6 +57,7 @@ function niceErr(e) {
   if (/not_invited|database error saving new user/i.test(m)) return t('err_not_invited');
   if (/rate limit|security purposes|seconds/i.test(m)) return t('err_rate');
   if (/expired|invalid/i.test(m) && /otp|token|code/i.test(m)) return t('err_code');
+  if (/delete_client|could not find the function/i.test(m)) return t('err_needs_setup');
   if (/duplicate key/i.test(m)) return t('err_duplicate');
   if (/failed to fetch|network/i.test(m)) return t('err_offline');
   return m || t('error_title');
@@ -638,7 +639,9 @@ async function vClient(id) {
       <label class="lbl" for="cg">${t('goal')}</label><input class="fld" id="cg" value="${esc(c.goal || '')}" maxlength="200">
       <button class="btn" type="submit">${t('save')}</button></form>
       <button type="button" class="btn ghost" id="act">${c.active ? t('remove_client') : t('restore_client')}</button>
-      <p class="hi">${t('remove_explain')}</p></details>`;
+      <p class="hi">${t('remove_explain')}</p>
+      <button type="button" class="btn danger-btn" id="delc">${t('delete_client')}</button>
+      <p class="hi">${t('delete_explain')}</p></details>`;
   return { body, after: el => {
     $$('[data-del]', el).forEach(b => armed(b, async () => { await api.deleteAssignment(b.dataset.del); toast(t('removed')); route(); }));
     $('#cf', el).onsubmit = e => { e.preventDefault(); busy($('#cf button', el), async () => {
@@ -646,6 +649,7 @@ async function vClient(id) {
       toast(t('saved')); route();
     }); };
     armed($('#act', el), async () => { await api.updateClient(id, { active: !c.active }); toast(t('saved')); route(); });
+    armed($('#delc', el), async () => { await api.deleteClient(id); toast(t('client_deleted')); go('#/clients'); });
   } };
 }
 
@@ -818,7 +822,7 @@ async function vAssign(wid, q) {
 // ───────── start ─────────
 // ───────── anonymous usage statistics (Umami) ─────────
 // Screens by name and a few actions; never IDs, emails, codes or anything typed. Off in demo mode.
-const EVENT = { saveSet: 'set-logged', complete: 'workout-finished', invite: 'client-invited', assign: 'workout-assigned', saveWorkout: 'workout-saved',
+const EVENT = { deleteClient: 'client-deleted', saveSet: 'set-logged', complete: 'workout-finished', invite: 'client-invited', assign: 'workout-assigned', saveWorkout: 'workout-saved',
   archiveWorkout: 'workout-archived', deleteAssignment: 'assignment-removed', updateClient: 'client-updated', updateMe: 'profile-updated', removeInvite: 'invite-removed', signOut: 'logged-out' };
 const trackQ = [];
 function track(name, data) {

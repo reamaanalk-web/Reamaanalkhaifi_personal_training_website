@@ -90,6 +90,7 @@
       async clients() { return chk(await sb.from('profiles').select('*').eq('role', 'client').order('full_name')); },
       async client(id) { return chk(await sb.from('profiles').select('*').eq('id', id).maybeSingle()); },
       async updateClient(id, f) { chk(await sb.from('profiles').update(f).eq('id', id)); },
+      async deleteClient(id) { chk(await sb.rpc('delete_client', { p_id: id })); },
       async invites() { return chk(await sb.from('invites').select('*').eq('role', 'client').order('created_at', { ascending: false })); },
       async invite(f) { chk(await sb.from('invites').insert({ ...f, email: f.email.toLowerCase().trim(), role: 'client' })); },
       async removeInvite(email) { chk(await sb.from('invites').delete().eq('email', email)); },
@@ -162,6 +163,7 @@
       async clients() { return wait(D.profiles.filter(p => p.role === 'client').sort((a, b) => a.full_name.localeCompare(b.full_name))); },
       async client(cid) { return wait(D.profiles.find(p => p.id === cid) || null); },
       async updateClient(cid, f) { Object.assign(D.profiles.find(p => p.id === cid), f); save(); return wait(); },
+      async deleteClient(cid) { const p = D.profiles.find(x => x.id === cid); const ids = D.assignments.filter(a => a.client_id === cid).map(a => a.id); D.logs = D.logs.filter(l => !ids.includes(l.assignment_id)); D.assignments = D.assignments.filter(a => a.client_id !== cid); if (p) D.invites = D.invites.filter(i => i.email !== p.email); D.profiles = D.profiles.filter(x => x.id !== cid); save(); return wait(); },
       async invites() { return wait(D.invites); },
       async invite(f) {
         const email = f.email.toLowerCase().trim();

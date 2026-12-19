@@ -246,3 +246,20 @@ grant select, insert, update, delete on public.invites, public.profiles, public.
   public.workout_exercises, public.assignments, public.set_logs to authenticated;
 grant execute on function public.is_coach() to authenticated;
 grant execute on function public.is_active() to authenticated;
+
+-- ───────────────────────── Coach deletes a client ─────────────────────────
+-- Lets the coach delete a client from inside the app: removes the client's invite and login.
+-- Their profile, assignments and logged sets are deleted with the login. Only the coach can run it.
+create or replace function public.delete_client(p_id uuid) returns void
+language plpgsql security definer set search_path = public, auth as $$
+declare v_email text;
+begin
+  if not public.is_coach() then raise exception 'not_allowed'; end if;
+  select email into v_email from public.profiles where id = p_id and role = 'client';
+  if v_email is null then raise exception 'not_found'; end if;
+  delete from public.invites where email = v_email;
+  delete from auth.users where id = p_id;
+  delete from public.profiles where id = p_id;
+end $$;
+revoke all on function public.delete_client(uuid) from public, anon;
+grant execute on function public.delete_client(uuid) to authenticated;
