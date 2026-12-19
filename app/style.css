@@ -330,9 +330,10 @@ html[data-nav=fade]::view-transition-new(root){animation-name:nav-fade-in;animat
 .grip svg{width:20px;height:20px}
 .wlist.sorting .wcard{transition:transform .18s ease}
 .wlist.sorting,.wlist.sorting *{-webkit-user-select:none;user-select:none;cursor:grabbing}
-.wcard.dragging{transition:none!important;overflow:visible;z-index:5;box-shadow:0 10px 28px rgba(0,0,0,.28);border-radius:12px;border-bottom-color:transparent}
+.wcard.dragging{transition:none!important;z-index:5;box-shadow:0 10px 28px rgba(0,0,0,.28);border-radius:12px;border-bottom-color:transparent}
 .wcard.dragging .grip{color:var(--red)}
 .wcard.dragging .wrow{border-radius:12px}
+.wcard.dragging .wacts,.wlist.sorting .wacts{visibility:hidden}
 
 /* My workouts / Library: a sliding highlight */
 .wseg{position:relative}
