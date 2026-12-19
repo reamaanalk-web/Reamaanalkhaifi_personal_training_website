@@ -528,7 +528,8 @@ async function vToday(_, q) {
       ${a.completed_at ? `<a class="btn ghost" href="#/do/${a.id}">${t('done_view')}</a>`
         : `${past ? `<p class="miss">${t('missed_can_do')}</p>` : ''}<a class="btn" href="#/do/${a.id}">${t('start')}</a>`}</div>`;
   };
-  const exList = items[0] ? `<div class="lbl">${t('in_this_workout')}</div>${items[0].workout.exercises.map((e, i) => `<div class="ex"><div class="n">${i + 1}</div><span>${esc(e.name)}</span><em>${esc(e.sets)} × ${esc(e.reps)}</em></div>`).join('')}` : '';
+  // every workout of the day, each in its own box with its exercises
+  const exList = items.length ? `<div class="lbl">${t(items.length > 1 ? 'in_these_workouts' : 'in_this_workout')}</div>${items.map(a => `<div class="dbox exbox">${items.length > 1 ? `<div class="dh">${esc(wName(a.workout))}</div>` : ''}${a.workout.exercises.map((e, i) => `<div class="drow ex"><div class="n">${i + 1}</div><span>${esc(e.name)}</span><em>${esc(e.sets)} × ${esc(e.reps)}</em></div>`).join('')}</div>`).join('')}` : '';
   const next = byDay(list.filter(a => a.scheduled_on > sel && !a.completed_at)).slice(0, 3);
   const body = `<p class="hi">${esc(fmt(t0, { weekday: 'long', day: 'numeric', month: 'short' }))}</p>
     <h1 class="h">${esc(greet)}</h1>

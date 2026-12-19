@@ -528,3 +528,8 @@ a.dbox:active,.dbox a.drow:active{background:var(--soft)}
 .dbox .wacts{inset-block:6px;padding-inline-end:6px}
 /* client Today: several workouts on one day in one dark card */
 .card .csec + .csec{border-top:1px solid rgba(255,255,255,.14);margin-top:14px;padding-top:14px}
+/* exercises of each workout in one box */
+.dbox .ex,.dbox .ex:last-child{border:0;border-radius:0;margin:0;background:none;padding:10px 14px;font-size:14px;font-weight:400;justify-content:flex-start}
+.dbox .ex + .ex{border-top:1px solid var(--soft)}
+.dbox .ex span{flex:1}
+.exbox .dh + .ex{padding-top:10px}
