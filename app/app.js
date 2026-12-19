@@ -37,7 +37,8 @@ const ICONS = {
   me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>', ppl: '<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c1-5 13-5 14 0M15 15c3 0 6 1 7 5"/>',
   lib: '<path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l4 1-3 15-4-1z"/>',
   bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/>',
-  bellOff: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0M3 3l18 18"/>'
+  bellOff: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0M3 3l18 18"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/>'
 };
 const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[k]}</svg>`;
 const COLORS = ['#C8102E', '#5C4A4C', '#A50D26', '#7A5457', '#141414', '#9C5A60'];
@@ -719,7 +720,7 @@ async function vWorkouts(_, q) {
   const ws = await api.workouts();
   const body = `<h1 class="h">${t('tab_workouts')}</h1>${seg('mine')}
     <div class="two"><a class="btn" href="#/edit/new">+ ${t('new_workout')}</a><a class="btn ghost" href="#/workouts?tab=lib">${t('from_library')}</a></div>
-    ${ws.length ? ws.map(w => `<div class="wcard"><a href="#/edit/${w.id}"><b>${esc(w.name)}</b><small>${t('n_exercises', { n: w.exercises.length })} · ${esc(w.exercises.slice(0, 3).map(e => e.name).join(', '))}${w.exercises.length > 3 ? '…' : ''}</small></a><a class="chip" href="#/edit/new?copy=${w.id}" aria-label="${esc(t('duplicate'))}: ${esc(w.name)}">${t('duplicate')}</a><a class="chip on" href="#/assign/${w.id}">${t('assign')}</a></div>`).join('')
+    ${ws.length ? ws.map(w => `<div class="wcard"><a href="#/edit/${w.id}"><b>${esc(w.name)}</b><small>${t('n_exercises', { n: w.exercises.length })} · ${esc(w.exercises.slice(0, 3).map(e => e.name).join(', '))}${w.exercises.length > 3 ? '…' : ''}</small></a><a class="chip on" href="#/assign/${w.id}">${t('assign')}</a><a class="icbtn" href="#/edit/new?copy=${w.id}" aria-label="${esc(t('duplicate'))}: ${esc(w.name)}" title="${esc(t('duplicate'))}">${icon('copy')}</a></div>`).join('')
       : `<div class="empty"><p>${t('no_workouts')}</p></div>`}`;
   return { body };
 }
@@ -770,7 +771,7 @@ async function vEdit(id, q) {
     exercises: $$('.exc', el).map(c => ({ id: c.dataset.id || undefined, name: $('.en', c).value.trim(), sets: Math.min(20, Math.max(1, parseInt($('.es', c).value) || 3)), reps: $('.er', c).value.trim() || '10', rest_sec: +$('.et', c).value, target_rpe: $('.eq', c).value ? +$('.eq', c).value : null, video_url: $('.ev', c).value.trim(), note: $('.eo', c).value.trim() }))
   });
   const list = () => w.exercises.map((e, k) => exCard(e, k, w.exercises.length)).join('');
-  const body = `<div class="top"><a href="#/workouts">‹ ${t('tab_workouts')}</a>${w.id ? `<a class="chip" href="#/edit/new?copy=${w.id}">${t('duplicate')}</a>` : '<span></span>'}</div>
+  const body = `<div class="top"><a href="#/workouts">‹ ${t('tab_workouts')}</a>${w.id ? `<a class="icbtn" href="#/edit/new?copy=${w.id}" aria-label="${esc(t('duplicate'))}" title="${esc(t('duplicate'))}">${icon('copy')}</a>` : '<span></span>'}</div>
     <h1 class="h">${w.id ? t('edit_workout') : copyOf ? t('copy_workout') : t('new_workout')}</h1>
     ${copyOf ? `<p class="note">${esc(t('copy_hint', { name: copyOf }))}</p>` : ''}
     <label class="lbl" for="wn">${t('workout_name')}</label><input class="fld" id="wn" value="${esc(w.name)}" maxlength="120" placeholder="${t('workout_name_ph')}">

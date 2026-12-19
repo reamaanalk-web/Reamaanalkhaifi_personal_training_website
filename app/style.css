@@ -286,3 +286,8 @@ html[data-nav=fade]::view-transition-new(root){animation-name:nav-fade-in;animat
 /* BBR brand mark at the top of every screen */
 .brandbar{display:flex;align-items:center;min-height:30px;margin:0 0 6px}
 .brand-wm{font-family:'Montserrat',system-ui,sans-serif;font-weight:400;letter-spacing:.32em;font-size:15px;color:var(--ink)}
+
+.icbtn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.icbtn svg{width:18px;height:18px}
+.icbtn:active{background:var(--soft)}
+@media (hover:hover){.icbtn:hover{border-color:var(--red);color:var(--red)}}
