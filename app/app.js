@@ -719,7 +719,7 @@ async function vWorkouts(_, q) {
   const ws = await api.workouts();
   const body = `<h1 class="h">${t('tab_workouts')}</h1>${seg('mine')}
     <div class="two"><a class="btn" href="#/edit/new">+ ${t('new_workout')}</a><a class="btn ghost" href="#/workouts?tab=lib">${t('from_library')}</a></div>
-    ${ws.length ? ws.map(w => `<div class="wcard"><a href="#/edit/${w.id}"><b>${esc(w.name)}</b><small>${t('n_exercises', { n: w.exercises.length })} · ${esc(w.exercises.slice(0, 3).map(e => e.name).join(', '))}${w.exercises.length > 3 ? '…' : ''}</small></a><a class="chip on" href="#/assign/${w.id}">${t('assign')}</a></div>`).join('')
+    ${ws.length ? ws.map(w => `<div class="wcard"><a href="#/edit/${w.id}"><b>${esc(w.name)}</b><small>${t('n_exercises', { n: w.exercises.length })} · ${esc(w.exercises.slice(0, 3).map(e => e.name).join(', '))}${w.exercises.length > 3 ? '…' : ''}</small></a><a class="chip" href="#/edit/new?copy=${w.id}" aria-label="${esc(t('duplicate'))}: ${esc(w.name)}">${t('duplicate')}</a><a class="chip on" href="#/assign/${w.id}">${t('assign')}</a></div>`).join('')
       : `<div class="empty"><p>${t('no_workouts')}</p></div>`}`;
   return { body };
 }
@@ -747,6 +747,14 @@ async function vEdit(id, q) {
   const fromLib = id === 'new' && window.LIBRARY.find(x => x.id === q.get('lib'));
   if (fromLib) w = libWorkout(fromLib);
   if (id && id !== 'new') { const f = (await api.workouts()).find(x => x.id === id); if (!f) throw new Error(t('not_found')); w = f; }
+  let copyOf = null;
+  if (id === 'new' && q.get('copy')) {
+    const f = (await api.workouts()).find(x => x.id === q.get('copy')); if (!f) throw new Error(t('not_found'));
+    copyOf = f.name;
+    const m = f.name.match(/^(.*?\bweek\s*)(\d+)(.*)$/i);
+    w = { id: null, name: (m ? m[1] + (+m[2] + 1) + m[3] : f.name + ' ' + t('copy_suffix')).slice(0, 120), notes: f.notes || '',
+      exercises: f.exercises.map(e => ({ name: e.name, sets: e.sets, reps: e.reps, rest_sec: e.rest_sec, target_rpe: e.target_rpe, video_url: e.video_url || '', note: e.note || '' })) };
+  }
   const rests = [0, 30, 45, 60, 90, 120, 180];
   const exCard = (e, k, n) => `<div class="exc" data-k="${k}" data-id="${esc(e.id || '')}">
       <div class="exh"><b>${k + 1}</b><input class="fld en" list="exnames" value="${esc(e.name)}" placeholder="${t('exercise_name')}" aria-label="${t('exercise_name')}" maxlength="120">
@@ -762,8 +770,9 @@ async function vEdit(id, q) {
     exercises: $$('.exc', el).map(c => ({ id: c.dataset.id || undefined, name: $('.en', c).value.trim(), sets: Math.min(20, Math.max(1, parseInt($('.es', c).value) || 3)), reps: $('.er', c).value.trim() || '10', rest_sec: +$('.et', c).value, target_rpe: $('.eq', c).value ? +$('.eq', c).value : null, video_url: $('.ev', c).value.trim(), note: $('.eo', c).value.trim() }))
   });
   const list = () => w.exercises.map((e, k) => exCard(e, k, w.exercises.length)).join('');
-  const body = `<div class="top"><a href="#/workouts">‹ ${t('tab_workouts')}</a><span></span></div>
-    <h1 class="h">${w.id ? t('edit_workout') : t('new_workout')}</h1>
+  const body = `<div class="top"><a href="#/workouts">‹ ${t('tab_workouts')}</a>${w.id ? `<a class="chip" href="#/edit/new?copy=${w.id}">${t('duplicate')}</a>` : '<span></span>'}</div>
+    <h1 class="h">${w.id ? t('edit_workout') : copyOf ? t('copy_workout') : t('new_workout')}</h1>
+    ${copyOf ? `<p class="note">${esc(t('copy_hint', { name: copyOf }))}</p>` : ''}
     <label class="lbl" for="wn">${t('workout_name')}</label><input class="fld" id="wn" value="${esc(w.name)}" maxlength="120" placeholder="${t('workout_name_ph')}">
     <label class="lbl" for="wo">${t('workout_notes')}</label><input class="fld" id="wo" value="${esc(w.notes || '')}" maxlength="300" placeholder="${t('workout_notes_ph')}">
     <div class="lbl">${t('exercises')}</div><div id="exl">${list()}</div>
