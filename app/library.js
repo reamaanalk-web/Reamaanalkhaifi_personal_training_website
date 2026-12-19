@@ -1,9 +1,10 @@
 // Ready-made workouts the coach can use as they are, or copy and adjust.
 // Each exercise: [name, sets, reps, rest in seconds, coaching tip, target RPE (optional)]
-window.LIBRARY_CATS = ['phases', 'lower', 'upper', 'full', 'home', 'core', 'cardio', 'plyo', 'warmup', 'mobility'];
+// fav: true puts a workout in the "Clients' favorites" section as well as its own category.
+window.LIBRARY_CATS = ['favorites', 'phases', 'lower', 'upper', 'full', 'home', 'core', 'cardio', 'pilates', 'plyo', 'warmup', 'mobility'];
 window.LIBRARY = [
   {
-    id: 'lower-strength', cat: 'lower', level: 'intermediate', equip: 'gym',
+    id: 'lower-strength', cat: 'lower', level: 'intermediate', equip: 'gym', fav: true,
     name: { en: 'Lower body strength', ar: 'قوة الجزء السفلي' },
     desc: { en: 'Heavy squats and hinges to build strong legs.', ar: 'سكوات وتمارين ورك ثقيلة لبناء أرجل قوية.' },
     notes: { en: 'Warm up 5 minutes on the bike, then 2 light sets of squats.', ar: 'إحماء 5 دقائق على الدراجة، ثم جولتان خفيفتان من السكوات.' },
@@ -14,7 +15,7 @@ window.LIBRARY = [
       ['Calf raise', 3, '15', 45, 'Pause at the top and the bottom.']]
   },
   {
-    id: 'glutes', cat: 'lower', level: 'all', equip: 'gym',
+    id: 'glutes', cat: 'lower', level: 'all', equip: 'gym', fav: true,
     name: { en: 'Glute builder', ar: 'تقوية الأرداف' },
     desc: { en: 'Glute-focused session with a burnout finish.', ar: 'تمرين يركّز على الأرداف مع ختام مكثف.' },
     notes: { en: 'Warm up with 2 sets of 15 glute bridges.', ar: 'إحماء بجولتين من 15 جسر أرداف.' },
@@ -47,7 +48,7 @@ window.LIBRARY = [
       ['Biceps curl', 3, '12', 45, 'No swinging.']]
   },
   {
-    id: 'full-strength', cat: 'full', level: 'intermediate', equip: 'gym',
+    id: 'full-strength', cat: 'full', level: 'intermediate', equip: 'gym', fav: true,
     name: { en: 'Full body strength', ar: 'قوة الجسم كامل' },
     desc: { en: 'One session that hits everything. Good for 2–3 days a week.', ar: 'تمرين واحد لكل الجسم. مناسب 2–3 أيام في الأسبوع.' },
     notes: { en: 'Warm up 5 minutes, any cardio machine.', ar: 'إحماء 5 دقائق على أي جهاز كارديو.' },
@@ -93,7 +94,7 @@ window.LIBRARY = [
       ['Russian twist', 3, '20', 30, '']]
   },
   {
-    id: 'core-posture', cat: 'core', level: 'all', equip: 'gym',
+    id: 'core-posture', cat: 'core', level: 'all', equip: 'gym', fav: true,
     name: { en: 'Core & posture', ar: 'البطن والقوام' },
     desc: { en: 'Deep core work for a stronger back and better posture.', ar: 'تمارين عميقة للبطن لظهر أقوى وقوام أفضل.' },
     notes: { en: 'Move slowly and breathe out on the hard part.', ar: 'تحرّكي ببطء وأخرجي النفس عند الجزء الصعب.' },
@@ -105,7 +106,7 @@ window.LIBRARY = [
       ['Farmer carry', 3, '40 m', 60, 'Tall posture, shoulders down.']]
   },
   {
-    id: 'hiit', cat: 'cardio', level: 'intermediate', equip: 'gym',
+    id: 'hiit', cat: 'cardio', level: 'intermediate', equip: 'gym', fav: true,
     name: { en: 'Conditioning circuit (HIIT)', ar: 'دائرة لياقة (HIIT)' },
     desc: { en: 'Short and hard intervals. Burns a lot.', ar: 'فترات قصيرة وقوية. يحرق الكثير.' },
     notes: { en: 'Do one round of everything, rest 1–2 minutes, repeat 4 times.', ar: 'نفّذي جولة من كل التمارين، راحة 1–2 دقيقة، كرري 4 مرات.' },
@@ -232,7 +233,7 @@ window.LIBRARY = [
       ['Face pull', 3, '15', 45, 'Pull to your forehead, thumbs back.', 7.5]]
   },
   {
-    id: 'kettlebell-full', cat: 'full', level: 'intermediate', equip: 'kettlebell',
+    id: 'kettlebell-full', cat: 'full', level: 'intermediate', equip: 'kettlebell', fav: true,
     name: { en: 'Kettlebell full body', ar: 'الجسم كامل بالكيتل بل' },
     desc: { en: 'One kettlebell, whole body, strength and sweat.', ar: 'كيتل بل واحد، للجسم كامل، قوة وتعرّق.' },
     notes: { en: 'Do it as a circuit: one set of each, rest 90 seconds, repeat 3–4 times.', ar: 'نفّذيه كدائرة: جولة من كل تمرين، راحة 90 ثانية، كرري 3–4 مرات.' },
@@ -428,7 +429,7 @@ window.LIBRARY = [
       ['Ab crunch machine', 3, '15', 90, '', 6]]
   },
   {
-    id: 'home-glutes', cat: 'home', level: 'all', equip: 'bands',
+    id: 'home-glutes', cat: 'home', level: 'all', equip: 'bands', fav: true,
     name: { en: 'Home glutes with a band', ar: 'الأرداف في المنزل بحبل مطاطي' },
     desc: { en: 'Glute burner with just a mini band.', ar: 'تمرين قوي للأرداف بحبل مطاطي صغير فقط.' },
     notes: { en: 'Band just above your knees. Keep tension the whole time.', ar: 'الحبل فوق الركبتين مباشرة. حافظي على الشد طوال الوقت.' },
@@ -485,7 +486,7 @@ window.LIBRARY = [
       ['Weighted plank', 3, '40 s', 45, '', 8]]
   },
   {
-    id: 'treadmill-intervals', cat: 'cardio', level: 'intermediate', equip: 'gym',
+    id: 'treadmill-intervals', cat: 'cardio', level: 'intermediate', equip: 'gym', fav: true,
     name: { en: 'Treadmill intervals', ar: 'فترات على جهاز المشي' },
     desc: { en: 'Fast and easy blocks to build fitness quickly.', ar: 'فترات سريعة وسهلة لبناء اللياقة بسرعة.' },
     notes: { en: 'Fast blocks at a hard pace (RPE 8), easy blocks at a walk.', ar: 'الفترات السريعة بجهد عالٍ (8)، والسهلة مشيًا.' },
@@ -732,7 +733,7 @@ window.LIBRARY = [
       ['Child\'s pose', 1, '60 s', 0, '']]
   },
   {
-    id: 'stretch-full', cat: 'mobility', level: 'all', equip: 'none',
+    id: 'stretch-full', cat: 'mobility', level: 'all', equip: 'none', fav: true,
     name: { en: 'Full body flexibility', ar: 'مرونة الجسم كامل' },
     desc: { en: 'A longer stretching session to improve overall flexibility.', ar: 'جلسة إطالة أطول لتحسين المرونة العامة.' },
     notes: { en: 'Hold stretches a little longer each week.', ar: 'زيدي مدة الثبات قليلًا كل أسبوع.' },
@@ -801,5 +802,83 @@ window.LIBRARY = [
       ['Happy baby', 1, '45 s', 0, ''],
       ['Lying twist', 1, '45 s each', 0, ''],
       ['Final relaxation', 1, '2 min', 0, 'Lie still and breathe.']]
+  },
+  // ── mat Pilates ──
+  {
+    id: 'pilates-sweaty', cat: 'pilates', level: 'intermediate', equip: 'none', fav: true,
+    name: { en: 'Sweaty mat Pilates', ar: 'بيلاتس أرضي متعرّق' },
+    desc: { en: 'High-tempo mat Pilates in timed rounds. Core, glutes and a real sweat.', ar: 'بيلاتس أرضي بإيقاع عالٍ وجولات بالوقت. بطن وأرداف وتعرّق حقيقي.' },
+    notes: { en: 'Go through the list 3 times. 15 seconds to switch between moves, 1 minute between rounds. Keep moving.', ar: 'مرّي على القائمة 3 مرات. 15 ثانية للانتقال بين التمارين ودقيقة بين الجولات. استمري بالحركة.' },
+    ex: [['Hundred', 3, '60 s', 15, 'Pump your arms fast, breathe 5 in, 5 out.', 7.5],
+      ['Plank to pike', 3, '45 s', 15, '', 8],
+      ['Single-leg stretch', 3, '45 s', 15, '', 7.5],
+      ['Pulsing glute bridge', 3, '45 s', 15, '', 8],
+      ['Side-lying leg lift', 3, '45 s each', 15, '', 7.5],
+      ['Criss-cross', 3, '45 s', 15, 'Elbow to opposite knee, slow and controlled.', 8],
+      ['Swimming', 3, '45 s', 15, '', 7.5],
+      ['Teaser', 3, '30 s', 60, 'Bend your knees to make it easier.', 8]]
+  },
+  {
+    id: 'pilates-foundations', cat: 'pilates', level: 'beginner', equip: 'none',
+    name: { en: 'Mat Pilates foundations', ar: 'أساسيات البيلاتس الأرضي' },
+    desc: { en: 'Learn the classic mat moves with control and breathing.', ar: 'تعلّمي تمارين البيلاتس الأرضية الكلاسيكية مع التحكم والتنفس.' },
+    notes: { en: 'Move slowly. Keep your belly button drawn in and your neck relaxed.', ar: 'تحرّكي ببطء. اسحبي السرة للداخل وأرخي الرقبة.' },
+    ex: [['Pelvic curl', 2, '8', 20, '', 5],
+      ['Hundred (knees bent)', 2, '50 counts', 20, '', 6],
+      ['Roll-up', 2, '6', 20, 'Use your hands on your thighs if needed.', 6],
+      ['Single-leg circle', 2, '5 each way', 20, '', 5],
+      ['Rolling like a ball', 2, '8', 20, '', 6],
+      ['Spine stretch forward', 2, '6', 20, '', 5],
+      ['Swan', 2, '6', 20, '', 5]]
+  },
+  {
+    id: 'pilates-core', cat: 'pilates', level: 'intermediate', equip: 'none', fav: true,
+    name: { en: 'Pilates core burn', ar: 'بيلاتس لحرق البطن' },
+    desc: { en: 'The Pilates ab series plus planks. Short and intense.', ar: 'سلسلة بطن البيلاتس مع البلانك. قصير ومكثف.' },
+    notes: { en: 'Head and shoulders lifted through the series. Rest your head if your neck strains.', ar: 'الرأس والأكتاف مرفوعة طوال السلسلة. أريحي رأسك إذا تعبت الرقبة.' },
+    ex: [['Hundred', 2, '100 counts', 20, '', 7.5],
+      ['Single-leg stretch', 2, '10 each', 20, '', 7.5],
+      ['Double-leg stretch', 2, '10', 20, '', 8],
+      ['Scissors', 2, '10 each', 20, '', 8],
+      ['Criss-cross', 2, '10 each', 20, '', 8],
+      ['Side plank with hip dip', 2, '10 each', 20, '', 8],
+      ['Forearm plank', 2, '45 s', 30, '', 7.5]]
+  },
+  {
+    id: 'pilates-glutes', cat: 'pilates', level: 'all', equip: 'bands', fav: true,
+    name: { en: 'Pilates glutes & legs (mini band)', ar: 'بيلاتس الأرداف والأرجل (حبل صغير)' },
+    desc: { en: 'Side-lying and bridge series with a mini band. Burns in the best way.', ar: 'سلسلة جانبية وجسر مع حبل صغير. حرق بأفضل طريقة.' },
+    notes: { en: 'Band just above your knees. Small, controlled movements.', ar: 'الحبل فوق الركبتين مباشرة. حركات صغيرة ومتحكَّم بها.' },
+    ex: [['Banded bridge with pulses', 3, '15', 20, '', 7.5],
+      ['Clamshell', 3, '15 each', 20, '', 7.5],
+      ['Side-lying leg lift', 3, '15 each', 20, '', 7.5],
+      ['Side-lying leg circle', 2, '10 each way', 20, '', 7],
+      ['Donkey kick pulse', 3, '15 each', 20, '', 7.5],
+      ['Fire hydrant', 3, '12 each', 20, '', 7.5]]
+  },
+  {
+    id: 'pilates-sculpt', cat: 'pilates', level: 'intermediate', equip: 'dumbbells', fav: true,
+    name: { en: 'Pilates full body sculpt', ar: 'بيلاتس لنحت الجسم كامل' },
+    desc: { en: 'Mat Pilates with light dumbbells for arms, core and legs. Sweaty and toning.', ar: 'بيلاتس أرضي بدمبل خفيف للذراعين والبطن والأرجل. متعرّق ومشدّ.' },
+    notes: { en: 'Use 1–2 kg dumbbells. Slow and controlled beats heavy.', ar: 'استخدمي دمبل 1–2 كغ. البطء والتحكم أفضل من الثقل.' },
+    ex: [['Roll-up with dumbbells', 3, '8', 20, '', 7.5],
+      ['Bridge with chest press', 3, '12', 20, '', 7.5],
+      ['Kneeling side arm series', 3, '10 each', 20, '', 7],
+      ['Plank with row', 3, '8 each', 20, '', 8],
+      ['Pilates squat with overhead press', 3, '12', 20, '', 7.5],
+      ['Swimming', 3, '30 s', 20, '', 7.5],
+      ['Seated twist with dumbbell', 3, '10 each', 30, '', 7]]
+  },
+  {
+    id: 'pilates-restore', cat: 'pilates', level: 'all', equip: 'none',
+    name: { en: 'Pilates stretch & restore', ar: 'بيلاتس للإطالة والاستعادة' },
+    desc: { en: 'Gentle Pilates and stretching for a recovery day.', ar: 'بيلاتس لطيف وإطالة ليوم التعافي.' },
+    notes: { en: 'Slow breathing, no rushing.', ar: 'تنفّس بطيء بدون استعجال.' },
+    ex: [['Breathing with pelvic tilt', 1, '10', 0, ''],
+      ['Spine stretch forward', 1, '6', 0, ''],
+      ['Saw', 1, '5 each', 0, ''],
+      ['Mermaid stretch', 1, '5 each', 0, ''],
+      ['Cat-cow', 1, '10', 0, ''],
+      ['Rest position', 1, '60 s', 0, '']]
   }
 ];

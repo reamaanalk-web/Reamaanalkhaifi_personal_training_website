@@ -965,7 +965,7 @@ async function vWorkouts(_, q) {
   const seg = tab => `<div class="seg wseg ${tab}"><span class="pill" aria-hidden="true"></span><a href="#/workouts" class="${tab === 'mine' ? 'on' : ''}">${t('my_workouts')}</a><a href="#/workouts?tab=lib" class="${tab === 'lib' ? 'on' : ''}">${t('library')}</a></div>`;
   if (q.get('tab') === 'lib') {
     const cat = window.LIBRARY_CATS.includes(q.get('c')) ? q.get('c') : 'all';
-    const items = window.LIBRARY.filter(L => cat === 'all' || L.cat === cat);
+    const items = window.LIBRARY.filter(L => cat === 'all' || L.cat === cat || (cat === 'favorites' && L.fav));
     const body = `<h1 class="h">${t('tab_workouts')}</h1>${seg('lib')}<div class="segbody">
       <p class="hi" style="margin:0 0 10px">${t('library_sub')}</p>
       <div class="chips scroll">${['all', ...window.LIBRARY_CATS].map(c => `<a class="chip ${c === cat ? 'on' : ''}" href="#/workouts?tab=lib${c === 'all' ? '' : '&c=' + c}">${t('cat_' + c)}</a>`).join('')}</div>
