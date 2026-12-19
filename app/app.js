@@ -537,7 +537,7 @@ async function vToday(_, q) {
     ${weekStrip(sel, marks, s => `#/today?d=${s}`)}
     ${items.length ? `<div class="card">${items.map(card).join('')}</div>` : `<div class="rest"><b>${t('rest_day')}</b><p>${t('rest_day_sub')}</p></div>`}
     ${exList}
-    ${next.length ? `<div class="lbl">${t('coming_up')}</div>${next.map(([d, as]) => `<a class="dbox" href="#/today?d=${d}"><div class="dh">${esc(relDay(d))}</div>${as.map(a => `<div class="drow"><span>${esc(wName(a.workout))}</span></div>`).join('')}</a>`).join('')}` : ''}`;
+    ${next.length ? `<div class="lbl">${t('coming_up')}</div>${next.map(([d, as]) => `<div class="dbox"><div class="dh">${esc(relDay(d))}</div>${as.map(a => `<div class="drow"><span>${esc(wName(a.workout))}</span></div>`).join('')}</div>`).join('')}` : ''}`;
   return { body, after: el => { const d = $('.exd', el); if (d) d.addEventListener('toggle', () => store.set('show-ex', d.open ? '1' : '0')); } };
 }
 
