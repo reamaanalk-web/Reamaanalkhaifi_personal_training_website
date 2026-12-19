@@ -289,3 +289,18 @@ begin
 end $$;
 revoke all on function public.set_my_avatar(text) from public, anon;
 grant execute on function public.set_my_avatar(text) to authenticated;
+
+-- ───────────────────────── Reorder workouts ─────────────────────────
+-- The coach can drag workouts into any order. New workouts (no position yet) show at the top.
+alter table public.workouts add column if not exists position int;
+
+create or replace function public.reorder_workouts(p_ids uuid[]) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_coach() then raise exception 'not_allowed'; end if;
+  update public.workouts w set position = x.i
+  from unnest(p_ids) with ordinality as x(id, i)
+  where w.id = x.id;
+end $$;
+revoke all on function public.reorder_workouts(uuid[]) from public, anon;
+grant execute on function public.reorder_workouts(uuid[]) to authenticated;

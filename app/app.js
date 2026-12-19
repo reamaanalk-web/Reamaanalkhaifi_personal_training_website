@@ -39,6 +39,7 @@ const ICONS = {
   bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/>',
   bellOff: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0M3 3l18 18"/>',
   cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  grip: '<path d="M5 8h14M5 12h14M5 16h14"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/>'
 };
 const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[k]}</svg>`;
@@ -832,9 +833,93 @@ async function vWorkouts(_, q) {
   const ws = await api.workouts();
   const body = `<h1 class="h">${t('tab_workouts')}</h1>${seg('mine')}
     <div class="two"><a class="btn" href="#/edit/new">+ ${t('new_workout')}</a><a class="btn ghost" href="#/workouts?tab=lib">${t('from_library')}</a></div>
-    ${ws.length ? ws.map(w => `<div class="wcard"><a href="#/edit/${w.id}"><b>${esc(w.name)}</b><small>${t('n_exercises', { n: w.exercises.length })} · ${esc(w.exercises.slice(0, 3).map(e => e.name).join(', '))}${w.exercises.length > 3 ? '…' : ''}</small></a><a class="chip on" href="#/assign/${w.id}">${t('assign')}</a><a class="icbtn" href="#/edit/new?copy=${w.id}" aria-label="${esc(t('duplicate'))}: ${esc(w.name)}" title="${esc(t('duplicate'))}">${icon('copy')}</a></div>`).join('')
-      : `<div class="empty"><p>${t('no_workouts')}</p></div>`}`;
-  return { body };
+    ${ws.length ? `<div class="wlist">${ws.map(w => `<div class="wcard" data-id="${w.id}"><a class="wact" href="#/edit/new?copy=${w.id}" tabindex="-1" aria-label="${esc(t('duplicate'))}: ${esc(w.name)}">${icon('copy')}<span>${t('duplicate')}</span></a><div class="wrow">${ws.length > 1 ? `<button class="grip" type="button" aria-label="${esc(t('reorder'))}: ${esc(w.name)}" title="${esc(t('reorder'))}">${icon('grip')}</button>` : ''}<a href="#/edit/${w.id}" draggable="false"><b>${esc(w.name)}</b><small>${t('n_exercises', { n: w.exercises.length })} · ${esc(w.exercises.slice(0, 3).map(e => e.name).join(', '))}${w.exercises.length > 3 ? '…' : ''}</small></a><a class="chip on" href="#/assign/${w.id}">${t('assign')}</a></div></div>`).join('')}</div>`
+      : `<div class="empty"><p>${t('no_workouts')}</p></div>`}${ws.length ? `<p class="hi wtip">${t('swipe_tip')}</p>` : ''}`;
+  return { body, after: el => { const list = $('.wlist', el); if (list) { bindReorder(list); bindSwipe(list); } } };
+}
+
+// Slide a workout sideways to show its Duplicate button underneath; tap it to copy the workout.
+function bindSwipe(list) {
+  const W = 88, rtl = () => document.documentElement.dir === 'rtl';
+  const closeAll = except => list.querySelectorAll('.wcard.open').forEach(c => { if (c !== except) { c.classList.remove('open'); $('.wrow', c).style.transform = ''; $('.wact', c).tabIndex = -1; } });
+  list.closeSwipes = closeAll;
+  let swiped = 0;
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.wcard.open')) closeAll(); });
+  list.addEventListener('click', e => { if (Date.now() - swiped < 350 && e.target.closest('.wrow')) { e.preventDefault(); e.stopPropagation(); } }, true);
+  list.addEventListener('pointerdown', e => {
+    const row = e.target.closest('.wrow'); if (!row || e.target.closest('.grip') || e.button > 0) return;
+    const card = row.parentElement, sign = rtl() ? 1 : -1, x0 = e.clientX, y0 = e.clientY, base = card.classList.contains('open') ? W : 0;
+    let mode = '', off = base;
+    const move = ev => {
+      const dx = (ev.clientX - x0) * sign, dy = ev.clientY - y0;
+      if (!mode) { if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) { mode = 'x'; closeAll(card); row.classList.add('moving'); try { row.setPointerCapture(ev.pointerId); } catch (_) {} } else if (Math.abs(dy) > 8) { mode = 'y'; return end(); } else return; }
+      off = Math.max(0, Math.min(W + 24, base + dx));
+      row.style.transform = `translateX(${off * sign}px)`;
+    };
+    const end = () => {
+      row.removeEventListener('pointermove', move); row.removeEventListener('pointerup', end); row.removeEventListener('pointercancel', end);
+      if (mode !== 'x') return;
+      swiped = Date.now(); row.classList.remove('moving');
+      const open = off > W / 2;
+      card.classList.toggle('open', open); $('.wact', card).tabIndex = open ? 0 : -1;
+      row.style.transform = open ? `translateX(${W * sign}px)` : '';
+    };
+    row.addEventListener('pointermove', move); row.addEventListener('pointerup', end); row.addEventListener('pointercancel', end);
+  });
+}
+
+// Drag the ≡ handle to change the order of workouts (arrow keys work too). Saved as soon as you let go.
+function bindReorder(list) {
+  const ids = () => [...list.querySelectorAll('.wcard')].map(c => c.dataset.id);
+  let saved = ids().join();
+  const persist = async () => {
+    const now = ids(); if (now.join() === saved) return;
+    try { await api.reorderWorkouts(now); saved = now.join(); toast(t('order_saved')); }
+    catch (e) { console.error(e); toast(niceErr(e)); route(); }
+  };
+  list.addEventListener('keydown', e => {
+    const g = e.target.closest('.grip'); if (!g || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    e.preventDefault();
+    const card = g.closest('.wcard'), sib = e.key === 'ArrowUp' ? card.previousElementSibling : card.nextElementSibling;
+    if (!sib) return;
+    e.key === 'ArrowUp' ? list.insertBefore(card, sib) : list.insertBefore(sib, card);
+    g.focus(); persist();
+  });
+  list.addEventListener('pointerdown', e => {
+    const g = e.target.closest('.grip'); if (!g || e.button > 0) return;
+    e.preventDefault(); list.closeSwipes && list.closeSwipes();
+    const card = g.closest('.wcard'), cards = [...list.querySelectorAll('.wcard')], from = cards.indexOf(card);
+    const tops = cards.map(c => c.getBoundingClientRect().top + scrollY), hs = cards.map(c => c.offsetHeight), h = hs[from];
+    const y0 = e.clientY, s0 = scrollY, maxDy = tops[cards.length - 1] + hs[cards.length - 1] - h - tops[from], minDy = tops[0] - tops[from];
+    let y = y0, to = from, raf = 0, done = false;
+    try { g.setPointerCapture(e.pointerId); } catch (_) {}
+    card.classList.add('dragging'); list.classList.add('sorting');
+    try { navigator.vibrate && navigator.vibrate(8); } catch (_) {}
+    const update = () => {
+      const dy = Math.max(minDy, Math.min(maxDy, y - y0 + scrollY - s0)), mid = tops[from] + dy + h / 2;
+      to = from;
+      cards.forEach((c, i) => { const ci = tops[i] + hs[i] / 2; if (i < from && mid < ci) to = Math.min(to, i); if (i > from && mid > ci) to = Math.max(to, i); });
+      card.style.transform = `translateY(${dy}px)`;
+      cards.forEach((c, i) => { if (c !== card) c.style.transform = from < to && i > from && i <= to ? `translateY(${-h}px)` : to < from && i >= to && i < from ? `translateY(${h}px)` : ''; });
+    };
+    const tick = () => {   // scroll the page when the card is held near the top or the bottom
+      if (done) return;
+      const bottom = innerHeight - 110;
+      if (y < 90) scrollBy(0, -Math.ceil((90 - y) / 6)); else if (y > bottom) scrollBy(0, Math.ceil((y - bottom) / 6));
+      update(); raf = requestAnimationFrame(tick);
+    };
+    const move = ev => { y = ev.clientY; update(); };
+    const end = () => {
+      done = true; cancelAnimationFrame(raf);
+      g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', end); g.removeEventListener('pointercancel', end);
+      list.classList.remove('sorting'); card.classList.remove('dragging');
+      cards.forEach(c => { c.style.transform = ''; });
+      if (to !== from) list.insertBefore(card, to > from ? cards[to].nextSibling : cards[to]);
+      persist();
+    };
+    g.addEventListener('pointermove', move); g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+    raf = requestAnimationFrame(tick);
+  });
 }
 
 // ───────── COACH: one library workout ─────────

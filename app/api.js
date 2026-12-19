@@ -154,7 +154,13 @@
         return chk(await q).map(norm);
       },
       async logsForClient(id) { return chk(await sb.from('set_logs').select('*,assignment:assignments(scheduled_on)').eq('client_id', id).limit(5000)).map(normLog); },
-      async workouts() { return chk(await sb.from('workouts').select('id,name,notes,exercises:workout_exercises(*)').eq('archived', false).order('created_at', { ascending: false })).map(sortEx); },
+      async workouts() {
+        const q = () => sb.from('workouts').select('id,name,notes,exercises:workout_exercises(*)').eq('archived', false);
+        let r = await q().order('position', { ascending: true, nullsFirst: true }).order('created_at', { ascending: false });
+        if (r.error && /position/i.test(r.error.message || '')) r = await q().order('created_at', { ascending: false });   // before the reorder setup is run
+        return chk(r).map(sortEx);
+      },
+      async reorderWorkouts(ids) { chk(await sb.rpc('reorder_workouts', { p_ids: ids })); },
       async saveWorkout(w) {
         let id = w.id;
         if (id) chk(await sb.from('workouts').update({ name: w.name, notes: w.notes || null }).eq('id', id));
@@ -248,6 +254,7 @@
         save(); return wait(wid);
       },
       async archiveWorkout(wid) { D.workouts.find(w => w.id === wid).archived = true; save(); return wait(); },
+      async reorderWorkouts(ids) { const moved = ids.map(x => D.workouts.find(w => w.id === x)).filter(Boolean); D.workouts = [...moved, ...D.workouts.filter(w => !ids.includes(w.id))]; save(); return wait(); },
       async assign(wid, cids, dates) { cids.forEach(c => dates.forEach(d => D.assignments.push({ id: id(), workout_id: wid, client_id: c, scheduled_on: d, completed_at: null, client_note: null }))); save(); return wait(); },
       async deleteAssignment(aid) { D.assignments = D.assignments.filter(a => a.id !== aid); D.logs = D.logs.filter(l => l.assignment_id !== aid); save(); return wait(); }
     };
