@@ -367,7 +367,9 @@ html[data-nav=tabback]::view-transition-new(root){animation-name:tab-in-left;ani
 
 /* reschedule an assigned workout */
 .icbtn.sm{width:32px;height:32px;margin-inline-end:4px}.icbtn.sm svg{width:16px;height:16px}
-.link.resch{display:inline;padding:0;margin:0;font-size:inherit;color:var(--red);font-weight:600;background:none;border:0;cursor:pointer}
+.resch{flex:none;background:none;border:0;padding:6px 2px;margin:0;font:inherit;font-size:12px;font-weight:600;color:var(--red);cursor:pointer}
+.row>span:first-child{flex:1;min-width:0}
+.blkf{display:flex;justify-content:flex-end;margin-top:2px}
 .pdays{display:flex;gap:6px;overflow-x:auto;margin:12px -18px 4px;padding:2px 18px 8px;scroll-snap-type:x proximity;scrollbar-width:none}
 .pdays::-webkit-scrollbar{display:none}
 .pdays button{flex:none;width:54px;padding:8px 0;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;scroll-snap-align:center;font:inherit}
@@ -410,3 +412,10 @@ html[data-nav=tabback]::view-transition-new(root){animation-name:tab-in-left;ani
 .plegend{display:flex;flex-wrap:wrap;gap:6px 12px;margin:10px 0 4px;font-size:12px;color:var(--mut)}
 .plegend b{color:var(--ink)}
 .pweek{margin-top:6px}.pweek .lbl small{font-weight:500;color:var(--mut)}
+
+/* coming-up list on a client's page: slide left for Remove */
+.ulist .wrow{padding:11px 0;font-size:14px}
+.ulist .wrow>span{flex:1;min-width:0}
+.ulist .wrow small{display:block;color:var(--mut);font-size:12px}
+.wact.del{background:var(--red);border:0;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.ulist .wcard{border-bottom:1px solid var(--soft)}

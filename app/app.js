@@ -41,6 +41,7 @@ const ICONS = {
   cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   grip: '<path d="M5 8h14M5 12h14M5 16h14"/>',
   send: '<path d="M4 12l16-8-6 16-3-6.5z"/><path d="M11 13.5L20 4"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   cal: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/>'
 };
@@ -807,8 +808,9 @@ async function vClient(id) {
       return `<div class="lg"><span>${esc(e.name)}</span><b>${top ? esc(setText(top) + rpeTag(top.rpe)) : '—'}${top && bestSet[`${a.id}:${e.name}`] ? `<span class="pb">${t('best')}</span>` : ''}</b><em>${ls.length}/${e.sets}</em></div>`;
     }).join('');
     const status = a.completed_at ? `<span class="tag ok">${t('done')}</span>` : a.scheduled_on < ymd(t0) ? `<span class="tag w">${t('missed')}</span>` : al.length ? `<span class="tag">${t('in_progress')}</span>` : `<span class="tag">${t('today')}</span>`;
-    return `<div class="blk"><div class="blkh"><b>${esc(a.workout.name)}</b>${status}</div><small class="hi">${esc(relDay(a.scheduled_on))}${a.completed_at ? '' : ` · <button type="button" class="link resch" data-mv="${a.id}">${t('reschedule')}</button>`}</small>${al.length || a.completed_at ? lines : ''}
-      ${a.client_note ? `<div class="note"><b>${esc((c.full_name || '').split(' ')[0])}:</b> ${esc(a.client_note)}</div>` : ''}</div>`;
+    return `<div class="blk"><div class="blkh"><b>${esc(a.workout.name)}</b>${status}</div><small class="hi">${esc(relDay(a.scheduled_on))}</small>${al.length || a.completed_at ? lines : ''}
+      ${a.client_note ? `<div class="note"><b>${esc((c.full_name || '').split(' ')[0])}:</b> ${esc(a.client_note)}</div>` : ''}
+      ${a.completed_at ? '' : `<div class="blkf"><button type="button" class="resch" data-mv="${a.id}" aria-label="${esc(t('reschedule'))}: ${esc(a.workout.name)}">${t('reschedule')}</button></div>`}</div>`;
   };
   const wa = waLink(c.phone, t('wa_hello', { name: (c.full_name || '').split(' ')[0] }));
   const body = `<div class="top"><a href="#/clients">‹ ${t('tab_clients')}</a><span></span></div>
@@ -817,7 +819,7 @@ async function vClient(id) {
     ${weekStrip(ymd(t0), marks)}
     <div class="two">${wa ? `<a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">${t('whatsapp')}</a>` : ''}<a class="btn ${wa ? 'ghost' : ''}" href="#/assign?client=${c.id}">${t('assign_workout')}</a></div>
     <a class="btn ghost planbtn" href="#/plan/${c.id}">${icon('cal')} ${t('year_plan')}</a>
-    ${upcoming.length ? `<div class="lbl">${t('coming_up')}</div>${upcoming.map(a => `<div class="row"><span>${esc(a.workout.name)}<small>${esc(relDay(a.scheduled_on))}</small></span><button type="button" class="icbtn sm" data-mv="${a.id}" aria-label="${esc(t('reschedule'))}: ${esc(a.workout.name)}" title="${esc(t('reschedule'))}">${icon('cal')}</button><button type="button" class="x" data-del="${a.id}" aria-label="${t('remove')}">✕</button></div>`).join('')}` : `<p class="miss">${t('nothing_upcoming_long')}</p>`}
+    ${upcoming.length ? `<div class="lbl">${t('coming_up')}</div><div class="wlist ulist">${upcoming.map(a => `<div class="wcard" data-id="${a.id}"><div class="wacts"><button type="button" class="wact del" data-del="${a.id}" tabindex="-1" aria-label="${esc(t('remove'))}: ${esc(a.workout.name)}">${icon('trash')}<span>${t('remove')}</span></button></div><div class="wrow"><span>${esc(a.workout.name)}<small>${esc(relDay(a.scheduled_on))}</small></span><button type="button" class="resch" data-mv="${a.id}" aria-label="${esc(t('reschedule'))}: ${esc(a.workout.name)}">${t('reschedule')}</button></div></div>`).join('')}</div>${upcoming.length ? `<p class="hi wtip">${t('swipe_remove_tip')}</p>` : ''}` : `<p class="miss">${t('nothing_upcoming_long')}</p>`}
     <div class="lbl">${t('recent_workouts')}</div>
     ${recent.length ? recent.map(block).join('') : `<p class="hi">${t('no_workouts_yet')}</p>`}
     <details class="help"><summary>${t('edit_details')}</summary>
@@ -830,7 +832,8 @@ async function vClient(id) {
       <button type="button" class="btn danger-btn" id="delc">${t('delete_client')}</button>
       <p class="hi">${t('delete_explain')}</p></details>`;
   return { body, after: el => {
-    $$('[data-del]', el).forEach(b => armed(b, async () => { await api.deleteAssignment(b.dataset.del); toast(t('removed')); route(); }));
+    $$('[data-del]', el).forEach(b => { b.onclick = () => busy(b, async () => { await api.deleteAssignment(b.dataset.del); toast(t('removed')); route(); }); });
+    const ul = $('.ulist', el); if (ul) bindSwipe(ul);
     $$('[data-mv]', el).forEach(b => { b.onclick = async () => {
       const a = asg.find(x => x.id === b.dataset.mv); if (!a) return;
       const d = await pickDay({ title: t('move_title'), text: t('move_text', { w: a.workout.name, d: fmt(a.scheduled_on, { weekday: 'long', day: 'numeric', month: 'short' }) }), current: a.scheduled_on });
@@ -967,24 +970,24 @@ function segSlide(el, tab) {
 // flick opens or closes it, and tapping anywhere else (or scrolling) slides it shut.
 let swipeQuiet = 0, swiping = false;
 function bindSwipe(list) {
-  const W = 168, rtl = () => document.documentElement.dir === 'rtl';
+  const Wof = card => ($('.wacts', card) || {}).offsetWidth || 168, rtl = () => document.documentElement.dir === 'rtl';
   const setOpen = (card, open) => {
     card.classList.toggle('open', open);
-    $('.wrow', card).style.transform = open ? `translateX(${W * (rtl() ? 1 : -1)}px)` : '';
+    $('.wrow', card).style.transform = open ? `translateX(${Wof(card) * (rtl() ? 1 : -1)}px)` : '';
     card.querySelectorAll('.wact').forEach(a => { a.tabIndex = open ? 0 : -1; });
   };
   const closeAll = except => list.querySelectorAll('.wcard.open').forEach(c => { if (c !== except) setOpen(c, false); });
   list.closeSwipes = closeAll;
   if (!bindSwipe.once) {   // page-wide listeners, added once and always aimed at the list on screen
     bindSwipe.once = true;
-    document.addEventListener('pointerdown', e => { const l = $('.wlist'); if (l && l.querySelector('.wcard.open') && !e.target.closest('.wcard.open')) { swipeQuiet = Date.now(); l.closeSwipes(); } }, true);
-    addEventListener('scroll', () => { if (!swiping) { const l = $('.wlist'); l && l.closeSwipes && l.closeSwipes(); } }, { passive: true });
+    document.addEventListener('pointerdown', e => { if (e.target.closest('.wcard.open')) return; $$('.wlist').forEach(l => { if (l.querySelector('.wcard.open')) { swipeQuiet = Date.now(); l.closeSwipes && l.closeSwipes(); } }); }, true);
+    addEventListener('scroll', () => { if (!swiping) $$('.wlist').forEach(l => l.closeSwipes && l.closeSwipes()); }, { passive: true });
   }
   // a tap that only closed an open workout shouldn't also open something
   list.addEventListener('click', e => { if (Date.now() - swipeQuiet < 400 && e.target.closest('.wrow')) { e.preventDefault(); e.stopPropagation(); } }, true);
   list.addEventListener('pointerdown', e => {
     const row = e.target.closest('.wrow'); if (!row || e.target.closest('.grip') || e.button > 0) return;
-    const card = row.parentElement, sign = rtl() ? 1 : -1, x0 = e.clientX, y0 = e.clientY;
+    const card = row.parentElement, sign = rtl() ? 1 : -1, x0 = e.clientX, y0 = e.clientY, W = Wof(card);
     const base = card.classList.contains('open') ? W : 0;
     if (base) swipeQuiet = Date.now();   // tapping an open row just closes it
     let mode = '', off = base, pts = [];
