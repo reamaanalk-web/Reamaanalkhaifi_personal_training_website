@@ -283,13 +283,6 @@ html[data-nav=fade]::view-transition-new(root){animation-name:nav-fade-in;animat
 @keyframes cfmIn{from{opacity:0}}@keyframes cfmUp{from{transform:translateY(24px)}}
 @media (prefers-reduced-motion:reduce){.cfm,.cfm-card{animation:none}}
 
-/* Brand mark at the top of every screen. Variants for preview: html[data-brand="a|b|c"] */
-.brandbar{display:flex;align-items:center;gap:8px;min-height:30px;margin:0 0 6px}
-.brand-wm{font-family:'Montserrat',system-ui,sans-serif;font-weight:400;letter-spacing:.32em;font-size:15px;color:var(--ink);padding-left:.32em}
-.brand-ic{display:none;border-radius:7px}
-html[data-brand="a"] .brandbar{justify-content:flex-start}
-html[data-brand="a"] .brand-wm{padding-left:0}
-html[data-brand="b"] .brandbar{justify-content:center;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
-html[data-brand="b"] .brand-wm{font-size:14px;color:var(--red)}
-html[data-brand="c"] .brand-ic{display:block}
-html[data-brand="c"] .brand-wm{font-size:13px;color:var(--mut);padding-left:0}
+/* BBR brand mark at the top of every screen */
+.brandbar{display:flex;align-items:center;min-height:30px;margin:0 0 6px}
+.brand-wm{font-family:'Montserrat',system-ui,sans-serif;font-weight:400;letter-spacing:.32em;font-size:15px;color:var(--ink)}
