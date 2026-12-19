@@ -529,7 +529,8 @@ async function vToday(_, q) {
         : `${past ? `<p class="miss">${t('missed_can_do')}</p>` : ''}<a class="btn" href="#/do/${a.id}">${t('start')}</a>`}</div>`;
   };
   // every workout of the day, each in its own box with its exercises
-  const exList = items.length ? `<div class="lbl">${t(items.length > 1 ? 'in_these_workouts' : 'in_this_workout')}</div>${items.map(a => `<div class="dbox exbox">${items.length > 1 ? `<div class="dh">${esc(wName(a.workout))}</div>` : ''}${a.workout.exercises.map((e, i) => `<div class="drow ex"><div class="n">${i + 1}</div><span>${esc(e.name)}</span><em>${esc(e.sets)} × ${esc(e.reps)}</em></div>`).join('')}</div>`).join('')}` : '';
+  const nEx = items.reduce((n, a) => n + a.workout.exercises.length, 0);
+  const exList = items.length ? `<details class="exd" ${store.get('show-ex') === '1' ? 'open' : ''}><summary><span>${t(items.length > 1 ? 'in_these_workouts' : 'in_this_workout')}</span><small>${t('n_exercises', { n: nEx })}</small></summary>${items.map(a => `<div class="dbox exbox">${items.length > 1 ? `<div class="dh">${esc(wName(a.workout))}</div>` : ''}${a.workout.exercises.map((e, i) => `<div class="drow ex"><div class="n">${i + 1}</div><span>${esc(e.name)}</span><em>${esc(e.sets)} × ${esc(e.reps)}</em></div>`).join('')}</div>`).join('')}</details>` : '';
   const next = byDay(list.filter(a => a.scheduled_on > sel && !a.completed_at)).slice(0, 3);
   const body = `<p class="hi">${esc(fmt(t0, { weekday: 'long', day: 'numeric', month: 'short' }))}</p>
     <h1 class="h">${esc(greet)}</h1>
@@ -537,7 +538,7 @@ async function vToday(_, q) {
     ${items.length ? `<div class="card">${items.map(card).join('')}</div>` : `<div class="rest"><b>${t('rest_day')}</b><p>${t('rest_day_sub')}</p></div>`}
     ${exList}
     ${next.length ? `<div class="lbl">${t('coming_up')}</div>${next.map(([d, as]) => `<a class="dbox" href="#/today?d=${d}"><div class="dh">${esc(relDay(d))}</div>${as.map(a => `<div class="drow"><span>${esc(wName(a.workout))}</span></div>`).join('')}</a>`).join('')}` : ''}`;
-  return { body };
+  return { body, after: el => { const d = $('.exd', el); if (d) d.addEventListener('toggle', () => store.set('show-ex', d.open ? '1' : '0')); } };
 }
 
 // ───────── CLIENT: do a workout ─────────

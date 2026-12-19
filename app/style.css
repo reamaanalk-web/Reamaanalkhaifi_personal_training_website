@@ -533,3 +533,12 @@ a.dbox:active,.dbox a.drow:active{background:var(--soft)}
 .dbox .ex + .ex{border-top:1px solid var(--soft)}
 .dbox .ex span{flex:1}
 .exbox .dh + .ex{padding-top:10px}
+/* "In this workout": optional, tap to open */
+.exd{margin:16px 0 4px}
+.exd summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;border:1px solid var(--line);border-radius:16px;padding:13px 14px;font-weight:600;font-size:15px;color:var(--ink);margin-bottom:8px}
+.exd summary::-webkit-details-marker{display:none}
+.exd summary span{flex:1}
+.exd summary small{color:var(--mut);font-weight:400;font-size:12px}
+.exd summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.exd[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
+.exd .dh{padding-top:11px}
