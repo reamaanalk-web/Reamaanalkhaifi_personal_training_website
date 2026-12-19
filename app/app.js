@@ -233,12 +233,24 @@ const ytId = u => { const m = String(u || '').match(/(?:youtu\.be\/|v=|shorts\/|
 //   each working set takes SET_MIN to SET_MAX minutes, plus the exercise's own rest after every set
 //   except the very last one of the workout. Rounded to the nearest 5 minutes and shown as a range.
 const SET_MIN = 1.5, SET_MAX = 2;   // minutes per working set
+// Cardio and timed work don't follow the per-set rule: a timed part ("20 min", "45 s each") counts its exact time,
+// a distance ("250 m", "40 m") about a minute, and only rep-based strength sets use SET_MIN to SET_MAX.
+const timedMin = reps => { const r = String(reps || '').toLowerCase(), m = r.match(/(\d+(?:\.\d+)?)\s*(min|s\b|sec)/); if (!m) return 0;
+  const mins = m[1] * (m[2] === 'min' ? 1 : 1 / 60); return mins * (/each|side|per (leg|arm)/.test(r) ? 2 : 1); };
+const isDistance = reps => /\d\s*(m|km)\b/i.test(String(reps || '')) && !/min/i.test(String(reps || ''));
 const estMin = ex => {
-  const sets = ex.reduce((n, e) => n + (+e.sets || 0), 0);
+  let lo = 0, hi = 0, strength = false;
+  ex.forEach(e => {
+    const n = +e.sets || 0, d = timedMin(e.reps);
+    if (d) { lo += n * d; hi += n * d; }
+    else if (isDistance(e.reps)) { lo += n * 1; hi += n * 1.5; }
+    else { strength = true; lo += n * SET_MIN; hi += n * SET_MAX; }
+  });
   const rest = ex.reduce((n, e) => n + (+e.sets || 0) * (+e.rest_sec || 0), 0) - (+ex[ex.length - 1]?.rest_sec || 0);
   const r5 = m => Math.max(5, Math.round(m / 5) * 5), restMin = Math.max(0, rest) / 60;
-  const lo = r5(sets * SET_MIN + restMin), hi = Math.max(lo + 5, r5(sets * SET_MAX + restMin));
-  return `${lo}–${hi}`;
+  const L = r5(lo + restMin); let H = r5(hi + restMin);
+  if (H <= L) { if (!strength) return `${L}`; H = L + 5; }   // all timed (e.g. steady cardio): one exact number
+  return `${L}–${H}`;
 };
 const byDay = list => { const m = new Map(); list.forEach(a => { if (!m.has(a.scheduled_on)) m.set(a.scheduled_on, []); m.get(a.scheduled_on).push(a); }); return [...m.entries()]; };
 const wMin = w => estMin(w.exercises || []);

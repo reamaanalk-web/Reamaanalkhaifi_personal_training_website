@@ -71,7 +71,7 @@ window.LIBRARY = [
   {
     id: 'home-bodyweight', cat: 'home', level: 'all', equip: 'none',
     name: { en: 'Home, no equipment', ar: 'في المنزل بدون أدوات' },
-    desc: { en: 'Full body with just your bodyweight. About 30 minutes.', ar: 'تمرين لكامل الجسم بوزن الجسم فقط. حوالي 30 دقيقة.' },
+    desc: { en: 'Full body with just your bodyweight.', ar: 'تمرين لكامل الجسم بوزن الجسم فقط.' },
     notes: { en: 'Warm up 3 minutes: marching, arm circles, hip circles.', ar: 'إحماء 3 دقائق: مشي في المكان، تدوير الذراعين والورك.' },
     ex: [['Bodyweight squat', 3, '15', 45, ''],
       ['Push-up', 3, 'max', 60, 'Knees down is fine.'],
@@ -107,7 +107,7 @@ window.LIBRARY = [
   {
     id: 'hiit', cat: 'cardio', level: 'intermediate', equip: 'gym',
     name: { en: 'Conditioning circuit (HIIT)', ar: 'دائرة لياقة (HIIT)' },
-    desc: { en: 'Short and hard. Burns a lot in 25 minutes.', ar: 'قصير وقوي. يحرق الكثير في 25 دقيقة.' },
+    desc: { en: 'Short and hard intervals. Burns a lot.', ar: 'فترات قصيرة وقوية. يحرق الكثير.' },
     notes: { en: 'Do one round of everything, rest 1–2 minutes, repeat 4 times.', ar: 'نفّذي جولة من كل التمارين، راحة 1–2 دقيقة، كرري 4 مرات.' },
     ex: [['Kettlebell swing', 4, '15', 30, 'Power comes from your hips, not your arms.'],
       ['Burpee', 4, '10', 30, ''],
@@ -118,7 +118,7 @@ window.LIBRARY = [
   {
     id: 'mobility', cat: 'mobility', level: 'all', equip: 'none',
     name: { en: 'Mobility & stretch (recovery day)', ar: 'مرونة وإطالة (يوم تعافٍ)' },
-    desc: { en: 'Easy 20 minutes to loosen up on rest days.', ar: '20 دقيقة سهلة للتليين في أيام الراحة.' },
+    desc: { en: 'Easy stretching to loosen up on rest days.', ar: 'إطالات سهلة للتليين في أيام الراحة.' },
     notes: { en: 'Slow and relaxed. No pain, just a stretch.', ar: 'ببطء واسترخاء. شدّ خفيف بدون ألم.' },
     ex: [['Cat-cow', 2, '10', 0, ''],
       ["World's greatest stretch", 2, '5 each', 0, ''],
