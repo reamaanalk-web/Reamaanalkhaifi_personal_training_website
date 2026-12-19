@@ -67,7 +67,10 @@
     const dropSlot = sl => { delete clients[sl]; if (sl !== 'default') { try { localStorage.removeItem('bbr-auth-' + sl); } catch (e) {} } };
     let uid = null;
     const chk = ({ data, error }) => { if (error) throw error; return data; };
-    const AS = 'id,client_id,scheduled_on,completed_at,client_note,workout:workouts(id,name,notes,exercises:workout_exercises(id,position,name,sets,reps,rest_sec,video_url,note,target_rpe))';
+    // client_name (what clients see) and minutes (coach's own time) need a one-time setup; until then, ask without them
+    let extra = true;
+    const AS_ = x => `id,client_id,scheduled_on,completed_at,client_note,workout:workouts(id,name,${x ? 'client_name,minutes,' : ''}notes,exercises:workout_exercises(id,position,name,sets,reps,rest_sec,video_url,note,target_rpe))`;
+    const tryX = async f => { let r = await f(extra); if (r.error && extra && /client_name|minutes/i.test(r.error.message || '')) { extra = false; r = await f(false); } return r; };
     const norm = a => a && ({ ...a, workout: a.workout ? sortEx(a.workout) : { name: '—', exercises: [] } });
     const normLog = l => ({ ...l, scheduled_on: l.assignment?.scheduled_on });
 
@@ -133,8 +136,8 @@
       },
 
       // client
-      async myAssignments(from, to) { return chk(await sb.from('assignments').select(AS).eq('client_id', uid).gte('scheduled_on', from).lte('scheduled_on', to).order('scheduled_on')).map(norm); },
-      async assignment(id) { return norm(chk(await sb.from('assignments').select(AS).eq('id', id).maybeSingle())); },
+      async myAssignments(from, to) { return chk(await tryX(x => sb.from('assignments').select(AS_(x)).eq('client_id', uid).gte('scheduled_on', from).lte('scheduled_on', to).order('scheduled_on'))).map(norm); },
+      async assignment(id) { return norm(chk(await tryX(x => sb.from('assignments').select(AS_(x)).eq('id', id).maybeSingle()))); },
       async logsFor(id) { return chk(await sb.from('set_logs').select('*').eq('assignment_id', id)); },
       async myLogs() { return chk(await sb.from('set_logs').select('*,assignment:assignments(scheduled_on)').eq('client_id', uid).order('updated_at', { ascending: false }).limit(5000)).map(normLog); },
       async saveSet(row) { chk(await sb.from('set_logs').upsert({ ...row, client_id: uid, updated_at: new Date().toISOString() }, { onConflict: 'assignment_id,workout_exercise_id,set_no' })); },
@@ -149,13 +152,11 @@
       async invite(f) { chk(await sb.from('invites').insert({ ...f, email: f.email.toLowerCase().trim(), role: 'client' })); },
       async removeInvite(email) { chk(await sb.from('invites').delete().eq('email', email)); },
       async assignmentsRange(from, to, clientId) {
-        let q = sb.from('assignments').select(AS).gte('scheduled_on', from).lte('scheduled_on', to).order('scheduled_on');
-        if (clientId) q = q.eq('client_id', clientId);
-        return chk(await q).map(norm);
+        return chk(await tryX(x => { let q = sb.from('assignments').select(AS_(x)).gte('scheduled_on', from).lte('scheduled_on', to).order('scheduled_on'); if (clientId) q = q.eq('client_id', clientId); return q; })).map(norm);
       },
       async logsForClient(id) { return chk(await sb.from('set_logs').select('*,assignment:assignments(scheduled_on)').eq('client_id', id).limit(5000)).map(normLog); },
       async workouts() {
-        const q = () => sb.from('workouts').select('id,name,notes,exercises:workout_exercises(*)').eq('archived', false);
+        const q = () => sb.from('workouts').select('*,exercises:workout_exercises(*)').eq('archived', false);
         let r = await q().order('position', { ascending: true, nullsFirst: true }).order('created_at', { ascending: false });
         if (r.error && /position/i.test(r.error.message || '')) r = await q().order('created_at', { ascending: false });   // before the reorder setup is run
         return chk(r).map(sortEx);
@@ -163,8 +164,9 @@
       async reorderWorkouts(ids) { chk(await sb.rpc('reorder_workouts', { p_ids: ids })); },
       async saveWorkout(w) {
         let id = w.id;
-        if (id) chk(await sb.from('workouts').update({ name: w.name, notes: w.notes || null }).eq('id', id));
-        else id = chk(await sb.from('workouts').insert({ name: w.name, notes: w.notes || null }).select('id').single()).id;
+        const fields = x => ({ name: w.name, notes: w.notes || null, ...(x ? { client_name: w.client_name || null, minutes: w.minutes || null } : {}) });
+        if (id) chk(await tryX(x => sb.from('workouts').update(fields(x)).eq('id', id)));
+        else id = chk(await tryX(x => sb.from('workouts').insert(fields(x)).select('id').single())).id;
         const old = chk(await sb.from('workout_exercises').select('id').eq('workout_id', id)).map(r => r.id);
         const keep = w.exercises.filter(e => e.id).map(e => e.id);
         const gone = old.filter(x => !keep.includes(x));
@@ -241,8 +243,9 @@
       async workouts() { return wait(D.workouts.filter(w => !w.archived).map(w => wo(w.id))); },
       async saveWorkout(w) {
         let wid = w.id;
-        if (wid) Object.assign(D.workouts.find(x => x.id === wid), { name: w.name, notes: w.notes || null });
-        else { wid = id(); D.workouts.unshift({ id: wid, name: w.name, notes: w.notes || null, archived: false }); }
+        const f = { name: w.name, notes: w.notes || null, client_name: w.client_name || null, minutes: w.minutes || null };
+        if (wid) Object.assign(D.workouts.find(x => x.id === wid), f);
+        else { wid = id(); D.workouts.unshift({ id: wid, ...f, archived: false }); }
         const keep = w.exercises.filter(e => e.id).map(e => e.id);
         D.exercises.filter(e => e.workout_id === wid && !keep.includes(e.id)).forEach(e => D.logs.forEach(l => { if (l.workout_exercise_id === e.id) l.workout_exercise_id = null; }));
         D.exercises = D.exercises.filter(e => e.workout_id !== wid || keep.includes(e.id));

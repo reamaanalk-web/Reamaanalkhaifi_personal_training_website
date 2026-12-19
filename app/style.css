@@ -362,3 +362,5 @@ html[data-nav=tabback]::view-transition-new(root){animation-name:tab-in-left;ani
 [dir=rtl] .wseg.lib .pill{transform:translateX(calc(-100% - 4px))}
 .wseg a{position:relative;z-index:1}
 .wseg a.on{background:none;box-shadow:none}
+
+.fhint{display:block;font-size:12px;color:var(--mut);margin:6px 2px 0;line-height:1.4}

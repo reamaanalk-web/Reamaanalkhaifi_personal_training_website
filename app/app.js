@@ -194,7 +194,14 @@ const weekStrip = (sel, marks, link) => {
   }).join('')}</div>`;
 };
 const ytId = u => { const m = String(u || '').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/); return m ? m[1] : null; };
-const estMin = ex => Math.max(10, Math.round(ex.reduce((s, e) => s + e.sets * (45 + (e.rest_sec || 0)), 0) / 60 / 5) * 5);
+// Time estimate: each set's work (timed holds use their seconds, reps about 4 s each, open-ended sets 45 s),
+// the rest after each set, and about a minute per exercise to set up and move between stations.
+const setSecs = reps => { const r = String(reps || '').toLowerCase(), n = (r.match(/\d+(\.\d+)?/g) || []).map(Number), top = n.length ? Math.max(...n) : 0;
+  if (!top) return 45; if (/\d\s*min/.test(r)) return top * 60; if (/\d\s*(s|secs?|seconds?)\b|\d\s*"/.test(r)) return top; return Math.max(20, top * 4) * (/each|side|per (leg|arm)/.test(r) ? 2 : 1); };
+const estMin = ex => Math.max(10, Math.round(ex.reduce((s, e) => s + 60 + e.sets * (setSecs(e.reps) + (e.rest_sec || 0)), 0) / 60 / 5) * 5);
+const wMin = w => +w.minutes || estMin(w.exercises || []);
+// Clients see the short name when the coach gave one; the coach always sees the full name.
+const wName = w => (S.me?.role === 'client' && w.client_name) || w.name;
 const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : null;
 const waLink = (phone, text) => { const d = String(phone || '').replace(/\D/g, ''); return d ? `https://wa.me/${d}?text=${encodeURIComponent(text || '')}` : null; };
 
@@ -473,8 +480,8 @@ async function vToday(_, q) {
   const card = a => {
     const ex = a.workout.exercises, past = a.scheduled_on < ymd(t0);
     return `<div class="card"><small>${esc(relDay(a.scheduled_on))} · ${t('from_coach')}</small>
-      <h3>${esc(a.workout.name)}</h3>
-      <p>${t('n_exercises', { n: ex.length })} · ${t('about_min', { n: estMin(ex) })}</p>
+      <h3>${esc(wName(a.workout))}</h3>
+      <p>${t('n_exercises', { n: ex.length })} · ${t('about_min', { n: wMin(a.workout) })}</p>
       ${a.workout.notes ? `<p class="cnote">${esc(a.workout.notes)}</p>` : ''}
       ${a.completed_at ? `<a class="btn ghost" href="#/do/${a.id}">${t('done_view')}</a>`
         : `${past ? `<p class="miss">${t('missed_can_do')}</p>` : ''}<a class="btn" href="#/do/${a.id}">${t('start')}</a>`}</div>`;
@@ -486,7 +493,7 @@ async function vToday(_, q) {
     ${weekStrip(sel, marks, s => `#/today?d=${s}`)}
     ${items.length ? items.map(card).join('') : `<div class="rest"><b>${t('rest_day')}</b><p>${t('rest_day_sub')}</p></div>`}
     ${exList}
-    ${next.length ? `<div class="lbl">${t('coming_up')}</div>${next.map(a => `<a class="row" href="#/today?d=${a.scheduled_on}"><span>${esc(a.workout.name)}</span><em>${esc(relDay(a.scheduled_on))}</em></a>`).join('')}` : ''}`;
+    ${next.length ? `<div class="lbl">${t('coming_up')}</div>${next.map(a => `<a class="row" href="#/today?d=${a.scheduled_on}"><span>${esc(wName(a.workout))}</span><em>${esc(relDay(a.scheduled_on))}</em></a>`).join('')}` : ''}`;
   return { body };
 }
 
@@ -522,7 +529,7 @@ async function vDo(id, q) {
         <td><select class="rpe" aria-label="${t('set')} ${n} RPE"><option value="">–</option>${RPES.map(v => `<option value="${v}" ${+rp === v ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
         <td><button type="button" class="ck ${l?.done ? 'on' : ''}" aria-pressed="${!!l?.done}" aria-label="${t('mark_done', { n })}">✓</button></td></tr>`;
     }).join('');
-    return `<div class="top"><a href="#/today">‹ ${esc(a.workout.name)}</a><span>${t('x_of_y', { x: i + 1, y: ex.length })}</span></div>
+    return `<div class="top"><a href="#/today">‹ ${esc(wName(a.workout))}</a><span>${t('x_of_y', { x: i + 1, y: ex.length })}</span></div>
       <div class="pg"><i style="width:${total ? doneCount() / total * 100 : 0}%"></i></div>
       <div class="pills">${ex.map((x, k) => `<button type="button" data-go="${k}" class="${k === i ? 'on' : ''} ${x.sets && Array.from({ length: x.sets }, (_, s) => L[`${x.id}:${s + 1}`]?.done).every(Boolean) ? 'ok' : ''}">${k + 1}</button>`).join('')}<button type="button" data-go="${ex.length}" aria-label="${t('finish')}">✓</button></div>
       ${url ? `<a class="vid" href="${esc(url)}" target="_blank" rel="noopener" ${yt ? `style="background-image:url('https://i.ytimg.com/vi/${yt}/hqdefault.jpg')"` : ''}><span class="play">▶</span><span class="vt">${t('watch_how')}</span></a>` : ''}
@@ -538,7 +545,7 @@ async function vDo(id, q) {
   }
   function finishView() {
     const n = doneCount();
-    return `<div class="top"><a href="#/today">‹ ${esc(a.workout.name)}</a><span></span></div>
+    return `<div class="top"><a href="#/today">‹ ${esc(wName(a.workout))}</a><span></span></div>
       <div class="pg"><i style="width:${total ? n / total * 100 : 0}%"></i></div>
       <div class="finish"><div class="big">${n}/${total}</div><p>${t('sets_logged')}</p>
       ${a.completed_at ? `<p class="ok">${t('completed_on', { d: relDay(ymd(dayOf(a.completed_at))) })}</p>` : ''}
@@ -626,7 +633,7 @@ async function vProgress(_, q) {
     ${names.length ? `<div class="chips scroll">${names.map(n => `<a class="chip ${n === pick ? 'on' : ''}" href="#/progress?x=${encodeURIComponent(n)}">${esc(n)}</a>`).join('')}</div>
     <div class="chart" data-soft><b>${esc(pick)}</b>${gain ? `<span class="gain">${gain > 0 ? '+' : ''}${+gain.toFixed(1)} ${t('kg')}</span>` : ''}<div id="ch" class="chbox"></div></div>` : ''}
     <div class="lbl">${t('recent_workouts')}</div>
-    ${done.slice(0, 12).map(a => `<a class="row" href="#/do/${a.id}"><span>${esc(a.workout.name)}<small>${esc(relDay(a.scheduled_on))}</small></span>${bestIn.has(a.id) ? `<em class="best">${t('new_best')}</em>` : ''}</a>`).join('')}`;
+    ${done.slice(0, 12).map(a => `<a class="row" href="#/do/${a.id}"><span>${esc(wName(a.workout))}<small>${esc(relDay(a.scheduled_on))}</small></span>${bestIn.has(a.id) ? `<em class="best">${t('new_best')}</em>` : ''}</a>`).join('')}`;
   return { body, keepScroll: !!q.get('x'), after: el => { const box = $('#ch', el); if (box && s.length) { const ro = new ResizeObserver(() => drawChart(box, s)); ro.observe(box); } } };
 }
 // per exercise: heaviest weight per session, in date order; count new personal bests
@@ -968,7 +975,7 @@ async function vLib(id) {
     <span class="lcat">${t('cat_' + L.cat)} · ${t('lvl_' + L.level)} · ${t('eq_' + L.equip)}</span>
     <h1 class="h" style="margin-top:4px">${esc(w.name)}</h1>
     <p class="sub">${esc(L.desc[S.lang] || L.desc.en)}</p>
-    <div class="st"><div><b>${w.exercises.length}</b>${t('exercises')}</div><div><b>${w.exercises.reduce((s, e) => s + e.sets, 0)}</b>${t('sets')}</div><div><b>~${estMin(w.exercises)}</b>${t('minutes')}</div></div>
+    <div class="st"><div><b>${w.exercises.length}</b>${t('exercises')}</div><div><b>${w.exercises.reduce((s, e) => s + e.sets, 0)}</b>${t('sets')}</div><div><b>~${wMin(w)}</b>${t('minutes')}</div></div>
     <div class="note"><b>${t('notes_label')}</b> ${esc(w.notes)}</div>
     ${w.exercises.map((e, k) => `<div class="ex lex"><div class="n">${k + 1}</div><span>${esc(e.name)}${e.note ? `<small>${esc(e.note)}</small>` : ''}</span><em>${esc(e.sets)} × ${esc(e.reps)}${e.rest_sec ? `<br>${t('rest')} ${e.rest_sec} s` : ''}</em></div>`).join('')}
     <div class="savebar"><a class="btn ghost" href="#/edit/new?lib=${L.id}">${t('use_edit')}</a><button type="button" class="btn" id="la">${t('add_assign')}</button></div>`;
@@ -987,7 +994,7 @@ async function vEdit(id, q) {
     const f = (await api.workouts()).find(x => x.id === q.get('copy')); if (!f) throw new Error(t('not_found'));
     copyOf = f.name;
     const m = f.name.match(/^(.*?\bweek\s*)(\d+)(.*)$/i);
-    w = { id: null, name: (m ? m[1] + (+m[2] + 1) + m[3] : f.name + ' ' + t('copy_suffix')).slice(0, 120), notes: f.notes || '',
+    w = { id: null, name: (m ? m[1] + (+m[2] + 1) + m[3] : f.name + ' ' + t('copy_suffix')).slice(0, 120), notes: f.notes || '', client_name: f.client_name || '', minutes: f.minutes || null,
       exercises: f.exercises.map(e => ({ name: e.name, sets: e.sets, reps: e.reps, rest_sec: e.rest_sec, target_rpe: e.target_rpe, video_url: e.video_url || '', note: e.note || '' })) };
   }
   const rests = [0, 30, 45, 60, 90, 120, 180];
@@ -1001,7 +1008,7 @@ async function vEdit(id, q) {
       <input class="fld ev" type="url" value="${esc(e.video_url || '')}" placeholder="${t('video_ph')}" aria-label="${t('video_ph')}">
       <input class="fld eo" value="${esc(e.note || '')}" placeholder="${t('note_ex_ph')}" aria-label="${t('note_ex_ph')}" maxlength="300"></div>`;
   const collect = el => ({
-    ...w, name: $('#wn', el).value.trim(), notes: $('#wo', el).value.trim(),
+    ...w, name: $('#wn', el).value.trim(), notes: $('#wo', el).value.trim(), client_name: $('#wc', el).value.trim(), minutes: Math.min(300, Math.max(0, parseInt($('#wm', el).value) || 0)) || null,
     exercises: $$('.exc', el).map(c => ({ id: c.dataset.id || undefined, name: $('.en', c).value.trim(), sets: Math.min(20, Math.max(1, parseInt($('.es', c).value) || 3)), reps: $('.er', c).value.trim() || '10', rest_sec: +$('.et', c).value, target_rpe: $('.eq', c).value ? +$('.eq', c).value : null, video_url: $('.ev', c).value.trim(), note: $('.eo', c).value.trim() }))
   });
   const list = () => w.exercises.map((e, k) => exCard(e, k, w.exercises.length)).join('');
@@ -1009,6 +1016,10 @@ async function vEdit(id, q) {
     <h1 class="h">${w.id ? t('edit_workout') : copyOf ? t('copy_workout') : t('new_workout')}</h1>
     ${copyOf ? `<p class="note">${esc(t('copy_hint', { name: copyOf }))}</p>` : ''}
     <label class="lbl" for="wn">${t('workout_name')}</label><input class="fld" id="wn" value="${esc(w.name)}" maxlength="120" placeholder="${t('workout_name_ph')}">
+    <label class="lbl" for="wc">${t('client_name')}</label><input class="fld" id="wc" value="${esc(w.client_name || '')}" maxlength="120" placeholder="${t('client_name_ph')}">
+    <small class="fhint">${t('client_name_hint')}</small>
+    <label class="lbl" for="wm">${t('workout_time')}</label><input class="fld" id="wm" type="number" min="1" max="300" inputmode="numeric" value="${esc(w.minutes || '')}" placeholder="${esc(t('time_ph', { n: estMin(w.exercises || []) }))}">
+    <small class="fhint">${t('time_hint')}</small>
     <label class="lbl" for="wo">${t('workout_notes')}</label><input class="fld" id="wo" value="${esc(w.notes || '')}" maxlength="300" placeholder="${t('workout_notes_ph')}">
     <div class="lbl">${t('exercises')}</div><div id="exl">${list()}</div>
     <button type="button" class="link add" id="addx">+ ${t('add_exercise')}</button>
