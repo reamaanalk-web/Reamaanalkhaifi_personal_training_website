@@ -18,7 +18,7 @@
   // and it also clears after a minute or when the app comes back from the background,
   // so other people's changes still show up.
   function withMemory(base) {
-    const READS = ['plan', 'me', 'myAssignments', 'assignment', 'logsFor', 'myLogs', 'clients', 'client', 'invites', 'assignmentsRange', 'logsForClient', 'workouts'];
+    const READS = ['libFavs', 'plan', 'me', 'myAssignments', 'assignment', 'logsFor', 'myLogs', 'clients', 'client', 'invites', 'assignmentsRange', 'logsForClient', 'workouts'];
     const KEEP = ['session', 'sendCode', 'verifyCode', 'onSignOut', 'accounts', 'saveAccount'];   // not data: pass straight through
     const TTL = 60 * 1000;
     let mem = new Map();
@@ -183,6 +183,9 @@
         const rows = clientIds.flatMap(c => dates.map(d => ({ workout_id: workoutId, client_id: c, scheduled_on: d })));
         chk(await sb.from('assignments').insert(rows));
       },
+      // the coach's own hearts on library workouts: { libraryId: true/false }; empty until the setup is run
+      async libFavs() { const r = await sb.from('library_favorites').select('lib_id,fav'); if (r.error) return {}; return Object.fromEntries(r.data.map(x => [x.lib_id, x.fav])); },
+      async setLibFav(libId, fav) { chk(await sb.from('library_favorites').upsert({ lib_id: libId, fav, updated_at: new Date().toISOString() })); },
       async plan(clientId, year) { const r = chk(await sb.from('client_plans').select('data').eq('client_id', clientId).eq('year', year).maybeSingle()); return r ? r.data : null; },
       async savePlan(clientId, year, data) { chk(await sb.from('client_plans').upsert({ client_id: clientId, year, data, updated_at: new Date().toISOString() })); },
       async moveAssignment(id, day) { chk(await sb.from('assignments').update({ scheduled_on: day }).eq('id', id)); },
@@ -263,6 +266,8 @@
       async archiveWorkout(wid) { D.workouts.find(w => w.id === wid).archived = true; save(); return wait(); },
       async reorderWorkouts(ids) { const moved = ids.map(x => D.workouts.find(w => w.id === x)).filter(Boolean); D.workouts = [...moved, ...D.workouts.filter(w => !ids.includes(w.id))]; save(); return wait(); },
       async assign(wid, cids, dates) { cids.forEach(c => dates.forEach(d => D.assignments.push({ id: id(), workout_id: wid, client_id: c, scheduled_on: d, completed_at: null, client_note: null }))); save(); return wait(); },
+      async libFavs() { return wait({ ...(D.libfavs || {}) }); },
+      async setLibFav(libId, fav) { D.libfavs = { ...(D.libfavs || {}), [libId]: fav }; save(); return wait(); },
       async plan(cid, year) { return wait(((D.plans || {})[cid + ':' + year]) || null); },
       async savePlan(cid, year, data) { D.plans = D.plans || {}; D.plans[cid + ':' + year] = JSON.parse(JSON.stringify(data)); save(); return wait(); },
       async moveAssignment(aid, day) { const a = D.assignments.find(x => x.id === aid); if (a) a.scheduled_on = day; save(); return wait(); },

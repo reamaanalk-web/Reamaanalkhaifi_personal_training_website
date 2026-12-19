@@ -324,3 +324,16 @@ drop policy if exists "coach manages plans" on public.client_plans;
 create policy "coach manages plans" on public.client_plans for all to authenticated
   using (public.is_coach()) with check (public.is_coach());
 grant select, insert, update, delete on public.client_plans to authenticated;
+
+-- ───────────────────────── Library favorites ─────────────────────────
+-- The coach's hearts on ready-made library workouts (shown in "Clients' favorites").
+create table if not exists public.library_favorites (
+  lib_id     text primary key check (length(lib_id) between 1 and 80),
+  fav        boolean not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.library_favorites enable row level security;
+drop policy if exists "coach manages library favorites" on public.library_favorites;
+create policy "coach manages library favorites" on public.library_favorites for all to authenticated
+  using (public.is_coach()) with check (public.is_coach());
+grant select, insert, update, delete on public.library_favorites to authenticated;

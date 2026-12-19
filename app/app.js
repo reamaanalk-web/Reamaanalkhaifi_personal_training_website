@@ -41,6 +41,7 @@ const ICONS = {
   cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   grip: '<path d="M5 8h14M5 12h14M5 16h14"/>',
   send: '<path d="M4 12l16-8-6 16-3-6.5z"/><path d="M11 13.5L20 4"/>',
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
   trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   cal: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/>'
@@ -960,17 +961,31 @@ async function vPlan(id, q) {
 
 // ───────── COACH: workouts ─────────
 const libName = L => L.name[S.lang] || L.name.en;
+const isFav = (L, favs) => (L.id in (favs || {})) ? !!favs[L.id] : !!L.fav;   // the coach's heart wins over the starter pick
+const heartBtn = (L, on) => `<button type="button" class="heart ${on ? 'on' : ''}" data-fav="${L.id}" aria-pressed="${on}" aria-label="${esc(t(on ? 'unfav' : 'fav'))}: ${esc(libName(L))}">${icon('heart')}</button>`;
+// tap a heart: flip it at once, save, and undo if saving fails
+function bindHearts(el, favs, after) {
+  el.addEventListener('click', async e => {
+    const b = e.target.closest('[data-fav]'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const id = b.dataset.fav, on = !b.classList.contains('on');
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    try { await api.setLibFav(id, on); favs[id] = on; toast(t(on ? 'faved' : 'unfaved')); after && after(id, on); }
+    catch (err) { console.error(err); b.classList.toggle('on', !on); b.setAttribute('aria-pressed', String(!on)); toast(/library_favorites|relation|schema/i.test(String(err && err.message)) ? t('err_needs_setup') : niceErr(err)); }
+  });
+}
 const libWorkout = L => ({ id: null, name: libName(L), notes: L.notes[S.lang] || L.notes.en, exercises: L.ex.map(([name, sets, reps, rest_sec, note, target_rpe]) => ({ name, sets, reps, rest_sec, video_url: '', note, target_rpe: target_rpe || null })) });
 async function vWorkouts(_, q) {
   const seg = tab => `<div class="seg wseg ${tab}"><span class="pill" aria-hidden="true"></span><a href="#/workouts" class="${tab === 'mine' ? 'on' : ''}">${t('my_workouts')}</a><a href="#/workouts?tab=lib" class="${tab === 'lib' ? 'on' : ''}">${t('library')}</a></div>`;
   if (q.get('tab') === 'lib') {
     const cat = window.LIBRARY_CATS.includes(q.get('c')) ? q.get('c') : 'all';
-    const items = window.LIBRARY.filter(L => cat === 'all' || L.cat === cat || (cat === 'favorites' && L.fav));
+    const favs = await api.libFavs();
+    const items = window.LIBRARY.filter(L => cat === 'all' || L.cat === cat || (cat === 'favorites' && isFav(L, favs)));
     const body = `<h1 class="h">${t('tab_workouts')}</h1>${seg('lib')}<div class="segbody">
       <p class="hi" style="margin:0 0 10px">${t('library_sub')}</p>
       <div class="chips scroll">${['all', ...window.LIBRARY_CATS].map(c => `<a class="chip ${c === cat ? 'on' : ''}" href="#/workouts?tab=lib${c === 'all' ? '' : '&c=' + c}">${t('cat_' + c)}</a>`).join('')}</div>
-      <div data-soft>${items.map(L => `<a class="lcard" href="#/lib/${L.id}"><span class="lcat">${t('cat_' + L.cat)} · ${t('lvl_' + L.level)}</span><b>${esc(libName(L))}</b><small>${esc(L.desc[S.lang] || L.desc.en)}</small><small class="lmeta">${t('n_exercises', { n: L.ex.length })} · ${t('about_min', { n: estMin(libWorkout(L).exercises) })} · ${t('eq_' + L.equip)}</small></a>`).join('')}</div></div>`;
-    return { body, keepScroll: !!q.get('c'), after: el => segSlide(el, 'lib') };
+      <div data-soft>${items.map(L => `<a class="lcard" href="#/lib/${L.id}">${heartBtn(L, isFav(L, favs))}<span class="lcat">${t('cat_' + L.cat)} · ${t('lvl_' + L.level)}</span><b>${esc(libName(L))}</b><small>${esc(L.desc[S.lang] || L.desc.en)}</small><small class="lmeta">${t('n_exercises', { n: L.ex.length })} · ${t('about_min', { n: estMin(libWorkout(L).exercises) })} · ${t('eq_' + L.equip)}</small></a>`).join('')}</div></div>`;
+    return { body, keepScroll: !!q.get('c'), after: el => { segSlide(el, 'lib'); const box = $('.segbody', el); if (box) bindHearts(box, favs, (id, on) => { if (cat === 'favorites' && !on) { const card = box.querySelector(`[data-fav="${id}"]`)?.closest('.lcard'); if (card) card.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200 }).onfinish = () => card.remove(); } }); } };
   }
   const ws = await api.workouts();
   const body = `<h1 class="h">${t('tab_workouts')}</h1>${seg('mine')}<div class="segbody">
@@ -1097,8 +1112,8 @@ function bindReorder(list) {
 async function vLib(id) {
   const L = window.LIBRARY.find(x => x.id === id);
   if (!L) throw new Error(t('not_found'));
-  const w = libWorkout(L);
-  const body = `<div class="top"><a href="#/workouts?tab=lib">‹ ${t('library')}</a><span></span></div>
+  const w = libWorkout(L), favs = await api.libFavs();
+  const body = `<div class="top"><a href="#/workouts?tab=lib">‹ ${t('library')}</a>${heartBtn(L, isFav(L, favs))}</div>
     <span class="lcat">${t('cat_' + L.cat)} · ${t('lvl_' + L.level)} · ${t('eq_' + L.equip)}</span>
     <h1 class="h" style="margin-top:4px">${esc(w.name)}</h1>
     <p class="sub">${esc(L.desc[S.lang] || L.desc.en)}</p>
@@ -1106,7 +1121,7 @@ async function vLib(id) {
     <div class="note"><b>${t('notes_label')}</b> ${esc(w.notes)}</div>
     ${w.exercises.map((e, k) => `<div class="ex lex"><div class="n">${k + 1}</div><span>${esc(e.name)}${e.note ? `<small>${esc(e.note)}</small>` : ''}</span><em>${esc(e.sets)} × ${esc(e.reps)}${e.rest_sec ? `<br>${t('rest')} ${e.rest_sec} s` : ''}</em></div>`).join('')}
     <div class="savebar"><a class="btn ghost" href="#/edit/new?lib=${L.id}">${t('use_edit')}</a><button type="button" class="btn" id="la">${t('add_assign')}</button></div>`;
-  return { body, after: el => { $('#la', el).onclick = () => busy($('#la', el), async () => { const wid = await api.saveWorkout(w); toast(t('added')); go(`#/assign/${wid}`); }); } };
+  return { body, after: el => { bindHearts($('.top', el), favs); $('#la', el).onclick = () => busy($('#la', el), async () => { const wid = await api.saveWorkout(w); toast(t('added')); go(`#/assign/${wid}`); }); } };
 }
 
 // ───────── COACH: build / edit a workout ─────────
@@ -1225,7 +1240,7 @@ async function vAssign(wid, q) {
 // ───────── anonymous usage statistics (Umami) ─────────
 // Screens by name and a few actions; never IDs, emails, codes or anything typed. Off in demo mode.
 const EVENT = { deleteClient: 'client-deleted', saveSet: 'set-logged', complete: 'workout-finished', invite: 'client-invited', assign: 'workout-assigned', saveWorkout: 'workout-saved',
-  archiveWorkout: 'workout-archived', deleteAssignment: 'assignment-removed', moveAssignment: 'assignment-moved', updateClient: 'client-updated', updateMe: 'profile-updated', removeInvite: 'invite-removed', signOut: 'logged-out' };
+  archiveWorkout: 'workout-archived', setLibFav: 'library-favorite', deleteAssignment: 'assignment-removed', moveAssignment: 'assignment-moved', updateClient: 'client-updated', updateMe: 'profile-updated', removeInvite: 'invite-removed', signOut: 'logged-out' };
 const trackQ = [];
 function track(name, data) {
   if (api && api.demo) return;
