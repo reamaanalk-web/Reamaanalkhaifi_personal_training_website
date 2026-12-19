@@ -263,3 +263,29 @@ begin
 end $$;
 revoke all on function public.delete_client(uuid) from public, anon;
 grant execute on function public.delete_client(uuid) to authenticated;
+
+-- ───────────────────────── Profile pictures ─────────────────────────
+-- A photo for each person. Stored in the public "avatars" bucket under the person's own folder.
+alter table public.profiles add column if not exists avatar_url text;
+
+insert into storage.buckets (id, name, public) values ('avatars', 'avatars', true)
+on conflict (id) do update set public = true;
+
+drop policy if exists "people upload their own photo" on storage.objects;
+create policy "people upload their own photo" on storage.objects for insert to authenticated
+  with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "people replace their own photo" on storage.objects;
+create policy "people replace their own photo" on storage.objects for update to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "people remove their own photo" on storage.objects;
+create policy "people remove their own photo" on storage.objects for delete to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Saves the photo address on your own profile (and nothing else).
+create or replace function public.set_my_avatar(p_url text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  update public.profiles set avatar_url = nullif(left(trim(coalesce(p_url, '')), 500), '') where id = auth.uid();
+end $$;
+revoke all on function public.set_my_avatar(text) from public, anon;
+grant execute on function public.set_my_avatar(text) to authenticated;

@@ -120,6 +120,14 @@
       async addAccount() { use('s' + Date.now().toString(36)); uid = null; },
       async me() { return chk(await sb.from('profiles').select('*').eq('id', uid).maybeSingle()); },
       async updateMe(name, goal) { chk(await sb.rpc('update_my_profile', { p_name: name, p_goal: goal })); },
+      async setAvatar(blob) {
+        if (!blob) { chk(await sb.rpc('set_my_avatar', { p_url: null })); return; }
+        const path = `${uid}/avatar-${Date.now()}.jpg`;
+        const { error } = await sb.storage.from('avatars').upload(path, blob, { contentType: 'image/jpeg', upsert: true, cacheControl: '31536000' });
+        if (error) throw error;
+        const url = sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+        chk(await sb.rpc('set_my_avatar', { p_url: url }));
+      },
 
       // client
       async myAssignments(from, to) { return chk(await sb.from('assignments').select(AS).eq('client_id', uid).gte('scheduled_on', from).lte('scheduled_on', to).order('scheduled_on')).map(norm); },
@@ -196,6 +204,7 @@
       async addAccount() { uid = null; save(); },
       async me() { return wait(D.profiles.find(p => p.id === uid) || null); },
       async updateMe(name, goal) { const p = D.profiles.find(p => p.id === uid); p.full_name = name.trim().slice(0, 80); p.goal = (goal || '').trim() || null; save(); return wait(); },
+      async setAvatar(blob) { const p = D.profiles.find(p => p.id === uid); p.avatar_url = blob ? await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); }) : null; save(); return wait(); },
       async myAssignments(from, to) { return wait(D.assignments.filter(a => a.client_id === uid && a.scheduled_on >= from && a.scheduled_on <= to).sort(byDate).map(asg)); },
       async assignment(aid) { const a = D.assignments.find(a => a.id === aid && (a.client_id === uid || uid === 'coach')); return wait(a ? asg(a) : null); },
       async logsFor(aid) { return wait(D.logs.filter(l => l.assignment_id === aid)); },

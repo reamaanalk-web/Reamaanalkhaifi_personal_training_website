@@ -38,12 +38,23 @@ const ICONS = {
   lib: '<path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l4 1-3 15-4-1z"/>',
   bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/>',
   bellOff: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0M3 3l18 18"/>',
+  cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/>'
 };
 const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[k]}</svg>`;
 const COLORS = ['#C8102E', '#5C4A4C', '#A50D26', '#7A5457', '#141414', '#9C5A60'];
 const initials = n => (n || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
-const avatar = p => { let h = 0; for (const c of p.id || p.email || '') h = (h * 31 + c.charCodeAt(0)) >>> 0; return `<div class="av" style="background:${COLORS[h % COLORS.length]}">${esc(initials(p.full_name))}</div>`; };
+const avatar = p => { let h = 0; for (const c of p.id || p.email || '') h = (h * 31 + c.charCodeAt(0)) >>> 0; return p.avatar_url ? `<div class="av"><img src="${esc(p.avatar_url)}" alt="" loading="lazy"></div>` : `<div class="av" style="background:${COLORS[h % COLORS.length]}">${esc(initials(p.full_name))}</div>`; };
+// Square, small JPEG from a picked photo (keeps uploads fast and light)
+async function squareJpeg(file, size = 320) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const side = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas'); c.width = c.height = size;
+    c.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+    return await new Promise(res => c.toBlob(res, 'image/jpeg', 0.86));
+  } finally { URL.revokeObjectURL(url); }
+}
 function ring(d, tot) {
   const c = 2 * Math.PI * 14, p = tot ? d / tot : 0;
   return `<svg class="rg" viewBox="0 0 34 34" aria-label="${d}/${tot}"><circle cx="17" cy="17" r="14" fill="none" stroke="var(--soft)" stroke-width="4"/>${p ? `<circle cx="17" cy="17" r="14" fill="none" stroke="${p >= 1 ? 'var(--ink)' : 'var(--red)'}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c * Math.min(p, 1)} ${c}" transform="rotate(-90 17 17)"/>` : ''}<text x="17" y="21" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">${d}/${tot}</text></svg>`;
@@ -598,7 +609,7 @@ async function vProfile() {
     <button type="button" class="btn ghost" id="addacc">+ ${t('add_account')}</button>
     ${accs.length > 1 ? `<p class="hi">${t('switch_tip')}</p>` : ''}` : '';
   const body = `<h1 class="h">${t('tab_profile')}</h1>
-    <div class="prof">${avatar(me)}<div>${esc(me.full_name)}<small>${esc(me.email)}</small></div></div>
+    <div class="prof"><label class="avpick" aria-label="${t('change_photo')}">${avatar(me)}<span class="avcam" aria-hidden="true">${icon('cam')}</span><input type="file" id="avf" accept="image/*" hidden></label><div>${esc(me.full_name)}<small>${esc(me.email)}</small>${me.avatar_url ? `<button type="button" class="link" id="avrm">${t('remove_photo')}</button>` : `<small class="hint">${t('add_photo_hint')}</small>`}</div></div>
     <form id="pf"><label class="lbl" for="pn">${t('your_name')}</label><input class="fld" id="pn" value="${esc(me.full_name)}" maxlength="80" required>
     ${coach ? '' : `<label class="lbl" for="pg">${t('your_goal')}</label><input class="fld" id="pg" value="${esc(me.goal || '')}" maxlength="200" placeholder="${t('goal_ph')}">`}
     <button class="btn" type="submit">${t('save')}</button></form>
@@ -614,6 +625,13 @@ async function vProfile() {
       S.me = await api.me(); toast(t('saved')); route();
     }); };
     $$('[data-l]', el).forEach(b => b.onclick = () => { S.lang = b.dataset.l; store.set('lang', S.lang); applyLang(); route(); });
+    $('#avf', el).onchange = async e => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      const box = $('.avpick', el); box.classList.add('busy');
+      try { await api.setAvatar(await squareJpeg(f)); S.me = await api.me(); rememberMe(S.me); toast(t('photo_saved')); route(); }
+      catch (err) { console.error(err); toast(/bucket|not found|avatar/i.test(String(err && err.message)) ? t('err_photo_setup') : niceErr(err)); box.classList.remove('busy'); }
+    };
+    $('#avrm', el)?.addEventListener('click', () => busy($('#avrm', el), async () => { await api.setAvatar(null); S.me = await api.me(); rememberMe(S.me); toast(t('photo_removed')); route(); }));
     $$('[data-sw]', el).forEach(b => b.onclick = () => busy(b, () => switchTo(accs.find(a => a.id === b.dataset.sw))));
     $('#addacc', el)?.addEventListener('click', () => busy($('#addacc', el), async () => { await api.addAccount(); store.set('bbr_multi', '1'); forgetMe(); history.replaceState(null, '', '#/'); vLogin(); }));
     $('#out', el).onclick = async () => {
