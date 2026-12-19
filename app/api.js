@@ -186,6 +186,16 @@
       // the coach's own hearts on library workouts: { libraryId: true/false }; empty until the setup is run
       async libFavs() { const r = await sb.from('library_favorites').select('lib_id,fav'); if (r.error) return {}; return Object.fromEntries(r.data.map(x => [x.lib_id, x.fav])); },
       async setLibFav(libId, fav) { chk(await sb.from('library_favorites').upsert({ lib_id: libId, fav, updated_at: new Date().toISOString() })); },
+      // newest consultation for this client, matched by email or by the last 8 digits of the phone number
+      async consultationFor(email, phone) {
+        const ors = [], digits = String(phone || '').replace(/\D/g, '');
+        if (email) ors.push(`email.ilike.${String(email).replace(/[,()]/g, '')}`);
+        if (digits.length >= 7) ors.push(`phone_digits.like.*${digits.slice(-8)}`);
+        if (!ors.length) return null;
+        const r = await sb.from('consultations').select('*').or(ors.join(',')).order('created_at', { ascending: false }).limit(1);
+        if (r.error) return null;   // before the setup is run
+        return r.data[0] || null;
+      },
       async plan(clientId, year) { const r = chk(await sb.from('client_plans').select('data').eq('client_id', clientId).eq('year', year).maybeSingle()); return r ? r.data : null; },
       async savePlan(clientId, year, data) { chk(await sb.from('client_plans').upsert({ client_id: clientId, year, data, updated_at: new Date().toISOString() })); },
       async moveAssignment(id, day) { chk(await sb.from('assignments').update({ scheduled_on: day }).eq('id', id)); },
@@ -268,6 +278,7 @@
       async assign(wid, cids, dates) { cids.forEach(c => dates.forEach(d => D.assignments.push({ id: id(), workout_id: wid, client_id: c, scheduled_on: d, completed_at: null, client_note: null }))); save(); return wait(); },
       async libFavs() { return wait({ ...(D.libfavs || {}) }); },
       async setLibFav(libId, fav) { D.libfavs = { ...(D.libfavs || {}), [libId]: fav }; save(); return wait(); },
+      async consultationFor(email, phone) { const d = String(phone || '').replace(/\D/g, '').slice(-8); return wait((D.consults || []).find(x => (email && x.email === email) || (d && String(x.phone_digits || '').endsWith(d))) || null); },
       async plan(cid, year) { return wait(((D.plans || {})[cid + ':' + year]) || null); },
       async savePlan(cid, year, data) { D.plans = D.plans || {}; D.plans[cid + ':' + year] = JSON.parse(JSON.stringify(data)); save(); return wait(); },
       async moveAssignment(aid, day) { const a = D.assignments.find(x => x.id === aid); if (a) a.scheduled_on = day; save(); return wait(); },

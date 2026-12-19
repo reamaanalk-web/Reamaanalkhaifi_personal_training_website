@@ -1126,6 +1126,15 @@ html.theme-light .theme-btn .ic-moon{display:block}
     if(!window.fetch){ f.submit(); return; }
     submit.disabled=true; submit.textContent=I.t('Sending...'); st.textContent=''; st.style.color='';
     var dIn=f.querySelector('input[name=preferred_date]:checked'), tIn=f.querySelector('input[name=preferred_time]:checked'), dIso=dIn.getAttribute('data-iso'), tVal=tIn.value;
+    // Keep a copy in the database too, so it shows on the client's card in the app (the email still goes out).
+    function saveConsult(){
+      if(!DB) return;
+      var el=f.elements, val=function(n){ var x=el[n]; return x&&x.value?String(x.value).trim().slice(0,1000):null; },
+        whyEl=document.querySelector('input[name=why]:checked'), wa=val('whatsapp')||'';
+      var row={name:val('name'),email:val('email'),whatsapp:wa||null,phone_digits:wa.replace(/\D/g,'')||null,age:parseInt(val('age'),10)||null,area:val('area'),goal:val('goal'),
+        experience:val('experience'),why:whyEl?whyEl.value:null,interested_in:val('interested_in'),language:val('language'),preferred_date:dIso||null,preferred_time:tVal||null,message:val('message')};
+      fetch(DB.url+'/rest/v1/consultations',{method:'POST',headers:dbHeaders({'Content-Type':'application/json',Prefer:'return=minimal'}),body:JSON.stringify(row)}).catch(function(){});
+    }
     reserve(dIso,tVal).then(function(res){
       if(res==='taken'){
         if(window.bbrTrack) bbrTrack('booking-time-just-taken');
@@ -1134,6 +1143,7 @@ html.theme-light .theme-btn .ic-moon{display:block}
         st.style.color='#FF6B7F'; st.textContent=I.t('Sorry, that time was just booked. Please choose another time.');
         submit.disabled=false; submit.textContent=I.t('Send request'); return;
       }
+      saveConsult();
       return fetch(f.action,{method:'POST',body:new FormData(f),headers:{'Accept':'application/json'}})
         .then(function(r){ if(!r.ok) throw 0;
           var name=(f.elements.name.value||'').trim().split(/\s+/)[0], when=picked.hidden?'':picked.textContent;

@@ -337,3 +337,34 @@ drop policy if exists "coach manages library favorites" on public.library_favori
 create policy "coach manages library favorites" on public.library_favorites for all to authenticated
   using (public.is_coach()) with check (public.is_coach());
 grant select, insert, update, delete on public.library_favorites to authenticated;
+
+-- ───────────────────────── Consultation answers from the website ─────────────────────────
+-- The website saves each consultation request here (the email still goes out). Visitors can only add;
+-- only the coach can read. The app matches a client to her consultation by email or phone number.
+create table if not exists public.consultations (
+  id             uuid primary key default gen_random_uuid(),
+  created_at     timestamptz not null default now(),
+  name           text check (length(name) <= 200),
+  email          text check (length(email) <= 200),
+  whatsapp       text check (length(whatsapp) <= 40),
+  phone_digits   text check (length(phone_digits) <= 20),
+  age            int  check (age between 0 and 120),
+  area           text check (length(area) <= 200),
+  goal           text check (length(goal) <= 300),
+  experience     text check (length(experience) <= 300),
+  why            text check (length(why) <= 100),
+  interested_in  text check (length(interested_in) <= 300),
+  language       text check (length(language) <= 40),
+  preferred_date date,
+  preferred_time text check (length(preferred_time) <= 40),
+  message        text check (length(message) <= 1000)
+);
+alter table public.consultations enable row level security;
+grant insert on public.consultations to anon, authenticated;
+grant select, delete on public.consultations to authenticated;
+drop policy if exists "visitors send a consultation request" on public.consultations;
+create policy "visitors send a consultation request" on public.consultations for insert to anon, authenticated with check (true);
+drop policy if exists "coach reads consultations" on public.consultations;
+create policy "coach reads consultations" on public.consultations for select to authenticated using (public.is_coach());
+drop policy if exists "coach deletes consultations" on public.consultations;
+create policy "coach deletes consultations" on public.consultations for delete to authenticated using (public.is_coach());

@@ -1002,13 +1002,28 @@ const gearRow = ex => { const g = gearOf(ex), list = g.length ? g : ['bodyweight
 
 // ───────── COACH: client card (details, consultation answers, assessments) ─────────
 async function vCard(id) {
-  const c = await api.client(id);
+  let c = await api.client(id);
   if (!c) throw new Error(t('not_found'));
+  const cons = await api.consultationFor(c.email, c.phone);
+  // fill the client's empty details from the consultation (never overwrite what's already there)
+  if (cons) {
+    const fill = {};
+    if (!c.phone && cons.whatsapp) fill.phone = cons.whatsapp;
+    if (!c.goal && cons.goal) fill.goal = cons.goal;
+    if (Object.keys(fill).length) { try { await api.updateClient(c.id, fill); c = { ...c, ...fill }; } catch (e) { console.error(e); } }
+  }
   const since = c.created_at ? fmt(c.created_at.slice(0, 10), { day: 'numeric', month: 'long', year: 'numeric' }) : '';
   // every field always shows; missing data gets a muted placeholder
   const row = (label, value) => `<div class="kv"><span>${label}</span>${value ? `<b>${value}</b>` : `<b class="ph">${t('not_added')}</b>`}</div>`;
   const wa = waLink(c.phone, '');
   const consultFields = ['age', 'area', 'goal', 'experience', 'why', 'interested_in', 'language', 'preferred_time', 'message'];
+  const WHY = { new: 'why_new', strong: 'why_strong', shape: 'why_shape', back: 'why_back' };
+  const consVal = f => {
+    if (!cons) return '';
+    if (f === 'why') return cons.why ? esc(WHY[cons.why] ? t(WHY[cons.why]) : cons.why) : '';
+    if (f === 'preferred_time') return cons.preferred_date ? esc(fmt(cons.preferred_date, { weekday: 'short', day: 'numeric', month: 'short' }) + (cons.preferred_time ? ' · ' + cons.preferred_time : '')) : esc(cons.preferred_time || '');
+    return cons[f] != null && cons[f] !== '' ? esc(String(cons[f])) : '';
+  };
   const body = `<div class="top"><a href="#/client/${c.id}">‹ ${esc((c.full_name || '').split(' ')[0])}</a><span></span></div>
     <div class="cardhead">${avatar(c)}<div><h1 class="h">${esc(c.full_name)}</h1><small>${c.active ? t('active_client') : t('paused_client')}</small></div></div>
     <div class="dbox kvbox fold ${isMin('card-details') ? 'min' : ''}" data-fold="card-details"><div class="dh">${t('client_details')}</div>
@@ -1018,7 +1033,7 @@ async function vCard(id) {
       ${row(t('goal'), esc(c.goal || ''))}
       ${row(t('client_since'), esc(since))}
     </div>
-    <div class="dbox kvbox fold ${isMin('card-consult') ? 'min' : ''}" data-fold="card-consult"><div class="dh">${t('consultation')}</div>${consultFields.map(f => row(t('cf_' + f), '')).join('')}<p class="hi boxnote">${t('consult_soon')}</p></div>
+    <div class="dbox kvbox fold ${isMin('card-consult') ? 'min' : ''}" data-fold="card-consult"><div class="dh">${t('consultation')}</div>${consultFields.map(f => row(t('cf_' + f), consVal(f))).join('')}<p class="hi boxnote">${cons ? esc(t('consult_from', { d: fmt(cons.created_at.slice(0, 10), { day: 'numeric', month: 'long', year: 'numeric' }) })) : t('consult_soon')}</p></div>
     <div class="dbox kvbox fold ${isMin('card-assess') ? 'min' : ''}" data-fold="card-assess"><div class="dh">${t('assessments')}</div>${row(t('last_assessment'), '')}${row(t('next_assessment'), '')}<p class="hi boxnote">${t('assess_soon')}</p></div>`;
   return { body };
 }
