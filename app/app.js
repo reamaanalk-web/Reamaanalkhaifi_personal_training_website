@@ -1009,26 +1009,31 @@ function consultMatch(r, clients, invites) {
   const hit = p => (em && String(p.email || '').toLowerCase() === em) || (d.length >= 7 && String(p.phone || '').replace(/\D/g, '').endsWith(d)) || (nk && nameKey(p.full_name) === nk);
   return clients.find(hit) ? { kind: 'client', who: clients.find(hit) } : invites.find(hit) ? { kind: 'invited', who: invites.find(hit) } : null;
 }
+// Requests you've seen (their card was on screen) stop counting as new; remembered on this phone
+const seenConsults = () => { try { return new Set(JSON.parse(store.get('seen-consults') || '[]')); } catch (e) { return new Set(); } };
+const markSeen = id => { const s = seenConsults(); if (s.has(id)) return; s.add(id); store.set('seen-consults', JSON.stringify([...s].slice(-500))); };
+const consultKey = r => r.id || r.created_at;
 // Bell in the top corner (coach): a red badge with the number of requests from people not in the app yet
 async function updateBell(root) {
   const b = $('.bell-n', root); if (!b) return;
   try {
     const [list, clients, invites] = await Promise.all([api.consultations(), api.clients(), api.invites()]);
-    const n = list.filter(r => !consultMatch(r, clients, invites)).length;
+    const seen = seenConsults(), n = list.filter(r => !consultMatch(r, clients, invites) && !seen.has(consultKey(r))).length;
     b.textContent = n > 9 ? '9+' : String(n); b.hidden = !n;
     b.parentElement.setAttribute('aria-label', n ? `${t('consult_requests')}: ${n} ${t(n === 1 ? 'new_one' : 'new_many')}` : t('consult_requests'));
   } catch (e) { /* no badge if it can't load */ }
 }
 async function vConsults() {
   const [list, clients, invites] = await Promise.all([api.consultations(), api.clients(), api.invites()]);
+  const seen = seenConsults();
   const WHY = { new: 'why_new', strong: 'why_strong', shape: 'why_shape', back: 'why_back' };
   const row = (label, v) => v ? `<div class="kv"><span>${label}</span><b>${v}</b></div>` : '';
   const card = r => {
     const m = consultMatch(r, clients, invites), wa = waLink(r.whatsapp, t('wa_hello', { name: (r.name || '').split(' ')[0] }));
     const when = r.preferred_date ? fmt(r.preferred_date, { weekday: 'short', day: 'numeric', month: 'short' }) + (r.preferred_time ? ' · ' + r.preferred_time : '') : (r.preferred_time || '');
     const inv = `#/invite?name=${encodeURIComponent(r.name || '')}&email=${encodeURIComponent(r.email || '')}&phone=${encodeURIComponent(r.whatsapp || '')}`;
-    return `<div class="dbox kvbox creqcard">
-      <div class="dh crh"><span>${esc(r.name || '—')}<small>${esc(t('sent_on', { d: relDay(ymd(new Date(r.created_at))) }))}</small></span>${m ? `<span class="tag st-done">${t(m.kind === 'client' ? 'already_client' : 'already_invited')}</span>` : `<span class="tag st-today">${t('new_tag')}</span>`}</div>
+    return `<div class="dbox kvbox creqcard" data-ck="${esc(consultKey(r))}">
+      <div class="dh crh"><span>${esc(r.name || '—')}<small>${esc(t('sent_on', { d: relDay(ymd(new Date(r.created_at))) }))}</small></span>${m ? `<span class="tag st-done">${t(m.kind === 'client' ? 'already_client' : 'already_invited')}</span>` : seen.has(consultKey(r)) ? '' : `<span class="tag st-today">${t('new_tag')}</span>`}</div>
       ${row(t('cf_preferred_time'), esc(when))}${row(t('cf_goal'), esc(r.goal || ''))}${row(t('cf_interested_in'), esc(r.interested_in || ''))}${row(t('cf_age'), esc(r.age || ''))}${row(t('cf_area'), esc(r.area || ''))}${row(t('phone'), esc(r.whatsapp || ''))}
       <details class="crmore"><summary>${t('more_answers')}</summary>${row(t('cf_experience'), esc(r.experience || ''))}${row(t('cf_why'), esc(r.why ? (WHY[r.why] ? t(WHY[r.why]) : r.why) : ''))}${row(t('email'), esc(r.email || ''))}${row(t('cf_language'), esc(r.language || ''))}${row(t('cf_message'), esc(r.message || ''))}</details>
       <div class="cracts">${m && m.kind === 'client' ? `<a class="btn ghost" href="#/card/${m.who.id}">${t('open_card')}</a>` : m ? '' : `<a class="btn" href="${inv}">${t('invite_as_client')}</a>`}${wa ? `<a class="btn ghost" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
@@ -1037,7 +1042,12 @@ async function vConsults() {
   const body = `<div class="top"><a href="#/clients">‹ ${t('tab_clients')}</a><span></span></div>
     <h1 class="h">${t('consult_requests')}</h1><p class="hi" style="margin:0 0 12px">${t('consult_requests_sub')}</p>
     ${list.length ? list.map(card).join('') : `<div class="empty"><p>${t('no_consults')}</p></div>`}`;
-  return { body };
+  return { body, after: el => {
+    // a card counts as seen once it has been at least half on screen
+    if (!('IntersectionObserver' in window)) { list.forEach(r => markSeen(consultKey(r))); return; }
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { markSeen(e.target.dataset.ck); io.unobserve(e.target); } }), { threshold: 0.5 });
+    $$('.creqcard', el).forEach(c => io.observe(c));
+  } };
 }
 
 // ───────── COACH: client card (details, consultation answers, assessments) ─────────
