@@ -241,14 +241,26 @@ function armed(btn, fn) {
   });
 }
 const go = h => { if (location.hash === h) route(); else location.hash = h; };
-const weekStrip = (sel, marks, link) => {
-  const ws = weekStart(today());
-  return `<div class="wk">${[0, 1, 2, 3, 4, 5, 6].map(i => {
+// Week strip: swipe sideways week by week (4 back, 8 ahead); opens on the week of the selected day, month shown above
+const weekStrip = (sel, marks, link, cls = '') => {
+  const ws0 = weekStart(today()), selWs = ymd(weekStart(parse(sel)));
+  const pages = Array.from({ length: 13 }, (_, k) => addDays(ws0, (k - 4) * 7));
+  const page = ws => `<div class="wk wkpage ${cls} ${ymd(ws) === selWs ? 'cur' : ''}" data-month="${esc(fmt(addDays(ws, 3), { month: 'long', year: 'numeric' }))}">${[0, 1, 2, 3, 4, 5, 6].map(i => {
     const d = addDays(ws, i), s = ymd(d), m = marks[s] || '';
     const tag = link ? 'a' : 'div';
-    return `<${tag} ${link ? `href="${link(s)}"` : ''} class="${s === sel ? 'td' : ''} ${m}">${esc(fmt(d, { weekday: 'short' }))}<b>${d.getDate()}</b></${tag}>`;
+    return `<${tag} ${link ? `href="${link(s)}"` : ''} class="${s === sel ? 'td' : ''} ${s === ymd(today()) ? 'now' : ''} ${m}">${esc(fmt(d, { weekday: 'short' }))}<b>${d.getDate()}</b></${tag}>`;
   }).join('')}</div>`;
+  return `<div class="wkwrap"><div class="wkmonth">${esc(fmt(addDays(parse(selWs), 3), { month: 'long', year: 'numeric' }))}</div><div class="wkscroll">${pages.map(page).join('')}</div></div>`;
 };
+// put each week strip on its selected week, and keep the month label in step while swiping
+function setupWeekStrips(root) {
+  root.querySelectorAll('.wkscroll').forEach(w => {
+    const cur = w.querySelector('.wkpage.cur'); if (cur) w.scrollLeft = cur.offsetLeft - w.offsetLeft;
+    const label = w.parentElement.querySelector('.wkmonth');
+    let tick = 0;
+    w.addEventListener('scroll', () => { cancelAnimationFrame(tick); tick = requestAnimationFrame(() => { const i = Math.round(w.scrollLeft / w.clientWidth), p = w.children[i]; if (p && label) label.textContent = p.dataset.month; }); }, { passive: true });
+  });
+}
 const ytId = u => { const m = String(u || '').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/); return m ? m[1] : null; };
 // Time estimate (warm-up and cool-down not included):
 //   each working set takes SET_MIN to SET_MAX minutes, plus the exercise's own rest after every set
@@ -480,6 +492,7 @@ function render(v, tab) {
     app.className = v.tabs === false ? 'notabs' : '';
     app.innerHTML = `<main class="main"><div class="brandbar"><span class="brand-wm" aria-label="BBR">BBR</span></div>${api.demo ? `<div class="demo">${t('demo_banner')}</div>` : ''}${v.body}</main>${tabs}`;
     if (!v.keepScroll) window.scrollTo(0, 0);
+    setupWeekStrips(app);
     v.after?.(app);
   };
   if (dir === 'none' || REDUCE) {
@@ -546,7 +559,7 @@ function savedMe(uid) { try { const m = JSON.parse(store.get(ME_KEY) || 'null');
 // ───────── CLIENT: today ─────────
 async function vToday(_, q) {
   const t0 = today(), ws = weekStart(t0), sel = q.get('d') || ymd(t0);
-  const list = await api.myAssignments(ymd(addDays(ws, -7)), ymd(addDays(t0, 28)));
+  const list = await api.myAssignments(ymd(addDays(ws, -28)), ymd(addDays(t0, 63)));
   const marks = {};
   list.forEach(a => { marks[a.scheduled_on] = a.completed_at ? 'dn' : (marks[a.scheduled_on] || 'has'); });
   const items = list.filter(a => a.scheduled_on === sel);
@@ -861,7 +874,7 @@ async function vClient(id) {
   const body = `<div class="top"><a href="#/clients">‹ ${t('tab_clients')}</a><span></span></div>
     <div class="prof">${avatar(c)}<a class="pname" href="#/card/${c.id}">${esc(c.full_name)} <span class="chev" aria-hidden="true">›</span><small>${c.goal ? esc(t('goal_x', { g: c.goal })) : esc(c.email)}</small></a></div>
     ${c.active ? '' : `<p class="err">${t('client_removed')}</p>`}
-    ${weekStrip(ymd(t0), marks).replace('class="wk"', 'class="wk cc"')}
+    ${weekStrip(ymd(t0), marks, null, 'cc')}
     <div class="clegend">${['today', 'up', 'done', 'missed'].map(k => `<span class="st-${k}"><i></i>${t(k === 'up' ? 'upcoming' : k)}</span>`).join('')}</div>
     <div class="two">${wa ? `<a class="btn" href="${esc(wa)}" target="_blank" rel="noopener">${t('whatsapp')}</a>` : ''}<a class="btn ${wa ? 'ghost' : ''}" href="#/assign?client=${c.id}">${t('assign_workout')}</a></div>
     <a class="btn ghost planbtn" href="#/plan/${c.id}">${icon('cal')} ${t('year_plan')}</a>

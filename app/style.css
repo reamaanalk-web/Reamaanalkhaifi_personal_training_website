@@ -598,3 +598,11 @@ a.dbox:active,.dbox a.drow:active{background:var(--soft)}
 .emptybox p{margin:4px 0 0;font-size:13px;color:var(--mut);line-height:1.45}
 .kv b.ph{color:var(--mut);font-weight:400;font-style:italic;opacity:.8}
 .boxnote{font-size:12px;margin:-2px 2px 6px;line-height:1.45}
+
+/* swipeable week strip */
+.wkwrap{margin-bottom:16px}
+.wkmonth{font-size:12px;font-weight:700;color:var(--mut);margin:0 2px 6px}
+.wkscroll{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.wkscroll::-webkit-scrollbar{display:none}
+.wkscroll .wkpage{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;margin-bottom:0}
+.wk .now:not(.td) b{color:var(--red)}
