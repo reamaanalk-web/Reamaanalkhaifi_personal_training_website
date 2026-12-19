@@ -45,6 +45,7 @@ const ICONS = {
   copy: '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/>'
 };
 const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICONS[k]}</svg>`;
+window.__meIcon = icon('me');
 const COLORS = ['#C8102E', '#5C4A4C', '#A50D26', '#7A5457', '#141414', '#9C5A60'];
 const initials = n => (n || '?').trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase();
 const avatar = p => { let h = 0; for (const c of p.id || p.email || '') h = (h * 31 + c.charCodeAt(0)) >>> 0; return p.avatar_url ? `<div class="av"><img src="${esc(p.avatar_url)}" alt="" loading="lazy"></div>` : `<div class="av" style="background:${COLORS[h % COLORS.length]}">${esc(initials(p.full_name))}</div>`; };
@@ -429,7 +430,7 @@ const DETAIL = ['do', 'client', 'invite', 'lib', 'edit', 'assign'];
 const REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 let lastScreen = null;
 function render(v, tab) {
-  const tabs = v.tabs === false ? '' : `<nav class="tb">${TABS[S.me.role].map(([r, ic]) => `<a href="#/${r}" class="${r === tab ? 'on' : ''}">${icon(ic)}<span>${t('tab_' + r)}</span></a>`).join('')}</nav>`;
+  const tabs = v.tabs === false ? '' : `<nav class="tb">${TABS[S.me.role].map(([r, ic]) => `<a href="#/${r}" class="${r === tab ? 'on' : ''}">${r === 'profile' && S.me.avatar_url ? `<img class="tbav" src="${esc(S.me.avatar_url)}" alt="" onerror="this.replaceWith(document.createRange().createContextualFragment(window.__meIcon))">` : icon(ic)}<span>${t('tab_' + r)}</span></a>`).join('')}</nav>`;
   const app = $('#app'), now = S.route, same = now === lastScreen || v.keepScroll;
   const tabIx = r => (TABS[S.me.role] || []).findIndex(([x]) => x === r);
   const dir = same ? 'none' : DETAIL.includes(now) && !DETAIL.includes(lastScreen) ? 'fwd' : DETAIL.includes(lastScreen) && !DETAIL.includes(now) ? 'back'
