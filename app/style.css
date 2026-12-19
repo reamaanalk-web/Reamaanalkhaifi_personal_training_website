@@ -480,3 +480,18 @@ html[data-nav=tabback]::view-transition-new(root){animation-name:tab-in-left;ani
 .wlist:not(.ulist):not(.rlist){margin-top:14px}
 .wlist:not(.ulist):not(.rlist) .wcard.dragging{overflow:visible}
 .wlist:not(.ulist):not(.rlist) .wcard.dragging .wrow{border-color:var(--line);box-shadow:0 12px 30px rgba(0,0,0,.25)}
+
+/* cleaner card edges: the date colour is a rounded strip inside the card (not a thick border),
+   and sliding cards keep their rounded corners, clipped only at the screen edge */
+.main{overflow-x:clip}
+.wlist .wcard,.ulist .wcard,.rlist .bcard{overflow:visible}
+.wlist .wacts{inset-block:1px}
+.wlist .wact{border-radius:15px}
+.blk[class*=st-],.ulist .wcard .wrow,.ulist .wcard[class*=st-] .wrow,[dir=rtl] .ulist .wcard[class*=st-] .wrow{border-inline-start:1px solid var(--line)!important;position:relative;padding-inline-start:22px}
+.blk[class*=st-]::before,.ulist .wcard .wrow::before{content:'';position:absolute;inset-inline-start:9px;top:12px;bottom:12px;width:4px;border-radius:4px;background:var(--c-up)}
+.blk.st-done::before{background:var(--c-done)}
+.blk.st-missed::before,.ulist .wcard.st-missed .wrow::before{background:var(--c-missed)}
+.blk.st-today::before,.ulist .wcard.st-today .wrow::before{background:var(--c-today)}
+.rlist .bcard .wrow.blk{padding-inline-start:22px}
+.wlist .wcard .wacts{opacity:0;transition:opacity .15s}
+.wlist .wcard.open .wacts,.wlist .wcard:has(.wrow.moving) .wacts{opacity:1;transition:none}
