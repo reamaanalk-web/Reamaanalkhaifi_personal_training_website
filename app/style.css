@@ -495,3 +495,14 @@ html[data-nav=tabback]::view-transition-new(root){animation-name:tab-in-left;ani
 .rlist .bcard .wrow.blk{padding-inline-start:22px}
 .wlist .wcard .wacts{opacity:0;transition:opacity .15s}
 .wlist .wcard.open .wacts,.wlist .wcard:has(.wrow.moving) .wacts{opacity:1;transition:none}
+
+/* one card style for every list across the app (coach and client): rounded, bordered, spaced */
+.row,.cl,.ex{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px;background:var(--bg)}
+.row:last-child,.cl:last-child,.ex:last-child{border-bottom:1px solid var(--line)}
+a.row:active,a.cl:active{background:var(--soft)}
+.cl{padding:10px 12px}
+.ex{padding:10px 12px}
+.lbl + .row,.lbl + .cl,.lbl + .ex{margin-top:2px}
+.btn + .cl,.btn + .row,.two + .cl{margin-top:12px}
+.row>span:first-child{font-size:15px;font-weight:600}
+.row>span:first-child small{font-weight:400}
