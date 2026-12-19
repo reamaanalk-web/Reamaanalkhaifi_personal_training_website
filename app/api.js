@@ -122,8 +122,11 @@
       async updateMe(name, goal) { chk(await sb.rpc('update_my_profile', { p_name: name, p_goal: goal })); },
       async setAvatar(blob) {
         if (!blob) { chk(await sb.rpc('set_my_avatar', { p_url: null })); return; }
-        const path = `${uid}/avatar-${Date.now()}.jpg`;
-        const { error } = await sb.storage.from('avatars').upload(path, blob, { contentType: 'image/jpeg', upsert: true, cacheControl: '31536000' });
+        // Folder = the signed-in person's own id (what the storage rules check). A new file name each time,
+        // so no overwrite is needed (overwriting would need extra read permission).
+        const me = (await sb.auth.getSession()).data.session?.user?.id || uid;
+        const path = `${me}/avatar-${Date.now()}.jpg`;
+        const { error } = await sb.storage.from('avatars').upload(path, blob, { contentType: 'image/jpeg', upsert: false, cacheControl: '31536000' });
         if (error) throw error;
         const url = sb.storage.from('avatars').getPublicUrl(path).data.publicUrl;
         chk(await sb.rpc('set_my_avatar', { p_url: url }));
