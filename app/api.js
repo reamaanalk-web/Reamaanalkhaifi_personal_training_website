@@ -98,7 +98,9 @@
         }
         uid = data.session.user.id; keepTokens(data.session);
       },
-      async addAccount() { keepTokens((await sb.auth.getSession()).data.session); await sb.auth.signOut({ scope: 'local' }); uid = null; },
+      // Keep the current login saved and valid: do NOT sign it out (that would cancel its saved session).
+      // The next login simply replaces it on screen; the saved one stays ready to switch back to.
+      async addAccount() { keepTokens((await sb.auth.getSession()).data.session); },
       async me() { return chk(await sb.from('profiles').select('*').eq('id', uid).maybeSingle()); },
       async updateMe(name, goal) { chk(await sb.rpc('update_my_profile', { p_name: name, p_goal: goal })); },
 

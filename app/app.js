@@ -329,7 +329,7 @@ function render(v, tab) {
   };
   if (dir === 'none' || REDUCE) return paint();
   document.documentElement.dataset.nav = dir;
-  if (document.startViewTransition) { document.startViewTransition(paint); return; }
+  if (document.startViewTransition) { const vt = document.startViewTransition(paint); vt.ready?.catch(() => {}); vt.finished?.catch(() => {}); vt.updateCallbackDone?.catch(() => {}); return; }
   paint();
   const m = $('.main', app); if (m) { m.classList.add('enter-' + dir); setTimeout(() => m.classList.remove('enter-' + dir), 400); }
 }
@@ -592,7 +592,8 @@ function drawChart(box, s) {
 async function vProfile() {
   const me = S.me, coach = me.role === 'coach';
   const accs = api.accounts?.() || [];
-  const accBlock = coach || accs.length > 1 ? `<div class="lbl">${t('accounts')}</div>
+  const multi = store.get('bbr_multi') === '1';
+  const accBlock = coach || multi || accs.length > 1 ? `<div class="lbl">${t('accounts')}</div>
     ${accs.map(a => `<div class="row acc"><span>${esc(a.name)}<small>${t(a.role === 'coach' ? 'role_coach' : 'role_client')} · ${esc(a.email)}</small></span>${a.current ? `<em class="tag ok">${t('acc_current')}</em>` : `<button type="button" class="chip on" data-sw="${esc(a.id)}">${t('acc_switch')}</button>`}</div>`).join('')}
     <button type="button" class="btn ghost" id="addacc">+ ${t('add_account')}</button>
     ${accs.length > 1 ? `<p class="hi">${t('switch_tip')}</p>` : ''}` : '';
@@ -614,7 +615,7 @@ async function vProfile() {
     }); };
     $$('[data-l]', el).forEach(b => b.onclick = () => { S.lang = b.dataset.l; store.set('lang', S.lang); applyLang(); route(); });
     $$('[data-sw]', el).forEach(b => b.onclick = () => busy(b, () => switchTo(accs.find(a => a.id === b.dataset.sw))));
-    $('#addacc', el)?.addEventListener('click', () => busy($('#addacc', el), async () => { await api.addAccount(); forgetMe(); history.replaceState(null, '', '#/'); vLogin(); }));
+    $('#addacc', el)?.addEventListener('click', () => busy($('#addacc', el), async () => { await api.addAccount(); store.set('bbr_multi', '1'); forgetMe(); history.replaceState(null, '', '#/'); vLogin(); }));
     $('#out', el).onclick = async () => {
       if (!await askConfirm({ title: t('out_title'), text: t('out_text'), ok: t('sign_out'), danger: true })) return;
       busy($('#out', el), async () => { forgetMe(); await api.signOut(); location.hash = ''; vLogin(); });
