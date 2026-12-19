@@ -170,6 +170,21 @@ document.addEventListener('pointerdown', e => {
 }, true);
 // the click that follows the second tap shouldn't also open Profile
 document.addEventListener('click', e => { if (Date.now() < eatClickUntil && onProfileTab(e.clientX, e.clientY)) { e.preventDefault(); e.stopPropagation(); } }, true);
+// Tap someone's photo to see it big (not your own, which opens the photo picker). Tap anywhere or swipe to close.
+document.addEventListener('click', e => {
+  const img = e.target.closest('.av img'); if (!img || img.closest('.avpick')) return;
+  e.preventDefault(); e.stopPropagation();
+  const wrap = document.createElement('div'); wrap.className = 'photo-view'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-label', t('photo'));
+  wrap.innerHTML = `<img src="${esc(img.src)}" alt=""><button type="button" class="pv-x" aria-label="${esc(t('close'))}">✕</button>`;
+  const r = img.getBoundingClientRect(), big = wrap.querySelector('img');
+  const close = () => { document.removeEventListener('keydown', key); wrap.classList.add('out'); setTimeout(() => wrap.remove(), 200); };
+  const key = ev => { if (ev.key === 'Escape') close(); };
+  wrap.addEventListener('click', close); document.addEventListener('keydown', key);
+  document.body.appendChild(wrap);
+  // grow from where the small photo sits
+  const b = big.getBoundingClientRect();
+  if (b.width && !REDUCE) big.animate([{ transform: `translate(${r.left + r.width / 2 - (b.left + b.width / 2)}px, ${r.top + r.height / 2 - (b.top + b.height / 2)}px) scale(${r.width / b.width})`, borderRadius: '50%' }, { transform: 'none', borderRadius: '24px' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+}, true);
 // Small "Are you sure?" pop-up. Resolves true when the person confirms.
 function askConfirm({ title, text, ok, danger }) {
   return new Promise(resolve => {
