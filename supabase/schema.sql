@@ -305,7 +305,7 @@ end $$;
 revoke all on function public.reorder_workouts(uuid[]) from public, anon;
 grant execute on function public.reorder_workouts(uuid[]) to authenticated;
 
--- ───────────────────────── Client-facing name and time ─────────────────────────
--- client_name: a short name clients see (the coach keeps the full name). minutes: the coach's own time for the workout.
+-- ───────────────────────── Client-facing name ─────────────────────────
+-- client_name: a short name clients see (the coach keeps the full name). minutes: reserved, not used by the app.
 alter table public.workouts add column if not exists client_name text check (client_name is null or length(client_name) <= 120);
 alter table public.workouts add column if not exists minutes int check (minutes is null or minutes between 1 and 300);

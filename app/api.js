@@ -67,10 +67,10 @@
     const dropSlot = sl => { delete clients[sl]; if (sl !== 'default') { try { localStorage.removeItem('bbr-auth-' + sl); } catch (e) {} } };
     let uid = null;
     const chk = ({ data, error }) => { if (error) throw error; return data; };
-    // client_name (what clients see) and minutes (coach's own time) need a one-time setup; until then, ask without them
+    // client_name (the short name clients see) needs a one-time setup; until then, ask without them
     let extra = true;
-    const AS_ = x => `id,client_id,scheduled_on,completed_at,client_note,workout:workouts(id,name,${x ? 'client_name,minutes,' : ''}notes,exercises:workout_exercises(id,position,name,sets,reps,rest_sec,video_url,note,target_rpe))`;
-    const tryX = async f => { let r = await f(extra); if (r.error && extra && /client_name|minutes/i.test(r.error.message || '')) { extra = false; r = await f(false); } return r; };
+    const AS_ = x => `id,client_id,scheduled_on,completed_at,client_note,workout:workouts(id,name,${x ? 'client_name,' : ''}notes,exercises:workout_exercises(id,position,name,sets,reps,rest_sec,video_url,note,target_rpe))`;
+    const tryX = async f => { let r = await f(extra); if (r.error && extra && /client_name/i.test(r.error.message || '')) { extra = false; r = await f(false); } return r; };
     const norm = a => a && ({ ...a, workout: a.workout ? sortEx(a.workout) : { name: '—', exercises: [] } });
     const normLog = l => ({ ...l, scheduled_on: l.assignment?.scheduled_on });
 
@@ -164,7 +164,7 @@
       async reorderWorkouts(ids) { chk(await sb.rpc('reorder_workouts', { p_ids: ids })); },
       async saveWorkout(w) {
         let id = w.id;
-        const fields = x => ({ name: w.name, notes: w.notes || null, ...(x ? { client_name: w.client_name || null, minutes: w.minutes || null } : {}) });
+        const fields = x => ({ name: w.name, notes: w.notes || null, ...(x ? { client_name: w.client_name || null } : {}) });
         if (id) chk(await tryX(x => sb.from('workouts').update(fields(x)).eq('id', id)));
         else id = chk(await tryX(x => sb.from('workouts').insert(fields(x)).select('id').single())).id;
         const old = chk(await sb.from('workout_exercises').select('id').eq('workout_id', id)).map(r => r.id);
@@ -243,7 +243,7 @@
       async workouts() { return wait(D.workouts.filter(w => !w.archived).map(w => wo(w.id))); },
       async saveWorkout(w) {
         let wid = w.id;
-        const f = { name: w.name, notes: w.notes || null, client_name: w.client_name || null, minutes: w.minutes || null };
+        const f = { name: w.name, notes: w.notes || null, client_name: w.client_name || null };
         if (wid) Object.assign(D.workouts.find(x => x.id === wid), f);
         else { wid = id(); D.workouts.unshift({ id: wid, ...f, archived: false }); }
         const keep = w.exercises.filter(e => e.id).map(e => e.id);

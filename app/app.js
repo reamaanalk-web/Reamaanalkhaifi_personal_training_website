@@ -194,12 +194,11 @@ const weekStrip = (sel, marks, link) => {
   }).join('')}</div>`;
 };
 const ytId = u => { const m = String(u || '').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/); return m ? m[1] : null; };
-// Time estimate: each set's work (timed holds use their seconds, reps about 4 s each, open-ended sets 45 s),
-// the rest after each set, and about a minute per exercise to set up and move between stations.
-const setSecs = reps => { const r = String(reps || '').toLowerCase(), n = (r.match(/\d+(\.\d+)?/g) || []).map(Number), top = n.length ? Math.max(...n) : 0;
-  if (!top) return 45; if (/\d\s*min/.test(r)) return top * 60; if (/\d\s*(s|secs?|seconds?)\b|\d\s*"/.test(r)) return top; return Math.max(20, top * 4) * (/each|side|per (leg|arm)/.test(r) ? 2 : 1); };
-const estMin = ex => Math.max(10, Math.round(ex.reduce((s, e) => s + 60 + e.sets * (setSecs(e.reps) + (e.rest_sec || 0)), 0) / 60 / 5) * 5);
-const wMin = w => +w.minutes || estMin(w.exercises || []);
+// Time estimate: every working set takes 1.5 to 2 minutes (the set plus its rest), shown as a range.
+// Warm-up and cool-down are not included.
+const estMin = ex => { const sets = ex.reduce((n, e) => n + (+e.sets || 0), 0), r5 = m => Math.max(5, Math.round(m / 5) * 5);
+  const lo = r5(sets * 1.5), hi = Math.max(lo + 5, r5(sets * 2)); return `${lo}–${hi}`; };
+const wMin = w => estMin(w.exercises || []);
 // Clients see the short name when the coach gave one; the coach always sees the full name.
 const wName = w => (S.me?.role === 'client' && w.client_name) || w.name;
 const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : null;
@@ -975,7 +974,7 @@ async function vLib(id) {
     <span class="lcat">${t('cat_' + L.cat)} · ${t('lvl_' + L.level)} · ${t('eq_' + L.equip)}</span>
     <h1 class="h" style="margin-top:4px">${esc(w.name)}</h1>
     <p class="sub">${esc(L.desc[S.lang] || L.desc.en)}</p>
-    <div class="st"><div><b>${w.exercises.length}</b>${t('exercises')}</div><div><b>${w.exercises.reduce((s, e) => s + e.sets, 0)}</b>${t('sets')}</div><div><b>~${wMin(w)}</b>${t('minutes')}</div></div>
+    <div class="st"><div><b>${w.exercises.length}</b>${t('exercises')}</div><div><b>${w.exercises.reduce((s, e) => s + e.sets, 0)}</b>${t('sets')}</div><div><b>${wMin(w)}</b>${t('minutes')}</div></div>
     <div class="note"><b>${t('notes_label')}</b> ${esc(w.notes)}</div>
     ${w.exercises.map((e, k) => `<div class="ex lex"><div class="n">${k + 1}</div><span>${esc(e.name)}${e.note ? `<small>${esc(e.note)}</small>` : ''}</span><em>${esc(e.sets)} × ${esc(e.reps)}${e.rest_sec ? `<br>${t('rest')} ${e.rest_sec} s` : ''}</em></div>`).join('')}
     <div class="savebar"><a class="btn ghost" href="#/edit/new?lib=${L.id}">${t('use_edit')}</a><button type="button" class="btn" id="la">${t('add_assign')}</button></div>`;
@@ -994,7 +993,7 @@ async function vEdit(id, q) {
     const f = (await api.workouts()).find(x => x.id === q.get('copy')); if (!f) throw new Error(t('not_found'));
     copyOf = f.name;
     const m = f.name.match(/^(.*?\bweek\s*)(\d+)(.*)$/i);
-    w = { id: null, name: (m ? m[1] + (+m[2] + 1) + m[3] : f.name + ' ' + t('copy_suffix')).slice(0, 120), notes: f.notes || '', client_name: f.client_name || '', minutes: f.minutes || null,
+    w = { id: null, name: (m ? m[1] + (+m[2] + 1) + m[3] : f.name + ' ' + t('copy_suffix')).slice(0, 120), notes: f.notes || '', client_name: f.client_name || '',
       exercises: f.exercises.map(e => ({ name: e.name, sets: e.sets, reps: e.reps, rest_sec: e.rest_sec, target_rpe: e.target_rpe, video_url: e.video_url || '', note: e.note || '' })) };
   }
   const rests = [0, 30, 45, 60, 90, 120, 180];
@@ -1008,7 +1007,7 @@ async function vEdit(id, q) {
       <input class="fld ev" type="url" value="${esc(e.video_url || '')}" placeholder="${t('video_ph')}" aria-label="${t('video_ph')}">
       <input class="fld eo" value="${esc(e.note || '')}" placeholder="${t('note_ex_ph')}" aria-label="${t('note_ex_ph')}" maxlength="300"></div>`;
   const collect = el => ({
-    ...w, name: $('#wn', el).value.trim(), notes: $('#wo', el).value.trim(), client_name: $('#wc', el).value.trim(), minutes: Math.min(300, Math.max(0, parseInt($('#wm', el).value) || 0)) || null,
+    ...w, name: $('#wn', el).value.trim(), notes: $('#wo', el).value.trim(), client_name: $('#wc', el).value.trim(),
     exercises: $$('.exc', el).map(c => ({ id: c.dataset.id || undefined, name: $('.en', c).value.trim(), sets: Math.min(20, Math.max(1, parseInt($('.es', c).value) || 3)), reps: $('.er', c).value.trim() || '10', rest_sec: +$('.et', c).value, target_rpe: $('.eq', c).value ? +$('.eq', c).value : null, video_url: $('.ev', c).value.trim(), note: $('.eo', c).value.trim() }))
   });
   const list = () => w.exercises.map((e, k) => exCard(e, k, w.exercises.length)).join('');
@@ -1018,8 +1017,6 @@ async function vEdit(id, q) {
     <label class="lbl" for="wn">${t('workout_name')}</label><input class="fld" id="wn" value="${esc(w.name)}" maxlength="120" placeholder="${t('workout_name_ph')}">
     <label class="lbl" for="wc">${t('client_name')}</label><input class="fld" id="wc" value="${esc(w.client_name || '')}" maxlength="120" placeholder="${t('client_name_ph')}">
     <small class="fhint">${t('client_name_hint')}</small>
-    <label class="lbl" for="wm">${t('workout_time')}</label><input class="fld" id="wm" type="number" min="1" max="300" inputmode="numeric" value="${esc(w.minutes || '')}" placeholder="${esc(t('time_ph', { n: estMin(w.exercises || []) }))}">
-    <small class="fhint">${t('time_hint')}</small>
     <label class="lbl" for="wo">${t('workout_notes')}</label><input class="fld" id="wo" value="${esc(w.notes || '')}" maxlength="300" placeholder="${t('workout_notes_ph')}">
     <div class="lbl">${t('exercises')}</div><div id="exl">${list()}</div>
     <button type="button" class="link add" id="addx">+ ${t('add_exercise')}</button>
