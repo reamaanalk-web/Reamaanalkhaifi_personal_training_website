@@ -8,17 +8,25 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.bbr.coaching"
+      "bundleIdentifier": "com.bbr.coaching",
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSPhotoLibraryUsageDescription": "BBR uses your photos so you can choose a profile picture."
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#C8102E",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.bbr.coaching"
+      "package": "com.bbr.coaching",
+      "permissions": []
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -26,7 +34,19 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 220,
+          "resizeMode": "contain",
+          "backgroundColor": "#C8102E",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#A50D26"
+          }
+        }
+      ],
       [
         "expo-image-picker",
         {
@@ -49,6 +69,9 @@
     },
     "runtimeVersion": {
       "policy": "sdkVersion"
-    }
+    },
+    "description": "BarbellbyRa2maan coaching: your workouts, logged sets and progress from your coach.",
+    "primaryColor": "#C8102E",
+    "backgroundColor": "#FFFFFF"
   }
 }
