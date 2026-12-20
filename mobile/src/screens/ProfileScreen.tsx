@@ -2,7 +2,8 @@
 // (with the same "Sign out?" check as the web app). Double-tapping the Profile tab also switches accounts.
 import { useEffect, useState } from 'react';
 import * as Haptics from 'expo-haptics';
-import { ActivityIndicator, Alert, Platform, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Platform, Pressable, Text, View } from 'react-native';
+import { PRIVACY_URL } from '../lib/links';
 import { myDeletionRequest, requestDeletion } from '../lib/consults';
 import { relDay, ymd } from '../shared/logic';
 import { router } from 'expo-router';
@@ -88,9 +89,10 @@ export default function ProfileScreen() {
       ) : null}
 
       <Button title={t('sign_out')} kind="ghost" onPress={confirmOut} />
+      <Text onPress={() => Linking.openURL(PRIVACY_URL)} accessibilityRole="link" style={{ color: c.mut, fontFamily: fonts.medium, fontSize: 13, textAlign: 'center', paddingTop: 16 }}>{t('privacy_policy')}</Text>
       {coach ? null : delReq
-        ? <Muted style={{ fontSize: 13, textAlign: 'center', paddingVertical: 18 }}>{t('req_pending', { d: relDay(ymd(new Date(delReq.created_at)), t) })}</Muted>
-        : <Text onPress={requestDelete} accessibilityRole="button" style={{ color: c.mut, fontFamily: fonts.medium, fontSize: 13, textAlign: 'center', paddingVertical: 18 }}>{t('req_delete')}</Text>}
+        ? <Muted style={{ fontSize: 13, textAlign: 'center', paddingVertical: 12 }}>{t('req_pending', { d: relDay(ymd(new Date(delReq.created_at)), t) })}</Muted>
+        : <Text onPress={requestDelete} accessibilityRole="button" style={{ color: c.mut, fontFamily: fonts.medium, fontSize: 13, textAlign: 'center', paddingVertical: 12 }}>{t('req_delete')}</Text>}
     </Screen>
   );
 }
