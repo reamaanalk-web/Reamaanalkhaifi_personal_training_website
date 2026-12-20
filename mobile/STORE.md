@@ -10,7 +10,7 @@ Ready now (free):
 Still needed before submitting:
 1. Apple Developer Program ($99 USD/year), enrolled as yourself or as a business.
 2. Privacy policy page on the website (Apple asks for its link). Draft to be reviewed by you.
-3. "Delete my account" inside the app (Apple rule 5.1.1(v): apps with accounts must let people delete them in the app). Needs a small database function.
+3. Account deletion: done the coach's way. Clients tap "Request account deletion" on Profile, which emails the coach; the coach deletes from the client's page. In the note to Apple's reviewer, explain: "Accounts are created only by the coach (invite-only, no sign-up). Clients can request deletion in the app (Profile → Request account deletion); the coach deletes the account and all data within 30 days." If Apple insists on instant self-deletion, add a client "Delete my account" button (small change, needs one database function).
 4. A way for Apple's reviewer to sign in: they can't receive your email codes, so we need a review account (for example sample data or a review-only login).
 5. Screenshots for the listing (iPhone 6.9" size): Today, workout player, progress, client page, library.
 
