@@ -5,11 +5,11 @@ import icons from '../shared/generated/icons.json';
 export type IconName = keyof typeof icons.ui;
 export type GearName = keyof typeof icons.gear;
 
-const svg = (body: string, color: string, sw: number) =>
-  `<svg viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
+const svg = (body: string, color: string, sw: number, fill = 'none') =>
+  `<svg viewBox="0 0 24 24" fill="${fill}" stroke="${color}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round">${body}</svg>`;
 
-export function Icon({ name, size = 20, color = '#141414', strokeWidth = 1.8 }: { name: IconName; size?: number; color?: string; strokeWidth?: number }) {
-  return <SvgXml xml={svg(icons.ui[name], color, strokeWidth)} width={size} height={size} accessibilityElementsHidden importantForAccessibility="no" />;
+export function Icon({ name, size = 20, color = '#141414', strokeWidth = 1.8, filled }: { name: IconName; size?: number; color?: string; strokeWidth?: number; filled?: boolean }) {
+  return <SvgXml xml={svg(icons.ui[name], color, strokeWidth, filled ? color : 'none')} width={size} height={size} accessibilityElementsHidden importantForAccessibility="no" />;
 }
 
 export function GearIcon({ name, size = 16, color = '#141414' }: { name: GearName; size?: number; color?: string }) {

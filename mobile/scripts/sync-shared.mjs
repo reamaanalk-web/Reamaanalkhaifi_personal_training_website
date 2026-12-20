@@ -28,4 +28,9 @@ write('config.json', { supabaseUrl: c.APP_CONFIG.supabaseUrl, supabaseAnonKey: c
 const appJs = readFileSync(path.join(webApp, 'app.js'), 'utf8');
 const grab = name => { const m = appJs.match(new RegExp(`const ${name} = (\\{[\\s\\S]*?\\n\\});`)); if (!m) throw new Error(`${name} not found in app.js`); return vm.runInNewContext(`(${m[1]})`); };
 write('icons.json', { ui: grab('ICONS'), gear: grab('GEAR_ICONS') });
+// equipment rules (which exercise names need which equipment) and the exercise-name suggestions, copied as code
+const gearSrc = appJs.match(/const GEAR = (\[[\s\S]*?\n\]);/);
+const commonSrc = appJs.match(/const COMMON = (\[[^\n]*\]);/);
+if (!gearSrc || !commonSrc) throw new Error('GEAR or COMMON not found in app.js');
+writeFileSync(path.join(out, 'gear.ts'), `// @ts-nocheck\n// Generated from app/app.js by scripts/sync-shared.mjs. Do not edit here.\nexport const GEAR: [string, (n: string) => boolean][] = ${gearSrc[1]};\nexport const COMMON: string[] = ${commonSrc[1]};\n`);
 console.log(`synced ${Object.keys(s.STRINGS.en).length} strings and ${l.LIBRARY.length} library workouts from app/`);

@@ -139,7 +139,7 @@ export default function ClientPage() {
 
             <View style={{ flexDirection: 'row', gap: 8 }}>
               {wa ? <View style={{ flex: 1 }}><Button title={t('whatsapp')} onPress={() => Linking.openURL(wa)} /></View> : null}
-              <View style={{ flex: 1 }}><Button title={t('assign_workout')} kind={wa ? 'ghost' : 'primary'} onPress={() => Linking.openURL(`${WEB_APP}#/assign?client=${cl.id}`)} /></View>
+              <View style={{ flex: 1 }}><Button title={t('assign_workout')} kind={wa ? 'ghost' : 'primary'} onPress={() => router.push(`/assign/new?client=${cl.id}`)} /></View>
             </View>
             <Button title={t('year_plan')} kind="ghost" onPress={() => Linking.openURL(`${WEB_APP}#/plan/${cl.id}`)} />
 

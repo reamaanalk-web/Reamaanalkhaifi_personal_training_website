@@ -4,9 +4,10 @@ import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, type ViewStyle, Image } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
+import { router } from 'expo-router';
 import { fonts, useTheme } from '../lib/theme';
 
-export function Screen({ title, kicker, children, refreshing, onRefresh, right }: { title?: string; kicker?: string; children: ReactNode; refreshing?: boolean; onRefresh?: () => void; right?: ReactNode }) {
+export function Screen({ title, kicker, children, refreshing, onRefresh, right, scrollEnabled = true }: { title?: string; kicker?: string; children: ReactNode; refreshing?: boolean; onRefresh?: () => void; right?: ReactNode; scrollEnabled?: boolean }) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   return (
@@ -14,6 +15,8 @@ export function Screen({ title, kicker, children, refreshing, onRefresh, right }
       style={{ flex: 1, backgroundColor: c.bg }}
       contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: insets.bottom + 110, paddingHorizontal: 18 }}
       contentInsetAdjustmentBehavior="never"
+      scrollEnabled={scrollEnabled}
+      keyboardShouldPersistTaps="handled"
       refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={c.red} /> : undefined}
     >
       <View style={styles.brandbar}>
@@ -92,3 +95,21 @@ const styles = StyleSheet.create({
   btnText: { textAlign: 'center', fontFamily: fonts.semibold, fontSize: 16 },
   label: { fontFamily: fonts.semibold, fontSize: 14, marginTop: 14, marginBottom: 6 },
 });
+
+// Top of a pushed screen: "‹ Back label" on the left, optional button on the right; the page below scrolls.
+export function DetailScreen({ back, right, children, onBack }: { back: string; right?: ReactNode; children: ReactNode; onBack?: () => void }) {
+  const c = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: c.bg }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets
+      contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: insets.bottom + 40, paddingHorizontal: 18 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 }}>
+        <Pressable onPress={() => { Haptics.selectionAsync(); (onBack || (() => { if (router.canGoBack()) router.back(); else router.replace('/'); }))(); }} hitSlop={10} accessibilityRole="button" style={{ paddingVertical: 6 }}>
+          <Text style={{ color: c.red, fontFamily: fonts.semibold, fontSize: 17 }}>‹ {back}</Text>
+        </Pressable>
+        {right}
+      </View>
+      {children}
+    </ScrollView>
+  );
+}

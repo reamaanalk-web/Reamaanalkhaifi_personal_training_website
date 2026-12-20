@@ -10,13 +10,19 @@ import { Icon, type IconName } from './Icon';
 
 export type SwipeAction = { label: string; color: string; icon?: IconName; onPress: () => void };
 let openRow: SwipeableMethods | null = null;
+// A swipe should never also count as a tap on the row underneath: rows check this before opening.
+let lastSwipe = 0;
+export const justSwiped = () => Date.now() - lastSwipe < 450 || openRow !== null;
 
 export function SwipeRow({ actions, children, radius = 14 }: { actions: SwipeAction[]; children: ReactNode; radius?: number }) {
   const ref = useRef<SwipeableMethods>(null);
   return (
     <Swipeable ref={ref} friction={1.6} rightThreshold={36} overshootRight={false}
       onSwipeableWillOpen={() => { Haptics.selectionAsync(); if (openRow && openRow !== ref.current) openRow.close(); openRow = ref.current; }}
-      onSwipeableClose={() => { if (openRow === ref.current) openRow = null; }}
+      onSwipeableClose={() => { if (openRow === ref.current) openRow = null; lastSwipe = Date.now(); }}
+      onSwipeableOpenStartDrag={() => { lastSwipe = Date.now(); }}
+      onSwipeableCloseStartDrag={() => { lastSwipe = Date.now(); }}
+      onSwipeableOpen={() => { lastSwipe = Date.now(); }}
       containerStyle={{ borderRadius: radius }}
       renderRightActions={() => (
         <View style={{ flexDirection: 'row', gap: 6, paddingLeft: 6 }}>
