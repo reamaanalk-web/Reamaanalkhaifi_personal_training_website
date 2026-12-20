@@ -7,7 +7,7 @@ a{color:inherit;text-decoration:none}
 button,input,select,textarea{font:inherit;color:inherit}
 [hidden]{display:none!important}
 #app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--bg);position:relative}
-.main{padding:calc(env(safe-area-inset-top,0px) + 14px) max(18px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 96px) max(18px,env(safe-area-inset-left,0px))}
+.main{padding:calc(env(safe-area-inset-top,0px) + 4px) max(18px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 96px) max(18px,env(safe-area-inset-left,0px))}
 .notabs .main{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 190px)}
 .loading{color:var(--mut);padding:40px 0;text-align:center}
 .demo{background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;text-align:center;border-radius:10px;padding:5px 8px;margin-bottom:10px}
@@ -304,7 +304,7 @@ html[data-nav=tabback]::view-transition-new(root){animation-name:tab-in-left;ani
 @media (prefers-reduced-motion:reduce){.cfm,.cfm-card{animation:none}}
 
 /* BBR brand mark at the top of every screen */
-.brandbar{display:flex;align-items:center;min-height:30px;margin:0 0 6px}
+.brandbar{display:flex;align-items:center;min-height:26px;margin:0 0 2px}
 .brand-wm{font-family:'Montserrat',system-ui,sans-serif;font-weight:400;letter-spacing:.32em;font-size:15px;color:var(--ink)}
 
 .icbtn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
