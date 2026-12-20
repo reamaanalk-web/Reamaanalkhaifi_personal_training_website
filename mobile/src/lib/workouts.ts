@@ -9,8 +9,11 @@ export type SetLog = { assignment_id: string; workout_exercise_id: string | null
 export const RPES = [5, 6, 7, 7.5, 8, 8.5, 9, 9.5, 10];
 
 export async function loadAssignment(id: string): Promise<PlayerAssignment | null> {
-  const sel = 'id,scheduled_on,completed_at,client_note,workout:workouts(name,notes,exercises:workout_exercises(id,position,name,sets,reps,rest_sec,video_url,note,target_rpe))';
-  const a = chk(await supabase.from('assignments').select(sel).eq('id', id).maybeSingle()) as unknown as PlayerAssignment | null;
+  const sel = (x: boolean) => `id,scheduled_on,completed_at,client_note,workout:workouts(name,${x ? 'client_name,' : ''}notes,exercises:workout_exercises(id,position,name,sets,reps,rest_sec,video_url,note,target_rpe))`;
+  let r = await supabase.from('assignments').select(sel(true)).eq('id', id).maybeSingle();
+  if (r.error && /client_name/i.test(r.error.message || '')) r = await supabase.from('assignments').select(sel(false)).eq('id', id).maybeSingle();
+  const a = chk(r) as unknown as PlayerAssignment | null;
+  if (a?.workout) a.workout.name = (a.workout as { client_name?: string | null }).client_name || a.workout.name;   // clients see the short name
   if (a?.workout) a.workout.exercises = [...a.workout.exercises].sort((x, y) => x.position - y.position);
   return a;
 }

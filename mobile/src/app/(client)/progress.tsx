@@ -1,42 +1,89 @@
-// Client: progress (first version: finished workouts count and recent workouts, live from Supabase).
-import { useCallback, useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
-import { Card, Label, Loading, Muted, Screen } from '../../components/ui';
+// Client: Progress. Workouts done, week streak and new bests; a chart of the heaviest weight per workout for each
+// exercise (tap a chip to switch); recent workouts grouped by date with "New best". Mirrors #/progress in the web app.
+import { useCallback, useState } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import * as Haptics from 'expo-haptics';
+import { Button, Label, Loading, Muted, Screen } from '../../components/ui';
+import { Chip } from '../../components/Gear';
+import { WeightChart } from '../../components/WeightChart';
 import { useAuth } from '../../lib/auth';
-import { chk, supabase } from '../../lib/supabase';
+import { byDay } from '../../lib/clients';
+import { analyse, myAssignments, myLogs, wName, type MyAssignment, type MyLog } from '../../lib/mine';
 import { fonts, useTheme } from '../../lib/theme';
-import { relDay } from '../../shared/logic';
+import { addDays, parseDay, relDay, today, ymd } from '../../shared/logic';
 import { t } from '../../shared/strings';
-
-type Done = { id: string; scheduled_on: string; workout: { name: string } | null };
 
 export default function Progress() {
   const c = useTheme();
   const { me } = useAuth();
-  const [list, setList] = useState<Done[] | null>(null);
+  const [data, setData] = useState<{ asg: MyAssignment[]; logs: MyLog[] } | null>(null);
+  const [pick, setPick] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
   const load = useCallback(async () => {
     if (!me) return;
-    setList(chk(await supabase.from('assignments').select('id,scheduled_on,workout:workouts(name)').eq('client_id', me.id).not('completed_at', 'is', null).order('scheduled_on', { ascending: false }).limit(30)) as unknown as Done[]);
+    const [asg, logs] = await Promise.all([myAssignments(me.id, '2000-01-01', ymd(today())), myLogs(me.id)]);
+    setData({ asg, logs });
   }, [me]);
-  useEffect(() => { load().catch(() => setList([])); }, [load]);
+  useFocusEffect(useCallback(() => { load().catch(() => setData({ asg: [], logs: [] })); }, [load]));
+
+  const refresh = async () => { setRefreshing(true); await load().catch(() => {}); setRefreshing(false); };
+  if (!data) return <Screen title={t('your_progress')}><Loading /></Screen>;
+  const done = data.asg.filter(a => a.completed_at).sort((x, y) => y.scheduled_on.localeCompare(x.scheduled_on));
+  if (!done.length) return (
+    <Screen title={t('your_progress')} refreshing={refreshing} onRefresh={refresh}>
+      <Muted style={{ marginVertical: 12 }}>{t('no_progress')}</Muted>
+      <Button title={t('tab_today')} onPress={() => router.navigate('/today')} />
+    </Screen>
+  );
+  const { series, bestIn, bests } = analyse(data.logs);
+  const names = Object.keys(series).filter(n => series[n].length).sort((a, b) => series[b].length - series[a].length);
+  const cur = pick && names.includes(pick) ? pick : names[0];
+  const s = cur ? series[cur] : [];
+  const gain = s.length > 1 ? s[s.length - 1].w - s[0].w : 0;
+  // week streak: weeks in a row with at least one finished workout (this week counts once you've trained)
+  const wk = (d: Date) => ymd(addDays(d, -d.getDay()));
+  const weeks = new Set(done.map(a => wk(parseDay(a.scheduled_on))));
+  let w = addDays(today(), -today().getDay()), streak = 0;
+  if (!weeks.has(ymd(w))) w = addDays(w, -7);
+  while (weeks.has(ymd(w))) { streak++; w = addDays(w, -7); }
+  const stat = (v: number, label: string) => (
+    <View style={{ flex: 1, backgroundColor: c.tint, borderRadius: 16, padding: 12 }}>
+      <Text style={{ fontFamily: fonts.heading, fontSize: 26, color: c.ink }}>{v}</Text>
+      <Text style={{ fontSize: 12, color: c.mut, fontFamily: fonts.body }}>{label}</Text>
+    </View>
+  );
 
   return (
-    <Screen title={t('your_progress')}>
-      {!list ? <Loading /> : (
+    <Screen kicker={t('since', { d: parseDay(done[done.length - 1].scheduled_on).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) })} title={t('your_progress')} refreshing={refreshing} onRefresh={refresh}>
+      <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>{stat(done.length, t('workouts'))}{stat(streak, t('week_streak'))}{stat(bests, t('new_bests'))}</View>
+      {names.length ? (
         <>
-          <View style={{ backgroundColor: c.tint, borderRadius: 16, padding: 14, marginBottom: 8 }}>
-            <Text style={{ fontFamily: fonts.bold, fontSize: 26, color: c.ink }}>{list.length}</Text>
-            <Muted>{t('workouts')}</Muted>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -18 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 18, paddingBottom: 12 }}>
+            {names.map(n => <Chip key={n} label={n} on={n === cur} onPress={() => { Haptics.selectionAsync(); setPick(n); }} />)}
+          </ScrollView>
+          <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: 18, padding: 14, marginBottom: 6 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
+              <Text style={{ flex: 1, fontFamily: fonts.bold, fontSize: 16, color: c.ink }}>{cur}</Text>
+              {gain ? <Text style={{ fontFamily: fonts.bold, fontSize: 13, color: gain > 0 ? c.done : c.red, backgroundColor: (gain > 0 ? c.done : c.red) + '1F', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, overflow: 'hidden' }}>{gain > 0 ? '+' : ''}{Number(gain.toFixed(1))} {t('kg')}</Text> : null}
+            </View>
+            <WeightChart points={s} />
           </View>
-          {list.length ? <Label>{t('recent_workouts')}</Label> : <Muted>{t('no_progress')}</Muted>}
-          {list.slice(0, 12).map(a => (
-            <Card key={a.id}>
-              <Text style={{ fontFamily: fonts.bold, fontSize: 12, color: c.mut }}>{relDay(a.scheduled_on, t)}</Text>
-              <Text style={{ fontFamily: fonts.semibold, fontSize: 15, color: c.ink, marginTop: 4 }}>{a.workout?.name}</Text>
-            </Card>
-          ))}
         </>
-      )}
+      ) : null}
+      <Label>{t('recent_workouts')}</Label>
+      {byDay(done.slice(0, 12)).map(([d, as]) => (
+        <View key={d} style={{ borderWidth: 1, borderColor: c.line, borderRadius: 18, padding: 6, marginBottom: 10, backgroundColor: c.tint }}>
+          <Text style={{ fontFamily: fonts.bold, fontSize: 12, letterSpacing: 0.5, textTransform: 'uppercase', color: c.mut, paddingHorizontal: 10, paddingTop: 8, paddingBottom: 4 }}>{relDay(d, t)}</Text>
+          {as.map(a => (
+            <Pressable key={a.id} onPress={() => router.push(`/do/${a.id}`)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 10, borderRadius: 12, backgroundColor: pressed ? c.soft : 'transparent' })}>
+              <Text style={{ flex: 1, fontFamily: fonts.semibold, fontSize: 15, color: c.ink }}>{wName(a.workout)}</Text>
+              {bestIn.has(a.id) ? <Text style={{ fontSize: 11, fontFamily: fonts.bold, color: '#fff', backgroundColor: c.red, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, overflow: 'hidden' }}>{t('new_best')}</Text> : null}
+              <Text style={{ color: c.red, fontSize: 18, fontFamily: fonts.bold }}>›</Text>
+            </Pressable>
+          ))}
+        </View>
+      ))}
     </Screen>
   );
 }
