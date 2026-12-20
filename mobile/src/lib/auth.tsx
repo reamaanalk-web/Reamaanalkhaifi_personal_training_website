@@ -9,8 +9,8 @@ export type Profile = { id: string; email: string; full_name: string | null; rol
 
 // Accounts saved on this phone (like Instagram): each keeps its own sign-in, so switching needs no new code.
 // The stored sign-in for an account is refreshed every time it's the active one, and saved again when you switch away.
-export type SavedAccount = { id: string; name: string; email: string; role: 'coach' | 'client'; current: boolean };
-type Stored = { name: string; email: string; role: 'coach' | 'client'; access_token: string; refresh_token: string };
+export type SavedAccount = { id: string; name: string; email: string; role: 'coach' | 'client'; avatar?: string | null; current: boolean };
+type Stored = { name: string; email: string; role: 'coach' | 'client'; avatar?: string | null; access_token: string; refresh_token: string };
 const ACC_KEY = 'bbr_accounts';
 const readAcc = async (): Promise<Record<string, Stored>> => { try { return JSON.parse((await AsyncStorage.getItem(ACC_KEY)) || '{}') || {}; } catch { return {}; } };
 const writeAcc = (a: Record<string, Stored>) => AsyncStorage.setItem(ACC_KEY, JSON.stringify(a)).catch(() => {});
@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const remember = useCallback(async (s: Session | null, p: Profile | null) => {
     if (!s || !p || s.user.id !== p.id) return;
     const a = await readAcc();
-    a[p.id] = { name: p.full_name || p.email, email: p.email, role: p.role, access_token: s.access_token, refresh_token: s.refresh_token };
+    a[p.id] = { name: p.full_name || p.email, email: p.email, role: p.role, avatar: p.avatar_url, access_token: s.access_token, refresh_token: s.refresh_token };
     await writeAcc(a); setStored({ ...a });
   }, []);
 
@@ -117,7 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null); setMe(null); meRef.current = null;
   };
 
-  const accounts: SavedAccount[] = Object.entries(stored).map(([id, x]) => ({ id, name: x.name, email: x.email, role: x.role, current: id === me?.id }));
+  const accounts: SavedAccount[] = Object.entries(stored).map(([id, x]) => ({ id, name: x.name, email: x.email, role: x.role, avatar: id === me?.id ? me?.avatar_url : x.avatar, current: id === me?.id }));
 
   return <AuthContext.Provider value={{ ready, session, me, sendCode, verifyCode, signOut, reloadMe, accounts, switchAccount, addAccount }}>{children}</AuthContext.Provider>;
 }

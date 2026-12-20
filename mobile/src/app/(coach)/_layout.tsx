@@ -23,7 +23,9 @@ export default function CoachTabs() {
         <NativeTabs.Trigger.Label>{t('tab_workouts')}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="coach-profile" listeners={profileTab}>
-        <NativeTabs.Trigger.Icon sf={{ default: 'person.crop.circle', selected: 'person.crop.circle.fill' }} />
+        {me.avatar_url
+          ? <NativeTabs.Trigger.Icon src={{ uri: me.avatar_url, width: 28, height: 28 }} renderingMode="original" />
+          : <NativeTabs.Trigger.Icon sf={{ default: 'person.crop.circle', selected: 'person.crop.circle.fill' }} />}
         <NativeTabs.Trigger.Label>{t('tab_profile')}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>

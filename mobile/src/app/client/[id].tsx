@@ -1,0 +1,208 @@
+// Coach only: one client — week strip with colour-coded days, recent workouts (what they lifted, new bests, their notes),
+// coming up, swipe to reschedule or remove, WhatsApp, edit details / pause / delete. Mirrors #/client/<id> in the web app.
+import { useCallback, useMemo, useState } from 'react';
+import { Linking, Modal, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import * as Haptics from 'expo-haptics';
+import { Avatar, Button, Label, Loading, Muted } from '../../components/ui';
+import { DayPicker, type DayPickRequest } from '../../components/DayPicker';
+import { MarkLegend, WeekStrip, type DayMark } from '../../components/WeekStrip';
+import { SwipeRow } from '../../components/SwipeRow';
+import { toast } from '../../components/Toast';
+import { useAuth } from '../../lib/auth';
+import { assignmentsRange, bestSets, byDay, deleteAssignment, deleteClient, loadClient, logsForClient, moveAssignment, setText, updateClient, waLink,
+  type CAssignment, type CLog, type ClientProfile } from '../../lib/clients';
+import { fonts, useTheme } from '../../lib/theme';
+import { addDays, parseDay, relDay, today, ymd } from '../../shared/logic';
+import { t } from '../../shared/strings';
+
+const WEB_APP = 'https://reamaanalkhaifipersonaltrainingwebs.vercel.app/app/';
+const RANK: Record<DayMark, number> = { missed: 3, today: 2, up: 1, done: 0 };
+const longDay = (s: string) => parseDay(s).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
+
+export default function ClientPage() {
+  const c = useTheme();
+  const insets = useSafeAreaInsets();
+  const { me } = useAuth();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const [cl, setCl] = useState<ClientProfile | null | undefined>(undefined);
+  const [asg, setAsg] = useState<CAssignment[]>([]);
+  const [logs, setLogs] = useState<CLog[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
+  const [pickReq, setPickReq] = useState<DayPickRequest>(null);
+  const [photo, setPhoto] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [form, setForm] = useState({ full_name: '', phone: '', goal: '' });
+  const [armed, setArmed] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const t0 = today();
+    const [p, a, l] = await Promise.all([loadClient(String(id)), assignmentsRange(ymd(addDays(t0, -60)), ymd(addDays(t0, 60)), String(id)), logsForClient(String(id))]);
+    setCl(p); setAsg(a); setLogs(l);
+    if (p) setForm({ full_name: p.full_name || '', phone: p.phone || '', goal: p.goal || '' });
+  }, [id]);
+  useFocusEffect(useCallback(() => { if (me?.role === 'coach') load().catch(() => setCl(null)); }, [load, me?.role]));
+
+  const t0s = ymd(today());
+  const stOf = (a: CAssignment): DayMark => a.completed_at ? 'done' : a.scheduled_on < t0s ? 'missed' : a.scheduled_on === t0s ? 'today' : 'up';
+  const marks = useMemo(() => { const m: Record<string, DayMark> = {}; asg.forEach(a => { const s = stOf(a), cur = m[a.scheduled_on]; if (!cur || RANK[s] > RANK[cur]) m[a.scheduled_on] = s; }); return m; }, [asg]);
+  const best = useMemo(() => bestSets(logs), [logs]);
+  const upcoming = asg.filter(a => a.scheduled_on > t0s && !a.completed_at);
+  const recent = asg.filter(a => a.scheduled_on <= t0s || a.completed_at).sort((x, y) => y.scheduled_on.localeCompare(x.scheduled_on)).slice(0, 10);
+  const col = { done: c.done, missed: c.missed, today: c.today, up: c.upcoming } as const;
+
+  if (me && me.role !== 'coach') return <Redirect href="/" />;
+
+  const run = async (key: string, fn: () => Promise<void>) => {
+    setBusy(key);
+    try { await fn(); } catch (e) { toast(String((e as Error)?.message || e)); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error); } finally { setBusy(null); }
+  };
+  // destructive buttons need a second tap within 3 s, like the web app
+  const confirmTap = (key: string, fn: () => Promise<void>) => {
+    if (armed !== key) { setArmed(key); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); setTimeout(() => setArmed(k => (k === key ? null : k)), 3000); return; }
+    setArmed(null); run(key, fn);
+  };
+  const reschedule = (a: CAssignment) => new Promise<void>(resolve => setPickReq({
+    title: t('move_title'), text: t('move_text', { w: a.workout.name, d: longDay(a.scheduled_on) }), current: a.scheduled_on,
+    resolve: d => { resolve(); if (d) run('mv', async () => { await moveAssignment(a.id, d); toast(t('moved_to', { d: longDay(d) })); await load(); }); },
+  }));
+  const remove = (a: CAssignment) => run('rm', async () => { await deleteAssignment(a.id); toast(t('removed')); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); await load(); });
+
+  const first = (cl?.full_name || '').split(' ')[0];
+  const wa = cl ? waLink(cl.phone, t('wa_hello', { name: first })) : null;
+
+  const statusTag = (a: CAssignment, logged: boolean) => {
+    const s = stOf(a), label = a.completed_at ? t('done') : s === 'missed' ? t('missed') : logged ? t('in_progress') : t('today');
+    const k = a.completed_at ? 'done' : s === 'missed' ? 'missed' : 'today';
+    return <Text style={{ fontSize: 11, fontFamily: fonts.bold, color: col[k], backgroundColor: col[k] + '22', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, overflow: 'hidden' }}>{label}</Text>;
+  };
+
+  const block = (a: CAssignment) => {
+    const al = logs.filter(l => l.assignment_id === a.id), s = stOf(a);
+    const inner = (
+      <View style={{ backgroundColor: c.bg, borderRadius: 14, borderWidth: 1, borderColor: c.line, overflow: 'hidden', padding: 12, paddingLeft: 16 }}>
+        <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 5, backgroundColor: col[s] }} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Text style={{ flex: 1, fontFamily: fonts.bold, fontSize: 15, color: c.ink }} numberOfLines={2}>{a.workout.name}</Text>
+          {statusTag(a, al.length > 0)}
+        </View>
+        {al.length || a.completed_at ? a.workout.exercises.map(e => {
+          const ls = al.filter(l => (l.workout_exercise_id === e.id || (!l.workout_exercise_id && l.exercise_name === e.name)) && l.done);
+          const top = ls.filter(l => l.weight != null).sort((x, y) => Number(y.weight) - Number(x.weight) || (y.reps || 0) - (x.reps || 0))[0] || ls[0];
+          return (
+            <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 7 }}>
+              <Text style={{ flex: 1, color: c.mut, fontSize: 13, fontFamily: fonts.body }} numberOfLines={1}>{e.name}</Text>
+              <Text style={{ color: c.ink, fontSize: 13, fontFamily: fonts.semibold }}>{top ? setText(top) : '—'}</Text>
+              {top && best[`${a.id}:${e.name}`] ? <Text style={{ fontSize: 10, fontFamily: fonts.bold, color: '#fff', backgroundColor: c.red, paddingHorizontal: 5, paddingVertical: 1, borderRadius: 5, overflow: 'hidden' }}>{t('best')}</Text> : null}
+              <Text style={{ color: c.mut, fontSize: 12, fontFamily: fonts.body, width: 30, textAlign: 'right' }}>{ls.length}/{e.sets}</Text>
+            </View>
+          );
+        }) : null}
+        {a.client_note ? <Text style={{ marginTop: 8, fontSize: 13, color: c.ink, fontFamily: fonts.body, backgroundColor: c.tint, padding: 8, borderRadius: 10, overflow: 'hidden' }}><Text style={{ fontFamily: fonts.bold }}>{first}: </Text>{a.client_note}</Text> : null}
+      </View>
+    );
+    if (a.completed_at) return <View key={a.id}>{inner}</View>;
+    return <SwipeRow key={a.id} actions={[{ label: t('reschedule'), color: c.upcoming, icon: 'cal', onPress: () => reschedule(a) }]}>{inner}</SwipeRow>;
+  };
+
+  const dayBox = (d: string, children: React.ReactNode) => (
+    <View key={d} style={{ borderWidth: 1, borderColor: c.line, borderRadius: 18, padding: 10, marginBottom: 10, gap: 8, backgroundColor: c.tint }}>
+      <Text style={{ fontFamily: fonts.bold, fontSize: 12, letterSpacing: 0.5, textTransform: 'uppercase', color: c.mut, paddingLeft: 16, paddingTop: 2 }}>{relDay(d, t)}</Text>
+      {children}
+    </View>
+  );
+
+  return (
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: insets.bottom + 40, paddingHorizontal: 18 }} keyboardShouldPersistTaps="handled"
+        refreshControl={<RefreshControl refreshing={refreshing} tintColor={c.red} onRefresh={async () => { setRefreshing(true); await load().catch(() => {}); setRefreshing(false); }} />}>
+        <Pressable onPress={() => router.back()} hitSlop={10} style={{ alignSelf: 'flex-start', paddingVertical: 6 }} accessibilityRole="button">
+          <Text style={{ color: c.red, fontFamily: fonts.semibold, fontSize: 17 }}>‹ {t('tab_clients')}</Text>
+        </Pressable>
+        {cl === undefined ? <Loading /> : cl === null ? <Muted style={{ marginTop: 20 }}>{t('not_found')}</Muted> : (
+          <>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginVertical: 14 }}>
+              <Pressable onPress={() => cl.avatar_url && setPhoto(true)} accessibilityRole={cl.avatar_url ? 'imagebutton' : 'image'} accessibilityLabel={cl.full_name || ''}>
+                <Avatar name={cl.full_name || cl.email} id={cl.id} url={cl.avatar_url} size={56} />
+              </Pressable>
+              <Pressable style={{ flex: 1 }} onPress={() => router.push(`/card/${cl.id}`)} accessibilityRole="link" accessibilityHint={t('open_card')}>
+                <Text style={{ fontFamily: fonts.heading, fontSize: 24, color: c.ink }} numberOfLines={2}>{cl.full_name} <Text style={{ color: c.red }}>›</Text></Text>
+                <Muted style={{ fontSize: 13 }}>{cl.goal ? t('goal_x', { g: cl.goal }) : cl.email}</Muted>
+              </Pressable>
+            </View>
+            {cl.active ? null : <Text style={{ color: c.red, fontFamily: fonts.semibold, marginBottom: 10 }}>{t('client_removed')}</Text>}
+
+            <WeekStrip selected={t0s} marks={marks} />
+            <MarkLegend labels={{ today: t('today'), up: t('upcoming'), done: t('done'), missed: t('missed') }} />
+
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              {wa ? <View style={{ flex: 1 }}><Button title={t('whatsapp')} onPress={() => Linking.openURL(wa)} /></View> : null}
+              <View style={{ flex: 1 }}><Button title={t('assign_workout')} kind={wa ? 'ghost' : 'primary'} onPress={() => Linking.openURL(`${WEB_APP}#/assign?client=${cl.id}`)} /></View>
+            </View>
+            <Button title={t('year_plan')} kind="ghost" onPress={() => Linking.openURL(`${WEB_APP}#/plan/${cl.id}`)} />
+
+            <Label>{t('recent_workouts')}</Label>
+            {recent.length ? byDay(recent).map(([d, as]) => dayBox(d, as.map(block))) : <Muted>{t('no_workouts_yet')}</Muted>}
+
+            <Label>{t('coming_up')}</Label>
+            {upcoming.length ? (
+              <>
+                {byDay(upcoming).map(([d, as]) => dayBox(d, as.map(a => (
+                  <SwipeRow key={a.id} actions={[{ label: t('reschedule'), color: c.upcoming, icon: 'cal', onPress: () => reschedule(a) }, { label: t('remove'), color: c.red, icon: 'trash', onPress: () => remove(a) }]}>
+                    <View style={{ backgroundColor: c.bg, borderRadius: 14, borderWidth: 1, borderColor: c.line, overflow: 'hidden', paddingVertical: 13, paddingLeft: 16, paddingRight: 12 }}>
+                      <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 5, backgroundColor: c.upcoming }} />
+                      <Text style={{ fontFamily: fonts.semibold, fontSize: 15, color: c.ink }}>{a.workout.name}</Text>
+                    </View>
+                  </SwipeRow>
+                ))))}
+                <Muted style={{ fontSize: 12, marginBottom: 6 }}>{t('swipe_remove_tip')}</Muted>
+              </>
+            ) : <Muted>{t('nothing_upcoming_long')}</Muted>}
+
+            <Pressable onPress={() => { Haptics.selectionAsync(); setEditOpen(o => !o); }} accessibilityRole="button" accessibilityState={{ expanded: editOpen }}
+              style={{ marginTop: 18, borderWidth: 1, borderColor: c.line, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center' }}>
+              <Text style={{ flex: 1, fontFamily: fonts.semibold, color: c.ink }}>{t('edit_details')}</Text>
+              <Text style={{ color: c.mut }}>{editOpen ? '⌃' : '⌄'}</Text>
+            </Pressable>
+            {editOpen ? (
+              <View style={{ paddingTop: 6 }}>
+                {([['full_name', t('name'), 'default'], ['phone', t('phone'), 'phone-pad'], ['goal', t('goal'), 'default']] as const).map(([k, label, kb]) => (
+                  <View key={k}>
+                    <Label>{label}</Label>
+                    <TextInput value={form[k]} onChangeText={v => setForm(f => ({ ...f, [k]: v }))} keyboardType={kb} maxLength={k === 'goal' ? 200 : 80} placeholderTextColor={c.mut}
+                      placeholder={k === 'phone' ? '+968 9…' : undefined}
+                      style={{ borderWidth: 1, borderColor: c.line, borderRadius: 14, paddingHorizontal: 14, height: 48, fontSize: 16, color: c.ink, fontFamily: fonts.body }} />
+                  </View>
+                ))}
+                <Button title={t('save')} busy={busy === 'save'} disabled={!form.full_name.trim()} onPress={() => run('save', async () => {
+                  await updateClient(cl.id, { full_name: form.full_name.trim(), phone: form.phone.trim() || null, goal: form.goal.trim() || null });
+                  toast(t('saved')); await load();
+                })} />
+                <Button title={armed === 'act' ? t('tap_again') : cl.active ? t('remove_client') : t('restore_client')} kind="ghost" busy={busy === 'act'}
+                  onPress={() => confirmTap('act', async () => { await updateClient(cl.id, { active: !cl.active }); toast(t('saved')); await load(); })} />
+                <Muted style={{ fontSize: 12 }}>{t('remove_explain')}</Muted>
+                <Pressable onPress={() => confirmTap('del', async () => { await deleteClient(cl.id); toast(t('client_deleted')); router.back(); })} accessibilityRole="button"
+                  style={({ pressed }) => ({ marginTop: 14, borderRadius: 16, paddingVertical: 15, alignItems: 'center', borderWidth: 1.5, borderColor: c.red, opacity: pressed ? 0.8 : 1 })}>
+                  <Text style={{ color: c.red, fontFamily: fonts.bold, fontSize: 16 }}>{armed === 'del' ? t('tap_again') : t('delete_client')}</Text>
+                </Pressable>
+                <Muted style={{ fontSize: 12, marginTop: 6 }}>{t('delete_explain')}</Muted>
+              </View>
+            ) : null}
+          </>
+        )}
+      </ScrollView>
+
+      <DayPicker req={pickReq} onClose={() => setPickReq(null)} />
+      {photo && cl?.avatar_url ? (
+        <Modal transparent animationType="fade" onRequestClose={() => setPhoto(false)}>
+          <Pressable onPress={() => setPhoto(false)} accessibilityLabel={t('close')} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,.92)', alignItems: 'center', justifyContent: 'center' }}>
+            <Avatar name={cl.full_name || ''} url={cl.avatar_url} size={300} />
+            <Text style={{ color: '#fff', fontFamily: fonts.semibold, fontSize: 18, marginTop: 18 }}>{cl.full_name}</Text>
+          </Pressable>
+        </Modal>
+      ) : null}
+    </View>
+  );
+}

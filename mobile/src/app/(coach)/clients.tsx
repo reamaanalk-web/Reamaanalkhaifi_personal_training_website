@@ -22,7 +22,7 @@ export default function Clients() {
   return (
     <Screen kicker={t('this_week')} title={t('your_clients')} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load().catch(() => {}); setRefreshing(false); }}>
       {!list ? <Loading /> : active.length === 0 ? <Muted>{t('no_clients')}</Muted> : active.map(p => (
-        <Card key={p.id} onPress={() => router.push(`/card/${p.id}`)}>
+        <Card key={p.id} onPress={() => router.push(`/client/${p.id}`)}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Avatar name={p.full_name || p.email} id={p.id} url={p.avatar_url} />
             <View style={{ flex: 1 }}>

@@ -24,4 +24,8 @@ write('strings.json', s.STRINGS);
 write('library.json', { cats: l.LIBRARY_CATS, workouts: l.LIBRARY });
 // public Supabase settings (URL + anon key are meant to be public; the database rules protect the data)
 write('config.json', { supabaseUrl: c.APP_CONFIG.supabaseUrl, supabaseAnonKey: c.APP_CONFIG.supabaseAnonKey });
+// icon drawings (SVG paths) from app.js: the UI icons and the equipment icons, so both apps look the same
+const appJs = readFileSync(path.join(webApp, 'app.js'), 'utf8');
+const grab = name => { const m = appJs.match(new RegExp(`const ${name} = (\\{[\\s\\S]*?\\n\\});`)); if (!m) throw new Error(`${name} not found in app.js`); return vm.runInNewContext(`(${m[1]})`); };
+write('icons.json', { ui: grab('ICONS'), gear: grab('GEAR_ICONS') });
 console.log(`synced ${Object.keys(s.STRINGS.en).length} strings and ${l.LIBRARY.length} library workouts from app/`);

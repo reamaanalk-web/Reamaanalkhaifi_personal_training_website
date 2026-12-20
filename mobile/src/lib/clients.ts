@@ -34,3 +34,51 @@ export const waLink = (phone?: string | null, text = '') => {
   const d = String(phone || '').replace(/\D/g, '');
   return d ? `https://wa.me/${d}?text=${encodeURIComponent(text)}` : null;
 };
+
+// ───────── one client's workouts (same reads as app/api.js) ─────────
+export type CExercise = { id: string; position: number; name: string; sets: number; reps: string; rest_sec: number | null };
+export type CAssignment = { id: string; client_id: string; scheduled_on: string; completed_at: string | null; client_note: string | null; workout: { id?: string; name: string; client_name?: string | null; exercises: CExercise[] } };
+export type CLog = { assignment_id: string; workout_exercise_id: string | null; exercise_name: string; set_no: number; weight: number | null; reps: number | null; rpe: number | null; done: boolean; updated_at: string; scheduled_on?: string };
+
+let withClientName = true;   // until the database has workouts.client_name, ask without it (like the web app)
+const AS_ = (x: boolean) => `id,client_id,scheduled_on,completed_at,client_note,workout:workouts(id,name,${x ? 'client_name,' : ''}exercises:workout_exercises(id,position,name,sets,reps,rest_sec))`;
+
+export async function assignmentsRange(from: string, to: string, clientId?: string): Promise<CAssignment[]> {
+  const q = (x: boolean) => { let r = supabase.from('assignments').select(AS_(x)).gte('scheduled_on', from).lte('scheduled_on', to).order('scheduled_on'); if (clientId) r = r.eq('client_id', clientId); return r; };
+  let r = await q(withClientName);
+  if (r.error && withClientName && /client_name/i.test(r.error.message || '')) { withClientName = false; r = await q(false); }
+  return (chk(r) as unknown as CAssignment[]).map(a => ({ ...a, workout: a.workout ? { ...a.workout, exercises: [...(a.workout.exercises || [])].sort((x, y) => x.position - y.position) } : { name: '—', exercises: [] } }));
+}
+
+export async function logsForClient(id: string): Promise<CLog[]> {
+  const rows = chk(await supabase.from('set_logs').select('*,assignment:assignments(scheduled_on)').eq('client_id', id).limit(5000)) as (CLog & { assignment?: { scheduled_on: string } })[];
+  return rows.map(l => ({ ...l, scheduled_on: l.assignment?.scheduled_on }));
+}
+
+export async function moveAssignment(id: string, day: string) { chk(await supabase.from('assignments').update({ scheduled_on: day }).eq('id', id)); }
+export async function deleteAssignment(id: string) { chk(await supabase.from('assignments').delete().eq('id', id)); }
+export async function deleteClient(id: string) { chk(await supabase.rpc('delete_client', { p_id: id })); }
+
+// New bests: for each exercise, a workout whose heaviest set beat every earlier workout (same rule as the web app)
+export function bestSets(logs: CLog[]): Record<string, true> {
+  const per: Record<string, Record<string, { a: string; d: string; w: number; r: number }>> = {};
+  logs.filter(l => l.done && l.weight != null).forEach(l => {
+    const k = l.exercise_name, d = l.scheduled_on || l.updated_at.slice(0, 10);
+    per[k] = per[k] || {}; const cur = per[k][l.assignment_id];
+    if (!cur || Number(l.weight) > cur.w || (Number(l.weight) === cur.w && (l.reps || 0) > cur.r)) per[k][l.assignment_id] = { a: l.assignment_id, d, w: Number(l.weight), r: l.reps || 0 };
+  });
+  const out: Record<string, true> = {};
+  Object.entries(per).forEach(([k, m]) => {
+    let top = -1;
+    Object.values(m).sort((x, y) => x.d.localeCompare(y.d)).forEach((p, i) => { if (i > 0 && p.w > top) out[`${p.a}:${k}`] = true; top = Math.max(top, p.w); });
+  });
+  return out;
+}
+
+export const setText = (l: { weight: number | null; reps: number | null; rpe?: number | null }) =>
+  (l.weight != null ? `${Number(l.weight)} kg × ${l.reps ?? '–'}` : `${l.reps ?? '–'}`) + (l.rpe != null ? ` @${Number(l.rpe)}` : '');
+
+export const byDay = <T extends { scheduled_on: string }>(list: T[]): [string, T[]][] => {
+  const m = new Map<string, T[]>(); list.forEach(a => { if (!m.has(a.scheduled_on)) m.set(a.scheduled_on, []); m.get(a.scheduled_on)!.push(a); });
+  return [...m.entries()];
+};
