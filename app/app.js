@@ -791,6 +791,7 @@ async function vProfile() {
     <div class="seg"><button type="button" data-l="en" class="${S.lang === 'en' ? 'on' : ''}">English</button><button type="button" data-l="ar" class="${S.lang === 'ar' ? 'on' : ''}">العربية</button></div>` : ''}
     ${accBlock}
     <details class="help"><summary>${t('install_title')}</summary><p>${t('install_ios')}</p><p>${t('install_android')}</p></details>
+    <a class="link privlink" href="../privacy.html" target="_blank" rel="noopener">${t('privacy_policy')}</a>
     ${api.demo ? `<button type="button" class="btn ghost" id="reset">${t('reset_demo')}</button>` : ''}
     <button type="button" class="btn ghost" id="out">${t('sign_out')}</button>
     ${coach ? '' : delReq ? `<p class="hi reqdel">${esc(t('req_pending', { d: relDay(ymd(new Date(delReq.created_at))) }))}</p>` : `<button type="button" class="link reqdel" id="reqdel">${t('req_delete')}</button>`}`;
