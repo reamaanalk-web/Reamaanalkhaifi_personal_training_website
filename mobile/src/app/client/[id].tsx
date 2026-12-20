@@ -17,7 +17,6 @@ import { fonts, useTheme } from '../../lib/theme';
 import { addDays, parseDay, relDay, today, ymd } from '../../shared/logic';
 import { t } from '../../shared/strings';
 
-import { WEB_APP } from '../../lib/links';
 const RANK: Record<DayMark, number> = { missed: 3, today: 2, up: 1, done: 0 };
 const longDay = (s: string) => parseDay(s).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
 
@@ -141,7 +140,7 @@ export default function ClientPage() {
               {wa ? <View style={{ flex: 1 }}><Button title={t('whatsapp')} onPress={() => Linking.openURL(wa)} /></View> : null}
               <View style={{ flex: 1 }}><Button title={t('assign_workout')} kind={wa ? 'ghost' : 'primary'} onPress={() => router.push(`/assign/new?client=${cl.id}`)} /></View>
             </View>
-            <Button title={t('year_plan')} kind="ghost" onPress={() => Linking.openURL(`${WEB_APP}#/plan/${cl.id}`)} />
+            <Button title={t('year_plan')} kind="ghost" onPress={() => router.push(`/plan/${cl.id}`)} />
 
             <Label>{t('recent_workouts')}</Label>
             {recent.length ? byDay(recent).map(([d, as]) => dayBox(d, as.map(block))) : <Muted>{t('no_workouts_yet')}</Muted>}
