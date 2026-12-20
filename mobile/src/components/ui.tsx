@@ -97,11 +97,12 @@ const styles = StyleSheet.create({
 });
 
 // Top of a pushed screen: "‹ Back label" on the left, optional button on the right; the page below scrolls.
-export function DetailScreen({ back, right, children, onBack }: { back: string; right?: ReactNode; children: ReactNode; onBack?: () => void }) {
+export function DetailScreen({ back, right, children, onBack, onScroll }: { back: string; right?: ReactNode; children: ReactNode; onBack?: () => void; onScroll?: (y: number) => void }) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <ScrollView style={{ flex: 1, backgroundColor: c.bg }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets
+      onScroll={onScroll ? e => onScroll(e.nativeEvent.contentOffset.y) : undefined} scrollEventThrottle={100}
       contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: insets.bottom + 40, paddingHorizontal: 18 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 }}>
         <Pressable onPress={() => { Haptics.selectionAsync(); (onBack || (() => { if (router.canGoBack()) router.back(); else router.replace('/'); }))(); }} hitSlop={10} accessibilityRole="button" style={{ paddingVertical: 6 }}>

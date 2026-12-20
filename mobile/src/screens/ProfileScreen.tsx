@@ -8,6 +8,7 @@ import { useAuth } from '../lib/auth';
 import { useSwitcher } from '../lib/switcher';
 import { pickAndSaveAvatar, removeAvatar } from '../lib/photo';
 import { Icon } from '../components/Icon';
+import { Bell } from '../components/Bell';
 import { toast } from '../components/Toast';
 import { fonts, useTheme } from '../lib/theme';
 import { t } from '../shared/strings';
@@ -31,7 +32,7 @@ export default function ProfileScreen() {
   };
   const add = async () => { await addAccount(); router.replace('/sign-in'); };
   return (
-    <Screen title={t('tab_profile')}>
+    <Screen title={t('tab_profile')} right={coach ? <Bell /> : undefined}>
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <Pressable onPress={() => me && photo(() => pickAndSaveAvatar(me.id), t('photo_saved'))} accessibilityRole="button" accessibilityLabel={t('change_photo')} disabled={photoBusy}>

@@ -17,7 +17,7 @@ import { fonts, useTheme } from '../../lib/theme';
 import { addDays, parseDay, relDay, today, ymd } from '../../shared/logic';
 import { t } from '../../shared/strings';
 
-const WEB_APP = 'https://reamaanalkhaifipersonaltrainingwebs.vercel.app/app/';
+import { WEB_APP } from '../../lib/links';
 const RANK: Record<DayMark, number> = { missed: 3, today: 2, up: 1, done: 0 };
 const longDay = (s: string) => parseDay(s).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' });
 

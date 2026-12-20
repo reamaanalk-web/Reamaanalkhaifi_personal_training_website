@@ -5,6 +5,7 @@ import { Animated, Pressable, ScrollView, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Button, Loading, Muted, Screen } from '../../components/ui';
+import { Bell } from '../../components/Bell';
 import { ReorderList } from '../../components/ReorderList';
 import { SwipeRow, justSwiped } from '../../components/SwipeRow';
 import { Chip, GearRow } from '../../components/Gear';
@@ -58,7 +59,7 @@ export default function Workouts() {
   const items = LIBRARY.filter(L => cat === 'all' || L.cat === cat || (cat === 'favorites' && isFav(L, favs)));
 
   return (
-    <Screen title={t('tab_workouts')} scrollEnabled={!dragging} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load().catch(() => {}); setRefreshing(false); }}>
+    <Screen right={<Bell />} title={t('tab_workouts')} scrollEnabled={!dragging} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load().catch(() => {}); setRefreshing(false); }}>
       {/* My workouts | Library */}
       <View onLayout={e => setSegW(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', backgroundColor: c.soft, borderRadius: 14, padding: 4, marginBottom: 14 }}>
         {segW ? <Animated.View style={{ position: 'absolute', top: 4, bottom: 4, left: 4, width: (segW - 8) / 2, borderRadius: 11, backgroundColor: c.bg,
