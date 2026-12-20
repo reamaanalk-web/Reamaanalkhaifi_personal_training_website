@@ -36,7 +36,23 @@ export async function setDismissed(id: string, on: boolean) { const s = await di
 
 // the bell's number: requests from people not in the app yet, not seen and not dismissed
 export async function newRequestCount(): Promise<number> {
-  const [list, cl, inv, seen, gone] = await Promise.all([listConsultations(), supabase.from('profiles').select('*').eq('role', 'client'), listInvites().catch(() => []), seenConsults(), dismissedConsults()]);
+  const [list, cl, inv, seen, gone, dels] = await Promise.all([listConsultations(), supabase.from('profiles').select('*').eq('role', 'client'), listInvites().catch(() => []), seenConsults(), dismissedConsults(), deletionRequests()]);
   const clients = (cl.data || []) as Profile[];
-  return list.filter(r => !consultMatch(r, clients, inv) && !seen.has(consultKey(r)) && !gone.has(consultKey(r))).length;
+  return dels.length + list.filter(r => !consultMatch(r, clients, inv) && !seen.has(consultKey(r)) && !gone.has(consultKey(r))).length;
 }
+
+// ───────── account deletion requests (client asks from Profile; coach sees them in the bell) ─────────
+export type DeletionRequest = { id: string; client_id: string; created_at: string; client: Profile | null };
+export async function deletionRequests(): Promise<DeletionRequest[]> {
+  const r = await supabase.from('account_requests').select('id,client_id,created_at,client:profiles(id,full_name,email,avatar_url)').order('created_at', { ascending: false });
+  return r.error ? [] : ((r.data as unknown as DeletionRequest[]).filter(x => x.client));
+}
+export async function myDeletionRequest(uid: string): Promise<{ id: string; created_at: string } | null> {
+  const r = await supabase.from('account_requests').select('id,created_at').eq('client_id', uid).maybeSingle();
+  return r.error ? null : (r.data as { id: string; created_at: string } | null);
+}
+export async function requestDeletion(uid: string) {
+  const r = await supabase.from('account_requests').insert({ client_id: uid });
+  if (r.error && !/duplicate/i.test(r.error.message || '')) throw (/account_requests|relation|schema/i.test(r.error.message || '') ? new Error('needs_setup') : r.error);
+}
+export async function clearDeletionRequest(id: string) { chk(await supabase.from('account_requests').delete().eq('id', id)); }

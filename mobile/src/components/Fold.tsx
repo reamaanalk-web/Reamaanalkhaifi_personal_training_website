@@ -31,7 +31,7 @@ export function KV({ label, value, placeholder, onPress }: { label: string; valu
   const has = value != null && value !== '';
   return (
     <View style={{ flexDirection: 'row', gap: 12, paddingVertical: 9, borderTopWidth: 1, borderTopColor: c.soft }}>
-      <Text style={{ width: 120, color: c.mut, fontFamily: fonts.body, fontSize: 14 }}>{label}</Text>
+      <Text style={{ maxWidth: '50%', flexShrink: 0, color: c.mut, fontFamily: fonts.body, fontSize: 14 }}>{label}</Text>
       <Text onPress={has ? onPress : undefined} style={{ flex: 1, textAlign: 'right', fontSize: 14, fontFamily: has ? fonts.semibold : fonts.body, color: has ? (onPress ? c.red : c.ink) : c.mut, fontStyle: has ? 'normal' : 'italic' }}>{has ? value : placeholder}</Text>
     </View>
   );

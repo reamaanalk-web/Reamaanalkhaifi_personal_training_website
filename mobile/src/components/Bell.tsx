@@ -14,7 +14,7 @@ export function Bell() {
   useFocusEffect(useCallback(() => { newRequestCount().then(setN).catch(() => {}); }, []));
   return (
     <Pressable onPress={() => { Haptics.selectionAsync(); router.push('/consults'); }} hitSlop={10} accessibilityRole="button"
-      accessibilityLabel={n ? `${t('consult_requests')}: ${n} ${t(n === 1 ? 'new_one' : 'new_many')}` : t('consult_requests')}
+      accessibilityLabel={n ? `${t('notifications')}: ${t('new_notes', { n })}` : t('notifications')}
       style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name="bell" size={25} color={c.ink} />
       {n ? (

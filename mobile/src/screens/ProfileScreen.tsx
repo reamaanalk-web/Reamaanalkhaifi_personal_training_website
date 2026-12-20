@@ -1,8 +1,10 @@
 // Profile for coach and client: who's signed in, saved accounts (switch / add another), and Sign out
 // (with the same "Sign out?" check as the web app). Double-tapping the Profile tab also switches accounts.
-import { useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Platform, Pressable, Text, View } from 'react-native';
-import { COACH_EMAIL } from '../lib/links';
+import { useEffect, useState } from 'react';
+import * as Haptics from 'expo-haptics';
+import { ActivityIndicator, Alert, Platform, Pressable, Text, View } from 'react-native';
+import { myDeletionRequest, requestDeletion } from '../lib/consults';
+import { relDay, ymd } from '../shared/logic';
 import { router } from 'expo-router';
 import { Avatar, Button, Card, Label, Muted, Screen } from '../components/ui';
 import { useAuth } from '../lib/auth';
@@ -31,11 +33,16 @@ export default function ProfileScreen() {
     if (Platform.OS === 'web') { if (window.confirm(t('out_text'))) go(); return; }
     Alert.alert(t('out_title'), t('out_text'), [{ text: t('cancel'), style: 'cancel' }, { text: t('sign_out'), style: 'destructive', onPress: go }]);
   };
-  // Clients can't delete their own account: the coach creates and deletes accounts. This emails the coach a request.
+  // Clients can't delete their own account: the coach creates and deletes accounts. This sends the coach a request (her bell).
+  const [delReq, setDelReq] = useState<{ created_at: string } | null>(null);
+  useEffect(() => { if (me && !coach) myDeletionRequest(me.id).then(setDelReq).catch(() => {}); }, [me?.id, coach]);
   const requestDelete = () => {
-    const go = () => Linking.openURL(`mailto:${COACH_EMAIL}?subject=${encodeURIComponent(t('req_delete_subject'))}&body=${encodeURIComponent(t('req_delete_body', { email: me?.email || '' }))}`);
+    const go = async () => {
+      try { await requestDeletion(me!.id); setDelReq({ created_at: new Date().toISOString() }); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); toast(t('req_sent')); }
+      catch (e) { toast(String((e as Error)?.message) === 'needs_setup' ? t('err_needs_setup') : String((e as Error)?.message || e)); }
+    };
     if (Platform.OS === 'web') { if (window.confirm(t('req_delete_text'))) go(); return; }
-    Alert.alert(t('req_delete_title'), t('req_delete_text'), [{ text: t('cancel'), style: 'cancel' }, { text: t('req_delete_btn'), onPress: go }]);
+    Alert.alert(t('req_delete_title'), t('req_delete_text'), [{ text: t('cancel'), style: 'cancel' }, { text: t('req_delete_btn'), style: 'destructive', onPress: go }]);
   };
   const add = async () => { await addAccount(); router.replace('/sign-in'); };
   return (
@@ -81,7 +88,9 @@ export default function ProfileScreen() {
       ) : null}
 
       <Button title={t('sign_out')} kind="ghost" onPress={confirmOut} />
-      {coach ? null : <Text onPress={requestDelete} accessibilityRole="button" style={{ color: c.mut, fontFamily: fonts.medium, fontSize: 13, textAlign: 'center', paddingVertical: 18 }}>{t('req_delete')}</Text>}
+      {coach ? null : delReq
+        ? <Muted style={{ fontSize: 13, textAlign: 'center', paddingVertical: 18 }}>{t('req_pending', { d: relDay(ymd(new Date(delReq.created_at)), t) })}</Muted>
+        : <Text onPress={requestDelete} accessibilityRole="button" style={{ color: c.mut, fontFamily: fonts.medium, fontSize: 13, textAlign: 'center', paddingVertical: 18 }}>{t('req_delete')}</Text>}
     </Screen>
   );
 }
