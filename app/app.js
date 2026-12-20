@@ -33,6 +33,7 @@ function relDay(s) {
 
 // ───────── small UI helpers ─────────
 const ICONS = {
+  back: '<path d="M15 5l-7 7 7 7" stroke-width="3"/>', fwd: '<path d="M9 5l7 7-7 7" stroke-width="3"/>',
   home: '<path d="M3 10l9-7 9 7v10h-6v-6H9v6H3z"/>', hist: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>', ppl: '<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c1-5 13-5 14 0M15 15c3 0 6 1 7 5"/>',
   lib: '<path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l4 1-3 15-4-1z"/>',
@@ -456,7 +457,7 @@ const Wake = {
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.route === 'do') Wake.on(); });
 
 // ───────── routing ─────────
-const routes = { consults: vConsults, card: vCard, plan: vPlan, today: vToday, do: vDo, progress: vProgress, profile: vProfile, clients: vClients, client: vClient, invite: vInvite, workouts: vWorkouts, lib: vLib, edit: vEdit, assign: vAssign };
+const routes = { body: vBody, consults: vConsults, card: vCard, plan: vPlan, today: vToday, do: vDo, progress: vProgress, profile: vProfile, clients: vClients, client: vClient, invite: vInvite, workouts: vWorkouts, lib: vLib, edit: vEdit, assign: vAssign };
 const TAB_OF = { today: 'today', do: 'today', progress: 'progress', profile: 'profile', clients: 'clients', client: 'clients', card: 'clients', consults: 'clients', plan: 'clients', invite: 'clients', workouts: 'workouts', lib: 'workouts', edit: 'workouts', assign: 'workouts' };
 const CLIENT_ONLY = ['today', 'do', 'progress'], COACH_ONLY = ['clients', 'client', 'card', 'consults', 'plan', 'invite', 'workouts', 'lib', 'edit', 'assign'];
 const TABS = { client: [['today', 'tToday'], ['progress', 'tProgress'], ['profile', 'me']], coach: [['clients', 'tClients'], ['workouts', 'tWorkouts'], ['profile', 'me']] };
@@ -477,16 +478,16 @@ async function route() {
   try {
     const v = await routes[r](arg ? decodeURIComponent(arg) : undefined, q);
     if (tok !== S.tok || !v) return;
-    render(v, TAB_OF[r]);
+    render(v, TAB_OF[r] || (coach ? 'clients' : 'progress'));
     trackScreen(r);
   } catch (e) {
     console.error(e);
-    if (tok === S.tok) render({ body: `<div class="empty"><h2>${t('error_title')}</h2><p>${esc(niceErr(e))}</p><button class="btn" type="button" id="retry">${t('retry')}</button></div>`, after: el => { $('#retry', el).onclick = route; } }, TAB_OF[r]);
+    if (tok === S.tok) render({ body: `<div class="empty"><h2>${t('error_title')}</h2><p>${esc(niceErr(e))}</p><button class="btn" type="button" id="retry">${t('retry')}</button></div>`, after: el => { $('#retry', el).onclick = route; } }, TAB_OF[r] || (coach ? 'clients' : 'progress'));
   } finally { clearTimeout(slow); }
 }
 // Smooth screen changes: opening a detail screen slides in from the side, going back slides
 // the other way, switching tabs cross-fades. Updates within the same screen don't animate.
-const DETAIL = ['do', 'client', 'card', 'consults', 'plan', 'invite', 'lib', 'edit', 'assign'];
+const DETAIL = ['do', 'body', 'client', 'card', 'consults', 'plan', 'invite', 'lib', 'edit', 'assign'];
 const REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 let lastScreen = null;
 function render(v, tab) {
@@ -628,7 +629,7 @@ async function vDo(id, q) {
         <td><select class="rpe" aria-label="${t('set')} ${n} RPE"><option value="">–</option>${RPES.map(v => `<option value="${v}" ${+rp === v ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
         <td><button type="button" class="ck ${l?.done ? 'on' : ''}" aria-pressed="${!!l?.done}" aria-label="${t('mark_done', { n })}">✓</button></td></tr>`;
     }).join('');
-    return `<div class="top"><a href="#/today">‹ ${esc(wName(a.workout))}</a><span>${t('x_of_y', { x: i + 1, y: ex.length })}</span></div>
+    return `<div class="top"><a href="#/today">${icon('back')} ${esc(wName(a.workout))}</a><span>${t('x_of_y', { x: i + 1, y: ex.length })}</span></div>
       <div class="pg"><i style="width:${total ? doneCount() / total * 100 : 0}%"></i></div>
       <div class="pills">${ex.map((x, k) => `<button type="button" data-go="${k}" class="${k === i ? 'on' : ''} ${x.sets && Array.from({ length: x.sets }, (_, s) => L[`${x.id}:${s + 1}`]?.done).every(Boolean) ? 'ok' : ''}">${k + 1}</button>`).join('')}<button type="button" data-go="${ex.length}" aria-label="${t('finish')}">✓</button></div>
       ${url ? `<a class="vid" href="${esc(url)}" target="_blank" rel="noopener" ${yt ? `style="background-image:url('https://i.ytimg.com/vi/${yt}/hqdefault.jpg')"` : ''}><span class="play">▶</span><span class="vt">${t('watch_how')}</span></a>` : ''}
@@ -638,13 +639,13 @@ async function vDo(id, q) {
       ${e.note ? `<div class="note cnote ${store.get('coach-note') === 'closed' ? '' : 'open'}" role="button" tabindex="0" aria-expanded="${store.get('coach-note') !== 'closed'}"><div class="cnh">${t('coach_note')}</div><p>${esc(e.note)}</p></div>` : '<div style="height:12px"></div>'}
       <table class="sets"><thead><tr><th>${t('set')}</th><th>${t('last_time')}</th><th>${t('kg')}</th><th>${t('reps')}</th><th>RPE</th><th></th></tr></thead><tbody>${rows}</tbody></table>
       <details class="rpehelp"><summary>${t('rpe_what')}</summary><p>${t('rpe_help')}</p></details>
-      <div class="navr">${i > 0 ? `<button type="button" class="btn ghost" data-go="${i - 1}">‹ ${t('prev')}</button>` : ''}
+      <div class="navr">${i > 0 ? `<button type="button" class="btn ghost" data-go="${i - 1}">${icon('back')} ${t('prev')}</button>` : ''}
         <button type="button" class="btn" data-go="${i + 1}">${i + 1 < ex.length ? t('next_ex', { name: ex[i + 1].name }) : t('finish')}</button></div>
 `;
   }
   function finishView() {
     const n = doneCount();
-    return `<div class="top"><a href="#/today">‹ ${esc(wName(a.workout))}</a><span></span></div>
+    return `<div class="top"><a href="#/today">${icon('back')} ${esc(wName(a.workout))}</a><span></span></div>
       <div class="pg"><i style="width:${total ? n / total * 100 : 0}%"></i></div>
       <div class="finish"><div class="big">${n}/${total}</div><p>${t('sets_logged')}</p>
       ${a.completed_at ? `<p class="ok">${t('completed_on', { d: relDay(ymd(dayOf(a.completed_at))) })}</p>` : ''}
@@ -723,11 +724,14 @@ async function vProgress(_, q) {
   let w = weekStart(today()), streak = 0;
   if (!weeks.has(ymd(w))) w = addDays(w, -7);
   while (weeks.has(ymd(w))) { streak++; w = addDays(w, -7); }
-  if (!done.length) return { body: `<h1 class="h">${t('your_progress')}</h1><div class="empty"><p>${t('no_progress')}</p><a class="btn" href="#/today">${t('tab_today')}</a></div>` };
+  const bmList = await api.measurements(S.me.id).catch(() => null), bmLast = bmList && bmList[0] ? bmList[0].taken_on : null;
+  const bmLink = `<a class="row bmlink" href="#/body">${icon('me')}<span>${t('body_measurements')}<small>${bmLast ? esc(t('bm_last', { d: fmt(bmLast, { day: 'numeric', month: 'short' }) })) : t('add_measurements')}</small></span>${icon('fwd')}</a>`;
+  if (!done.length) return { body: `<h1 class="h">${t('your_progress')}</h1>${bmLink}<div class="empty"><p>${t('no_progress')}</p><a class="btn" href="#/today">${t('tab_today')}</a></div>` };
   const s = pick ? series[pick] : [];
   const gain = s.length > 1 ? s[s.length - 1].w - s[0].w : 0;
   const body = `<p class="hi">${t('since', { d: fmt(done[done.length - 1].scheduled_on, { day: 'numeric', month: 'short' }) })}</p>
     <h1 class="h">${t('your_progress')}</h1>
+    ${bmLink}
     <div class="st"><div><b>${done.length}</b>${t('workouts')}</div><div><b>${streak}</b>${t('week_streak')}</div><div><b>${bests}</b>${t('new_bests')}</div></div>
     ${names.length ? `<div class="chips scroll">${names.map(n => `<a class="chip ${n === pick ? 'on' : ''}" href="#/progress?x=${encodeURIComponent(n)}">${esc(n)}</a>`).join('')}</div>
     <div class="chart" data-soft><b>${esc(pick)}</b>${gain ? `<span class="gain">${gain > 0 ? '+' : ''}${+gain.toFixed(1)} ${t('kg')}</span>` : ''}<div id="ch" class="chbox"></div></div>` : ''}
@@ -889,8 +893,8 @@ async function vClient(id) {
     return `<div class="wlist rlist di"><div class="wcard bcard st-${stOf(a)}" data-id="${a.id}"><div class="wacts"><button type="button" class="wact mv" data-mv="${a.id}" tabindex="-1" aria-label="${esc(t('reschedule'))}: ${esc(a.workout.name)}">${icon('cal')}<span>${t('reschedule')}</span></button></div><div class="wrow blk st-${stOf(a)}">${inner}</div></div></div>`;
   };
   const wa = waLink(c.phone, t('wa_hello', { name: (c.full_name || '').split(' ')[0] }));
-  const body = `<div class="top"><a href="#/clients">‹ ${t('tab_clients')}</a><span></span></div>
-    <div class="prof">${avatar(c)}<a class="pname" href="#/card/${c.id}">${esc(c.full_name)} <span class="chev" aria-hidden="true">›</span><small>${c.goal ? esc(t('goal_x', { g: c.goal })) : esc(c.email)}</small></a></div>
+  const body = `<div class="top"><a href="#/clients">${icon('back')} ${t('tab_clients')}</a><span></span></div>
+    <div class="prof">${avatar(c)}<a class="pname" href="#/card/${c.id}">${esc(c.full_name)} <span class="chev" aria-hidden="true">${icon('fwd')}</span><small>${c.goal ? esc(t('goal_x', { g: c.goal })) : esc(c.email)}</small></a></div>
     ${c.active ? '' : `<p class="err">${t('client_removed')}</p>`}
     ${weekStrip(ymd(t0), marks, null, 'cc')}
     <div class="clegend">${['today', 'up', 'done', 'missed'].map(k => `<span class="st-${k}"><i></i>${t(k === 'up' ? 'upcoming' : k)}</span>`).join('')}</div>
@@ -929,7 +933,7 @@ async function vClient(id) {
 // ───────── COACH: invite ─────────
 async function vInvite(_, q) {
   const link = location.origin + location.pathname;
-  const body = `<div class="top"><a href="#/clients">‹ ${t('tab_clients')}</a><span></span></div>
+  const body = `<div class="top"><a href="#/clients">${icon('back')} ${t('tab_clients')}</a><span></span></div>
     <h1 class="h">${t('invite_client')}</h1><p class="hi" style="margin-bottom:12px">${t('invite_sub')}</p>
     <form id="inv"><label class="lbl" for="in">${t('name')}</label><input class="fld" id="in" required maxlength="80" autocomplete="off" value="${esc(q?.get('name') || '')}">
       <label class="lbl" for="ie">${t('email')}</label><input class="fld" id="ie" type="email" required inputmode="email" autocomplete="off" value="${esc(q?.get('email') || '')}">
@@ -1057,13 +1061,13 @@ async function vConsults(_, q) {
       <div class="cracts">${m && m.kind === 'client' ? `<a class="btn ghost" href="#/card/${m.who.id}">${t('open_card')}</a>` : m ? '' : `<a class="btn" href="${inv}">${t('invite_as_client')}</a>`}${wa ? `<a class="btn ghost" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}</div>
     </div></div></div>`;
   };
-  const body = `<div class="top"><a href="#/clients">‹ ${t('tab_clients')}</a><span></span></div>
+  const body = `<div class="top"><a href="#/clients">${icon('back')} ${t('tab_clients')}</a><span></span></div>
     <h1 class="h">${t('notifications')}</h1>
     ${showGone ? `<p class="hi" style="margin:-6px 0 12px">${t('dismissed_list')}</p>` : ''}
     ${delBlock}${consultHead}
     ${list.length ? list.map(card).join('') : `<div class="empty"><p>${t(showGone ? 'no_dismissed' : 'no_consults')}</p></div>`}
     ${list.length && !showGone ? `<p class="hi wtip">${t('swipe_dismiss_tip')}</p>` : ''}
-    ${showGone ? `<a class="link" href="#/consults">‹ ${t('back_to_requests')}</a>` : gone.size && all.some(r => gone.has(consultKey(r))) ? `<a class="link" href="#/consults?dismissed=1">${t('show_dismissed', { n: all.filter(r => gone.has(consultKey(r))).length })}</a>` : ''}`;
+    ${showGone ? `<a class="link" href="#/consults">${icon('back')} ${t('back_to_requests')}</a>` : gone.size && all.some(r => gone.has(consultKey(r))) ? `<a class="link" href="#/consults?dismissed=1">${t('show_dismissed', { n: all.filter(r => gone.has(consultKey(r))).length })}</a>` : ''}`;
   return { body, after: el => {
     $$('.creqwrap', el).forEach(bindSwipe);
     $$('[data-delnow]', el).forEach(b => armed(b, async () => { await api.deleteClient(b.dataset.delnow); toast(t('client_deleted')); route(); }));
@@ -1090,6 +1094,8 @@ async function vCard(id) {
     if (!c.goal && cons.goal) fill.goal = cons.goal;
     if (Object.keys(fill).length) { try { await api.updateClient(c.id, fill); c = { ...c, ...fill }; } catch (e) { console.error(e); } }
   }
+  const [bm, bmNext] = await Promise.all([api.measurements(c.id).catch(() => null), nextReassess(c.id)]);
+  const bmLast = bm && bm[0] ? bm[0].taken_on : null;
   const since = c.created_at ? fmt(c.created_at.slice(0, 10), { day: 'numeric', month: 'long', year: 'numeric' }) : '';
   // every field always shows; missing data gets a muted placeholder
   const row = (label, value) => `<div class="kv"><span>${label}</span>${value ? `<b>${value}</b>` : `<b class="ph">${t('not_added')}</b>`}</div>`;
@@ -1102,7 +1108,7 @@ async function vCard(id) {
     if (f === 'preferred_time') return cons.preferred_date ? esc(fmt(cons.preferred_date, { weekday: 'short', day: 'numeric', month: 'short' }) + (cons.preferred_time ? ' · ' + cons.preferred_time : '')) : esc(cons.preferred_time || '');
     return cons[f] != null && cons[f] !== '' ? esc(String(cons[f])) : '';
   };
-  const body = `<div class="top"><a href="#/client/${c.id}">‹ ${esc((c.full_name || '').split(' ')[0])}</a><span></span></div>
+  const body = `<div class="top"><a href="#/client/${c.id}">${icon('back')} ${esc((c.full_name || '').split(' ')[0])}</a><span></span></div>
     <div class="cardhead">${avatar(c)}<div><h1 class="h">${esc(c.full_name)}</h1><small>${c.active ? t('active_client') : t('paused_client')}</small></div></div>
     <div class="dbox kvbox fold ${isMin('card-details') ? 'min' : ''}" data-fold="card-details"><div class="dh">${t('client_details')}</div>
       ${row(t('name'), esc(c.full_name || ''))}
@@ -1112,8 +1118,128 @@ async function vCard(id) {
       ${row(t('client_since'), esc(since))}
     </div>
     <div class="dbox kvbox fold ${isMin('card-consult') ? 'min' : ''}" data-fold="card-consult"><div class="dh">${t('consultation')}</div>${consultFields.map(f => row(t('cf_' + f), consVal(f))).join('')}<p class="hi boxnote">${cons ? esc(t('consult_from', { d: fmt(new Date(cons.created_at), { day: 'numeric', month: 'long', year: 'numeric' }) })) : t('consult_soon')}</p></div>
-    <div class="dbox kvbox fold ${isMin('card-assess') ? 'min' : ''}" data-fold="card-assess"><div class="dh">${t('assessments')}</div>${row(t('last_assessment'), '')}${row(t('next_assessment'), '')}<p class="hi boxnote">${t('assess_soon')}</p></div>`;
+    <div class="dbox kvbox fold ${isMin('card-assess') ? 'min' : ''}" data-fold="card-assess"><div class="dh">${t('assessments')}</div>
+      <a class="kv kvlink" href="#/body/${c.id}"><span>${t('body_measurements')}</span><b>${bmLast ? esc(fmt(bmLast, { day: 'numeric', month: 'short', year: 'numeric' })) : `<span class="ph">${t('not_added')}</span>`} ${icon('fwd')}</b></a>
+      ${row(t('last_assessment'), bmLast ? esc(fmt(bmLast, { day: 'numeric', month: 'long', year: 'numeric' })) : '')}
+      ${row(t('next_assessment'), bmNext ? esc(fmt(bmNext, { day: 'numeric', month: 'long', year: 'numeric' })) : '')}</div>`;
   return { body };
+}
+
+// ───────── ASSESSMENTS: body measurements (coach: #/body/<client id>; client: #/body) ─────────
+// Stored in cm; shown in the coach's chosen unit (cm or inches). A line on the body marks where each one is taken.
+const BM_KEYS = ['arm', 'chest', 'waist', 'abdomen', 'hips', 'thigh', 'calves'];
+const toUnit = (cm, u) => cm == null || cm === '' ? null : Math.round((u === 'in' ? +cm / 2.54 : +cm) * 10) / 10;
+const fromUnit = (v, u) => v == null || v === '' || isNaN(+v) ? null : Math.round((u === 'in' ? +v * 2.54 : +v) * 10) / 10;
+const fmtNum = n => (Math.round(n * 10) / 10).toString();
+// Photo kept at a sensible size (long side 1280 px) so uploads stay quick
+async function photoJpeg(file, max = 1280) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise(res => c.toBlob(res, 'image/jpeg', 0.85));
+  } finally { URL.revokeObjectURL(url); }
+}
+// The body figure with a red line where each measurement is taken, its latest value and the change since the entry before
+function bodyFigure(latest, prev, unit) {
+  const B = window.BODY, W = 352, H = 450, s = 440 / B.viewBox[3], fw = B.viewBox[2] * s, ox = (W - fw) / 2, oy = 4;
+  const tx = u => (u - B.viewBox[0]) * s + ox, ty = v => (v - B.viewBox[1]) * s + oy;
+  const skin = { hair: 'var(--bm-hair)', head: 'var(--bm-skin)', hands: 'var(--bm-skin)', feet: 'var(--bm-skin)', ankles: 'var(--bm-skin)', knees: 'var(--bm-skin)', neck: 'var(--bm-skin)' };
+  const fig = B.parts.map(p => `<path d="${p.d}" fill="${skin[p.s] || 'var(--bm-muscle)'}" stroke="var(--bg)" stroke-width="2"/>`).join('');
+  // labels: level with their line, pushed down so labels on one side never overlap
+  const labY = {}; for (const sd of ['L', 'R']) { let last = -999; BM_KEYS.filter(k => B.lines[k].side === sd).sort((a, b) => B.lines[a].y - B.lines[b].y).forEach(k => { const y = Math.max(ty(B.lines[k].y) - 22, last + 64); labY[k] = y; last = y; }); }
+  const parts = BM_KEYS.map(k => {
+    const L = B.lines[k], X1 = tx(L.x1) - 2, X2 = tx(L.x2) + 2, Y = ty(L.y), LY = labY[k] + 22, left = L.side === 'L';
+    const v = latest ? toUnit(latest[k + '_cm'], unit) : null, p = prev ? toUnit(prev[k + '_cm'], unit) : null;
+    const d = v != null && p != null ? Math.round((v - p) * 10) / 10 : null;
+    const chg = d == null ? '' : d === 0 ? '±0' : (d > 0 ? '↑ +' : '↓ −') + fmtNum(Math.abs(d));
+    const tx0 = left ? 8 : 280, lead = left ? `M${X1} ${Y} L${X1 - 8} ${LY} H74` : `M${X2} ${Y} L${X2 + 8} ${LY} H276`;
+    return `<g class="bm-pt" data-bm="${k}" role="button" tabindex="0" aria-label="${esc(t('bm_' + k))}${v != null ? ': ' + fmtNum(v) + ' ' + unit : ''}">
+      <path d="${lead}" class="bm-lead"/><path d="M${X1} ${Y} H${X2}" class="bm-line"/><rect x="${left ? 0 : 272}" y="${labY[k] - 4}" width="80" height="58" fill="transparent"/>
+      <text x="${tx0}" y="${labY[k] + 12}" class="bm-n">${esc(t('bm_' + k))}</text>
+      <text x="${tx0}" y="${labY[k] + 32}" class="bm-v">${v != null ? fmtNum(v) + ' ' + unit : '—'}</text>
+      ${chg ? `<text x="${tx0}" y="${labY[k] + 48}" class="bm-c ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${chg}</text>` : ''}</g>`;
+  }).join('');
+  return `<div class="bm-fig"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('body_measurements'))}"><g transform="translate(${ox} ${oy}) scale(${s}) translate(${-B.viewBox[0]} ${-B.viewBox[1]})">${fig}</g>${parts}</svg></div>`;
+}
+// Add or edit one entry (a sheet over the screen). Resolves true when saved or deleted.
+function bmSheet({ client, entry, unit, focus }) {
+  return new Promise(resolve => {
+    const e = entry || {}, coach = S.me.role === 'coach', mine = !e.id || coach || e.entered_by === S.me.id;
+    const photos = { front: e.photo_front || null, side: e.photo_side || null, back: e.photo_back || null }, fresh = {};
+    const wrap = document.createElement('div'); wrap.className = 'cfm';
+    wrap.innerHTML = `<div class="cfm-card bm-sheet" role="dialog" aria-modal="true" aria-labelledby="bm-t">
+      <h2 id="bm-t">${t(e.id ? 'edit_measurements' : 'add_measurements')}</h2>
+      <label class="lbl" for="bm-d">${t('bm_date')}</label><input class="fld" type="date" id="bm-d" value="${esc(e.taken_on || ymd(today()))}" max="${ymd(today())}">
+      <div class="bm-grid">${BM_KEYS.map(k => `<label class="bm-f"><span>${t('bm_' + k)}</span><span class="bm-in"><input class="fld" inputmode="decimal" data-k="${k}" value="${toUnit(e[k + '_cm'], unit) ?? ''}" placeholder="—"><em>${unit}</em></span></label>`).join('')}</div>
+      <div class="lbl">${t('bm_photos')}</div>
+      <div class="bm-ph">${['front', 'side', 'back'].map(v => `<label class="bm-slot" data-v="${v}"><input type="file" accept="image/*" hidden><span class="bm-img"></span><small>${t('photo_' + v)}</small></label>`).join('')}</div>
+      <p class="hi">${t('bm_photos_private')}</p>
+      <p class="err" id="bm-err" hidden></p>
+      <button type="button" class="btn" data-ok>${t('save')}</button>
+      <button type="button" class="btn ghost" data-no>${t('cancel')}</button>
+      ${e.id && mine ? `<button type="button" class="link danger" id="bm-del">${t('bm_delete')}</button>` : ''}</div>`;
+    const done = v => { wrap.classList.add('out'); setTimeout(() => wrap.remove(), 180); resolve(v); };
+    wrap.addEventListener('click', ev => { if (ev.target === wrap) done(false); });
+    wrap.querySelector('[data-no]').onclick = () => done(false);
+    const paint = async () => {
+      const urls = await api.progressPhotoUrls(Object.values(photos).filter(p => p && !fresh[p]));
+      $$('.bm-slot', wrap).forEach(sl => { const v = sl.dataset.v, p = photos[v], src = p ? (fresh[p] || urls[p]) : null;
+        $('.bm-img', sl).innerHTML = src ? `<img src="${esc(src)}" alt="">` : `<b>＋</b>`; sl.classList.toggle('has', !!src); });
+    };
+    $$('.bm-slot input', wrap).forEach(inp => inp.onchange = async () => {
+      const f = inp.files && inp.files[0]; if (!f) return; const v = inp.closest('.bm-slot').dataset.v;
+      const blob = await photoJpeg(f); const key = 'new:' + v; fresh[key] = URL.createObjectURL(blob); fresh[key + ':blob'] = blob; photos[v] = key; paint();
+    });
+    wrap.querySelector('[data-ok]').onclick = () => busy(wrap.querySelector('[data-ok]'), async () => {
+      const row = { client_id: client.id, taken_on: $('#bm-d', wrap).value || ymd(today()) };
+      let any = false;
+      $$('[data-k]', wrap).forEach(i => { const cm = fromUnit(i.value.replace(',', '.'), unit); row[i.dataset.k + '_cm'] = cm; if (cm != null) any = true; });
+      if (!any) { const er = $('#bm-err', wrap); er.textContent = t('bm_need_one'); er.hidden = false; return; }
+      for (const v of ['front', 'side', 'back']) { const p = photos[v]; row['photo_' + v] = p && p.startsWith('new:') ? await api.uploadProgressPhoto(client.id, fresh[p + ':blob']) : p; }
+      if (e.id) row.id = e.id;
+      await api.saveMeasurement(row); toast(t('bm_saved')); done(true);
+    });
+    const del = $('#bm-del', wrap); if (del) armed(del, async () => { await api.deleteMeasurement(e.id); toast(t('bm_deleted')); done(true); });
+    document.body.appendChild(wrap); paint();
+    const f = focus && wrap.querySelector(`[data-k="${focus}"]`); if (f) setTimeout(() => f.focus(), 250);
+  });
+}
+// Next re-assessment: the first Re-assess day ticked in the client's year plan, from today on
+async function nextReassess(clientId) {
+  const y = today().getFullYear(), now = ymd(today());
+  const plans = await Promise.all([api.plan(clientId, y).catch(() => null), api.plan(clientId, y + 1).catch(() => null)]);
+  const days = plans.flatMap(p => p ? Object.values(p.months || {}).flatMap(m => (m.cells || []).filter(c => c.startsWith('reassess@')).map(c => c.slice(9))) : []);
+  return days.filter(d => d >= now).sort()[0] || null;
+}
+async function vBody(id) {
+  const coach = S.me.role === 'coach', cid = coach ? id : S.me.id;
+  const [c, list, unit] = await Promise.all([coach ? api.client(cid) : Promise.resolve(S.me), api.measurements(cid), api.lengthUnit()]);
+  if (!c) throw new Error(t('not_found'));
+  if (list === null) throw new Error('needs_setup');
+  const latest = list[0] || null, prev = list[1] || null, first = (c.full_name || '').split(' ')[0];
+  const who = m => m.entered_by && m.entered_by === m.client_id ? first : t('by_coach');
+  const day = d => fmt(d, { day: 'numeric', month: 'short', year: 'numeric' });
+  const canEdit = m => coach || m.entered_by === S.me.id;
+  const pl = latest ? [latest.photo_front, latest.photo_side, latest.photo_back].filter(Boolean) : [];
+  const urls = pl.length ? await api.progressPhotoUrls(pl) : {};
+  const body = `<div class="top"><a href="${coach ? `#/card/${c.id}` : '#/progress'}">${icon('back')} ${esc(coach ? first : t('tab_progress'))}</a><span></span></div>
+    <h1 class="h">${t('body_measurements')}</h1>
+    <div class="bm-top"><p class="hi">${latest ? esc(t('bm_latest', { d: day(latest.taken_on), who: who(latest) })) : t('bm_none')}</p>
+      ${coach ? `<div class="seg bm-unit" role="group" aria-label="${esc(t('bm_units'))}"><button type="button" data-u="cm" class="${unit === 'cm' ? 'on' : ''}">cm</button><button type="button" data-u="in" class="${unit === 'in' ? 'on' : ''}">in</button></div>` : ''}</div>
+    <div class="bm-card">${bodyFigure(latest, prev, unit)}</div>
+    <button type="button" class="btn" id="bm-add">+ ${t('add_measurements')}</button>
+    ${pl.length ? `<div class="lbl">${esc(t('photos_on', { d: day(latest.taken_on) }))}</div><div class="bm-ph view">${['front', 'side', 'back'].map(v => latest['photo_' + v] && urls[latest['photo_' + v]] ? `<a class="bm-slot has" href="${esc(urls[latest['photo_' + v]])}" target="_blank" rel="noopener"><span class="bm-img"><img src="${esc(urls[latest['photo_' + v]])}" alt="${esc(t('photo_' + v))}"></span><small>${t('photo_' + v)}</small></a>` : '').join('')}</div>` : ''}
+    ${list.length ? `<div class="lbl">${t('bm_history')}</div><div class="dbox bm-hist">${list.map(m => `<button type="button" class="drow" data-m="${m.id}" ${canEdit(m) ? '' : 'disabled'}><span>${esc(day(m.taken_on))}<small>${BM_KEYS.filter(k => m[k + '_cm'] != null).slice(0, 3).map(k => `${t('bm_' + k)} ${fmtNum(toUnit(m[k + '_cm'], unit))}`).join(' · ')}</small></span><em class="tag">${esc(who(m))}</em></button>`).join('')}</div>` : ''}`;
+  return { body, after: el => {
+    const open = (entry, focus) => bmSheet({ client: c, entry, unit, focus }).then(ok => { if (ok) route(); });
+    $('#bm-add', el).onclick = () => open(null);
+    $$('.bm-pt', el).forEach(g => { const go = () => open(null, g.dataset.bm); g.addEventListener('click', go); g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } }); });
+    $$('[data-m]', el).forEach(b => b.onclick = () => open(list.find(m => m.id === b.dataset.m)));
+    $$('.bm-unit [data-u]', el).forEach(b => b.onclick = () => busy(b, async () => { await api.setLengthUnit(b.dataset.u); route(); }));
+  } };
 }
 
 // ───────── COACH: a client's year plan (annual phases + monthly/weekly plan) ─────────
@@ -1141,9 +1267,9 @@ async function vPlan(id, q) {
     <div class="pgrid-wrap"><table class="pgrid wkg"><thead><tr><th class="ph"></th>${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = addDays(w, i), out = d.getMonth() !== m - 1; return `<th class="${out ? 'out' : ''} ${ymd(d) === ymd(today()) ? 'cur' : ''}">${esc(fmt(d, { weekday: 'narrow' }))}<small>${d.getDate()}</small></th>`; }).join('')}</tr></thead><tbody>
     ${ROWS.map(([r, label]) => `<tr class="r-${r}"><th class="ph">${r.startsWith('p') ? `<b>${label}</b>` : `<span>${esc(label)}</span>`}</th>${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = addDays(w, i), k = `${r}@${ymd(d)}`, out = d.getMonth() !== m - 1; return `<td class="${out ? 'out' : ''}"><button type="button" class="pc ${has(month.cells, k) ? 'on' : ''}" data-w="${k}" aria-label="${esc((r.startsWith('p') ? t('phase_' + r.slice(1)) : label) + ', ' + fmt(d, { weekday: 'long', day: 'numeric', month: 'short' }))}" aria-pressed="${has(month.cells, k)}"></button></td>`; }).join('')}</tr>`).join('')}
     </tbody></table></div></div>`;
-  const body = `<div class="top"><a href="#/client/${c.id}">‹ ${esc(c.full_name)}</a><span class="psave" id="psave"></span></div>
+  const body = `<div class="top"><a href="#/client/${c.id}">${icon('back')} ${esc(c.full_name)}</a><span class="psave" id="psave"></span></div>
     <h1 class="h">${t('year_plan')}</h1>
-    <div class="pyear"><a class="icbtn" href="#/plan/${c.id}?y=${yr - 1}&m=${m}" aria-label="${yr - 1}">‹</a><b>${yr}</b><a class="icbtn" href="#/plan/${c.id}?y=${yr + 1}&m=${m}" aria-label="${yr + 1}">›</a></div>
+    <div class="pyear"><a class="icbtn" href="#/plan/${c.id}?y=${yr - 1}&m=${m}" aria-label="${yr - 1}">${icon('back')}</a><b>${yr}</b><a class="icbtn" href="#/plan/${c.id}?y=${yr + 1}&m=${m}" aria-label="${yr + 1}">${icon('fwd')}</a></div>
     <label class="lbl" for="pgoal">${t('goal')}</label><input class="fld" id="pgoal" value="${esc(P.goal || c.goal || '')}" maxlength="200" placeholder="${t('plan_goal_ph')}">
     <div class="lbl">${t('annual_plan')}</div>
     ${annual}
@@ -1327,7 +1453,7 @@ async function vLib(id) {
   const L = window.LIBRARY.find(x => x.id === id);
   if (!L) throw new Error(t('not_found'));
   const w = libWorkout(L), favs = await api.libFavs();
-  const body = `<div class="top"><a href="#/workouts?tab=lib">‹ ${t('library')}</a>${heartBtn(L, isFav(L, favs))}</div>
+  const body = `<div class="top"><a href="#/workouts?tab=lib">${icon('back')} ${t('library')}</a>${heartBtn(L, isFav(L, favs))}</div>
     <span class="lcat">${t('cat_' + L.cat)} · ${t('lvl_' + L.level)} · ${t('eq_' + L.equip)}</span>
     <h1 class="h" style="margin-top:4px">${esc(w.name)}</h1>
     <p class="sub">${esc(L.desc[S.lang] || L.desc.en)}</p>
@@ -1368,7 +1494,7 @@ async function vEdit(id, q) {
     exercises: $$('.exc', el).map(c => ({ id: c.dataset.id || undefined, name: $('.en', c).value.trim(), sets: Math.min(20, Math.max(1, parseInt($('.es', c).value) || 3)), reps: $('.er', c).value.trim() || '10', rest_sec: +$('.et', c).value, target_rpe: $('.eq', c).value ? +$('.eq', c).value : null, video_url: $('.ev', c).value.trim(), note: $('.eo', c).value.trim() }))
   });
   const list = () => w.exercises.map((e, k) => exCard(e, k, w.exercises.length)).join('');
-  const body = `<div class="top"><a href="#/workouts">‹ ${t('tab_workouts')}</a>${w.id ? `<a class="icbtn" href="#/edit/new?copy=${w.id}" aria-label="${esc(t('duplicate'))}" title="${esc(t('duplicate'))}">${icon('copy')}</a>` : '<span></span>'}</div>
+  const body = `<div class="top"><a href="#/workouts">${icon('back')} ${t('tab_workouts')}</a>${w.id ? `<a class="icbtn" href="#/edit/new?copy=${w.id}" aria-label="${esc(t('duplicate'))}" title="${esc(t('duplicate'))}">${icon('copy')}</a>` : '<span></span>'}</div>
     <h1 class="h">${w.id ? t('edit_workout') : copyOf ? t('copy_workout') : t('new_workout')}</h1>
     ${copyOf ? `<p class="note">${esc(t('copy_hint', { name: copyOf }))}</p>` : ''}
     <label class="lbl" for="wn">${t('workout_name')}</label><input class="fld" id="wn" value="${esc(w.name)}" maxlength="120" placeholder="${t('workout_name_ph')}">
@@ -1417,7 +1543,7 @@ async function vAssign(wid, q) {
   let date = ymd(today()), repeat = 1;
   const days = Array.from({ length: 7 }, (_, k) => ymd(addDays(today(), k)));
   const back = q.get('client') ? `#/client/${q.get('client')}` : '#/workouts';
-  const body = `<div class="top"><a href="${back}">‹ ${t('back')}</a><span></span></div>
+  const body = `<div class="top"><a href="${back}">${icon('back')} ${t('back')}</a><span></span></div>
     <h1 class="h">${t('assign_workout')}</h1>
     <label class="lbl" for="aw">${t('workout')}</label>
     <select class="fld" id="aw">${ws.map(w => `<option value="${w.id}" ${w.id === sel ? 'selected' : ''}>${esc(w.name)} (${w.exercises.length})</option>`).join('')}</select>

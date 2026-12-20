@@ -389,3 +389,68 @@ create policy "client sees own request, coach sees all" on public.account_reques
   using (client_id = auth.uid() or public.is_coach());
 drop policy if exists "coach clears requests" on public.account_requests;
 create policy "coach clears requests" on public.account_requests for delete to authenticated using (public.is_coach());
+
+-- ───────────────────────── Assessments: body measurements ─────────────────────────
+-- Stored in centimetres (the apps convert to inches when the coach picks inches). The coach and the client can
+-- both add entries; each entry remembers who added it. Clients see only their own; the coach sees everyone's.
+create table if not exists public.body_measurements (
+  id          uuid primary key default gen_random_uuid(),
+  client_id   uuid not null references public.profiles(id) on delete cascade,
+  taken_on    date not null default current_date,
+  arm_cm      numeric(5,1) check (arm_cm between 5 and 150),
+  chest_cm    numeric(5,1) check (chest_cm between 30 and 250),
+  waist_cm    numeric(5,1) check (waist_cm between 30 and 250),
+  abdomen_cm  numeric(5,1) check (abdomen_cm between 30 and 250),
+  hips_cm     numeric(5,1) check (hips_cm between 30 and 250),
+  thigh_cm    numeric(5,1) check (thigh_cm between 10 and 150),
+  calves_cm   numeric(5,1) check (calves_cm between 10 and 100),
+  photo_front text, photo_side text, photo_back text,     -- paths in the private "progress" photo storage
+  entered_by  uuid not null default auth.uid() references public.profiles(id) on delete set null,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+create index if not exists body_measurements_client on public.body_measurements (client_id, taken_on desc);
+alter table public.body_measurements enable row level security;
+grant select, insert, update, delete on public.body_measurements to authenticated;
+drop policy if exists "see own measurements, coach sees all" on public.body_measurements;
+create policy "see own measurements, coach sees all" on public.body_measurements for select to authenticated
+  using (client_id = auth.uid() or public.is_coach());
+drop policy if exists "add own measurements, coach adds any" on public.body_measurements;
+create policy "add own measurements, coach adds any" on public.body_measurements for insert to authenticated
+  with check (entered_by = auth.uid() and ((client_id = auth.uid() and public.is_active()) or public.is_coach()));
+drop policy if exists "edit own entries, coach edits any" on public.body_measurements;
+create policy "edit own entries, coach edits any" on public.body_measurements for update to authenticated
+  using ((client_id = auth.uid() and entered_by = auth.uid()) or public.is_coach())
+  with check ((client_id = auth.uid() and entered_by = auth.uid()) or public.is_coach());
+drop policy if exists "delete own entries, coach deletes any" on public.body_measurements;
+create policy "delete own entries, coach deletes any" on public.body_measurements for delete to authenticated
+  using ((client_id = auth.uid() and entered_by = auth.uid()) or public.is_coach());
+
+-- App settings the coach chooses for everyone (for now: cm or inches for body measurements)
+create table if not exists public.app_settings (
+  key        text primary key check (key in ('length_unit')),
+  value      jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.app_settings enable row level security;
+grant select, insert, update on public.app_settings to authenticated;
+drop policy if exists "everyone signed in reads settings" on public.app_settings;
+create policy "everyone signed in reads settings" on public.app_settings for select to authenticated using (true);
+drop policy if exists "coach changes settings" on public.app_settings;
+create policy "coach changes settings" on public.app_settings for insert to authenticated with check (public.is_coach());
+drop policy if exists "coach updates settings" on public.app_settings;
+create policy "coach updates settings" on public.app_settings for update to authenticated using (public.is_coach()) with check (public.is_coach());
+insert into public.app_settings (key, value) values ('length_unit', '"cm"') on conflict (key) do nothing;
+
+-- Private progress photos: one folder per client (the folder name is the client's id). A client reaches only
+-- their own folder; the coach reaches every folder. Nobody else, and nothing is public.
+insert into storage.buckets (id, name, public) values ('progress', 'progress', false) on conflict (id) do nothing;
+drop policy if exists "progress photos: read own, coach all" on storage.objects;
+create policy "progress photos: read own, coach all" on storage.objects for select to authenticated
+  using (bucket_id = 'progress' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_coach()));
+drop policy if exists "progress photos: add own, coach any" on storage.objects;
+create policy "progress photos: add own, coach any" on storage.objects for insert to authenticated
+  with check (bucket_id = 'progress' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_coach()));
+drop policy if exists "progress photos: delete own, coach any" on storage.objects;
+create policy "progress photos: delete own, coach any" on storage.objects for delete to authenticated
+  using (bucket_id = 'progress' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_coach()));
