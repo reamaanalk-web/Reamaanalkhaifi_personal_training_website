@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
   kicker: { fontFamily: fonts.body, fontSize: 14, marginTop: 4 },
   title: { fontFamily: fonts.heading, fontSize: 30, lineHeight: 34, marginTop: 2, marginBottom: 14 },
   card: { borderWidth: 1, borderRadius: 16, padding: 14, marginBottom: 8 },
-  btn: { borderRadius: 14, paddingVertical: 14, alignItems: 'center', justifyContent: 'center', marginTop: 10, minHeight: 50 },
+  btn: { paddingHorizontal: 14, borderRadius: 14, paddingVertical: 14, alignItems: 'center', justifyContent: 'center', marginTop: 10, minHeight: 50 },
   btnText: { textAlign: 'center', fontFamily: fonts.semibold, fontSize: 16 },
   label: { fontFamily: fonts.semibold, fontSize: 14, marginTop: 14, marginBottom: 6 },
 });

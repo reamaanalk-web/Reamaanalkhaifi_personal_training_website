@@ -4,8 +4,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
-import { DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold } from '@expo-google-fonts/dm-sans';
-import { PlayfairDisplay_700Bold } from '@expo-google-fonts/playfair-display';
+import { NunitoSans_400Regular, NunitoSans_500Medium, NunitoSans_600SemiBold, NunitoSans_700Bold, NunitoSans_800ExtraBold } from '@expo-google-fonts/nunito-sans';
 import { Montserrat_400Regular } from '@expo-google-fonts/montserrat';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -18,7 +17,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 function Shell() {
   const { ready } = useAuth();
   const c = useTheme();
-  const [fontsLoaded] = useFonts({ DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold, PlayfairDisplay_700Bold, Montserrat_400Regular });
+  const [fontsLoaded] = useFonts({ NunitoSans_400Regular, NunitoSans_500Medium, NunitoSans_600SemiBold, NunitoSans_700Bold, NunitoSans_800ExtraBold, Montserrat_400Regular });
   const show = ready && fontsLoaded;
   useEffect(() => { if (show) SplashScreen.hideAsync().catch(() => {}); }, [show]);
   if (!show) return null;

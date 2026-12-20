@@ -13,10 +13,10 @@ export function useTheme(): Theme {
 
 // Font family names registered in the root layout
 export const fonts = {
-  body: 'DMSans_400Regular',
-  medium: 'DMSans_500Medium',
-  semibold: 'DMSans_600SemiBold',
-  bold: 'DMSans_700Bold',
-  heading: 'PlayfairDisplay_700Bold',
+  body: 'NunitoSans_400Regular',
+  medium: 'NunitoSans_500Medium',
+  semibold: 'NunitoSans_600SemiBold',
+  bold: 'NunitoSans_700Bold',
+  heading: 'NunitoSans_800ExtraBold',
   brand: 'Montserrat_400Regular',
 };
