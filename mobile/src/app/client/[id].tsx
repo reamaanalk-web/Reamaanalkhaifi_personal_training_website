@@ -116,7 +116,7 @@ export default function ClientPage() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: insets.bottom + 40, paddingHorizontal: 18 }} keyboardShouldPersistTaps="handled"
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 2, paddingBottom: insets.bottom + 40, paddingHorizontal: 18 }} keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} tintColor={c.red} onRefresh={async () => { setRefreshing(true); await load().catch(() => {}); setRefreshing(false); }} />}>
         <Pressable onPress={() => router.back()} hitSlop={10} style={{ alignSelf: 'flex-start', paddingVertical: 6 }} accessibilityRole="button">
           <Text style={{ color: c.red, fontFamily: fonts.semibold, fontSize: 17 }}>‹ {t('tab_clients')}</Text>

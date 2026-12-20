@@ -13,8 +13,9 @@ export function Screen({ title, kicker, children, refreshing, onRefresh, right, 
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.bg }}
-      contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: insets.bottom + 110, paddingHorizontal: 18 }}
+      contentContainerStyle={{ paddingTop: insets.top + 2, paddingBottom: insets.bottom + 110, paddingHorizontal: 18 }}
       contentInsetAdjustmentBehavior="never"
+      automaticallyAdjustContentInsets={false}
       scrollEnabled={scrollEnabled}
       keyboardShouldPersistTaps="handled"
       refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={c.red} /> : undefined}
@@ -86,7 +87,7 @@ export function Loading() {
 }
 
 const styles = StyleSheet.create({
-  brandbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 30, marginBottom: 6 },
+  brandbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 26, marginBottom: 2 },
   brand: { fontFamily: fonts.brand, fontSize: 15, letterSpacing: 4.8 },
   kicker: { fontFamily: fonts.body, fontSize: 14, marginTop: 4 },
   title: { fontFamily: fonts.heading, fontSize: 30, lineHeight: 34, marginTop: 2, marginBottom: 14 },
@@ -103,7 +104,7 @@ export function DetailScreen({ back, right, children, onBack, onScroll }: { back
   return (
     <ScrollView style={{ flex: 1, backgroundColor: c.bg }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets
       onScroll={onScroll ? e => onScroll(e.nativeEvent.contentOffset.y) : undefined} scrollEventThrottle={100}
-      contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: insets.bottom + 40, paddingHorizontal: 18 }}>
+      contentContainerStyle={{ paddingTop: insets.top + 2, paddingBottom: insets.bottom + 40, paddingHorizontal: 18 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 }}>
         <Pressable onPress={() => { Haptics.selectionAsync(); (onBack || (() => { if (router.canGoBack()) router.back(); else router.replace('/'); }))(); }} hitSlop={10} accessibilityRole="button" style={{ paddingVertical: 6 }}>
           <Text style={{ color: c.red, fontFamily: fonts.semibold, fontSize: 17 }}>‹ {back}</Text>

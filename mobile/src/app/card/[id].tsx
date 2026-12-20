@@ -53,7 +53,7 @@ export default function ClientCard() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 10, paddingBottom: insets.bottom + 40, paddingHorizontal: 18 }}>
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 2, paddingBottom: insets.bottom + 40, paddingHorizontal: 18 }}>
         <Pressable onPress={() => router.back()} hitSlop={10} style={{ alignSelf: 'flex-start', paddingVertical: 6 }} accessibilityRole="button">
           <Text style={{ color: c.red, fontFamily: fonts.semibold, fontSize: 17 }}>‹ {cl ? (cl.full_name || '').split(' ')[0] || t('your_clients') : t('your_clients')}</Text>
         </Pressable>
