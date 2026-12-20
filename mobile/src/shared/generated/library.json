@@ -1,0 +1,4715 @@
+{
+ "cats": [
+  "favorites",
+  "phases",
+  "lower",
+  "upper",
+  "full",
+  "home",
+  "core",
+  "cardio",
+  "pilates",
+  "plyo",
+  "warmup",
+  "mobility"
+ ],
+ "workouts": [
+  {
+   "id": "lower-strength",
+   "cat": "lower",
+   "level": "intermediate",
+   "equip": "gym",
+   "fav": true,
+   "name": {
+    "en": "Lower Body Strength",
+    "ar": "قوة الجزء السفلي"
+   },
+   "desc": {
+    "en": "Heavy squats and hinges to build strong legs.",
+    "ar": "سكوات وتمارين ورك ثقيلة لبناء أرجل قوية."
+   },
+   "notes": {
+    "en": "Warm up 5 minutes on the bike, then 2 light sets of squats.",
+    "ar": "إحماء 5 دقائق على الدراجة، ثم جولتان خفيفتان من السكوات."
+   },
+   "ex": [
+    [
+     "Back Squat",
+     4,
+     "8",
+     120,
+     "Brace your core before every rep. Knees follow your toes."
+    ],
+    [
+     "Romanian Deadlift",
+     3,
+     "10",
+     90,
+     "Soft knees, push your hips back, keep the bar close to your legs."
+    ],
+    [
+     "Bulgarian Split Squat",
+     3,
+     "8 each",
+     90,
+     "Most of the weight on the front leg."
+    ],
+    [
+     "Leg Curl",
+     3,
+     "12",
+     60,
+     "Slow on the way back, 3 seconds."
+    ],
+    [
+     "Calf Raise",
+     3,
+     "15",
+     45,
+     "Pause at the top and the bottom."
+    ]
+   ]
+  },
+  {
+   "id": "glutes",
+   "cat": "lower",
+   "level": "all",
+   "equip": "gym",
+   "fav": true,
+   "name": {
+    "en": "Glute Builder",
+    "ar": "تقوية الأرداف"
+   },
+   "desc": {
+    "en": "Glute-focused session with a burnout finish.",
+    "ar": "تمرين يركّز على الأرداف مع ختام مكثف."
+   },
+   "notes": {
+    "en": "Warm up with 2 sets of 15 glute bridges.",
+    "ar": "إحماء بجولتين من 15 جسر أرداف."
+   },
+   "ex": [
+    [
+     "Hip Thrust",
+     4,
+     "10",
+     90,
+     "Pause 1 second at the top, chin tucked."
+    ],
+    [
+     "Romanian Deadlift",
+     3,
+     "10",
+     90,
+     "Feel the stretch in your hamstrings, not your back."
+    ],
+    [
+     "Reverse Lunge",
+     3,
+     "10 each",
+     60,
+     "Lean slightly forward to work the glutes more."
+    ],
+    [
+     "Cable Kickback",
+     3,
+     "12 each",
+     45,
+     "Don't swing. Squeeze at the top."
+    ],
+    [
+     "Glute Bridge",
+     2,
+     "20",
+     45,
+     "Burnout: go until you can't."
+    ]
+   ]
+  },
+  {
+   "id": "upper-push",
+   "cat": "upper",
+   "level": "intermediate",
+   "equip": "gym",
+   "name": {
+    "en": "Upper Body Push",
+    "ar": "الجزء العلوي: دفع"
+   },
+   "desc": {
+    "en": "Chest, shoulders and triceps.",
+    "ar": "الصدر والأكتاف والترايسبس."
+   },
+   "notes": {
+    "en": "Warm up with arm circles and 1 light set of each press.",
+    "ar": "إحماء بتدوير الذراعين وجولة خفيفة من كل تمرين ضغط."
+   },
+   "ex": [
+    [
+     "Dumbbell Bench Press",
+     4,
+     "10",
+     90,
+     "Shoulder blades pulled back and down."
+    ],
+    [
+     "Incline Dumbbell Press",
+     3,
+     "10",
+     90,
+     ""
+    ],
+    [
+     "Seated Shoulder Press",
+     3,
+     "10",
+     90,
+     "Don't arch your lower back."
+    ],
+    [
+     "Lateral Raise",
+     3,
+     "12",
+     45,
+     "Light weight, lead with your elbows."
+    ],
+    [
+     "Triceps Rope Pushdown",
+     3,
+     "12",
+     45,
+     "Elbows stay at your sides."
+    ]
+   ]
+  },
+  {
+   "id": "upper-pull",
+   "cat": "upper",
+   "level": "intermediate",
+   "equip": "gym",
+   "name": {
+    "en": "Upper Body Pull",
+    "ar": "الجزء العلوي: سحب"
+   },
+   "desc": {
+    "en": "Back and biceps, great for posture.",
+    "ar": "الظهر والبايسبس، ممتاز لتحسين القوام."
+   },
+   "notes": {
+    "en": "Warm up with 2 light sets of band pull-aparts.",
+    "ar": "إحماء بجولتين خفيفتين بالمطاط."
+   },
+   "ex": [
+    [
+     "Lat Pulldown",
+     4,
+     "10",
+     90,
+     "Pull to your upper chest, don't lean back too far."
+    ],
+    [
+     "Seated Cable Row",
+     3,
+     "10",
+     90,
+     "Squeeze your shoulder blades together."
+    ],
+    [
+     "Dumbbell Row",
+     3,
+     "10 each",
+     60,
+     "Flat back, pull to your hip."
+    ],
+    [
+     "Face Pull",
+     3,
+     "15",
+     45,
+     "Pull to your forehead, elbows high."
+    ],
+    [
+     "Biceps Curl",
+     3,
+     "12",
+     45,
+     "No swinging."
+    ]
+   ]
+  },
+  {
+   "id": "full-strength",
+   "cat": "full",
+   "level": "intermediate",
+   "equip": "gym",
+   "fav": true,
+   "name": {
+    "en": "Full Body Strength",
+    "ar": "قوة الجسم كامل"
+   },
+   "desc": {
+    "en": "One session that hits everything. Good for 2–3 days a week.",
+    "ar": "تمرين واحد لكل الجسم. مناسب 2–3 أيام في الأسبوع."
+   },
+   "notes": {
+    "en": "Warm up 5 minutes, any cardio machine.",
+    "ar": "إحماء 5 دقائق على أي جهاز كارديو."
+   },
+   "ex": [
+    [
+     "Goblet Squat",
+     3,
+     "10",
+     90,
+     "Chest up, sit between your heels."
+    ],
+    [
+     "Dumbbell Bench Press",
+     3,
+     "10",
+     90,
+     ""
+    ],
+    [
+     "Romanian Deadlift",
+     3,
+     "10",
+     90,
+     ""
+    ],
+    [
+     "Lat Pulldown",
+     3,
+     "10",
+     60,
+     ""
+    ],
+    [
+     "Plank",
+     3,
+     "40 s",
+     45,
+     "Squeeze your glutes, don't let your hips drop."
+    ]
+   ]
+  },
+  {
+   "id": "beginner-full",
+   "cat": "full",
+   "level": "beginner",
+   "equip": "gym",
+   "name": {
+    "en": "First Week: Full Body Basics",
+    "ar": "الأسبوع الأول: أساسيات الجسم كامل"
+   },
+   "desc": {
+    "en": "Simple moves to learn good form. For new clients.",
+    "ar": "حركات بسيطة لتعلّم الأداء الصحيح. للمتدربين الجدد."
+   },
+   "notes": {
+    "en": "Pick weights that feel easy. Today is about learning the moves.",
+    "ar": "اختاري أوزانًا خفيفة. اليوم لتعلّم الحركات."
+   },
+   "ex": [
+    [
+     "Goblet Squat",
+     3,
+     "10",
+     60,
+     "Sit down to a bench if you need to."
+    ],
+    [
+     "Push-Up",
+     3,
+     "8",
+     60,
+     "Hands on a bench to make it easier."
+    ],
+    [
+     "Glute Bridge",
+     3,
+     "12",
+     45,
+     "Push through your heels."
+    ],
+    [
+     "Seated Cable Row",
+     3,
+     "12",
+     60,
+     ""
+    ],
+    [
+     "Dead Bug",
+     3,
+     "8 each",
+     45,
+     "Lower back stays on the floor."
+    ]
+   ]
+  },
+  {
+   "id": "home-bodyweight",
+   "cat": "home",
+   "level": "all",
+   "equip": "none",
+   "name": {
+    "en": "Home, No Equipment",
+    "ar": "في المنزل بدون أدوات"
+   },
+   "desc": {
+    "en": "Full body with just your bodyweight.",
+    "ar": "تمرين لكامل الجسم بوزن الجسم فقط."
+   },
+   "notes": {
+    "en": "Warm up 3 minutes: marching, arm circles, hip circles.",
+    "ar": "إحماء 3 دقائق: مشي في المكان، تدوير الذراعين والورك."
+   },
+   "ex": [
+    [
+     "Bodyweight Squat",
+     3,
+     "15",
+     45,
+     ""
+    ],
+    [
+     "Push-Up",
+     3,
+     "max",
+     60,
+     "Knees down is fine."
+    ],
+    [
+     "Reverse Lunge",
+     3,
+     "10 each",
+     45,
+     ""
+    ],
+    [
+     "Glute Bridge",
+     3,
+     "15",
+     45,
+     ""
+    ],
+    [
+     "Plank",
+     3,
+     "30 s",
+     30,
+     ""
+    ],
+    [
+     "Mountain Climber",
+     3,
+     "30 s",
+     30,
+     "Fast but controlled."
+    ]
+   ]
+  },
+  {
+   "id": "home-dumbbells",
+   "cat": "home",
+   "level": "all",
+   "equip": "dumbbells",
+   "name": {
+    "en": "Home With Dumbbells",
+    "ar": "في المنزل بالدمبل"
+   },
+   "desc": {
+    "en": "Full body with one pair of dumbbells.",
+    "ar": "تمرين لكامل الجسم بزوج دمبل واحد."
+   },
+   "notes": {
+    "en": "Warm up 3 minutes before you start.",
+    "ar": "إحماء 3 دقائق قبل البدء."
+   },
+   "ex": [
+    [
+     "Goblet Squat",
+     4,
+     "12",
+     60,
+     ""
+    ],
+    [
+     "Dumbbell Row",
+     3,
+     "10 each",
+     60,
+     "Support yourself on a chair."
+    ],
+    [
+     "Dumbbell Romanian Deadlift",
+     3,
+     "12",
+     60,
+     ""
+    ],
+    [
+     "Floor Press",
+     3,
+     "10",
+     60,
+     "Lie on the floor, press up."
+    ],
+    [
+     "Step-Up",
+     3,
+     "10 each",
+     60,
+     "Use a sturdy chair or stairs."
+    ],
+    [
+     "Russian Twist",
+     3,
+     "20",
+     30,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "core-posture",
+   "cat": "core",
+   "level": "all",
+   "equip": "gym",
+   "fav": true,
+   "name": {
+    "en": "Core & Posture",
+    "ar": "البطن والقوام"
+   },
+   "desc": {
+    "en": "Deep core work for a stronger back and better posture.",
+    "ar": "تمارين عميقة للبطن لظهر أقوى وقوام أفضل."
+   },
+   "notes": {
+    "en": "Move slowly and breathe out on the hard part.",
+    "ar": "تحرّكي ببطء وأخرجي النفس عند الجزء الصعب."
+   },
+   "ex": [
+    [
+     "Dead Bug",
+     3,
+     "10 each",
+     30,
+     "Lower back stays on the floor."
+    ],
+    [
+     "Bird Dog",
+     3,
+     "10 each",
+     30,
+     "Don't let your hips rotate."
+    ],
+    [
+     "Side Plank",
+     3,
+     "30 s each",
+     30,
+     ""
+    ],
+    [
+     "Pallof Press",
+     3,
+     "10 each",
+     45,
+     "Resist the cable pulling you around."
+    ],
+    [
+     "Plank",
+     3,
+     "40 s",
+     30,
+     ""
+    ],
+    [
+     "Farmer Carry",
+     3,
+     "40 m",
+     60,
+     "Tall posture, shoulders down."
+    ]
+   ]
+  },
+  {
+   "id": "hiit",
+   "cat": "cardio",
+   "level": "intermediate",
+   "equip": "gym",
+   "fav": true,
+   "name": {
+    "en": "Conditioning Circuit (HIIT)",
+    "ar": "دائرة لياقة (HIIT)"
+   },
+   "desc": {
+    "en": "Short and hard intervals. Burns a lot.",
+    "ar": "فترات قصيرة وقوية. يحرق الكثير."
+   },
+   "notes": {
+    "en": "Do one round of everything, rest 1–2 minutes, repeat 4 times.",
+    "ar": "نفّذي جولة من كل التمارين، راحة 1–2 دقيقة، كرري 4 مرات."
+   },
+   "ex": [
+    [
+     "Kettlebell Swing",
+     4,
+     "15",
+     30,
+     "Power comes from your hips, not your arms."
+    ],
+    [
+     "Burpee",
+     4,
+     "10",
+     30,
+     ""
+    ],
+    [
+     "Mountain Climber",
+     4,
+     "30 s",
+     30,
+     ""
+    ],
+    [
+     "Jump Rope",
+     4,
+     "60 s",
+     30,
+     "Or jumping jacks."
+    ],
+    [
+     "Rowing Machine",
+     4,
+     "250 m",
+     60,
+     "Legs, then body, then arms."
+    ]
+   ]
+  },
+  {
+   "id": "mobility",
+   "cat": "mobility",
+   "level": "all",
+   "equip": "none",
+   "name": {
+    "en": "Mobility & Stretch (Recovery Day)",
+    "ar": "مرونة وإطالة (يوم تعافٍ)"
+   },
+   "desc": {
+    "en": "Easy stretching to loosen up on rest days.",
+    "ar": "إطالات سهلة للتليين في أيام الراحة."
+   },
+   "notes": {
+    "en": "Slow and relaxed. No pain, just a stretch.",
+    "ar": "ببطء واسترخاء. شدّ خفيف بدون ألم."
+   },
+   "ex": [
+    [
+     "Cat-Cow",
+     2,
+     "10",
+     0,
+     ""
+    ],
+    [
+     "World's Greatest Stretch",
+     2,
+     "5 each",
+     0,
+     ""
+    ],
+    [
+     "90/90 Hip Switch",
+     2,
+     "8 each",
+     0,
+     ""
+    ],
+    [
+     "Hip Flexor Stretch",
+     2,
+     "45 s each",
+     0,
+     ""
+    ],
+    [
+     "Child's Pose",
+     2,
+     "60 s",
+     0,
+     "Breathe slowly into your back."
+    ]
+   ]
+  },
+  {
+   "id": "phase1-stab",
+   "cat": "phases",
+   "level": "beginner",
+   "equip": "gym",
+   "name": {
+    "en": "Phase 1: Stabilization Endurance",
+    "ar": "المرحلة 1: تحمّل الثبات"
+   },
+   "desc": {
+    "en": "Slow, controlled full body work on balance and posture. High reps, light load.",
+    "ar": "تمرين كامل للجسم ببطء وتحكم للتوازن والقوام. تكرارات عالية ووزن خفيف."
+   },
+   "notes": {
+    "en": "Tempo 4-2-1: 4 seconds down, 2 seconds hold, 1 second up. Rest 0–90 seconds.",
+    "ar": "الإيقاع 4-2-1: 4 ثوانٍ نزول، ثانيتان ثبات، ثانية صعود. راحة 0–90 ثانية."
+   },
+   "ex": [
+    [
+     "Ball Wall Squat",
+     2,
+     "15",
+     60,
+     "Slow on the way down.",
+     6
+    ],
+    [
+     "Single-Leg Balance Reach",
+     2,
+     "10 each",
+     60,
+     "Hips level, knee over your toes.",
+     6
+    ],
+    [
+     "Push-Up On A Bench",
+     2,
+     "12",
+     60,
+     "Body in one straight line.",
+     6
+    ],
+    [
+     "Standing Cable Row",
+     2,
+     "15",
+     60,
+     "Squeeze your shoulder blades together.",
+     6
+    ],
+    [
+     "Single-Leg Dumbbell Scaption",
+     2,
+     "12",
+     60,
+     "Thumbs up, arms at 45 degrees.",
+     6
+    ],
+    [
+     "Plank",
+     2,
+     "30 s",
+     45,
+     "",
+     6
+    ]
+   ]
+  },
+  {
+   "id": "phase2-strend",
+   "cat": "phases",
+   "level": "intermediate",
+   "equip": "gym",
+   "name": {
+    "en": "Phase 2: Strength Endurance",
+    "ar": "المرحلة 2: تحمّل القوة"
+   },
+   "desc": {
+    "en": "Supersets: a strength move straight into a balance move for the same muscles.",
+    "ar": "جولات مزدوجة: تمرين قوة يليه مباشرة تمرين توازن لنفس العضلات."
+   },
+   "notes": {
+    "en": "Do each pair back to back, then rest 60 seconds. Tempo 2-0-2 on the strength move, slow on the balance move.",
+    "ar": "نفّذي كل زوج متتاليًا ثم راحة 60 ثانية. الإيقاع 2-0-2 لتمرين القوة، وببطء لتمرين التوازن."
+   },
+   "ex": [
+    [
+     "Bench Press (Pair A)",
+     3,
+     "10",
+     0,
+     "Go straight into the push-up.",
+     7
+    ],
+    [
+     "Push-Up (Pair A)",
+     3,
+     "10",
+     60,
+     "Slow and controlled.",
+     7
+    ],
+    [
+     "Lat Pulldown (Pair B)",
+     3,
+     "10",
+     0,
+     "Go straight into the cable row.",
+     7
+    ],
+    [
+     "Single-Leg Cable Row (Pair B)",
+     3,
+     "10 each",
+     60,
+     "Stand tall on one leg.",
+     7
+    ],
+    [
+     "Leg Press (Pair C)",
+     3,
+     "10",
+     0,
+     "Go straight into the step-up.",
+     7
+    ],
+    [
+     "Step-Up To Balance (Pair C)",
+     3,
+     "10 each",
+     60,
+     "Hold the top for 2 seconds.",
+     7
+    ]
+   ]
+  },
+  {
+   "id": "phase3-hyper",
+   "cat": "phases",
+   "level": "intermediate",
+   "equip": "gym",
+   "name": {
+    "en": "Phase 3: Muscular Development",
+    "ar": "المرحلة 3: بناء العضلات"
+   },
+   "desc": {
+    "en": "Moderate to heavy weights, more sets, to build muscle.",
+    "ar": "أوزان متوسطة إلى ثقيلة وجولات أكثر لبناء العضلات."
+   },
+   "notes": {
+    "en": "Tempo 2-0-2. Pick a weight where the last 2 reps are hard.",
+    "ar": "الإيقاع 2-0-2. اختاري وزنًا تكون فيه آخر تكرارتين صعبتين."
+   },
+   "ex": [
+    [
+     "Barbell Squat",
+     4,
+     "10",
+     75,
+     "",
+     8
+    ],
+    [
+     "Dumbbell Bench Press",
+     4,
+     "10",
+     75,
+     "",
+     8
+    ],
+    [
+     "Seated Cable Row",
+     4,
+     "10",
+     75,
+     "",
+     8
+    ],
+    [
+     "Romanian Deadlift",
+     3,
+     "10",
+     75,
+     "",
+     8
+    ],
+    [
+     "Dumbbell Shoulder Press",
+     3,
+     "12",
+     60,
+     "",
+     8
+    ],
+    [
+     "Leg Curl",
+     3,
+     "12",
+     60,
+     "",
+     8
+    ]
+   ]
+  },
+  {
+   "id": "phase4-max",
+   "cat": "phases",
+   "level": "advanced",
+   "equip": "gym",
+   "name": {
+    "en": "Phase 4: Maximal Strength",
+    "ar": "المرحلة 4: القوة القصوى"
+   },
+   "desc": {
+    "en": "Heavy, low reps, long rests. For experienced clients only.",
+    "ar": "أوزان ثقيلة وتكرارات قليلة وراحة طويلة. للمتدربات ذوات الخبرة فقط."
+   },
+   "notes": {
+    "en": "Warm up well with 2–3 lighter sets of the first lift. Move the weight as fast as you can with good form.",
+    "ar": "أحمي جيدًا بـ 2–3 جولات أخف للتمرين الأول. حرّكي الوزن بأسرع ما يمكن مع أداء صحيح."
+   },
+   "ex": [
+    [
+     "Back Squat",
+     5,
+     "5",
+     180,
+     "Brace hard before every rep.",
+     9
+    ],
+    [
+     "Bench Press",
+     5,
+     "5",
+     180,
+     "",
+     9
+    ],
+    [
+     "Deadlift",
+     4,
+     "4",
+     180,
+     "Bar close to your legs, back flat.",
+     9
+    ],
+    [
+     "Weighted Pull-Up",
+     4,
+     "5",
+     150,
+     "Or heavy lat pulldown.",
+     9
+    ]
+   ]
+  },
+  {
+   "id": "phase5-power",
+   "cat": "phases",
+   "level": "advanced",
+   "equip": "gym",
+   "name": {
+    "en": "Phase 5: Power",
+    "ar": "المرحلة 5: القدرة"
+   },
+   "desc": {
+    "en": "Supersets: a heavy lift straight into a fast, explosive move.",
+    "ar": "جولات مزدوجة: رفعة ثقيلة يليها مباشرة تمرين سريع وانفجاري."
+   },
+   "notes": {
+    "en": "Do each pair back to back, then rest 2–3 minutes. Explosive moves should be fast and crisp; stop before you get slow.",
+    "ar": "نفّذي كل زوج متتاليًا ثم راحة 2–3 دقائق. التمارين الانفجارية سريعة وحادة؛ توقفي قبل أن تبطئي."
+   },
+   "ex": [
+    [
+     "Back Squat (Pair A)",
+     4,
+     "5",
+     0,
+     "Go straight into the jumps.",
+     8.5
+    ],
+    [
+     "Box Jump (Pair A)",
+     4,
+     "6",
+     150,
+     "Land softly.",
+     8.5
+    ],
+    [
+     "Bench Press (Pair B)",
+     4,
+     "5",
+     0,
+     "Go straight into the throws.",
+     8.5
+    ],
+    [
+     "Medicine Ball Chest Pass (Pair B)",
+     4,
+     "8",
+     150,
+     "Throw as hard as you can.",
+     8.5
+    ],
+    [
+     "Romanian Deadlift (Pair C)",
+     3,
+     "6",
+     0,
+     "Go straight into the swings.",
+     8.5
+    ],
+    [
+     "Kettlebell Swing (Pair C)",
+     3,
+     "10",
+     120,
+     "Snap your hips.",
+     8.5
+    ]
+   ]
+  },
+  {
+   "id": "beginner-lower",
+   "cat": "lower",
+   "level": "beginner",
+   "equip": "gym",
+   "name": {
+    "en": "Beginner Lower Body",
+    "ar": "الجزء السفلي للمبتدئات"
+   },
+   "desc": {
+    "en": "Learn the basic leg moves with machines and light weights.",
+    "ar": "تعلّمي تمارين الأرجل الأساسية بالأجهزة وأوزان خفيفة."
+   },
+   "notes": {
+    "en": "Focus on form. Stop each set with 2–3 reps left in the tank.",
+    "ar": "ركّزي على الأداء. أنهي كل جولة وبإمكانك 2–3 تكرارات إضافية."
+   },
+   "ex": [
+    [
+     "Goblet Squat",
+     3,
+     "10",
+     60,
+     "Sit between your heels, chest up.",
+     6
+    ],
+    [
+     "Leg Press",
+     3,
+     "12",
+     60,
+     "Don't lock your knees at the top.",
+     6
+    ],
+    [
+     "Glute Bridge",
+     3,
+     "12",
+     45,
+     "Squeeze at the top.",
+     6
+    ],
+    [
+     "Leg Curl",
+     2,
+     "12",
+     45,
+     "",
+     6
+    ],
+    [
+     "Calf Raise",
+     2,
+     "15",
+     30,
+     "",
+     6
+    ]
+   ]
+  },
+  {
+   "id": "beginner-upper",
+   "cat": "upper",
+   "level": "beginner",
+   "equip": "gym",
+   "name": {
+    "en": "Beginner Upper Body",
+    "ar": "الجزء العلوي للمبتدئات"
+   },
+   "desc": {
+    "en": "Chest, back and shoulders on machines. Simple and safe.",
+    "ar": "الصدر والظهر والأكتاف على الأجهزة. بسيط وآمن."
+   },
+   "notes": {
+    "en": "Light weights to start. Slow and controlled on every rep.",
+    "ar": "ابدئي بأوزان خفيفة. ببطء وتحكم في كل تكرار."
+   },
+   "ex": [
+    [
+     "Chest Press Machine",
+     3,
+     "12",
+     60,
+     "",
+     6
+    ],
+    [
+     "Lat Pulldown",
+     3,
+     "12",
+     60,
+     "Pull to your upper chest.",
+     6
+    ],
+    [
+     "Seated Row Machine",
+     3,
+     "12",
+     60,
+     "",
+     6
+    ],
+    [
+     "Dumbbell Shoulder Press",
+     2,
+     "10",
+     60,
+     "",
+     6
+    ],
+    [
+     "Biceps Curl",
+     2,
+     "12",
+     45,
+     "",
+     6
+    ]
+   ]
+  },
+  {
+   "id": "shoulders-arms",
+   "cat": "upper",
+   "level": "intermediate",
+   "equip": "gym",
+   "name": {
+    "en": "Shoulders & Arms",
+    "ar": "الأكتاف والذراعان"
+   },
+   "desc": {
+    "en": "Toned shoulders, biceps and triceps.",
+    "ar": "أكتاف وبايسبس وترايسبس مشدودة."
+   },
+   "notes": {
+    "en": "Pair the biceps and triceps moves to save time if you like.",
+    "ar": "يمكنك دمج تمارين البايسبس والترايسبس لتوفير الوقت."
+   },
+   "ex": [
+    [
+     "Seated Dumbbell Shoulder Press",
+     3,
+     "10",
+     75,
+     "",
+     7.5
+    ],
+    [
+     "Lateral Raise",
+     3,
+     "12",
+     45,
+     "Lead with your elbows.",
+     8
+    ],
+    [
+     "Rear Delt Fly",
+     3,
+     "15",
+     45,
+     "",
+     8
+    ],
+    [
+     "Hammer Curl",
+     3,
+     "12",
+     45,
+     "",
+     8
+    ],
+    [
+     "Overhead Triceps Extension",
+     3,
+     "12",
+     45,
+     "Elbows point forward.",
+     8
+    ],
+    [
+     "Cable Curl",
+     2,
+     "15",
+     30,
+     "",
+     8
+    ]
+   ]
+  },
+  {
+   "id": "posterior-chain",
+   "cat": "lower",
+   "level": "intermediate",
+   "equip": "gym",
+   "name": {
+    "en": "Posterior Chain",
+    "ar": "السلسلة الخلفية"
+   },
+   "desc": {
+    "en": "Back of the body: glutes, hamstrings and back. Great for posture.",
+    "ar": "الجهة الخلفية: الأرداف والأوتار والظهر. ممتاز للقوام."
+   },
+   "notes": {
+    "en": "Warm up with 2 sets of glute bridges and band pull-aparts.",
+    "ar": "إحماء بجولتين من جسر الأرداف وسحب الحبل المطاطي."
+   },
+   "ex": [
+    [
+     "Deadlift",
+     4,
+     "6",
+     120,
+     "Flat back, push the floor away.",
+     8
+    ],
+    [
+     "Hip Thrust",
+     3,
+     "10",
+     90,
+     "",
+     8
+    ],
+    [
+     "Single-Leg Romanian Deadlift",
+     3,
+     "8 each",
+     60,
+     "Reach your back leg long.",
+     7.5
+    ],
+    [
+     "Back Extension",
+     3,
+     "12",
+     60,
+     "",
+     7.5
+    ],
+    [
+     "Face Pull",
+     3,
+     "15",
+     45,
+     "Pull to your forehead, thumbs back.",
+     7.5
+    ]
+   ]
+  },
+  {
+   "id": "kettlebell-full",
+   "cat": "full",
+   "level": "intermediate",
+   "equip": "kettlebell",
+   "fav": true,
+   "name": {
+    "en": "Kettlebell Full Body",
+    "ar": "الجسم كامل بالكيتل بل"
+   },
+   "desc": {
+    "en": "One kettlebell, whole body, strength and sweat.",
+    "ar": "كيتل بل واحد، للجسم كامل، قوة وتعرّق."
+   },
+   "notes": {
+    "en": "Do it as a circuit: one set of each, rest 90 seconds, repeat 3–4 times.",
+    "ar": "نفّذيه كدائرة: جولة من كل تمرين، راحة 90 ثانية، كرري 3–4 مرات."
+   },
+   "ex": [
+    [
+     "Kettlebell Swing",
+     4,
+     "15",
+     0,
+     "Hips drive the bell.",
+     7.5
+    ],
+    [
+     "Goblet Squat",
+     4,
+     "10",
+     0,
+     "",
+     7.5
+    ],
+    [
+     "Single-Arm Row",
+     4,
+     "10 each",
+     0,
+     "",
+     7.5
+    ],
+    [
+     "Kettlebell Deadlift",
+     4,
+     "10",
+     0,
+     "",
+     7.5
+    ],
+    [
+     "Half-Kneeling Press",
+     4,
+     "8 each",
+     0,
+     "",
+     7.5
+    ],
+    [
+     "Suitcase Carry",
+     4,
+     "30 m each",
+     90,
+     "Don't lean to the side.",
+     7
+    ]
+   ]
+  },
+  {
+   "id": "home-bands",
+   "cat": "home",
+   "level": "all",
+   "equip": "bands",
+   "name": {
+    "en": "Home With Resistance Bands",
+    "ar": "في المنزل بالحبال المطاطية"
+   },
+   "desc": {
+    "en": "Full body with just a set of bands. Easy to take anywhere.",
+    "ar": "الجسم كامل بمجموعة حبال مطاطية فقط. سهل أخذها لأي مكان."
+   },
+   "notes": {
+    "en": "Pick a band that makes the last 3 reps hard.",
+    "ar": "اختاري حبلًا تكون فيه آخر 3 تكرارات صعبة."
+   },
+   "ex": [
+    [
+     "Band Squat",
+     3,
+     "15",
+     45,
+     "",
+     7
+    ],
+    [
+     "Band Row",
+     3,
+     "15",
+     45,
+     "Squeeze your shoulder blades.",
+     7
+    ],
+    [
+     "Band Glute Bridge",
+     3,
+     "15",
+     45,
+     "Push your knees out.",
+     7
+    ],
+    [
+     "Band Chest Press",
+     3,
+     "12",
+     45,
+     "",
+     7
+    ],
+    [
+     "Lateral Band Walk",
+     3,
+     "12 each",
+     30,
+     "Stay low.",
+     7
+    ],
+    [
+     "Band Pull-Apart",
+     3,
+     "15",
+     30,
+     "",
+     7
+    ]
+   ]
+  },
+  {
+   "id": "core-antirotation",
+   "cat": "core",
+   "level": "intermediate",
+   "equip": "gym",
+   "name": {
+    "en": "Core Strength (Anti-Rotation)",
+    "ar": "قوة البطن (مقاومة الدوران)"
+   },
+   "desc": {
+    "en": "Train your core to stay still under load. Protects your back.",
+    "ar": "درّبي البطن على الثبات تحت الحمل. يحمي ظهرك."
+   },
+   "notes": {
+    "en": "Slow breathing. If your lower back takes over, make it easier.",
+    "ar": "تنفّس بطيء. إذا شعرتِ بأسفل الظهر يعمل، خففي التمرين."
+   },
+   "ex": [
+    [
+     "Pallof Press",
+     3,
+     "10 each",
+     45,
+     "Don't let the cable turn you.",
+     7
+    ],
+    [
+     "Half-Kneeling Cable Chop",
+     3,
+     "10 each",
+     45,
+     "",
+     7
+    ],
+    [
+     "Ab Wheel Rollout",
+     3,
+     "8",
+     60,
+     "Ribs down, don't sag.",
+     8
+    ],
+    [
+     "Side Plank With Reach",
+     3,
+     "8 each",
+     45,
+     "",
+     7
+    ],
+    [
+     "Suitcase Carry",
+     3,
+     "30 m each",
+     60,
+     "Stand tall.",
+     7
+    ]
+   ]
+  },
+  {
+   "id": "cardio-steady",
+   "cat": "cardio",
+   "level": "all",
+   "equip": "gym",
+   "name": {
+    "en": "Steady Cardio (Zone 2)",
+    "ar": "كارديو ثابت (المنطقة 2)"
+   },
+   "desc": {
+    "en": "Easy, steady pace you can talk at. Builds fitness and helps recovery.",
+    "ar": "وتيرة سهلة وثابتة تستطيعين الكلام خلالها. يبني اللياقة ويساعد على التعافي."
+   },
+   "notes": {
+    "en": "You should be able to speak in full sentences the whole time.",
+    "ar": "يجب أن تستطيعي التحدث بجمل كاملة طوال الوقت."
+   },
+   "ex": [
+    [
+     "Incline Treadmill Walk",
+     1,
+     "20 min",
+     0,
+     "Incline 6–10%, hands off the rails.",
+     5
+    ],
+    [
+     "Bike",
+     1,
+     "15 min",
+     0,
+     "Easy steady pace.",
+     5
+    ],
+    [
+     "Cool-Down Walk",
+     1,
+     "5 min",
+     0,
+     "",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "mobility-hips-back",
+   "cat": "mobility",
+   "level": "all",
+   "equip": "none",
+   "name": {
+    "en": "Hips & Lower Back Mobility",
+    "ar": "مرونة الورك وأسفل الظهر"
+   },
+   "desc": {
+    "en": "Loosen tight hips and an achy lower back. Good after long days sitting.",
+    "ar": "لتليين الورك المشدود وأسفل الظهر المتعب. مفيد بعد الجلوس الطويل."
+   },
+   "notes": {
+    "en": "Gentle stretches only. Breathe out as you go deeper.",
+    "ar": "إطالات لطيفة فقط. أخرجي النفس كلما تعمقتِ."
+   },
+   "ex": [
+    [
+     "Supine Knee-To-Chest",
+     2,
+     "30 s each",
+     0,
+     ""
+    ],
+    [
+     "Figure-Four Stretch",
+     2,
+     "45 s each",
+     0,
+     ""
+    ],
+    [
+     "Half-Kneeling Hip Flexor Stretch",
+     2,
+     "45 s each",
+     0,
+     "Squeeze the glute of the back leg."
+    ],
+    [
+     "Thread The Needle",
+     2,
+     "8 each",
+     0,
+     ""
+    ],
+    [
+     "Cat-Cow",
+     2,
+     "10",
+     0,
+     ""
+    ],
+    [
+     "Supine Twist",
+     2,
+     "30 s each",
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "phase1-lower",
+   "cat": "phases",
+   "level": "beginner",
+   "equip": "gym",
+   "name": {
+    "en": "Phase 1: Stabilization (Lower Body)",
+    "ar": "المرحلة 1: الثبات (الجزء السفلي)"
+   },
+   "desc": {
+    "en": "Balance and control for hips, knees and ankles. Light and slow.",
+    "ar": "توازن وتحكم للورك والركبة والكاحل. خفيف وبطيء."
+   },
+   "notes": {
+    "en": "Tempo 4-2-1. Knees stay in line with your toes on every rep.",
+    "ar": "الإيقاع 4-2-1. الركبة على خط أصابع القدم في كل تكرار."
+   },
+   "ex": [
+    [
+     "Ball Wall Squat",
+     2,
+     "15",
+     60,
+     "",
+     6
+    ],
+    [
+     "Single-Leg Balance Reach",
+     2,
+     "10 each",
+     60,
+     "Reach forward, side and back.",
+     6
+    ],
+    [
+     "Step-Up To Balance",
+     2,
+     "10 each",
+     60,
+     "Hold the top for 2 seconds.",
+     6
+    ],
+    [
+     "Glute Bridge",
+     2,
+     "15",
+     45,
+     "",
+     6
+    ],
+    [
+     "Lateral Band Walk",
+     2,
+     "12 each",
+     45,
+     "",
+     6
+    ],
+    [
+     "Single-Leg Calf Raise",
+     2,
+     "12 each",
+     30,
+     "",
+     6
+    ]
+   ]
+  },
+  {
+   "id": "phase1-upper",
+   "cat": "phases",
+   "level": "beginner",
+   "equip": "gym",
+   "name": {
+    "en": "Phase 1: Stabilization (Upper Body)",
+    "ar": "المرحلة 1: الثبات (الجزء العلوي)"
+   },
+   "desc": {
+    "en": "Shoulder and core control with light weights and slow reps.",
+    "ar": "تحكم بالأكتاف والبطن بأوزان خفيفة وتكرارات بطيئة."
+   },
+   "notes": {
+    "en": "Tempo 4-2-1. Stand tall, ribs down, shoulders away from your ears.",
+    "ar": "الإيقاع 4-2-1. قفي باستقامة، الأضلاع للأسفل، والأكتاف بعيدة عن الأذنين."
+   },
+   "ex": [
+    [
+     "Push-Up On A Bench",
+     2,
+     "12",
+     60,
+     "",
+     6
+    ],
+    [
+     "Standing Cable Row",
+     2,
+     "15",
+     60,
+     "",
+     6
+    ],
+    [
+     "Single-Leg Dumbbell Scaption",
+     2,
+     "12",
+     60,
+     "",
+     6
+    ],
+    [
+     "Ball Dumbbell Chest Press",
+     2,
+     "12",
+     60,
+     "Hips up, head and shoulders on the ball.",
+     6
+    ],
+    [
+     "Prone Ball Cobra",
+     2,
+     "12",
+     45,
+     "Thumbs up, squeeze your shoulder blades.",
+     6
+    ],
+    [
+     "Plank",
+     2,
+     "30 s",
+     45,
+     "",
+     6
+    ]
+   ]
+  },
+  {
+   "id": "phase2-lower",
+   "cat": "phases",
+   "level": "intermediate",
+   "equip": "gym",
+   "name": {
+    "en": "Phase 2: Strength Endurance (Lower Body)",
+    "ar": "المرحلة 2: تحمّل القوة (الجزء السفلي)"
+   },
+   "desc": {
+    "en": "Leg supersets: a strength move straight into a balance move.",
+    "ar": "جولات مزدوجة للأرجل: تمرين قوة يليه مباشرة تمرين توازن."
+   },
+   "notes": {
+    "en": "Do each pair back to back, then rest 60 seconds.",
+    "ar": "نفّذي كل زوج متتاليًا ثم راحة 60 ثانية."
+   },
+   "ex": [
+    [
+     "Barbell Squat (Pair A)",
+     3,
+     "10",
+     0,
+     "",
+     7
+    ],
+    [
+     "Ball Wall Squat (Pair A)",
+     3,
+     "10",
+     60,
+     "",
+     7
+    ],
+    [
+     "Romanian Deadlift (Pair B)",
+     3,
+     "10",
+     0,
+     "",
+     7
+    ],
+    [
+     "Single-Leg Romanian Deadlift (Pair B)",
+     3,
+     "8 each",
+     60,
+     "",
+     7
+    ],
+    [
+     "Leg Press (Pair C)",
+     3,
+     "10",
+     0,
+     "",
+     7
+    ],
+    [
+     "Step-Up To Balance (Pair C)",
+     3,
+     "8 each",
+     60,
+     "",
+     7
+    ]
+   ]
+  },
+  {
+   "id": "quads",
+   "cat": "lower",
+   "level": "intermediate",
+   "equip": "gym",
+   "name": {
+    "en": "Quad Focus",
+    "ar": "تركيز على عضلات الفخذ الأمامية"
+   },
+   "desc": {
+    "en": "Front-of-thigh strength and shape.",
+    "ar": "قوة وشكل لمقدمة الفخذ."
+   },
+   "notes": {
+    "en": "Warm up with 2 light sets of goblet squats.",
+    "ar": "إحماء بجولتين خفيفتين من سكوات الكأس."
+   },
+   "ex": [
+    [
+     "Front Squat",
+     4,
+     "8",
+     120,
+     "Elbows high, chest up.",
+     8
+    ],
+    [
+     "Leg Press",
+     3,
+     "12",
+     90,
+     "Feet low on the platform.",
+     8
+    ],
+    [
+     "Walking Lunge",
+     3,
+     "10 each",
+     60,
+     "",
+     7.5
+    ],
+    [
+     "Leg Extension",
+     3,
+     "15",
+     45,
+     "Pause at the top.",
+     8
+    ],
+    [
+     "Heels-Elevated Goblet Squat",
+     2,
+     "15",
+     45,
+     "",
+     8
+    ]
+   ]
+  },
+  {
+   "id": "single-leg",
+   "cat": "lower",
+   "level": "intermediate",
+   "equip": "dumbbells",
+   "name": {
+    "en": "Single-Leg Strength",
+    "ar": "قوة الرجل الواحدة"
+   },
+   "desc": {
+    "en": "Fix left-right imbalances and build stable knees.",
+    "ar": "لتصحيح الفرق بين الجانبين وبناء ركبتين ثابتتين."
+   },
+   "notes": {
+    "en": "Start with your weaker side and match the reps on the other.",
+    "ar": "ابدئي بالجانب الأضعف وطابقي التكرارات على الآخر."
+   },
+   "ex": [
+    [
+     "Bulgarian Split Squat",
+     3,
+     "8 each",
+     75,
+     "",
+     8
+    ],
+    [
+     "Single-Leg Romanian Deadlift",
+     3,
+     "8 each",
+     60,
+     "",
+     7.5
+    ],
+    [
+     "Step-Up",
+     3,
+     "10 each",
+     60,
+     "Drive through the top foot.",
+     7.5
+    ],
+    [
+     "Lateral Lunge",
+     3,
+     "8 each",
+     60,
+     "",
+     7
+    ],
+    [
+     "Single-Leg Glute Bridge",
+     3,
+     "12 each",
+     45,
+     "",
+     7
+    ]
+   ]
+  },
+  {
+   "id": "back-biceps",
+   "cat": "upper",
+   "level": "intermediate",
+   "equip": "gym",
+   "name": {
+    "en": "Back & Biceps",
+    "ar": "الظهر والبايسبس"
+   },
+   "desc": {
+    "en": "A strong back for posture, plus arm work.",
+    "ar": "ظهر قوي للقوام، مع تمارين للذراعين."
+   },
+   "notes": {
+    "en": "Pull with your elbows, not your hands.",
+    "ar": "اسحبي بالمرفقين لا باليدين."
+   },
+   "ex": [
+    [
+     "Lat Pulldown",
+     4,
+     "10",
+     90,
+     "",
+     8
+    ],
+    [
+     "Chest-Supported Dumbbell Row",
+     3,
+     "10",
+     75,
+     "",
+     8
+    ],
+    [
+     "Seated Cable Row",
+     3,
+     "12",
+     60,
+     "",
+     8
+    ],
+    [
+     "Straight-Arm Pulldown",
+     3,
+     "12",
+     45,
+     "",
+     7.5
+    ],
+    [
+     "Dumbbell Curl",
+     3,
+     "12",
+     45,
+     "",
+     8
+    ],
+    [
+     "Hammer Curl",
+     2,
+     "12",
+     45,
+     "",
+     8
+    ]
+   ]
+  },
+  {
+   "id": "chest-triceps",
+   "cat": "upper",
+   "level": "intermediate",
+   "equip": "gym",
+   "name": {
+    "en": "Chest & Triceps",
+    "ar": "الصدر والترايسبس"
+   },
+   "desc": {
+    "en": "Pressing strength and toned arms.",
+    "ar": "قوة الدفع وذراعان مشدودتان."
+   },
+   "notes": {
+    "en": "Warm up with 1 light set of push-ups.",
+    "ar": "إحماء بجولة خفيفة من الضغط."
+   },
+   "ex": [
+    [
+     "Barbell Bench Press",
+     4,
+     "8",
+     120,
+     "",
+     8
+    ],
+    [
+     "Incline Dumbbell Press",
+     3,
+     "10",
+     90,
+     "",
+     8
+    ],
+    [
+     "Cable Fly",
+     3,
+     "12",
+     60,
+     "",
+     7.5
+    ],
+    [
+     "Close-Grip Push-Up",
+     3,
+     "10",
+     60,
+     "",
+     8
+    ],
+    [
+     "Triceps Rope Pushdown",
+     3,
+     "12",
+     45,
+     "",
+     8
+    ],
+    [
+     "Overhead Triceps Extension",
+     2,
+     "12",
+     45,
+     "",
+     8
+    ]
+   ]
+  },
+  {
+   "id": "split-a",
+   "cat": "full",
+   "level": "beginner",
+   "equip": "gym",
+   "name": {
+    "en": "Beginner 3-Day Split: Day A",
+    "ar": "برنامج 3 أيام للمبتدئات: اليوم A"
+   },
+   "desc": {
+    "en": "Day 1 of 3. Squat, push and pull basics.",
+    "ar": "اليوم 1 من 3. أساسيات السكوات والدفع والسحب."
+   },
+   "notes": {
+    "en": "Use with Day B and Day C across the week, one rest day between.",
+    "ar": "استخدميه مع اليومين B و C خلال الأسبوع، مع يوم راحة بينها."
+   },
+   "ex": [
+    [
+     "Goblet Squat",
+     3,
+     "10",
+     75,
+     "",
+     7
+    ],
+    [
+     "Dumbbell Bench Press",
+     3,
+     "10",
+     75,
+     "",
+     7
+    ],
+    [
+     "Lat Pulldown",
+     3,
+     "10",
+     75,
+     "",
+     7
+    ],
+    [
+     "Glute Bridge",
+     3,
+     "12",
+     45,
+     "",
+     7
+    ],
+    [
+     "Plank",
+     3,
+     "30 s",
+     30,
+     "",
+     6
+    ]
+   ]
+  },
+  {
+   "id": "split-b",
+   "cat": "full",
+   "level": "beginner",
+   "equip": "gym",
+   "name": {
+    "en": "Beginner 3-Day Split: Day B",
+    "ar": "برنامج 3 أيام للمبتدئات: اليوم B"
+   },
+   "desc": {
+    "en": "Day 2 of 3. Hinge, overhead press and row.",
+    "ar": "اليوم 2 من 3. ثني الورك والضغط فوق الرأس والتجديف."
+   },
+   "notes": {
+    "en": "Keep the weights you used on Day A as a guide.",
+    "ar": "استرشدي بالأوزان التي استخدمتِها في اليوم A."
+   },
+   "ex": [
+    [
+     "Dumbbell Romanian Deadlift",
+     3,
+     "10",
+     75,
+     "",
+     7
+    ],
+    [
+     "Seated Dumbbell Shoulder Press",
+     3,
+     "10",
+     75,
+     "",
+     7
+    ],
+    [
+     "Seated Cable Row",
+     3,
+     "12",
+     75,
+     "",
+     7
+    ],
+    [
+     "Reverse Lunge",
+     3,
+     "8 each",
+     60,
+     "",
+     7
+    ],
+    [
+     "Dead Bug",
+     3,
+     "8 each",
+     30,
+     "",
+     6
+    ]
+   ]
+  },
+  {
+   "id": "split-c",
+   "cat": "full",
+   "level": "beginner",
+   "equip": "gym",
+   "name": {
+    "en": "Beginner 3-Day Split: Day C",
+    "ar": "برنامج 3 أيام للمبتدئات: اليوم C"
+   },
+   "desc": {
+    "en": "Day 3 of 3. Legs, chest and back with machines.",
+    "ar": "اليوم 3 من 3. الأرجل والصدر والظهر بالأجهزة."
+   },
+   "notes": {
+    "en": "Finish the week strong. Add a little weight if last week felt easy.",
+    "ar": "أنهي الأسبوع بقوة. زيدي الوزن قليلًا إذا كان الأسبوع الماضي سهلًا."
+   },
+   "ex": [
+    [
+     "Leg Press",
+     3,
+     "12",
+     75,
+     "",
+     7
+    ],
+    [
+     "Chest Press Machine",
+     3,
+     "12",
+     75,
+     "",
+     7
+    ],
+    [
+     "Assisted Pull-Up",
+     3,
+     "8",
+     75,
+     "",
+     7
+    ],
+    [
+     "Step-Up",
+     3,
+     "8 each",
+     60,
+     "",
+     7
+    ],
+    [
+     "Side Plank",
+     3,
+     "20 s each",
+     30,
+     "",
+     6
+    ]
+   ]
+  },
+  {
+   "id": "dumbbell-full",
+   "cat": "full",
+   "level": "all",
+   "equip": "dumbbells",
+   "name": {
+    "en": "Dumbbells Only: Full Body",
+    "ar": "الجسم كامل بالدمبل فقط"
+   },
+   "desc": {
+    "en": "A complete session with just a pair of dumbbells.",
+    "ar": "تمرين كامل بزوج دمبل فقط."
+   },
+   "notes": {
+    "en": "Pick weights where the last 2 reps of each set are hard.",
+    "ar": "اختاري أوزانًا تكون فيها آخر تكرارتين صعبتين."
+   },
+   "ex": [
+    [
+     "Dumbbell Goblet Squat",
+     3,
+     "12",
+     60,
+     "",
+     7.5
+    ],
+    [
+     "Dumbbell Romanian Deadlift",
+     3,
+     "10",
+     60,
+     "",
+     7.5
+    ],
+    [
+     "Dumbbell Floor Press",
+     3,
+     "10",
+     60,
+     "",
+     7.5
+    ],
+    [
+     "Single-Arm Row",
+     3,
+     "10 each",
+     60,
+     "",
+     7.5
+    ],
+    [
+     "Dumbbell Shoulder Press",
+     3,
+     "10",
+     60,
+     "",
+     7.5
+    ],
+    [
+     "Dumbbell Reverse Lunge",
+     2,
+     "10 each",
+     60,
+     "",
+     7.5
+    ]
+   ]
+  },
+  {
+   "id": "machine-circuit",
+   "cat": "full",
+   "level": "beginner",
+   "equip": "gym",
+   "name": {
+    "en": "Machine Circuit (Beginner)",
+    "ar": "دائرة الأجهزة (للمبتدئات)"
+   },
+   "desc": {
+    "en": "Easy to follow, safe and gets everything working. Great for gym nerves.",
+    "ar": "سهل المتابعة وآمن ويشغّل كل العضلات. مثالي لمن تتوتر في النادي."
+   },
+   "notes": {
+    "en": "Move from machine to machine, then rest 90 seconds. Repeat 3 times.",
+    "ar": "انتقلي من جهاز لآخر ثم راحة 90 ثانية. كرري 3 مرات."
+   },
+   "ex": [
+    [
+     "Leg Press",
+     3,
+     "12",
+     0,
+     "",
+     6
+    ],
+    [
+     "Chest Press Machine",
+     3,
+     "12",
+     0,
+     "",
+     6
+    ],
+    [
+     "Leg Curl",
+     3,
+     "12",
+     0,
+     "",
+     6
+    ],
+    [
+     "Seated Row Machine",
+     3,
+     "12",
+     0,
+     "",
+     6
+    ],
+    [
+     "Shoulder Press Machine",
+     3,
+     "12",
+     0,
+     "",
+     6
+    ],
+    [
+     "Ab Crunch Machine",
+     3,
+     "15",
+     90,
+     "",
+     6
+    ]
+   ]
+  },
+  {
+   "id": "home-glutes",
+   "cat": "home",
+   "level": "all",
+   "equip": "bands",
+   "fav": true,
+   "name": {
+    "en": "Home Glutes With A Band",
+    "ar": "الأرداف في المنزل بحبل مطاطي"
+   },
+   "desc": {
+    "en": "Glute burner with just a mini band.",
+    "ar": "تمرين قوي للأرداف بحبل مطاطي صغير فقط."
+   },
+   "notes": {
+    "en": "Band just above your knees. Keep tension the whole time.",
+    "ar": "الحبل فوق الركبتين مباشرة. حافظي على الشد طوال الوقت."
+   },
+   "ex": [
+    [
+     "Banded Glute Bridge",
+     3,
+     "20",
+     30,
+     "Push your knees out.",
+     7.5
+    ],
+    [
+     "Banded Squat",
+     3,
+     "15",
+     30,
+     "",
+     7.5
+    ],
+    [
+     "Lateral Band Walk",
+     3,
+     "15 each",
+     30,
+     "",
+     7.5
+    ],
+    [
+     "Banded Donkey Kick",
+     3,
+     "15 each",
+     30,
+     "",
+     7.5
+    ],
+    [
+     "Banded Clamshell",
+     3,
+     "20 each",
+     30,
+     "",
+     7.5
+    ],
+    [
+     "Frog Pump",
+     2,
+     "30",
+     30,
+     "Burnout.",
+     8
+    ]
+   ]
+  },
+  {
+   "id": "home-express",
+   "cat": "home",
+   "level": "all",
+   "equip": "none",
+   "name": {
+    "en": "Home Express",
+    "ar": "تمرين منزلي سريع"
+   },
+   "desc": {
+    "en": "For busy days: timed rounds, no equipment.",
+    "ar": "للأيام المزدحمة: جولات بالوقت وبدون أدوات."
+   },
+   "notes": {
+    "en": "Go through the list 4 times with no rest between moves.",
+    "ar": "مرّي على القائمة 4 مرات بدون راحة بين التمارين."
+   },
+   "ex": [
+    [
+     "Squat",
+     4,
+     "40 s",
+     0,
+     "",
+     7.5
+    ],
+    [
+     "Push-Up",
+     4,
+     "40 s",
+     0,
+     "On your knees if needed.",
+     7.5
+    ],
+    [
+     "Reverse Lunge",
+     4,
+     "40 s",
+     0,
+     "",
+     7.5
+    ],
+    [
+     "Mountain Climber",
+     4,
+     "40 s",
+     0,
+     "",
+     8
+    ],
+    [
+     "Glute Bridge",
+     4,
+     "40 s",
+     0,
+     "",
+     7
+    ],
+    [
+     "Rest",
+     4,
+     "1 min",
+     0,
+     "Catch your breath, then go again."
+    ]
+   ]
+  },
+  {
+   "id": "pushup-progression",
+   "cat": "home",
+   "level": "beginner",
+   "equip": "none",
+   "name": {
+    "en": "Push-Up Progression",
+    "ar": "التدرج في تمرين الضغط"
+   },
+   "desc": {
+    "en": "Build up to full push-ups step by step.",
+    "ar": "تدرّجي حتى الضغط الكامل خطوة بخطوة."
+   },
+   "notes": {
+    "en": "Move to the next step when you can do all the reps with good form.",
+    "ar": "انتقلي للخطوة التالية عندما تنفّذين كل التكرارات بأداء صحيح."
+   },
+   "ex": [
+    [
+     "Wall Push-Up",
+     2,
+     "15",
+     45,
+     "",
+     6
+    ],
+    [
+     "Incline Push-Up On A Bench",
+     3,
+     "10",
+     60,
+     "",
+     7
+    ],
+    [
+     "Knee Push-Up",
+     3,
+     "8",
+     60,
+     "",
+     7.5
+    ],
+    [
+     "Negative Push-Up",
+     3,
+     "5",
+     60,
+     "5 seconds down, then reset on your knees.",
+     8
+    ],
+    [
+     "Plank Shoulder Tap",
+     3,
+     "10 each",
+     45,
+     "",
+     7
+    ]
+   ]
+  },
+  {
+   "id": "core-beginner",
+   "cat": "core",
+   "level": "beginner",
+   "equip": "none",
+   "name": {
+    "en": "Beginner Core (Floor)",
+    "ar": "البطن للمبتدئات (على الأرض)"
+   },
+   "desc": {
+    "en": "Gentle core work on a mat. Good for new clients and after a break.",
+    "ar": "تمارين بطن لطيفة على الحصيرة. مناسبة للمبتدئات وبعد الانقطاع."
+   },
+   "notes": {
+    "en": "Breathe out as you brace. Lower back stays flat.",
+    "ar": "أخرجي النفس عند شد البطن. أسفل الظهر مسطح."
+   },
+   "ex": [
+    [
+     "Heel Tap",
+     3,
+     "10 each",
+     30,
+     "",
+     6
+    ],
+    [
+     "Dead Bug",
+     3,
+     "8 each",
+     30,
+     "",
+     6
+    ],
+    [
+     "Glute Bridge",
+     3,
+     "12",
+     30,
+     "",
+     6
+    ],
+    [
+     "Bird Dog",
+     3,
+     "8 each",
+     30,
+     "",
+     6
+    ],
+    [
+     "Forearm Plank",
+     3,
+     "20 s",
+     30,
+     "",
+     6
+    ]
+   ]
+  },
+  {
+   "id": "core-advanced",
+   "cat": "core",
+   "level": "advanced",
+   "equip": "gym",
+   "name": {
+    "en": "Advanced Core",
+    "ar": "البطن للمتقدمات"
+   },
+   "desc": {
+    "en": "Hard core strength for experienced clients.",
+    "ar": "قوة بطن عالية للمتدربات ذوات الخبرة."
+   },
+   "notes": {
+    "en": "Quality over speed. Stop a set when your form breaks.",
+    "ar": "الجودة قبل السرعة. أوقفي الجولة عندما يختل الأداء."
+   },
+   "ex": [
+    [
+     "Hanging Knee Raise",
+     3,
+     "12",
+     60,
+     "No swinging.",
+     8
+    ],
+    [
+     "Ab Wheel Rollout",
+     3,
+     "10",
+     60,
+     "",
+     8.5
+    ],
+    [
+     "Cable Woodchop",
+     3,
+     "10 each",
+     45,
+     "",
+     8
+    ],
+    [
+     "Copenhagen Plank",
+     3,
+     "20 s each",
+     45,
+     "",
+     8
+    ],
+    [
+     "Weighted Plank",
+     3,
+     "40 s",
+     45,
+     "",
+     8
+    ]
+   ]
+  },
+  {
+   "id": "treadmill-intervals",
+   "cat": "cardio",
+   "level": "intermediate",
+   "equip": "gym",
+   "fav": true,
+   "name": {
+    "en": "Treadmill Intervals",
+    "ar": "فترات على جهاز المشي"
+   },
+   "desc": {
+    "en": "Fast and easy blocks to build fitness quickly.",
+    "ar": "فترات سريعة وسهلة لبناء اللياقة بسرعة."
+   },
+   "notes": {
+    "en": "Fast blocks at a hard pace (RPE 8), easy blocks at a walk.",
+    "ar": "الفترات السريعة بجهد عالٍ (8)، والسهلة مشيًا."
+   },
+   "ex": [
+    [
+     "Warm-Up Walk",
+     1,
+     "5 min",
+     0,
+     "",
+     4
+    ],
+    [
+     "Fast Run Or Incline Power Walk",
+     8,
+     "1 min",
+     0,
+     "",
+     8
+    ],
+    [
+     "Easy Walk",
+     8,
+     "1 min",
+     0,
+     "",
+     4
+    ],
+    [
+     "Cool-Down Walk",
+     1,
+     "5 min",
+     0,
+     "",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "row-intervals",
+   "cat": "cardio",
+   "level": "intermediate",
+   "equip": "gym",
+   "name": {
+    "en": "Rowing Intervals",
+    "ar": "فترات على جهاز التجديف"
+   },
+   "desc": {
+    "en": "Full body cardio that is easy on the joints.",
+    "ar": "كارديو للجسم كامل ولطيف على المفاصل."
+   },
+   "notes": {
+    "en": "Legs, then body, then arms. Easy rowing between the hard blocks.",
+    "ar": "الأرجل ثم الجسم ثم الذراعان. تجديف سهل بين الفترات الصعبة."
+   },
+   "ex": [
+    [
+     "Easy Row",
+     1,
+     "5 min",
+     0,
+     "",
+     4
+    ],
+    [
+     "Hard Row",
+     6,
+     "1 min",
+     0,
+     "",
+     8
+    ],
+    [
+     "Easy Row",
+     6,
+     "1 min",
+     0,
+     "",
+     4
+    ],
+    [
+     "Cool-Down Row",
+     1,
+     "3 min",
+     0,
+     "",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "bike-intervals",
+   "cat": "cardio",
+   "level": "all",
+   "equip": "gym",
+   "name": {
+    "en": "Bike Intervals",
+    "ar": "فترات على الدراجة"
+   },
+   "desc": {
+    "en": "Low impact, high effort. Good for clients with sore knees.",
+    "ar": "تأثير منخفض وجهد عالٍ. مناسب لمن تعاني من ألم الركبة."
+   },
+   "notes": {
+    "en": "Turn up the resistance for the hard blocks, lower it to recover.",
+    "ar": "زيدي المقاومة في الفترات الصعبة وخففيها للتعافي."
+   },
+   "ex": [
+    [
+     "Easy Ride",
+     1,
+     "5 min",
+     0,
+     "",
+     4
+    ],
+    [
+     "Hard Ride",
+     10,
+     "30 s",
+     0,
+     "",
+     8.5
+    ],
+    [
+     "Easy Ride",
+     10,
+     "1 min",
+     0,
+     "",
+     4
+    ],
+    [
+     "Cool-Down Ride",
+     1,
+     "5 min",
+     0,
+     "",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "stairs",
+   "cat": "cardio",
+   "level": "all",
+   "equip": "gym",
+   "name": {
+    "en": "Stair Climber",
+    "ar": "جهاز الدرج"
+   },
+   "desc": {
+    "en": "Steady climb that works glutes and legs while building fitness.",
+    "ar": "صعود ثابت يشغّل الأرداف والأرجل ويبني اللياقة."
+   },
+   "notes": {
+    "en": "Stand tall and try not to lean on the rails.",
+    "ar": "قفي باستقامة وحاولي ألا تستندي على المقابض."
+   },
+   "ex": [
+    [
+     "Warm-Up Climb",
+     1,
+     "3 min",
+     0,
+     "Slow pace.",
+     4
+    ],
+    [
+     "Steady Climb",
+     1,
+     "15 min",
+     0,
+     "A pace you can keep.",
+     6
+    ],
+    [
+     "Cool-Down Walk",
+     1,
+     "3 min",
+     0,
+     "",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "warmup",
+   "cat": "warmup",
+   "level": "all",
+   "equip": "none",
+   "name": {
+    "en": "Pre-Workout Warm-Up",
+    "ar": "إحماء قبل التمرين"
+   },
+   "desc": {
+    "en": "Get warm and loose before any session.",
+    "ar": "للتسخين والتليين قبل أي تمرين."
+   },
+   "notes": {
+    "en": "Smooth and easy. You should feel warm, not tired.",
+    "ar": "بسلاسة وسهولة. يجب أن تشعري بالدفء لا التعب."
+   },
+   "ex": [
+    [
+     "Easy Cardio",
+     1,
+     "5 min",
+     0,
+     "Bike, walk or row."
+    ],
+    [
+     "Leg Swing",
+     1,
+     "10 each",
+     0,
+     ""
+    ],
+    [
+     "Hip Circle",
+     1,
+     "10 each",
+     0,
+     ""
+    ],
+    [
+     "World's Greatest Stretch",
+     1,
+     "5 each",
+     0,
+     ""
+    ],
+    [
+     "Arm Circle",
+     1,
+     "10 each",
+     0,
+     ""
+    ],
+    [
+     "Bodyweight Squat",
+     1,
+     "10",
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "cooldown",
+   "cat": "warmup",
+   "level": "all",
+   "equip": "none",
+   "name": {
+    "en": "Post-Workout Cool-Down",
+    "ar": "تهدئة بعد التمرين"
+   },
+   "desc": {
+    "en": "Bring your heart rate down and stretch what you worked.",
+    "ar": "لتهدئة نبض القلب وإطالة العضلات التي عملتِ عليها."
+   },
+   "notes": {
+    "en": "Hold each stretch, breathe slowly, no bouncing.",
+    "ar": "اثبتي في كل إطالة وتنفّسي ببطء بدون اهتزاز."
+   },
+   "ex": [
+    [
+     "Easy Walk",
+     1,
+     "3 min",
+     0,
+     ""
+    ],
+    [
+     "Hamstring Stretch",
+     1,
+     "30 s each",
+     0,
+     ""
+    ],
+    [
+     "Quad Stretch",
+     1,
+     "30 s each",
+     0,
+     ""
+    ],
+    [
+     "Figure-Four Stretch",
+     1,
+     "30 s each",
+     0,
+     ""
+    ],
+    [
+     "Chest Doorway Stretch",
+     1,
+     "30 s",
+     0,
+     ""
+    ],
+    [
+     "Child's Pose",
+     1,
+     "60 s",
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "mobility-upper",
+   "cat": "mobility",
+   "level": "all",
+   "equip": "none",
+   "name": {
+    "en": "Shoulders & Upper Back Mobility",
+    "ar": "مرونة الأكتاف وأعلى الظهر"
+   },
+   "desc": {
+    "en": "Open up tight shoulders and a stiff upper back. Great for desk days.",
+    "ar": "لفتح الأكتاف المشدودة وأعلى الظهر المتيبس. مثالي لأيام المكتب."
+   },
+   "notes": {
+    "en": "Slow movements. Stop before any pinching in the shoulder.",
+    "ar": "حركات بطيئة. توقفي قبل أي ألم في الكتف."
+   },
+   "ex": [
+    [
+     "Thoracic Rotation",
+     2,
+     "8 each",
+     0,
+     ""
+    ],
+    [
+     "Wall Slide",
+     2,
+     "10",
+     0,
+     "Back flat on the wall."
+    ],
+    [
+     "Thread The Needle",
+     2,
+     "8 each",
+     0,
+     ""
+    ],
+    [
+     "Band Pull-Apart",
+     2,
+     "15",
+     0,
+     ""
+    ],
+    [
+     "Doorway Chest Stretch",
+     2,
+     "30 s each",
+     0,
+     ""
+    ],
+    [
+     "Neck Side Stretch",
+     2,
+     "20 s each",
+     0,
+     "Gentle."
+    ]
+   ]
+  },
+  {
+   "id": "plyo-stab",
+   "cat": "plyo",
+   "level": "beginner",
+   "equip": "gym",
+   "name": {
+    "en": "Plyo 1: Jump And Stick",
+    "ar": "بليو 1: القفز والثبات"
+   },
+   "desc": {
+    "en": "Learn to land well: jump, then hold the landing for 3–5 seconds.",
+    "ar": "تعلّمي الهبوط الصحيح: اقفزي ثم اثبتي عند الهبوط 3–5 ثوانٍ."
+   },
+   "notes": {
+    "en": "Land softly on the balls of your feet, knees over toes. Quality over height.",
+    "ar": "اهبطي بنعومة على مقدمة القدم والركبة فوق الأصابع. الجودة قبل الارتفاع."
+   },
+   "ex": [
+    [
+     "Squat Jump With Stabilization",
+     2,
+     "5",
+     60,
+     "Hold the landing 3–5 seconds.",
+     6
+    ],
+    [
+     "Box Jump-Up With Stabilization",
+     2,
+     "5",
+     60,
+     "Step down, never jump down.",
+     6
+    ],
+    [
+     "Lateral Hop With Stabilization",
+     2,
+     "5 each",
+     60,
+     "",
+     6
+    ],
+    [
+     "Single-Leg Hop With Stabilization",
+     2,
+     "5 each",
+     60,
+     "Small hops only.",
+     6
+    ]
+   ]
+  },
+  {
+   "id": "plyo-strength",
+   "cat": "plyo",
+   "level": "intermediate",
+   "equip": "gym",
+   "name": {
+    "en": "Plyo 2: Repeated Jumps",
+    "ar": "بليو 2: قفزات متكررة"
+   },
+   "desc": {
+    "en": "Jump again straight after landing. Builds springy, strong legs.",
+    "ar": "اقفزي مجددًا فور الهبوط. يبني أرجلًا قوية ومرنة."
+   },
+   "notes": {
+    "en": "Rest fully between sets so every jump is sharp.",
+    "ar": "استريحي جيدًا بين الجولات لتكون كل قفزة حادة."
+   },
+   "ex": [
+    [
+     "Repeated Squat Jump",
+     3,
+     "8",
+     75,
+     "",
+     7.5
+    ],
+    [
+     "Tuck Jump",
+     3,
+     "6",
+     75,
+     "Knees to chest, land softly.",
+     8
+    ],
+    [
+     "Ice Skater",
+     3,
+     "8 each",
+     60,
+     "",
+     7.5
+    ],
+    [
+     "Repeated Box Jump",
+     3,
+     "6",
+     90,
+     "",
+     8
+    ],
+    [
+     "Butt Kick Jump",
+     3,
+     "8",
+     60,
+     "",
+     7.5
+    ]
+   ]
+  },
+  {
+   "id": "plyo-power",
+   "cat": "plyo",
+   "level": "advanced",
+   "equip": "gym",
+   "name": {
+    "en": "Plyo 3: Power And Reaction",
+    "ar": "بليو 3: القدرة ورد الفعل"
+   },
+   "desc": {
+    "en": "Fast, explosive and reactive. For trained clients with good landing skills.",
+    "ar": "سريع وانفجاري وتفاعلي. للمتدربات ذوات مهارة هبوط جيدة."
+   },
+   "notes": {
+    "en": "Spend as little time on the ground as you can. Stop when jumps slow down.",
+    "ar": "اقضي أقل وقت ممكن على الأرض. توقفي عندما تبطأ القفزات."
+   },
+   "ex": [
+    [
+     "Depth Jump",
+     4,
+     "5",
+     120,
+     "Step off, land and jump up at once.",
+     8.5
+    ],
+    [
+     "Broad Jump",
+     4,
+     "5",
+     90,
+     "",
+     8.5
+    ],
+    [
+     "Single-Leg Bound",
+     3,
+     "5 each",
+     90,
+     "",
+     8.5
+    ],
+    [
+     "Medicine Ball Slam",
+     4,
+     "8",
+     60,
+     "",
+     8
+    ],
+    [
+     "Rotational Medicine Ball Throw",
+     3,
+     "6 each",
+     60,
+     "",
+     8
+    ]
+   ]
+  },
+  {
+   "id": "plyo-home",
+   "cat": "plyo",
+   "level": "all",
+   "equip": "none",
+   "name": {
+    "en": "Plyo At Home",
+    "ar": "بليو في المنزل"
+   },
+   "desc": {
+    "en": "Low-space jumps with no equipment. Keep it light and quick.",
+    "ar": "قفزات في مساحة صغيرة بدون أدوات. خفيفة وسريعة."
+   },
+   "notes": {
+    "en": "Wear trainers and jump on a firm, non-slip floor.",
+    "ar": "ارتدي حذاءً رياضيًا واقفزي على أرض ثابتة غير زلقة."
+   },
+   "ex": [
+    [
+     "Jumping Jack",
+     3,
+     "30 s",
+     30,
+     "",
+     6
+    ],
+    [
+     "Squat Jump",
+     3,
+     "8",
+     45,
+     "",
+     7.5
+    ],
+    [
+     "Split Jump",
+     3,
+     "6 each",
+     45,
+     "",
+     7.5
+    ],
+    [
+     "Lateral Line Hop",
+     3,
+     "20 s",
+     30,
+     "Quick feet over a line.",
+     7
+    ],
+    [
+     "High Knees",
+     3,
+     "20 s",
+     45,
+     "",
+     7.5
+    ]
+   ]
+  },
+  {
+   "id": "saq-ladder",
+   "cat": "plyo",
+   "level": "all",
+   "equip": "gym",
+   "name": {
+    "en": "SAQ: Speed Ladder",
+    "ar": "SAQ: سلّم السرعة"
+   },
+   "desc": {
+    "en": "Quick feet and coordination with a speed ladder.",
+    "ar": "أقدام سريعة وتنسيق باستخدام سلّم السرعة."
+   },
+   "notes": {
+    "en": "Light on your feet, arms moving. Speed comes after the pattern is clean.",
+    "ar": "خفيفة على قدميك والذراعان تتحركان. السرعة تأتي بعد إتقان النمط."
+   },
+   "ex": [
+    [
+     "Two Feet In Each Square",
+     2,
+     "2 lengths",
+     30,
+     "",
+     6
+    ],
+    [
+     "In-In-Out-Out",
+     2,
+     "2 lengths",
+     30,
+     "",
+     6
+    ],
+    [
+     "Lateral In-Out",
+     2,
+     "2 lengths each",
+     30,
+     "",
+     6
+    ],
+    [
+     "Ickey Shuffle",
+     2,
+     "2 lengths",
+     30,
+     "",
+     7
+    ],
+    [
+     "Single-Leg Hop",
+     2,
+     "1 length each",
+     45,
+     "",
+     7
+    ]
+   ]
+  },
+  {
+   "id": "saq-cones",
+   "cat": "plyo",
+   "level": "intermediate",
+   "equip": "gym",
+   "name": {
+    "en": "SAQ: Cone Drills",
+    "ar": "SAQ: تمارين الأقماع"
+   },
+   "desc": {
+    "en": "Change direction fast and under control.",
+    "ar": "غيّري الاتجاه بسرعة وتحكم."
+   },
+   "notes": {
+    "en": "Stay low when you turn and push off the outside foot.",
+    "ar": "ابقي منخفضة عند الالتفاف وادفعي بالقدم الخارجية."
+   },
+   "ex": [
+    [
+     "5-10-5 Shuttle",
+     4,
+     "1 rep",
+     60,
+     "",
+     8
+    ],
+    [
+     "T-Drill",
+     4,
+     "1 rep",
+     60,
+     "Sprint, shuffle, shuffle, backpedal.",
+     8
+    ],
+    [
+     "Box Drill",
+     3,
+     "1 rep each way",
+     60,
+     "",
+     8
+    ],
+    [
+     "Zig-Zag Cone Run",
+     3,
+     "1 rep",
+     45,
+     "",
+     7.5
+    ]
+   ]
+  },
+  {
+   "id": "saq-speed",
+   "cat": "plyo",
+   "level": "all",
+   "equip": "none",
+   "name": {
+    "en": "SAQ: Sprint Mechanics",
+    "ar": "SAQ: ميكانيكا العدو"
+   },
+   "desc": {
+    "en": "Run better and faster: posture, knee drive and arm swing.",
+    "ar": "اركضي بشكل أفضل وأسرع: القوام ورفع الركبة وحركة الذراع."
+   },
+   "notes": {
+    "en": "Tall posture, drive your knees, arms from hip to cheek.",
+    "ar": "قوام مستقيم، ارفعي الركبتين، والذراعان من الورك إلى الخد."
+   },
+   "ex": [
+    [
+     "A-Skip",
+     3,
+     "20 m",
+     30,
+     "",
+     6
+    ],
+    [
+     "B-Skip",
+     3,
+     "20 m",
+     30,
+     "",
+     6
+    ],
+    [
+     "High Knees",
+     3,
+     "15 m",
+     30,
+     "",
+     7
+    ],
+    [
+     "Wall Drill",
+     3,
+     "10 each",
+     30,
+     "Lean into a wall, switch legs fast.",
+     7
+    ],
+    [
+     "Build-Up Sprint",
+     4,
+     "30 m",
+     60,
+     "Start easy, finish fast.",
+     8
+    ]
+   ]
+  },
+  {
+   "id": "warmup-lower",
+   "cat": "warmup",
+   "level": "all",
+   "equip": "none",
+   "name": {
+    "en": "Warm-Up: Lower Body",
+    "ar": "إحماء: الجزء السفلي"
+   },
+   "desc": {
+    "en": "Get hips, knees and ankles ready before leg day.",
+    "ar": "جهّزي الورك والركبة والكاحل قبل يوم الأرجل."
+   },
+   "notes": {
+    "en": "Easy and smooth. You should feel warm, not tired.",
+    "ar": "سهل وسلس. يجب أن تشعري بالدفء لا التعب."
+   },
+   "ex": [
+    [
+     "Bike Or Brisk Walk",
+     1,
+     "4 min",
+     0,
+     ""
+    ],
+    [
+     "Glute Bridge",
+     1,
+     "12",
+     0,
+     ""
+    ],
+    [
+     "Lateral Band Walk",
+     1,
+     "10 each",
+     0,
+     ""
+    ],
+    [
+     "Leg Swing",
+     1,
+     "10 each",
+     0,
+     "Front to back, then side to side."
+    ],
+    [
+     "Bodyweight Squat",
+     1,
+     "10",
+     0,
+     ""
+    ],
+    [
+     "Reverse Lunge",
+     1,
+     "6 each",
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "warmup-upper",
+   "cat": "warmup",
+   "level": "all",
+   "equip": "none",
+   "name": {
+    "en": "Warm-Up: Upper Body",
+    "ar": "إحماء: الجزء العلوي"
+   },
+   "desc": {
+    "en": "Wake up shoulders and upper back before pressing or pulling.",
+    "ar": "نشّطي الأكتاف وأعلى الظهر قبل تمارين الدفع أو السحب."
+   },
+   "notes": {
+    "en": "Light band or no weight.",
+    "ar": "حبل خفيف أو بدون وزن."
+   },
+   "ex": [
+    [
+     "Rowing Machine",
+     1,
+     "3 min",
+     0,
+     ""
+    ],
+    [
+     "Arm Circle",
+     1,
+     "10 each",
+     0,
+     ""
+    ],
+    [
+     "Band Pull-Apart",
+     1,
+     "15",
+     0,
+     ""
+    ],
+    [
+     "Wall Slide",
+     1,
+     "10",
+     0,
+     ""
+    ],
+    [
+     "Scapular Push-Up",
+     1,
+     "10",
+     0,
+     "Move only your shoulder blades."
+    ],
+    [
+     "Thoracic Rotation",
+     1,
+     "8 each",
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "warmup-dynamic",
+   "cat": "warmup",
+   "level": "all",
+   "equip": "none",
+   "name": {
+    "en": "Warm-Up: Dynamic (Moving)",
+    "ar": "إحماء: ديناميكي (متحرك)"
+   },
+   "desc": {
+    "en": "A moving warm-up for cardio, plyo or speed days.",
+    "ar": "إحماء متحرك لأيام الكارديو أو البليو أو السرعة."
+   },
+   "notes": {
+    "en": "Do each drill over about 15 metres, walk back to recover.",
+    "ar": "نفّذي كل تمرين لمسافة حوالي 15 مترًا، وارجعي مشيًا للتعافي."
+   },
+   "ex": [
+    [
+     "Easy Jog",
+     1,
+     "3 min",
+     0,
+     ""
+    ],
+    [
+     "Walking Knee Hug",
+     1,
+     "15 m",
+     0,
+     ""
+    ],
+    [
+     "Walking Quad Pull",
+     1,
+     "15 m",
+     0,
+     ""
+    ],
+    [
+     "Walking Lunge With Twist",
+     1,
+     "15 m",
+     0,
+     ""
+    ],
+    [
+     "Inchworm",
+     1,
+     "5",
+     0,
+     ""
+    ],
+    [
+     "Lateral Shuffle",
+     1,
+     "15 m each",
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "warmup-foam-activate",
+   "cat": "warmup",
+   "level": "all",
+   "equip": "gym",
+   "name": {
+    "en": "Warm-Up: Foam Roll And Activate",
+    "ar": "إحماء: الرول ثم التنشيط"
+   },
+   "desc": {
+    "en": "Roll tight spots, stretch them, then switch on the muscles you need.",
+    "ar": "رول على المناطق المشدودة ثم أطيليها ثم نشّطي العضلات المطلوبة."
+   },
+   "notes": {
+    "en": "Roll slowly and hold tender spots for 30 seconds. Then the activation moves.",
+    "ar": "رول ببطء واثبتي على المناطق الحساسة 30 ثانية. ثم تمارين التنشيط."
+   },
+   "ex": [
+    [
+     "Foam Roll Calves",
+     1,
+     "30 s each",
+     0,
+     ""
+    ],
+    [
+     "Foam Roll Thighs (Quads)",
+     1,
+     "30 s each",
+     0,
+     ""
+    ],
+    [
+     "Foam Roll Upper Back",
+     1,
+     "45 s",
+     0,
+     ""
+    ],
+    [
+     "Active Hip Flexor Stretch",
+     1,
+     "8 each",
+     0,
+     ""
+    ],
+    [
+     "Glute Bridge",
+     1,
+     "12",
+     0,
+     ""
+    ],
+    [
+     "Bird Dog",
+     1,
+     "8 each",
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "cooldown-full",
+   "cat": "warmup",
+   "level": "all",
+   "equip": "none",
+   "name": {
+    "en": "Cool-Down: Full Body Stretch",
+    "ar": "تهدئة: إطالة الجسم كامل"
+   },
+   "desc": {
+    "en": "A calm full body stretch to finish any workout.",
+    "ar": "إطالة هادئة للجسم كامل لإنهاء أي تمرين."
+   },
+   "notes": {
+    "en": "Hold each stretch, breathe slowly. No bouncing.",
+    "ar": "اثبتي في كل إطالة وتنفّسي ببطء. بدون اهتزاز."
+   },
+   "ex": [
+    [
+     "Easy Walk",
+     1,
+     "3 min",
+     0,
+     ""
+    ],
+    [
+     "Standing Hamstring Stretch",
+     1,
+     "30 s each",
+     0,
+     ""
+    ],
+    [
+     "Standing Quad Stretch",
+     1,
+     "30 s each",
+     0,
+     ""
+    ],
+    [
+     "Chest Stretch",
+     1,
+     "30 s",
+     0,
+     ""
+    ],
+    [
+     "Overhead Triceps Stretch",
+     1,
+     "20 s each",
+     0,
+     ""
+    ],
+    [
+     "Child's Pose",
+     1,
+     "60 s",
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "cooldown-foam",
+   "cat": "warmup",
+   "level": "all",
+   "equip": "gym",
+   "name": {
+    "en": "Cool-Down: Foam Roll Recovery",
+    "ar": "تهدئة: تعافٍ بالرول"
+   },
+   "desc": {
+    "en": "Roll out after a hard session to help you recover.",
+    "ar": "استخدمي الرول بعد تمرين قوي لمساعدتك على التعافي."
+   },
+   "notes": {
+    "en": "Slow rolls. Pause on tight spots and breathe.",
+    "ar": "رول ببطء. توقفي عند المناطق المشدودة وتنفّسي."
+   },
+   "ex": [
+    [
+     "Foam Roll Calves",
+     1,
+     "45 s each",
+     0,
+     ""
+    ],
+    [
+     "Foam Roll Hamstrings",
+     1,
+     "45 s each",
+     0,
+     ""
+    ],
+    [
+     "Foam Roll Thighs (Quads)",
+     1,
+     "45 s each",
+     0,
+     ""
+    ],
+    [
+     "Foam Roll Glutes",
+     1,
+     "45 s each",
+     0,
+     ""
+    ],
+    [
+     "Foam Roll Upper Back",
+     1,
+     "60 s",
+     0,
+     ""
+    ],
+    [
+     "Foam Roll Lats",
+     1,
+     "45 s each",
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "cooldown-lower",
+   "cat": "warmup",
+   "level": "all",
+   "equip": "none",
+   "name": {
+    "en": "Cool-Down: Lower Body",
+    "ar": "تهدئة: الجزء السفلي"
+   },
+   "desc": {
+    "en": "Stretch out the legs and hips after leg day.",
+    "ar": "أطيلي الأرجل والورك بعد يوم الأرجل."
+   },
+   "notes": {
+    "en": "Relax into each stretch.",
+    "ar": "استرخي في كل إطالة."
+   },
+   "ex": [
+    [
+     "Easy Walk",
+     1,
+     "3 min",
+     0,
+     ""
+    ],
+    [
+     "Lying Hamstring Stretch",
+     1,
+     "45 s each",
+     0,
+     ""
+    ],
+    [
+     "Figure-Four Stretch",
+     1,
+     "45 s each",
+     0,
+     ""
+    ],
+    [
+     "Kneeling Hip Flexor Stretch",
+     1,
+     "45 s each",
+     0,
+     ""
+    ],
+    [
+     "Butterfly Stretch",
+     1,
+     "45 s",
+     0,
+     ""
+    ],
+    [
+     "Calf Stretch On A Wall",
+     1,
+     "30 s each",
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "cooldown-upper",
+   "cat": "warmup",
+   "level": "all",
+   "equip": "none",
+   "name": {
+    "en": "Cool-Down: Upper Body",
+    "ar": "تهدئة: الجزء العلوي"
+   },
+   "desc": {
+    "en": "Release chest, shoulders and arms after upper body work.",
+    "ar": "لإرخاء الصدر والأكتاف والذراعين بعد تمارين الجزء العلوي."
+   },
+   "notes": {
+    "en": "Gentle stretches, no pain.",
+    "ar": "إطالات لطيفة بدون ألم."
+   },
+   "ex": [
+    [
+     "Doorway Chest Stretch",
+     1,
+     "45 s",
+     0,
+     ""
+    ],
+    [
+     "Cross-Body Shoulder Stretch",
+     1,
+     "30 s each",
+     0,
+     ""
+    ],
+    [
+     "Overhead Triceps Stretch",
+     1,
+     "30 s each",
+     0,
+     ""
+    ],
+    [
+     "Lat Stretch On A Bench",
+     1,
+     "45 s",
+     0,
+     ""
+    ],
+    [
+     "Neck Side Stretch",
+     1,
+     "20 s each",
+     0,
+     ""
+    ],
+    [
+     "Child's Pose",
+     1,
+     "60 s",
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "stretch-full",
+   "cat": "mobility",
+   "level": "all",
+   "equip": "none",
+   "fav": true,
+   "name": {
+    "en": "Full Body Flexibility",
+    "ar": "مرونة الجسم كامل"
+   },
+   "desc": {
+    "en": "A longer stretching session to improve overall flexibility.",
+    "ar": "جلسة إطالة أطول لتحسين المرونة العامة."
+   },
+   "notes": {
+    "en": "Hold stretches a little longer each week.",
+    "ar": "زيدي مدة الثبات قليلًا كل أسبوع."
+   },
+   "ex": [
+    [
+     "Cat-Cow",
+     2,
+     "10",
+     0,
+     ""
+    ],
+    [
+     "Downward Dog",
+     2,
+     "45 s",
+     0,
+     ""
+    ],
+    [
+     "Low Lunge Stretch",
+     2,
+     "45 s each",
+     0,
+     ""
+    ],
+    [
+     "Seated Forward Fold",
+     2,
+     "45 s",
+     0,
+     ""
+    ],
+    [
+     "Pigeon Stretch",
+     2,
+     "45 s each",
+     0,
+     ""
+    ],
+    [
+     "Supine Twist",
+     2,
+     "30 s each",
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "stretch-hams-hips",
+   "cat": "mobility",
+   "level": "all",
+   "equip": "none",
+   "name": {
+    "en": "Hamstrings & Hips Flexibility",
+    "ar": "مرونة أوتار الركبة والورك"
+   },
+   "desc": {
+    "en": "Loosen tight hamstrings and hips. Helps with squats and deadlifts.",
+    "ar": "لتليين أوتار الركبة والورك المشدودة. يساعد في السكوات والرفعة الميتة."
+   },
+   "notes": {
+    "en": "Slow and steady. Breathe out to go a little deeper.",
+    "ar": "ببطء وثبات. أخرجي النفس لتتعمقي قليلًا."
+   },
+   "ex": [
+    [
+     "Lying Hamstring Stretch With A Strap",
+     2,
+     "45 s each",
+     0,
+     ""
+    ],
+    [
+     "90/90 Hip Switch",
+     2,
+     "8 each",
+     0,
+     ""
+    ],
+    [
+     "Frog Stretch",
+     2,
+     "45 s",
+     0,
+     ""
+    ],
+    [
+     "Half-Kneeling Hip Flexor Stretch",
+     2,
+     "45 s each",
+     0,
+     ""
+    ],
+    [
+     "Deep Squat Hold",
+     2,
+     "45 s",
+     0,
+     "Hold onto something if needed."
+    ]
+   ]
+  },
+  {
+   "id": "mobility-ankles-knees",
+   "cat": "mobility",
+   "level": "all",
+   "equip": "none",
+   "name": {
+    "en": "Ankles & Knees Mobility",
+    "ar": "مرونة الكاحل والركبة"
+   },
+   "desc": {
+    "en": "Better ankle bend for deeper, safer squats and lunges.",
+    "ar": "ثني أفضل للكاحل لسكوات وطعنات أعمق وأكثر أمانًا."
+   },
+   "notes": {
+    "en": "Keep your heel down on the ankle drills.",
+    "ar": "أبقي الكعب على الأرض في تمارين الكاحل."
+   },
+   "ex": [
+    [
+     "Knee-To-Wall Ankle Stretch",
+     2,
+     "10 each",
+     0,
+     ""
+    ],
+    [
+     "Ankle Circle",
+     2,
+     "10 each",
+     0,
+     ""
+    ],
+    [
+     "Calf Stretch On A Wall",
+     2,
+     "30 s each",
+     0,
+     ""
+    ],
+    [
+     "Tibialis Raise",
+     2,
+     "15",
+     0,
+     "Lift your toes, back on a wall."
+    ],
+    [
+     "Slow Step-Down",
+     2,
+     "8 each",
+     0,
+     "Knee stays over your toes."
+    ]
+   ]
+  },
+  {
+   "id": "mobility-desk",
+   "cat": "mobility",
+   "level": "all",
+   "equip": "none",
+   "name": {
+    "en": "Desk Relief: Neck & Shoulders",
+    "ar": "راحة المكتب: الرقبة والأكتاف"
+   },
+   "desc": {
+    "en": "Quick relief for tight neck and shoulders. Can be done at work.",
+    "ar": "راحة سريعة للرقبة والأكتاف المشدودة. يمكن عمله في العمل."
+   },
+   "notes": {
+    "en": "Gentle, slow and pain-free.",
+    "ar": "لطيف وبطيء وبدون ألم."
+   },
+   "ex": [
+    [
+     "Chin Tuck",
+     2,
+     "10",
+     0,
+     ""
+    ],
+    [
+     "Neck Side Stretch",
+     2,
+     "20 s each",
+     0,
+     ""
+    ],
+    [
+     "Shoulder Roll",
+     2,
+     "10",
+     0,
+     ""
+    ],
+    [
+     "Seated Thoracic Extension",
+     2,
+     "8",
+     0,
+     "Over the back of your chair."
+    ],
+    [
+     "Doorway Chest Stretch",
+     2,
+     "30 s",
+     0,
+     ""
+    ],
+    [
+     "Wrist And Forearm Stretch",
+     2,
+     "20 s each",
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "mobility-thoracic",
+   "cat": "mobility",
+   "level": "all",
+   "equip": "gym",
+   "name": {
+    "en": "Thoracic Spine Mobility",
+    "ar": "مرونة الفقرات الصدرية"
+   },
+   "desc": {
+    "en": "Free up the mid-back for better posture and overhead movement.",
+    "ar": "لتحرير منتصف الظهر لقوام أفضل وحركة فوق الرأس."
+   },
+   "notes": {
+    "en": "Breathe out as you rotate or extend.",
+    "ar": "أخرجي النفس عند الدوران أو المد."
+   },
+   "ex": [
+    [
+     "Foam Roller Thoracic Extension",
+     2,
+     "8",
+     0,
+     ""
+    ],
+    [
+     "Open Book",
+     2,
+     "8 each",
+     0,
+     ""
+    ],
+    [
+     "Thread The Needle",
+     2,
+     "8 each",
+     0,
+     ""
+    ],
+    [
+     "Quadruped Rotation",
+     2,
+     "8 each",
+     0,
+     ""
+    ],
+    [
+     "Wall Slide",
+     2,
+     "10",
+     0,
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "yoga-flow",
+   "cat": "mobility",
+   "level": "all",
+   "equip": "none",
+   "name": {
+    "en": "Gentle Yoga Flow",
+    "ar": "تدفق يوغا لطيف"
+   },
+   "desc": {
+    "en": "A calm flow to stretch, breathe and reset.",
+    "ar": "تدفق هادئ للإطالة والتنفس والاسترخاء."
+   },
+   "notes": {
+    "en": "Move with your breath. Skip anything that hurts.",
+    "ar": "تحرّكي مع نفَسك. تجاوزي أي وضعية تؤلم."
+   },
+   "ex": [
+    [
+     "Child's Pose",
+     1,
+     "60 s",
+     0,
+     ""
+    ],
+    [
+     "Cat-Cow",
+     1,
+     "10",
+     0,
+     ""
+    ],
+    [
+     "Downward Dog",
+     1,
+     "45 s",
+     0,
+     ""
+    ],
+    [
+     "Low Lunge",
+     1,
+     "45 s each",
+     0,
+     ""
+    ],
+    [
+     "Cobra",
+     1,
+     "30 s",
+     0,
+     ""
+    ],
+    [
+     "Happy Baby",
+     1,
+     "45 s",
+     0,
+     ""
+    ],
+    [
+     "Lying Twist",
+     1,
+     "45 s each",
+     0,
+     ""
+    ],
+    [
+     "Final Relaxation",
+     1,
+     "2 min",
+     0,
+     "Lie still and breathe."
+    ]
+   ]
+  },
+  {
+   "id": "pilates-sweaty",
+   "cat": "pilates",
+   "level": "intermediate",
+   "equip": "none",
+   "fav": true,
+   "name": {
+    "en": "Sweaty Mat Pilates",
+    "ar": "بيلاتس أرضي متعرّق"
+   },
+   "desc": {
+    "en": "High-tempo mat Pilates in timed rounds. Core, glutes and a real sweat.",
+    "ar": "بيلاتس أرضي بإيقاع عالٍ وجولات بالوقت. بطن وأرداف وتعرّق حقيقي."
+   },
+   "notes": {
+    "en": "Go through the list 3 times. 15 seconds to switch between moves, 1 minute between rounds. Keep moving.",
+    "ar": "مرّي على القائمة 3 مرات. 15 ثانية للانتقال بين التمارين ودقيقة بين الجولات. استمري بالحركة."
+   },
+   "ex": [
+    [
+     "Hundred",
+     3,
+     "60 s",
+     15,
+     "Pump your arms fast, breathe 5 in, 5 out.",
+     7.5
+    ],
+    [
+     "Plank To Pike",
+     3,
+     "45 s",
+     15,
+     "",
+     8
+    ],
+    [
+     "Single-Leg Stretch",
+     3,
+     "45 s",
+     15,
+     "",
+     7.5
+    ],
+    [
+     "Pulsing Glute Bridge",
+     3,
+     "45 s",
+     15,
+     "",
+     8
+    ],
+    [
+     "Side-Lying Leg Lift",
+     3,
+     "45 s each",
+     15,
+     "",
+     7.5
+    ],
+    [
+     "Criss-Cross",
+     3,
+     "45 s",
+     15,
+     "Elbow to opposite knee, slow and controlled.",
+     8
+    ],
+    [
+     "Swimming",
+     3,
+     "45 s",
+     15,
+     "",
+     7.5
+    ],
+    [
+     "Teaser",
+     3,
+     "30 s",
+     60,
+     "Bend your knees to make it easier.",
+     8
+    ]
+   ]
+  },
+  {
+   "id": "pilates-foundations",
+   "cat": "pilates",
+   "level": "beginner",
+   "equip": "none",
+   "name": {
+    "en": "Mat Pilates Foundations",
+    "ar": "أساسيات البيلاتس الأرضي"
+   },
+   "desc": {
+    "en": "Learn the classic mat moves with control and breathing.",
+    "ar": "تعلّمي تمارين البيلاتس الأرضية الكلاسيكية مع التحكم والتنفس."
+   },
+   "notes": {
+    "en": "Move slowly. Keep your belly button drawn in and your neck relaxed.",
+    "ar": "تحرّكي ببطء. اسحبي السرة للداخل وأرخي الرقبة."
+   },
+   "ex": [
+    [
+     "Pelvic Curl",
+     2,
+     "8",
+     20,
+     "",
+     5
+    ],
+    [
+     "Hundred (Knees Bent)",
+     2,
+     "50 counts",
+     20,
+     "",
+     6
+    ],
+    [
+     "Roll-Up",
+     2,
+     "6",
+     20,
+     "Use your hands on your thighs if needed.",
+     6
+    ],
+    [
+     "Single-Leg Circle",
+     2,
+     "5 each way",
+     20,
+     "",
+     5
+    ],
+    [
+     "Rolling Like A Ball",
+     2,
+     "8",
+     20,
+     "",
+     6
+    ],
+    [
+     "Spine Stretch Forward",
+     2,
+     "6",
+     20,
+     "",
+     5
+    ],
+    [
+     "Swan",
+     2,
+     "6",
+     20,
+     "",
+     5
+    ]
+   ]
+  },
+  {
+   "id": "pilates-core",
+   "cat": "pilates",
+   "level": "intermediate",
+   "equip": "none",
+   "fav": true,
+   "name": {
+    "en": "Pilates Core Burn",
+    "ar": "بيلاتس لحرق البطن"
+   },
+   "desc": {
+    "en": "The Pilates ab series plus planks. Short and intense.",
+    "ar": "سلسلة بطن البيلاتس مع البلانك. قصير ومكثف."
+   },
+   "notes": {
+    "en": "Head and shoulders lifted through the series. Rest your head if your neck strains.",
+    "ar": "الرأس والأكتاف مرفوعة طوال السلسلة. أريحي رأسك إذا تعبت الرقبة."
+   },
+   "ex": [
+    [
+     "Hundred",
+     2,
+     "100 counts",
+     20,
+     "",
+     7.5
+    ],
+    [
+     "Single-Leg Stretch",
+     2,
+     "10 each",
+     20,
+     "",
+     7.5
+    ],
+    [
+     "Double-Leg Stretch",
+     2,
+     "10",
+     20,
+     "",
+     8
+    ],
+    [
+     "Scissors",
+     2,
+     "10 each",
+     20,
+     "",
+     8
+    ],
+    [
+     "Criss-Cross",
+     2,
+     "10 each",
+     20,
+     "",
+     8
+    ],
+    [
+     "Side Plank With Hip Dip",
+     2,
+     "10 each",
+     20,
+     "",
+     8
+    ],
+    [
+     "Forearm Plank",
+     2,
+     "45 s",
+     30,
+     "",
+     7.5
+    ]
+   ]
+  },
+  {
+   "id": "pilates-glutes",
+   "cat": "pilates",
+   "level": "all",
+   "equip": "bands",
+   "fav": true,
+   "name": {
+    "en": "Pilates Glutes & Legs (Mini Band)",
+    "ar": "بيلاتس الأرداف والأرجل (حبل صغير)"
+   },
+   "desc": {
+    "en": "Side-lying and bridge series with a mini band. Burns in the best way.",
+    "ar": "سلسلة جانبية وجسر مع حبل صغير. حرق بأفضل طريقة."
+   },
+   "notes": {
+    "en": "Band just above your knees. Small, controlled movements.",
+    "ar": "الحبل فوق الركبتين مباشرة. حركات صغيرة ومتحكَّم بها."
+   },
+   "ex": [
+    [
+     "Banded Bridge With Pulses",
+     3,
+     "15",
+     20,
+     "",
+     7.5
+    ],
+    [
+     "Clamshell",
+     3,
+     "15 each",
+     20,
+     "",
+     7.5
+    ],
+    [
+     "Side-Lying Leg Lift",
+     3,
+     "15 each",
+     20,
+     "",
+     7.5
+    ],
+    [
+     "Side-Lying Leg Circle",
+     2,
+     "10 each way",
+     20,
+     "",
+     7
+    ],
+    [
+     "Donkey Kick Pulse",
+     3,
+     "15 each",
+     20,
+     "",
+     7.5
+    ],
+    [
+     "Fire Hydrant",
+     3,
+     "12 each",
+     20,
+     "",
+     7.5
+    ]
+   ]
+  },
+  {
+   "id": "pilates-sculpt",
+   "cat": "pilates",
+   "level": "intermediate",
+   "equip": "dumbbells",
+   "fav": true,
+   "name": {
+    "en": "Pilates Full Body Sculpt",
+    "ar": "بيلاتس لنحت الجسم كامل"
+   },
+   "desc": {
+    "en": "Mat Pilates with light dumbbells for arms, core and legs. Sweaty and toning.",
+    "ar": "بيلاتس أرضي بدمبل خفيف للذراعين والبطن والأرجل. متعرّق ومشدّ."
+   },
+   "notes": {
+    "en": "Use 1–2 kg dumbbells. Slow and controlled beats heavy.",
+    "ar": "استخدمي دمبل 1–2 كغ. البطء والتحكم أفضل من الثقل."
+   },
+   "ex": [
+    [
+     "Roll-Up With Dumbbells",
+     3,
+     "8",
+     20,
+     "",
+     7.5
+    ],
+    [
+     "Bridge With Chest Press",
+     3,
+     "12",
+     20,
+     "",
+     7.5
+    ],
+    [
+     "Kneeling Side Arm Series",
+     3,
+     "10 each",
+     20,
+     "",
+     7
+    ],
+    [
+     "Plank With Row",
+     3,
+     "8 each",
+     20,
+     "",
+     8
+    ],
+    [
+     "Pilates Squat With Overhead Press",
+     3,
+     "12",
+     20,
+     "",
+     7.5
+    ],
+    [
+     "Swimming",
+     3,
+     "30 s",
+     20,
+     "",
+     7.5
+    ],
+    [
+     "Seated Twist With Dumbbell",
+     3,
+     "10 each",
+     30,
+     "",
+     7
+    ]
+   ]
+  },
+  {
+   "id": "pilates-restore",
+   "cat": "pilates",
+   "level": "all",
+   "equip": "none",
+   "name": {
+    "en": "Pilates Stretch & Restore",
+    "ar": "بيلاتس للإطالة والاستعادة"
+   },
+   "desc": {
+    "en": "Gentle Pilates and stretching for a recovery day.",
+    "ar": "بيلاتس لطيف وإطالة ليوم التعافي."
+   },
+   "notes": {
+    "en": "Slow breathing, no rushing.",
+    "ar": "تنفّس بطيء بدون استعجال."
+   },
+   "ex": [
+    [
+     "Breathing With Pelvic Tilt",
+     1,
+     "10",
+     0,
+     ""
+    ],
+    [
+     "Spine Stretch Forward",
+     1,
+     "6",
+     0,
+     ""
+    ],
+    [
+     "Saw",
+     1,
+     "5 each",
+     0,
+     ""
+    ],
+    [
+     "Mermaid Stretch",
+     1,
+     "5 each",
+     0,
+     ""
+    ],
+    [
+     "Cat-Cow",
+     1,
+     "10",
+     0,
+     ""
+    ],
+    [
+     "Rest Position",
+     1,
+     "60 s",
+     0,
+     ""
+    ]
+   ]
+  }
+ ]
+}

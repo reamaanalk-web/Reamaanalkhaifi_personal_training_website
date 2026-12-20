@@ -1,0 +1,29 @@
+// Coach tabs: native iOS tab bar (SF Symbols), same three tabs and icons as the web app.
+import { Redirect } from 'expo-router';
+import { NativeTabs } from 'expo-router/native-tabs';
+import { useAuth } from '../../lib/auth';
+import { useTheme } from '../../lib/theme';
+import { t } from '../../shared/strings';
+
+export default function CoachTabs() {
+  const { session, me } = useAuth();
+  const c = useTheme();
+  if (!session || !me) return <Redirect href="/sign-in" />;
+  if (me.role !== 'coach') return <Redirect href="/today" />;
+  return (
+    <NativeTabs tintColor={c.red}>
+      <NativeTabs.Trigger name="clients">
+        <NativeTabs.Trigger.Icon sf={{ default: 'person.text.rectangle', selected: 'person.text.rectangle.fill' }} />
+        <NativeTabs.Trigger.Label>{t('tab_clients')}</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="workouts">
+        <NativeTabs.Trigger.Icon sf={{ default: 'list.clipboard', selected: 'list.clipboard.fill' }} />
+        <NativeTabs.Trigger.Label>{t('tab_workouts')}</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="coach-profile">
+        <NativeTabs.Trigger.Icon sf={{ default: 'person.crop.circle', selected: 'person.crop.circle.fill' }} />
+        <NativeTabs.Trigger.Label>{t('tab_profile')}</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+    </NativeTabs>
+  );
+}
