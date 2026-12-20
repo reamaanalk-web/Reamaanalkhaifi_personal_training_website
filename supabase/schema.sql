@@ -368,3 +368,24 @@ drop policy if exists "coach reads consultations" on public.consultations;
 create policy "coach reads consultations" on public.consultations for select to authenticated using (public.is_coach());
 drop policy if exists "coach deletes consultations" on public.consultations;
 create policy "coach deletes consultations" on public.consultations for delete to authenticated using (public.is_coach());
+
+-- ───────────────────────── Account deletion requests ─────────────────────────
+-- The coach creates and deletes accounts. A client can only ASK, from Profile in the app; the request shows in the
+-- coach's bell. One open request per client. Clients see only their own request; only the coach can read all of
+-- them and clear them. Deleting the client (delete_client) removes the request with the profile.
+create table if not exists public.account_requests (
+  id         uuid primary key default gen_random_uuid(),
+  client_id  uuid not null unique default auth.uid() references public.profiles(id) on delete cascade,
+  kind       text not null default 'delete' check (kind in ('delete')),
+  created_at timestamptz not null default now()
+);
+alter table public.account_requests enable row level security;
+grant select, insert, delete on public.account_requests to authenticated;
+drop policy if exists "client asks for their own account" on public.account_requests;
+create policy "client asks for their own account" on public.account_requests for insert to authenticated
+  with check (client_id = auth.uid() and public.is_active());
+drop policy if exists "client sees own request, coach sees all" on public.account_requests;
+create policy "client sees own request, coach sees all" on public.account_requests for select to authenticated
+  using (client_id = auth.uid() or public.is_coach());
+drop policy if exists "coach clears requests" on public.account_requests;
+create policy "coach clears requests" on public.account_requests for delete to authenticated using (public.is_coach());
