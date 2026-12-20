@@ -642,3 +642,4 @@ a.dbox:active,.dbox a.drow:active{background:var(--soft)}
 .creqwrap .bcard{border-radius:16px;margin:0}
 .rlist .bcard .wrow.creqcard{display:block;padding:0;margin:0;border:1px solid var(--line)!important;border-radius:16px;background:var(--bg)}
 .creqwrap .wacts{inset-block:1px}
+.reqdel{display:block;margin:18px auto 0;color:var(--mut);font-size:13px}

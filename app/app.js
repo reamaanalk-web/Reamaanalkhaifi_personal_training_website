@@ -298,6 +298,7 @@ const wMin = w => estMin(w.exercises || []);
 // Clients see the short name when the coach gave one; the coach always sees the full name.
 const wName = w => (S.me?.role === 'client' && w.client_name) || w.name;
 const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : null;
+const COACH_EMAIL = 'reamaanalk@gmail.com';   // where clients' account-deletion requests go
 const waLink = (phone, text) => { const d = String(phone || '').replace(/\D/g, ''); return d ? `https://wa.me/${d}?text=${encodeURIComponent(text || '')}` : null; };
 
 // ───────── sound (shared) ─────────
@@ -791,7 +792,8 @@ async function vProfile() {
     ${accBlock}
     <details class="help"><summary>${t('install_title')}</summary><p>${t('install_ios')}</p><p>${t('install_android')}</p></details>
     ${api.demo ? `<button type="button" class="btn ghost" id="reset">${t('reset_demo')}</button>` : ''}
-    <button type="button" class="btn ghost" id="out">${t('sign_out')}</button>`;
+    <button type="button" class="btn ghost" id="out">${t('sign_out')}</button>
+    ${coach ? '' : `<button type="button" class="link reqdel" id="reqdel">${t('req_delete')}</button>`}`;
   return { body, after: el => {
     $('#pf', el).onsubmit = e => { e.preventDefault(); busy($('#pf button', el), async () => {
       await api.updateMe($('#pn', el).value, coach ? null : $('#pg', el).value);
@@ -809,6 +811,12 @@ async function vProfile() {
     $('#avrm', el)?.addEventListener('click', () => busy($('#avrm', el), async () => { await api.setAvatar(null); S.me = await api.me(); rememberMe(S.me); toast(t('photo_removed')); route(); }));
     $$('[data-sw]', el).forEach(b => b.onclick = () => busy(b, () => switchTo(accs.find(a => a.id === b.dataset.sw))));
     $('#addacc', el)?.addEventListener('click', () => busy($('#addacc', el), async () => { await api.addAccount(); store.set('bbr_multi', '1'); forgetMe(); history.replaceState(null, '', '#/'); vLogin(); }));
+    // Clients can't delete their own account: the coach creates and deletes accounts. This emails the coach a request.
+    const rq = $('#reqdel', el);
+    if (rq) rq.onclick = async () => {
+      if (!await askConfirm({ title: t('req_delete_title'), text: t('req_delete_text'), ok: t('req_delete_btn') })) return;
+      location.href = `mailto:${COACH_EMAIL}?subject=${encodeURIComponent(t('req_delete_subject'))}&body=${encodeURIComponent(t('req_delete_body', { email: me.email }))}`;
+    };
     $('#out', el).onclick = async () => {
       if (!await askConfirm({ title: t('out_title'), text: t('out_text'), ok: t('sign_out'), danger: true })) return;
       busy($('#out', el), async () => { forgetMe(); await api.signOut(); location.hash = ''; vLogin(); });
