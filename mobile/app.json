@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "BBR",
-    "slug": "bbr",
+    "slug": "bbr-training",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -37,6 +37,18 @@
     "scheme": "bbr",
     "experiments": {
       "typedRoutes": true
+    },
+    "owner": "bbrs-team",
+    "extra": {
+      "eas": {
+        "projectId": "8521fd38-c5e8-4e14-82ab-7175be666607"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/8521fd38-c5e8-4e14-82ab-7175be666607"
+    },
+    "runtimeVersion": {
+      "policy": "sdkVersion"
     }
   }
 }
