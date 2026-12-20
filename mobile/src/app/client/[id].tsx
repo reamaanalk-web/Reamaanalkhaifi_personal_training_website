@@ -15,6 +15,7 @@ import { assignmentsRange, bestSets, byDay, deleteAssignment, deleteClient, load
   type CAssignment, type CLog, type ClientProfile } from '../../lib/clients';
 import { fonts, useTheme } from '../../lib/theme';
 import { addDays, parseDay, relDay, today, ymd } from '../../shared/logic';
+import { Chevron } from '../../components/Icon';
 import { t } from '../../shared/strings';
 
 const RANK: Record<DayMark, number> = { missed: 3, today: 2, up: 1, done: 0 };
@@ -163,7 +164,7 @@ export default function ClientPage() {
             <Pressable onPress={() => { Haptics.selectionAsync(); setEditOpen(o => !o); }} accessibilityRole="button" accessibilityState={{ expanded: editOpen }}
               style={{ marginTop: 18, borderWidth: 1, borderColor: c.line, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center' }}>
               <Text style={{ flex: 1, fontFamily: fonts.semibold, color: c.ink }}>{t('edit_details')}</Text>
-              <Text style={{ color: c.mut }}>{editOpen ? '⌃' : '⌄'}</Text>
+              <Chevron dir={editOpen ? 'up' : 'down'} color={c.mut} />
             </Pressable>
             {editOpen ? (
               <View style={{ paddingTop: 6 }}>

@@ -13,6 +13,7 @@ import { assignWorkout, listClients, listWorkouts, type Workout } from '../../li
 import type { Profile } from '../../lib/auth';
 import { fonts, useTheme } from '../../lib/theme';
 import { addDays, estMin, parseDay, relDay, today, ymd } from '../../shared/logic';
+import { Chevron } from '../../components/Icon';
 import { t } from '../../shared/strings';
 
 export default function Assign() {
@@ -75,7 +76,7 @@ export default function Assign() {
             <Text style={{ fontFamily: fonts.semibold, fontSize: 16, color: c.ink }}>{w.name}</Text>
             <Muted style={{ fontSize: 13 }}>{t('n_exercises', { n: w.exercises.length })} · {t('about_min', { n: estMin(w.exercises) })}</Muted>
           </View>
-          <Text style={{ color: c.red, fontSize: 18, fontFamily: fonts.bold }}>⌄</Text>
+          <Chevron dir="down" color={c.red} size={20} />
         </Pressable>
 
         <Label>{t('send_to')}</Label>

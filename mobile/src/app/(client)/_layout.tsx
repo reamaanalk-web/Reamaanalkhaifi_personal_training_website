@@ -3,6 +3,7 @@ import { Redirect } from 'expo-router';
 import { NativeTabs } from 'expo-router/native-tabs';
 import { useAuth } from '../../lib/auth';
 import { useProfileTabListeners } from '../../lib/switcher';
+import { useTabPhoto } from '../../components/TabPhoto';
 import { useTheme } from '../../lib/theme';
 import { t } from '../../shared/strings';
 
@@ -10,9 +11,12 @@ export default function ClientTabs() {
   const { session, me } = useAuth();
   const c = useTheme();
   const profileTab = useProfileTabListeners();
+  const photo = useTabPhoto(me?.avatar_url, c.red);
   if (!session || !me) return <Redirect href="/sign-in" />;
   if (me.role === 'coach') return <Redirect href="/clients" />;
   return (
+    <>
+    {photo.maker}
     <NativeTabs tintColor={c.red}>
       <NativeTabs.Trigger name="today">
         <NativeTabs.Trigger.Icon sf={{ default: 'flame', selected: 'flame.fill' }} />
@@ -23,11 +27,12 @@ export default function ClientTabs() {
         <NativeTabs.Trigger.Label>{t('tab_progress')}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="profile" listeners={profileTab}>
-        {me.avatar_url
-          ? <NativeTabs.Trigger.Icon src={{ uri: me.avatar_url, width: 28, height: 28 }} renderingMode="original" />
+        {photo.icon
+          ? <NativeTabs.Trigger.Icon src={photo.icon} renderingMode="original" />
           : <NativeTabs.Trigger.Icon sf={{ default: 'person.crop.circle', selected: 'person.crop.circle.fill' }} />}
         <NativeTabs.Trigger.Label>{t('tab_profile')}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
+    </>
   );
 }

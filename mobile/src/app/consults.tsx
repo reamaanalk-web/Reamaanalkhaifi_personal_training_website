@@ -14,6 +14,7 @@ import { waLink } from '../lib/clients';
 import { supabase } from '../lib/supabase';
 import { fonts, useTheme } from '../lib/theme';
 import { parseDay, relDay, ymd } from '../shared/logic';
+import { Chevron } from '../components/Icon';
 import { t } from '../shared/strings';
 
 const WHY: Record<string, string> = { new: 'why_new', strong: 'why_strong', shape: 'why_shape', back: 'why_back' };
@@ -87,7 +88,7 @@ export default function Consults() {
                   <Pressable onPress={() => { Haptics.selectionAsync(); LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setOpen(o => { const n = new Set(o); more ? n.delete(k) : n.add(k); return n; }); }}
                     accessibilityRole="button" accessibilityState={{ expanded: more }} style={{ paddingVertical: 10, borderTopWidth: 1, borderTopColor: c.soft, flexDirection: 'row' }}>
                     <Text style={{ flex: 1, color: c.red, fontFamily: fonts.semibold, fontSize: 14 }}>{t('more_answers')}</Text>
-                    <Text style={{ color: c.mut }}>{more ? '⌃' : '⌄'}</Text>
+                    <Chevron dir={more ? 'up' : 'down'} color={c.mut} />
                   </Pressable>
                   {more ? <>{row(t('cf_experience'), r.experience)}{row(t('cf_why'), r.why ? (WHY[r.why] ? t(WHY[r.why]) : r.why) : '')}{row(t('email'), r.email)}{row(t('cf_language'), r.language)}{row(t('cf_message'), r.message)}</> : null}
                   <View style={{ flexDirection: 'row', gap: 8 }}>

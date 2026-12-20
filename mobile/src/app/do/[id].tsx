@@ -12,6 +12,7 @@ import { TimerSheet, type TimerRequest } from '../../components/Timer';
 import { niceError, useAuth } from '../../lib/auth';
 import { fonts, useTheme } from '../../lib/theme';
 import { completeAssignment, holdSecs, loadAssignment, logsFor, mmss, myLogs, RPES, saveSet, type PlayerAssignment, type SetLog } from '../../lib/workouts';
+import { Chevron } from '../../components/Icon';
 import { t } from '../../shared/strings';
 
 type Draft = { weight: string; reps: string; rpe: number | null };
@@ -147,7 +148,7 @@ export default function Player() {
             {holdSecs(e.reps) ? <Button kind="ghost" title={`▶ ${t('hold_timer', { t: mmss(holdSecs(e.reps)) })}`} onPress={() => setTimer({ mode: 'hold', seconds: holdSecs(e.reps), label: e.name, next: t('hold_go'), key: Date.now() })} /> : null}
             {e.note ? (
               <Pressable onPress={() => { const o = !noteOpen; setNoteOpen(o); AsyncStorage.setItem('coach-note', o ? 'open' : 'closed'); }} style={[styles.note, { backgroundColor: c.tint }]}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ fontFamily: fonts.bold, color: c.ink }}>{t('coach_note')}</Text><Text style={{ color: c.mut }}>{noteOpen ? '⌃' : '⌄'}</Text></View>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ fontFamily: fonts.bold, color: c.ink }}>{t('coach_note')}</Text><Chevron dir={noteOpen ? 'up' : 'down'} color={c.mut} /></View>
                 {noteOpen ? <Text style={{ color: c.mut, fontFamily: fonts.body, marginTop: 4, lineHeight: 20 }}>{e.note}</Text> : null}
               </Pressable>
             ) : <View style={{ height: 10 }} />}

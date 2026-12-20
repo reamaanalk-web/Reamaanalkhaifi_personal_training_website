@@ -11,6 +11,7 @@ import { chk, supabase } from '../../lib/supabase';
 import { listInvites, removeInvite, type Invite } from '../../lib/consults';
 import type { Profile } from '../../lib/auth';
 import { fonts, useTheme } from '../../lib/theme';
+import { Chevron } from '../../components/Icon';
 import { t } from '../../shared/strings';
 
 export default function Clients() {
@@ -80,7 +81,7 @@ export default function Clients() {
           <Pressable onPress={() => { Haptics.selectionAsync(); LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setShowGone(s => !s); }} accessibilityRole="button" accessibilityState={{ expanded: showGone }}
             style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 14, marginTop: 6 }}>
             <Text style={{ flex: 1, color: c.mut, fontFamily: fonts.semibold }}>{t('removed_clients', { n: gone.length })}</Text>
-            <Text style={{ color: c.mut }}>{showGone ? '⌃' : '⌄'}</Text>
+            <Chevron dir={showGone ? 'up' : 'down'} color={c.mut} />
           </Pressable>
           {showGone ? gone.map(row) : null}
         </>

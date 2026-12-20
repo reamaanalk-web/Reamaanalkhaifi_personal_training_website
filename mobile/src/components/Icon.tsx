@@ -15,3 +15,9 @@ export function Icon({ name, size = 20, color = '#141414', strokeWidth = 1.8, fi
 export function GearIcon({ name, size = 16, color = '#141414' }: { name: GearName; size?: number; color?: string }) {
   return <SvgXml xml={svg(icons.gear[name], color, 1.7)} width={size} height={size} accessibilityElementsHidden importantForAccessibility="no" />;
 }
+
+// Drawn chevron (text arrows like ⌄ sit too low on iPhone). dir: which way it points.
+const CHEV = { down: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', right: 'M9 6l6 6-6 6', left: 'M15 6l-6 6 6 6' };
+export function Chevron({ dir = 'down', size = 18, color = '#7A5457', strokeWidth = 2.2 }: { dir?: keyof typeof CHEV; size?: number; color?: string; strokeWidth?: number }) {
+  return <SvgXml xml={svg(`<path d="${CHEV[dir]}"/>`, color, strokeWidth)} width={size} height={size} accessibilityElementsHidden importantForAccessibility="no" />;
+}

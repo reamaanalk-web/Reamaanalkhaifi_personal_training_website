@@ -1,6 +1,7 @@
 // Bottom tab bar for the browser preview only (the iPhone uses its native tab bar). Looks like the web app's bar:
 // same icons, red when selected, your photo on Profile, and double-tap Profile to switch accounts.
 import { Tabs } from 'expo-router/tabs';
+import { View } from 'react-native';
 import { Avatar } from './ui';
 import { Icon, type IconName } from './Icon';
 import { useAuth } from '../lib/auth';
@@ -21,7 +22,7 @@ export function WebTabs({ tabs, profile }: { tabs: { name: string; label: string
       ))}
       <Tabs.Screen name={profile} listeners={profileTab} options={{ title: t('tab_profile'),
         tabBarIcon: ({ color, focused }) => me?.avatar_url
-          ? <Avatar name={me.full_name || ''} id={me.id} url={me.avatar_url} size={focused ? 28 : 26} />
+          ? <View style={{ borderRadius: 16, borderWidth: 2, borderColor: c.red }}><Avatar name={me.full_name || ''} id={me.id} url={me.avatar_url} size={focused ? 26 : 24} /></View>
           : <Icon name="me" size={24} color={String(color)} /> }} />
     </Tabs>
   );

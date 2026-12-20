@@ -4,6 +4,7 @@ import { LayoutAnimation, Pressable, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { fonts, useTheme } from '../lib/theme';
+import { Chevron } from './Icon';
 
 export function Fold({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   const c = useTheme();
@@ -17,7 +18,7 @@ export function Fold({ id, title, children }: { id: string; title: string; child
     <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: 18, paddingHorizontal: 16, paddingVertical: 4, marginBottom: 12, backgroundColor: c.bg }}>
       <Pressable onPress={toggle} accessibilityRole="button" accessibilityState={{ expanded: !min }} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 12 }}>
         <Text style={{ flex: 1, fontFamily: fonts.bold, fontSize: 13, letterSpacing: 0.6, textTransform: 'uppercase', color: c.red }}>{title}</Text>
-        <Text style={{ color: c.mut, fontSize: 16 }}>{min ? '⌄' : '⌃'}</Text>
+        <Chevron dir={min ? 'down' : 'up'} color={c.mut} />
       </Pressable>
       {min ? null : <View style={{ paddingBottom: 10 }}>{children}</View>}
     </View>

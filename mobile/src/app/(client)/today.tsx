@@ -12,6 +12,7 @@ import { byDay } from '../../lib/clients';
 import { myAssignments, wName, type MyAssignment } from '../../lib/mine';
 import { fonts, useTheme } from '../../lib/theme';
 import { addDays, estMin, relDay, today, ymd } from '../../shared/logic';
+import { Chevron } from '../../components/Icon';
 import { t } from '../../shared/strings';
 
 const RANK: Record<DayMark, number> = { missed: 3, today: 2, up: 1, done: 0 };
@@ -77,7 +78,7 @@ export default function Today() {
           <Pressable onPress={toggleEx} accessibilityRole="button" accessibilityState={{ expanded: showEx }} style={{ flexDirection: 'row', alignItems: 'center', padding: 14 }}>
             <Text style={{ flex: 1, fontFamily: fonts.semibold, fontSize: 15, color: c.ink }}>{t(items.length > 1 ? 'in_these_workouts' : 'in_this_workout')}</Text>
             <Muted style={{ fontSize: 13, marginRight: 8 }}>{t('n_exercises', { n: nEx })}</Muted>
-            <Text style={{ color: c.mut }}>{showEx ? '⌃' : '⌄'}</Text>
+            <Chevron dir={showEx ? 'up' : 'down'} color={c.mut} />
           </Pressable>
           {showEx ? items.map(a => (
             <View key={a.id} style={{ borderTopWidth: 1, borderTopColor: c.soft, paddingHorizontal: 14, paddingBottom: 8 }}>
