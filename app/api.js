@@ -18,7 +18,7 @@
   // and it also clears after a minute or when the app comes back from the background,
   // so other people's changes still show up.
   function withMemory(base) {
-    const READS = ['consultations', 'deletionRequests', 'myDeletionRequest', 'libFavs', 'plan', 'me', 'myAssignments', 'assignment', 'logsFor', 'myLogs', 'clients', 'client', 'invites', 'assignmentsRange', 'logsForClient', 'workouts'];
+    const READS = ['consultations', 'deletionRequests', 'myDeletionRequest', 'measurements', 'lengthUnit', 'libFavs', 'plan', 'me', 'myAssignments', 'assignment', 'logsFor', 'myLogs', 'clients', 'client', 'invites', 'assignmentsRange', 'logsForClient', 'workouts'];
     const KEEP = ['session', 'sendCode', 'verifyCode', 'onSignOut', 'accounts', 'saveAccount'];   // not data: pass straight through
     const TTL = 60 * 1000;
     let mem = new Map();
@@ -192,6 +192,27 @@
       async myDeletionRequest() { const r = await sb.from('account_requests').select('id,created_at').eq('client_id', uid).maybeSingle(); return r.error ? null : r.data; },
       async requestDeletion() { const r = await sb.from('account_requests').insert({ client_id: uid }); if (r.error && !/duplicate/i.test(r.error.message || '')) throw (/account_requests|relation|schema/i.test(r.error.message || '') ? new Error('needs_setup') : r.error); },
       async clearDeletionRequest(id) { chk(await sb.from('account_requests').delete().eq('id', id)); },
+      // Body measurements (stored in cm). null = the setup hasn't been run yet.
+      async measurements(clientId) { const r = await sb.from('body_measurements').select('*').eq('client_id', clientId).order('taken_on', { ascending: false }).order('created_at', { ascending: false }); return r.error ? null : r.data; },
+      async saveMeasurement(row) {
+        const { id, ...f } = row; f.updated_at = new Date().toISOString();
+        const r = id ? await sb.from('body_measurements').update(f).eq('id', id) : await sb.from('body_measurements').insert({ ...f, entered_by: uid });
+        if (r.error) throw (/body_measurements|relation|schema/i.test(r.error.message || '') ? new Error('needs_setup') : r.error);
+      },
+      async deleteMeasurement(id) { chk(await sb.from('body_measurements').delete().eq('id', id)); },
+      async lengthUnit() { const r = await sb.from('app_settings').select('value').eq('key', 'length_unit').maybeSingle(); return (!r.error && r.data && r.data.value) || 'cm'; },
+      async setLengthUnit(u) { chk(await sb.from('app_settings').upsert({ key: 'length_unit', value: u, updated_at: new Date().toISOString() })); },
+      // Private progress photos: folder = the client's id; shown through short-lived links
+      async uploadProgressPhoto(clientId, blob) {
+        const path = `${clientId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+        const { error } = await sb.storage.from('progress').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+        if (error) throw error; return path;
+      },
+      async progressPhotoUrls(paths) {
+        const list = paths.filter(Boolean); if (!list.length) return {};
+        const { data, error } = await sb.storage.from('progress').createSignedUrls(list, 3600);
+        return error ? {} : Object.fromEntries((data || []).filter(x => x.signedUrl).map(x => [x.path, x.signedUrl]));
+      },
       // newest consultation for this client, matched by email or by the last 8 digits of the phone number
       async consultationFor(email, phone, name) {
         const ors = [], digits = String(phone || '').replace(/\D/g, '');
@@ -295,6 +316,15 @@
       async myDeletionRequest() { return wait((D.delreq || []).find(r => r.client_id === uid) || null); },
       async requestDeletion() { D.delreq = D.delreq || []; if (!D.delreq.some(r => r.client_id === uid)) D.delreq.unshift({ id: id(), client_id: uid, created_at: new Date().toISOString() }); save(); return wait(); },
       async clearDeletionRequest(rid) { D.delreq = (D.delreq || []).filter(r => r.id !== rid); save(); return wait(); },
+      async measurements(cid) { return wait((D.measure || []).filter(m => m.client_id === cid).sort((a, b) => b.taken_on.localeCompare(a.taken_on) || b.created_at.localeCompare(a.created_at))); },
+      async saveMeasurement(row) { D.measure = D.measure || []; const now = new Date().toISOString();
+        if (row.id) Object.assign(D.measure.find(m => m.id === row.id), row, { updated_at: now });
+        else D.measure.push({ ...row, id: id(), entered_by: uid, created_at: now, updated_at: now }); save(); return wait(); },
+      async deleteMeasurement(mid) { D.measure = (D.measure || []).filter(m => m.id !== mid); save(); return wait(); },
+      async lengthUnit() { return wait((D.settings || {}).length_unit || 'cm'); },
+      async setLengthUnit(u) { D.settings = { ...(D.settings || {}), length_unit: u }; save(); return wait(); },
+      async uploadProgressPhoto(cid, blob) { return await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); }); },
+      async progressPhotoUrls(paths) { return Object.fromEntries(paths.filter(Boolean).map(p => [p, p])); },
       async consultationFor(email, phone, name) { const d = String(phone || '').replace(/\D/g, '').slice(-8), w = String(name || '').toLowerCase().split(/\s+/).slice(0, 2).join(' '); return wait((D.consults || []).find(x => (email && x.email === email) || (d && String(x.phone_digits || '').endsWith(d))) || (D.consults || []).find(x => w && String(x.name || '').toLowerCase().startsWith(w)) || null); },
       async plan(cid, year) { return wait(((D.plans || {})[cid + ':' + year]) || null); },
       async savePlan(cid, year, data) { D.plans = D.plans || {}; D.plans[cid + ':' + year] = JSON.parse(JSON.stringify(data)); save(); return wait(); },
