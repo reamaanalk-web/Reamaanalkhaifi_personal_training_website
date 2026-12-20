@@ -22,7 +22,7 @@ export function WebTabs({ tabs, profile }: { tabs: { name: string; label: string
       ))}
       <Tabs.Screen name={profile} listeners={profileTab} options={{ title: t('tab_profile'),
         tabBarIcon: ({ color, focused }) => me?.avatar_url
-          ? <View style={{ borderRadius: 16, borderWidth: 2, borderColor: c.red }}><Avatar name={me.full_name || ''} id={me.id} url={me.avatar_url} size={focused ? 26 : 24} /></View>
+          ? <View style={{ borderRadius: 16, borderWidth: 2, borderColor: focused ? c.red : 'transparent' }}><Avatar name={me.full_name || ''} id={me.id} url={me.avatar_url} size={26} /></View>
           : <Icon name="me" size={24} color={String(color)} /> }} />
     </Tabs>
   );
