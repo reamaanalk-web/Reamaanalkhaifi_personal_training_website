@@ -643,3 +643,5 @@ a.dbox:active,.dbox a.drow:active{background:var(--soft)}
 .rlist .bcard .wrow.creqcard{display:block;padding:0;margin:0;border:1px solid var(--line)!important;border-radius:16px;background:var(--bg)}
 .creqwrap .wacts{inset-block:1px}
 .reqdel{display:block;margin:18px auto 0;color:var(--mut);font-size:13px}
+.delreq .drh{display:flex;align-items:center;gap:12px;margin-bottom:4px}.delreq .drh b{display:block;font-size:16px;color:var(--ink)}.delreq .drh small{display:block;font-size:13px;color:var(--mut);margin-top:2px}.delreq .drh .av{width:40px;height:40px;font-size:14px;flex:none}
+.delreq{padding:14px 16px}

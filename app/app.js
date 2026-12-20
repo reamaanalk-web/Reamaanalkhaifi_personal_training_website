@@ -298,7 +298,6 @@ const wMin = w => estMin(w.exercises || []);
 // Clients see the short name when the coach gave one; the coach always sees the full name.
 const wName = w => (S.me?.role === 'client' && w.client_name) || w.name;
 const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : null;
-const COACH_EMAIL = 'reamaanalk@gmail.com';   // where clients' account-deletion requests go
 const waLink = (phone, text) => { const d = String(phone || '').replace(/\D/g, ''); return d ? `https://wa.me/${d}?text=${encodeURIComponent(text || '')}` : null; };
 
 // ───────── sound (shared) ─────────
@@ -499,7 +498,7 @@ function render(v, tab) {
   S.prevRoute = lastScreen; lastScreen = now;
   const paint = () => {
     app.className = v.tabs === false ? 'notabs' : '';
-    app.innerHTML = `<main class="main"><div class="brandbar"><span class="brand-wm" aria-label="BBR">BBR</span>${S.me.role === 'coach' ? `<a class="bell" href="#/consults" aria-label="${esc(t('consult_requests'))}">${icon('bell')}<b class="bell-n" hidden></b></a>` : ''}</div>${api.demo ? `<div class="demo">${t('demo_banner')}</div>` : ''}${v.body}</main>${tabs}`;
+    app.innerHTML = `<main class="main"><div class="brandbar"><span class="brand-wm" aria-label="BBR">BBR</span>${S.me.role === 'coach' ? `<a class="bell" href="#/consults" aria-label="${esc(t('notifications'))}">${icon('bell')}<b class="bell-n" hidden></b></a>` : ''}</div>${api.demo ? `<div class="demo">${t('demo_banner')}</div>` : ''}${v.body}</main>${tabs}`;
     if (!v.keepScroll) window.scrollTo(0, 0);
     setupWeekStrips(app);
     if (S.me.role === 'coach') updateBell(app);
@@ -776,6 +775,7 @@ function drawChart(box, s) {
 // ───────── profile (both) ─────────
 async function vProfile() {
   const me = S.me, coach = me.role === 'coach';
+  const delReq = coach ? null : await api.myDeletionRequest().catch(() => null);
   const accs = api.accounts?.() || [];
   const multi = store.get('bbr_multi') === '1';
   const accBlock = coach || multi || accs.length > 1 ? `<div class="lbl">${t('accounts')}</div>
@@ -793,7 +793,7 @@ async function vProfile() {
     <details class="help"><summary>${t('install_title')}</summary><p>${t('install_ios')}</p><p>${t('install_android')}</p></details>
     ${api.demo ? `<button type="button" class="btn ghost" id="reset">${t('reset_demo')}</button>` : ''}
     <button type="button" class="btn ghost" id="out">${t('sign_out')}</button>
-    ${coach ? '' : `<button type="button" class="link reqdel" id="reqdel">${t('req_delete')}</button>`}`;
+    ${coach ? '' : delReq ? `<p class="hi reqdel">${esc(t('req_pending', { d: relDay(ymd(new Date(delReq.created_at))) }))}</p>` : `<button type="button" class="link reqdel" id="reqdel">${t('req_delete')}</button>`}`;
   return { body, after: el => {
     $('#pf', el).onsubmit = e => { e.preventDefault(); busy($('#pf button', el), async () => {
       await api.updateMe($('#pn', el).value, coach ? null : $('#pg', el).value);
@@ -811,11 +811,11 @@ async function vProfile() {
     $('#avrm', el)?.addEventListener('click', () => busy($('#avrm', el), async () => { await api.setAvatar(null); S.me = await api.me(); rememberMe(S.me); toast(t('photo_removed')); route(); }));
     $$('[data-sw]', el).forEach(b => b.onclick = () => busy(b, () => switchTo(accs.find(a => a.id === b.dataset.sw))));
     $('#addacc', el)?.addEventListener('click', () => busy($('#addacc', el), async () => { await api.addAccount(); store.set('bbr_multi', '1'); forgetMe(); history.replaceState(null, '', '#/'); vLogin(); }));
-    // Clients can't delete their own account: the coach creates and deletes accounts. This emails the coach a request.
+    // Clients can't delete their own account: the coach creates and deletes accounts. This sends the coach a request (shows in her bell).
     const rq = $('#reqdel', el);
     if (rq) rq.onclick = async () => {
-      if (!await askConfirm({ title: t('req_delete_title'), text: t('req_delete_text'), ok: t('req_delete_btn') })) return;
-      location.href = `mailto:${COACH_EMAIL}?subject=${encodeURIComponent(t('req_delete_subject'))}&body=${encodeURIComponent(t('req_delete_body', { email: me.email }))}`;
+      if (!await askConfirm({ title: t('req_delete_title'), text: t('req_delete_text'), ok: t('req_delete_btn'), danger: true })) return;
+      busy(rq, async () => { await api.requestDeletion(); toast(t('req_sent')); route(); });
     };
     $('#out', el).onclick = async () => {
       if (!await askConfirm({ title: t('out_title'), text: t('out_text'), ok: t('sign_out'), danger: true })) return;
@@ -1028,15 +1028,19 @@ const setDismissed = (id, on) => { const s = dismissedConsults(); on ? s.add(id)
 async function updateBell(root) {
   const b = $('.bell-n', root); if (!b) return;
   try {
-    const [list, clients, invites] = await Promise.all([api.consultations(), api.clients(), api.invites()]);
-    const seen = seenConsults(), gone = dismissedConsults(), n = list.filter(r => !consultMatch(r, clients, invites) && !seen.has(consultKey(r)) && !gone.has(consultKey(r))).length;
+    const [list, clients, invites, dels] = await Promise.all([api.consultations(), api.clients(), api.invites(), api.deletionRequests()]);
+    const seen = seenConsults(), gone = dismissedConsults(), n = dels.length + list.filter(r => !consultMatch(r, clients, invites) && !seen.has(consultKey(r)) && !gone.has(consultKey(r))).length;
     b.textContent = n > 9 ? '9+' : String(n); b.hidden = !n;
-    b.parentElement.setAttribute('aria-label', n ? `${t('consult_requests')}: ${n} ${t(n === 1 ? 'new_one' : 'new_many')}` : t('consult_requests'));
+    b.parentElement.setAttribute('aria-label', n ? `${t('notifications')}: ${t('new_notes', { n })}` : t('notifications'));
   } catch (e) { /* no badge if it can't load */ }
 }
 async function vConsults(_, q) {
-  const [all, clients, invites] = await Promise.all([api.consultations(), api.clients(), api.invites()]);
+  const [all, clients, invites, dels] = await Promise.all([api.consultations(), api.clients(), api.invites(), api.deletionRequests()]);
   const seen = seenConsults(), gone = dismissedConsults(), showGone = q && q.get('dismissed') === '1';
+  const delCard = r => `<div class="dbox kvbox delreq" data-del="${esc(r.id)}"><div class="drh">${avatar(r.client)}<div><b>${esc(r.client.full_name || r.client.email)}</b><small>${esc(t('del_req_on', { d: relDay(ymd(new Date(r.created_at))) }))}</small></div></div>
+    <div class="cracts"><button type="button" class="btn danger-btn" data-delnow="${esc(r.client_id)}">${t('delete_account')}</button><button type="button" class="btn ghost" data-keep="${esc(r.id)}">${t('keep_account')}</button></div></div>`;
+  const delBlock = !showGone && dels.length ? `<div class="lbl">${t('del_requests')}</div>${dels.map(delCard).join('')}` : '';
+  const consultHead = showGone ? '' : `<div class="lbl">${t('consult_requests')}</div><p class="hi" style="margin:0 0 12px">${t('consult_requests_sub')}</p>`;
   const list = all.filter(r => showGone ? gone.has(consultKey(r)) : !gone.has(consultKey(r)));
   const WHY = { new: 'why_new', strong: 'why_strong', shape: 'why_shape', back: 'why_back' };
   const row = (label, v) => v ? `<div class="kv"><span>${label}</span><b>${v}</b></div>` : '';
@@ -1053,13 +1057,16 @@ async function vConsults(_, q) {
     </div></div></div>`;
   };
   const body = `<div class="top"><a href="#/clients">‹ ${t('tab_clients')}</a><span></span></div>
-    <h1 class="h">${t('consult_requests')}</h1><p class="hi" style="margin:0 0 12px">${t('consult_requests_sub')}</p>
+    <h1 class="h">${t('notifications')}</h1>
     ${showGone ? `<p class="hi" style="margin:-6px 0 12px">${t('dismissed_list')}</p>` : ''}
+    ${delBlock}${consultHead}
     ${list.length ? list.map(card).join('') : `<div class="empty"><p>${t(showGone ? 'no_dismissed' : 'no_consults')}</p></div>`}
     ${list.length && !showGone ? `<p class="hi wtip">${t('swipe_dismiss_tip')}</p>` : ''}
     ${showGone ? `<a class="link" href="#/consults">‹ ${t('back_to_requests')}</a>` : gone.size && all.some(r => gone.has(consultKey(r))) ? `<a class="link" href="#/consults?dismissed=1">${t('show_dismissed', { n: all.filter(r => gone.has(consultKey(r))).length })}</a>` : ''}`;
   return { body, after: el => {
     $$('.creqwrap', el).forEach(bindSwipe);
+    $$('[data-delnow]', el).forEach(b => armed(b, async () => { await api.deleteClient(b.dataset.delnow); toast(t('client_deleted')); route(); }));
+    $$('[data-keep]', el).forEach(b => { b.onclick = () => busy(b, async () => { await api.clearDeletionRequest(b.dataset.keep); toast(t('kept')); route(); }); });
     const drop = (b, on) => { setDismissed(b.dataset.dismiss || b.dataset.restore, on); const w = b.closest('.creqwrap'); toast(t(on ? 'dismissed' : 'restored')); w.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-30px)' }], { duration: 220, easing: 'ease-in' }).onfinish = () => { w.remove(); if (!el.querySelector('.creqwrap')) route(); }; };
     $$('[data-dismiss]', el).forEach(b => { b.onclick = () => drop(b, true); });
     $$('[data-restore]', el).forEach(b => { b.onclick = () => drop(b, false); });

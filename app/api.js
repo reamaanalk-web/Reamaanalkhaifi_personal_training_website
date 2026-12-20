@@ -18,7 +18,7 @@
   // and it also clears after a minute or when the app comes back from the background,
   // so other people's changes still show up.
   function withMemory(base) {
-    const READS = ['consultations', 'libFavs', 'plan', 'me', 'myAssignments', 'assignment', 'logsFor', 'myLogs', 'clients', 'client', 'invites', 'assignmentsRange', 'logsForClient', 'workouts'];
+    const READS = ['consultations', 'deletionRequests', 'myDeletionRequest', 'libFavs', 'plan', 'me', 'myAssignments', 'assignment', 'logsFor', 'myLogs', 'clients', 'client', 'invites', 'assignmentsRange', 'logsForClient', 'workouts'];
     const KEEP = ['session', 'sendCode', 'verifyCode', 'onSignOut', 'accounts', 'saveAccount'];   // not data: pass straight through
     const TTL = 60 * 1000;
     let mem = new Map();
@@ -187,6 +187,11 @@
       async libFavs() { const r = await sb.from('library_favorites').select('lib_id,fav'); if (r.error) return {}; return Object.fromEntries(r.data.map(x => [x.lib_id, x.fav])); },
       async setLibFav(libId, fav) { chk(await sb.from('library_favorites').upsert({ lib_id: libId, fav, updated_at: new Date().toISOString() })); },
       async consultations() { const r = await sb.from('consultations').select('*').order('created_at', { ascending: false }).limit(200); return r.error ? [] : r.data; },
+      // Account deletion requests: a client asks from Profile; the coach sees them in the bell (empty until the setup is run)
+      async deletionRequests() { const r = await sb.from('account_requests').select('id,client_id,created_at,client:profiles(id,full_name,email,avatar_url)').order('created_at', { ascending: false }); return r.error ? [] : r.data; },
+      async myDeletionRequest() { const r = await sb.from('account_requests').select('id,created_at').eq('client_id', uid).maybeSingle(); return r.error ? null : r.data; },
+      async requestDeletion() { const r = await sb.from('account_requests').insert({ client_id: uid }); if (r.error && !/duplicate/i.test(r.error.message || '')) throw (/account_requests|relation|schema/i.test(r.error.message || '') ? new Error('needs_setup') : r.error); },
+      async clearDeletionRequest(id) { chk(await sb.from('account_requests').delete().eq('id', id)); },
       // newest consultation for this client, matched by email or by the last 8 digits of the phone number
       async consultationFor(email, phone, name) {
         const ors = [], digits = String(phone || '').replace(/\D/g, '');
@@ -286,6 +291,10 @@
       async libFavs() { return wait({ ...(D.libfavs || {}) }); },
       async setLibFav(libId, fav) { D.libfavs = { ...(D.libfavs || {}), [libId]: fav }; save(); return wait(); },
       async consultations() { return wait([...(D.consults || [])].sort((a, b) => b.created_at.localeCompare(a.created_at))); },
+      async deletionRequests() { return wait((D.delreq || []).map(r => ({ ...r, client: D.profiles.find(p => p.id === r.client_id) || null })).filter(r => r.client)); },
+      async myDeletionRequest() { return wait((D.delreq || []).find(r => r.client_id === uid) || null); },
+      async requestDeletion() { D.delreq = D.delreq || []; if (!D.delreq.some(r => r.client_id === uid)) D.delreq.unshift({ id: id(), client_id: uid, created_at: new Date().toISOString() }); save(); return wait(); },
+      async clearDeletionRequest(rid) { D.delreq = (D.delreq || []).filter(r => r.id !== rid); save(); return wait(); },
       async consultationFor(email, phone, name) { const d = String(phone || '').replace(/\D/g, '').slice(-8), w = String(name || '').toLowerCase().split(/\s+/).slice(0, 2).join(' '); return wait((D.consults || []).find(x => (email && x.email === email) || (d && String(x.phone_digits || '').endsWith(d))) || (D.consults || []).find(x => w && String(x.name || '').toLowerCase().startsWith(w)) || null); },
       async plan(cid, year) { return wait(((D.plans || {})[cid + ':' + year]) || null); },
       async savePlan(cid, year, data) { D.plans = D.plans || {}; D.plans[cid + ':' + year] = JSON.parse(JSON.stringify(data)); save(); return wait(); },
