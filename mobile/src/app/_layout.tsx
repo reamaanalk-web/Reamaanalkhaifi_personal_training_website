@@ -10,6 +10,7 @@ import { Montserrat_400Regular } from '@expo-google-fonts/montserrat';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '../lib/auth';
 import { useTheme } from '../lib/theme';
+import { ToastHost } from '../components/Toast';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -24,6 +25,7 @@ function Shell() {
     <>
       <StatusBar style={c.dark ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }} />
+      <ToastHost />
     </>
   );
 }

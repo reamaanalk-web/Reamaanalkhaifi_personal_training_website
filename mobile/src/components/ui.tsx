@@ -1,7 +1,7 @@
 // Shared building blocks in the BBR style: screen with the BBR mark and a large serif title,
 // rounded cards, brand buttons. Matches the web app's look, with native iOS scrolling and safe areas.
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, type ViewStyle, Image } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { fonts, useTheme } from '../lib/theme';
@@ -63,11 +63,15 @@ export function Muted({ children, style }: { children: ReactNode; style?: object
   return <Text style={[{ color: c.mut, fontFamily: fonts.body, fontSize: 14, lineHeight: 20 }, style]}>{children}</Text>;
 }
 
-export function Avatar({ name, size = 44 }: { name: string; size?: number }) {
-  const c = useTheme();
-  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+// Same colours as the web app, picked from the person's id so it never changes between screens
+const AV_COLORS = ['#C8102E', '#5C4A4C', '#A50D26', '#7A5457', '#141414', '#9C5A60'];
+export function Avatar({ name, size = 44, id, url }: { name: string; size?: number; id?: string; url?: string | null }) {
+  let h = 0; for (const ch of id || name || '') h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const initials = (name || '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  const box = { width: size, height: size, borderRadius: size / 2 };
+  if (url) return <Image source={{ uri: url }} style={box} accessibilityIgnoresInvertColors />;
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.red2, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={[box, { backgroundColor: id ? AV_COLORS[h % AV_COLORS.length] : '#A50D26', alignItems: 'center', justifyContent: 'center' }]}>
       <Text style={{ color: '#fff', fontFamily: fonts.bold, fontSize: size * 0.36 }}>{initials || '?'}</Text>
     </View>
   );

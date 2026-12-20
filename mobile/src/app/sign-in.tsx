@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Button, Muted } from '../components/ui';
 import { niceError, useAuth } from '../lib/auth';
+import { useSwitcher } from '../lib/switcher';
 import { fonts, useTheme } from '../lib/theme';
 import { t } from '../shared/strings';
 
@@ -13,6 +14,7 @@ export default function SignIn() {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const { session, me, sendCode, verifyCode } = useAuth();
+  const { accounts, switchTo } = useSwitcher();
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
@@ -36,6 +38,13 @@ export default function SignIn() {
         {step === 'email' ? (
           <>
             <Muted>{t('login_sub')}</Muted>
+            {accounts.length ? (
+              <>
+                <Text style={[styles.label, { color: c.ink }]}>{t('saved_accounts')}</Text>
+                {accounts.map(a => <Button key={a.id} kind="ghost" title={t('continue_as', { name: a.name })} onPress={() => switchTo(a)} />)}
+                <Muted style={{ textAlign: 'center', marginVertical: 6 }}>{t('or_new_login')}</Muted>
+              </>
+            ) : null}
             <Text style={[styles.label, { color: c.ink }]}>{t('email')}</Text>
             <TextInput style={field} value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" autoComplete="email" returnKeyType="send"
               onSubmitEditing={() => email && run(async () => { await sendCode(email); setStep('code'); })} placeholder="you@example.com" placeholderTextColor={c.mut} />

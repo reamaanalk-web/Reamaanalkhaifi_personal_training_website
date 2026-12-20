@@ -1,30 +1,60 @@
-// Profile for coach and client: who's signed in, and Sign out (with the same "Sign out?" check as the web app).
-import { Alert, Platform, Text, View } from 'react-native';
+// Profile for coach and client: who's signed in, saved accounts (switch / add another), and Sign out
+// (with the same "Sign out?" check as the web app). Double-tapping the Profile tab also switches accounts.
+import { Alert, Platform, Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Avatar, Button, Card, Muted, Screen } from '../components/ui';
+import { Avatar, Button, Card, Label, Muted, Screen } from '../components/ui';
 import { useAuth } from '../lib/auth';
+import { useSwitcher } from '../lib/switcher';
 import { fonts, useTheme } from '../lib/theme';
 import { t } from '../shared/strings';
 
 export default function ProfileScreen() {
   const c = useTheme();
-  const { me, signOut } = useAuth();
+  const { me, signOut, addAccount } = useAuth();
+  const { accounts, switchTo } = useSwitcher();
+  const coach = me?.role === 'coach';
   const confirmOut = () => {
-    const go = async () => { await signOut(); router.replace('/sign-in'); };
+    const go = async () => { await signOut(); router.replace('/'); };
     if (Platform.OS === 'web') { if (window.confirm(t('out_text'))) go(); return; }
     Alert.alert(t('out_title'), t('out_text'), [{ text: t('cancel'), style: 'cancel' }, { text: t('sign_out'), style: 'destructive', onPress: go }]);
   };
+  const add = async () => { await addAccount(); router.replace('/sign-in'); };
   return (
     <Screen title={t('tab_profile')}>
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <Avatar name={me?.full_name || me?.email || ''} size={56} />
+          <Avatar name={me?.full_name || me?.email || ''} id={me?.id} url={me?.avatar_url} size={56} />
           <View style={{ flex: 1 }}>
             <Text style={{ fontFamily: fonts.bold, fontSize: 19, color: c.ink }}>{me?.full_name || me?.email}</Text>
-            <Muted>{me?.role === 'coach' ? t('role_coach') : t('role_client')}</Muted>
+            <Muted>{coach ? t('role_coach') : t('role_client')}</Muted>
           </View>
         </View>
       </Card>
+
+      {coach || accounts.length > 1 ? (
+        <>
+          <Label>{t('accounts')}</Label>
+          <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: 18, overflow: 'hidden', marginBottom: 10 }}>
+            {accounts.map((a, k) => (
+              <View key={a.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderTopWidth: k ? 1 : 0, borderTopColor: c.soft }}>
+                <Avatar name={a.name} id={a.id} size={36} />
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontFamily: fonts.semibold, color: c.ink, fontSize: 15 }} numberOfLines={1}>{a.name}</Text>
+                  <Muted style={{ fontSize: 12 }}>{t(a.role === 'coach' ? 'role_coach' : 'role_client')} · {a.email}</Muted>
+                </View>
+                {a.current
+                  ? <Text style={{ color: '#2E9E6A', fontFamily: fonts.semibold, fontSize: 13 }}>{t('acc_current')}</Text>
+                  : <Pressable onPress={() => switchTo(a)} accessibilityRole="button" accessibilityLabel={`${t('acc_switch')}: ${a.name}`} style={({ pressed }) => ({ backgroundColor: pressed ? c.red2 : c.red, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 8 })}>
+                      <Text style={{ color: '#fff', fontFamily: fonts.semibold, fontSize: 13 }}>{t('acc_switch')}</Text>
+                    </Pressable>}
+              </View>
+            ))}
+          </View>
+          <Button title={`+ ${t('add_account')}`} kind="ghost" onPress={add} />
+          {accounts.length > 1 ? <Muted style={{ fontSize: 13, marginBottom: 8 }}>{t('switch_tip')}</Muted> : null}
+        </>
+      ) : null}
+
       <Button title={t('sign_out')} kind="ghost" onPress={confirmOut} />
     </Screen>
   );

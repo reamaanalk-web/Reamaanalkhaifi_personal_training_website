@@ -1,5 +1,6 @@
 // Coach: your clients (live from Supabase). Pull down to refresh.
 import { useCallback, useEffect, useState } from 'react';
+import { router } from 'expo-router';
 import { Text, View } from 'react-native';
 import { Avatar, Card, Loading, Muted, Screen } from '../../components/ui';
 import { chk, supabase } from '../../lib/supabase';
@@ -21,9 +22,9 @@ export default function Clients() {
   return (
     <Screen kicker={t('this_week')} title={t('your_clients')} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load().catch(() => {}); setRefreshing(false); }}>
       {!list ? <Loading /> : active.length === 0 ? <Muted>{t('no_clients')}</Muted> : active.map(p => (
-        <Card key={p.id} onPress={() => {}}>
+        <Card key={p.id} onPress={() => router.push(`/card/${p.id}`)}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Avatar name={p.full_name || p.email} />
+            <Avatar name={p.full_name || p.email} id={p.id} url={p.avatar_url} />
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: fonts.semibold, fontSize: 16, color: c.ink }} numberOfLines={1}>{p.full_name || p.email}</Text>
               <Muted style={{ fontSize: 13 }}>{p.goal ? t('goal_x', { g: p.goal }) : p.email}</Muted>
