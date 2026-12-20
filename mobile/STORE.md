@@ -1,7 +1,7 @@
 # BBR iPhone app: getting into the App Store
 
 Ready now (free):
-- App icon 1024×1024 (same red BBR icon as the web app), splash screen on brand red, Android icon layers.
+- App icon 1024×1024 (same red icon as the web app, BBR in the corner), splash screen showing that icon like the web app's sign-in, Android icon layers.
 - App name "BBR", bundle ID `com.bbr.coaching`, version 1.0.0, iPhone only (no iPad), light and dark mode.
 - Photo permission wording, "no special encryption" answer for Apple (so no export paperwork).
 - Build profiles in `eas.json`: `preview` (install on your own phones), `production` (App Store, build number goes up by itself).
