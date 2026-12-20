@@ -1,6 +1,7 @@
 // Client: today's workouts and what's coming up (live from Supabase), grouped by date like the web app.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
 import { Button, Card, Label, Loading, Muted, Screen } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import { chk, supabase } from '../../lib/supabase';
@@ -21,7 +22,7 @@ export default function Today() {
     const rows = chk(await supabase.from('assignments').select(sel).eq('client_id', me.id).gte('scheduled_on', ymd(today())).lte('scheduled_on', ymd(addDays(today(), 28))).order('scheduled_on')) as unknown as Assignment[];
     setList(rows);
   }, [me]);
-  useEffect(() => { load().catch(() => setList([])); }, [load]);
+  useFocusEffect(useCallback(() => { load().catch(() => setList([])); }, [load]));
 
   const h = new Date().getHours(), first = (me?.full_name || '').split(' ')[0];
   const t0 = ymd(today());
@@ -40,7 +41,7 @@ export default function Today() {
               <Text style={styles.heroTitle}>{a.workout?.name}</Text>
               <Text style={styles.heroMeta}>{t('n_exercises', { n: a.workout?.exercises.length || 0 })} · {t('about_min', { n: estMin(a.workout?.exercises || []) })}</Text>
               {a.workout?.notes ? <Text style={styles.heroNote}>{a.workout.notes}</Text> : null}
-              <Button title={a.completed_at ? t('done_view') : t('start')} onPress={() => {}} />
+              <Button title={a.completed_at ? t('done_view') : t('start')} onPress={() => router.push(`/do/${a.id}`)} />
             </View>
           ))}
         </View>
