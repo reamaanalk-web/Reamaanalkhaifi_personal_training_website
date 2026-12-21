@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, T
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
+import { Chevron } from './Icon';
 import { fonts, useTheme } from '../lib/theme';
 
 export function Screen({ title, kicker, children, refreshing, onRefresh, right, scrollEnabled = true }: { title?: string; kicker?: string; children: ReactNode; refreshing?: boolean; onRefresh?: () => void; right?: ReactNode; scrollEnabled?: boolean }) {
@@ -97,7 +98,7 @@ const styles = StyleSheet.create({
   label: { fontFamily: fonts.semibold, fontSize: 14, marginTop: 14, marginBottom: 6 },
 });
 
-// Top of a pushed screen: "‹ Back label" on the left, optional button on the right; the page below scrolls.
+// Top of a pushed screen: back chevron + label on the left, optional button on the right; the page below scrolls.
 export function DetailScreen({ back, right, children, onBack, onScroll }: { back: string; right?: ReactNode; children: ReactNode; onBack?: () => void; onScroll?: (y: number) => void }) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
@@ -107,7 +108,7 @@ export function DetailScreen({ back, right, children, onBack, onScroll }: { back
       contentContainerStyle={{ paddingTop: insets.top + 2, paddingBottom: insets.bottom + 40, paddingHorizontal: 18 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 }}>
         <Pressable onPress={() => { Haptics.selectionAsync(); (onBack || (() => { if (router.canGoBack()) router.back(); else router.replace('/'); }))(); }} hitSlop={10} accessibilityRole="button" style={{ paddingVertical: 6 }}>
-          <Text style={{ color: c.red, fontFamily: fonts.semibold, fontSize: 17 }}>‹ {back}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}><Chevron dir="left" color={c.red} strokeWidth={3} size={20} /><Text style={{ color: c.red, fontFamily: fonts.semibold, fontSize: 17 }}>{back}</Text></View>
         </Pressable>
         {right}
       </View>

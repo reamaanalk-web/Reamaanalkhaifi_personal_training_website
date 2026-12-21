@@ -8,7 +8,7 @@ import { addDays, today, ymd } from '../shared/logic';
 import { fonts, useTheme } from '../lib/theme';
 import { t } from '../shared/strings';
 
-export type DayPickRequest = { title: string; text: string; current: string; resolve: (d: string | null) => void } | null;
+export type DayPickRequest = { title: string; text: string; current: string; resolve: (d: string | null) => void; past?: boolean; ok?: string } | null;
 
 export function DayPicker({ req, onClose }: { req: DayPickRequest; onClose: () => void }) {
   const c = useTheme();
@@ -17,7 +17,8 @@ export function DayPicker({ req, onClose }: { req: DayPickRequest; onClose: () =
   const sv = useRef<{ scrollTo: (o: { x: number; animated: boolean }) => void } | null>(null);
   useEffect(() => { setPick(req?.current ?? null); }, [req]);
   if (!req) return null;
-  const days = Array.from({ length: 63 }, (_, i) => addDays(today(), i));
+  // future days (rescheduling) or the last half year (dating a measurement)
+  const days = req.past ? Array.from({ length: 181 }, (_, i) => addDays(today(), i - 180)) : Array.from({ length: 63 }, (_, i) => addDays(today(), i));
   const curIdx = Math.max(0, days.findIndex(d => ymd(d) === req.current));
   const done = (v: string | null) => { req.resolve(v); onClose(); };
   return (
@@ -42,7 +43,7 @@ export function DayPicker({ req, onClose }: { req: DayPickRequest; onClose: () =
             })}
           </ScrollView>
           <View style={{ height: 14 }} />
-          <Button title={t('move_btn')} disabled={!pick || pick === req.current} onPress={() => done(pick)} />
+          <Button title={req.ok || t('move_btn')} disabled={!pick || pick === req.current} onPress={() => done(pick)} />
           <Button title={t('cancel')} kind="ghost" onPress={() => done(null)} />
         </Pressable>
       </Pressable>

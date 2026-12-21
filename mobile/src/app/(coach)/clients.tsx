@@ -39,7 +39,7 @@ export default function Clients() {
           <Text style={{ fontFamily: fonts.semibold, fontSize: 16, color: c.ink }} numberOfLines={1}>{p.full_name || p.email}</Text>
           <Muted style={{ fontSize: 13 }}>{p.goal ? t('goal_x', { g: p.goal }) : p.email}</Muted>
         </View>
-        <Text style={{ color: c.red, fontSize: 22, fontFamily: fonts.bold }}>›</Text>
+        <Chevron dir="right" color={c.mut} strokeWidth={3} size={18} />
       </View>
     </Card>
   );

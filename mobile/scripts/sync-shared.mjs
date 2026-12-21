@@ -19,8 +19,10 @@ const load = file => {
 const s = load('strings.js');
 const l = load('library.js');
 const c = load('config.js');
+const bd = load('body.js');
 const write = (name, data) => writeFileSync(path.join(out, name), JSON.stringify(data, null, 1) + '\n');
 write('strings.json', s.STRINGS);
+write('body.json', bd.BODY);   // body figure for the body measurements assessment (MIT credit in app/body.js)
 write('library.json', { cats: l.LIBRARY_CATS, workouts: l.LIBRARY });
 // public Supabase settings (URL + anon key are meant to be public; the database rules protect the data)
 write('config.json', { supabaseUrl: c.APP_CONFIG.supabaseUrl, supabaseAnonKey: c.APP_CONFIG.supabaseAnonKey });

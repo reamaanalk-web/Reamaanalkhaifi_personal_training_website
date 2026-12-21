@@ -123,7 +123,7 @@ export default function Player() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 18, paddingBottom: insets.bottom + 220 }} keyboardShouldPersistTaps="handled">
         <View style={styles.top}>
-          <Pressable onPress={() => router.back()} hitSlop={10}><Text style={[styles.back, { color: c.red }]} numberOfLines={1}>‹ {a.workout.name}</Text></Pressable>
+          <Pressable onPress={() => router.back()} hitSlop={10}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}><Chevron dir="left" color={c.red} strokeWidth={3} size={20} /><Text style={[styles.back, { color: c.red, flexShrink: 1 }]} numberOfLines={1}>{a.workout.name}</Text></View></Pressable>
           {e ? <Text style={{ color: c.mut, fontFamily: fonts.medium }}>{t('x_of_y', { x: i + 1, y: ex.length })}</Text> : null}
         </View>
         <View style={[styles.pg, { backgroundColor: c.soft }]}><View style={{ width: `${total ? (doneCount / total) * 100 : 0}%`, height: '100%', backgroundColor: c.red, borderRadius: 3 }} /></View>
@@ -196,7 +196,7 @@ export default function Player() {
             <Pressable onPress={() => setRpeHelp(v => !v)} style={{ paddingVertical: 12 }}><Text style={{ color: c.mut, fontFamily: fonts.semibold }}>{rpeHelp ? '▾' : '▸'} {t('rpe_what')}</Text></Pressable>
             {rpeHelp ? <Muted style={{ marginBottom: 8 }}>{t('rpe_help')}</Muted> : null}
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              {i > 0 ? <View style={{ flex: 1 }}><Button kind="ghost" title={`‹ ${t('prev')}`} onPress={() => go(i - 1)} /></View> : null}
+              {i > 0 ? <View style={{ flex: 1 }}><Button kind="ghost" title={t('prev')} onPress={() => go(i - 1)} /></View> : null}
               <View style={{ flex: 2 }}><Button title={i + 1 < ex.length ? t('next_ex', { name: ex[i + 1].name }) : t('finish')} onPress={() => go(i + 1)} /></View>
             </View>
           </>

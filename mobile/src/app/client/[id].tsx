@@ -119,7 +119,7 @@ export default function ClientPage() {
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 2, paddingBottom: insets.bottom + 40, paddingHorizontal: 18 }} keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} tintColor={c.red} onRefresh={async () => { setRefreshing(true); await load().catch(() => {}); setRefreshing(false); }} />}>
         <Pressable onPress={() => router.back()} hitSlop={10} style={{ alignSelf: 'flex-start', paddingVertical: 6 }} accessibilityRole="button">
-          <Text style={{ color: c.red, fontFamily: fonts.semibold, fontSize: 17 }}>‹ {t('tab_clients')}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}><Chevron dir="left" color={c.red} strokeWidth={3} size={20} /><Text style={{ color: c.red, fontFamily: fonts.semibold, fontSize: 17 }}>{t('tab_clients')}</Text></View>
         </Pressable>
         {cl === undefined ? <Loading /> : cl === null ? <Muted style={{ marginTop: 20 }}>{t('not_found')}</Muted> : (
           <>
@@ -128,7 +128,7 @@ export default function ClientPage() {
                 <Avatar name={cl.full_name || cl.email} id={cl.id} url={cl.avatar_url} size={56} />
               </Pressable>
               <Pressable style={{ flex: 1 }} onPress={() => router.push(`/card/${cl.id}`)} accessibilityRole="link" accessibilityHint={t('open_card')}>
-                <Text style={{ fontFamily: fonts.heading, fontSize: 24, color: c.ink }} numberOfLines={2}>{cl.full_name} <Text style={{ color: c.red }}>›</Text></Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Text style={{ flexShrink: 1, fontFamily: fonts.heading, fontSize: 24, color: c.ink }} numberOfLines={2}>{cl.full_name}</Text><Chevron dir="right" color={c.red} strokeWidth={3} size={20} /></View>
                 <Muted style={{ fontSize: 13 }}>{cl.goal ? t('goal_x', { g: cl.goal }) : cl.email}</Muted>
               </Pressable>
             </View>

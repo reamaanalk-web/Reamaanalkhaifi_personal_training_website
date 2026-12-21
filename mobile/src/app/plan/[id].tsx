@@ -8,6 +8,7 @@ import * as Haptics from 'expo-haptics';
 import { DetailScreen, Label, Loading, Muted } from '../../components/ui';
 import { Chip } from '../../components/Gear';
 import { toast } from '../../components/Toast';
+import { Chevron } from '../../components/Icon';
 import { loadClient, type ClientProfile } from '../../lib/clients';
 import { chk, supabase } from '../../lib/supabase';
 import { fonts, useTheme } from '../../lib/theme';
@@ -78,7 +79,7 @@ export default function YearPlan() {
           const btn = (
             <Pressable key={d} onPress={() => { Haptics.selectionAsync(); setYr(y => y + d); }} accessibilityRole="button" accessibilityLabel={String(yr + d)}
               style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: c.red, fontFamily: fonts.bold, fontSize: 20 }}>{d < 0 ? '‹' : '›'}</Text>
+              <Chevron dir={d < 0 ? 'left' : 'right'} color={c.red} strokeWidth={3} size={20} />
             </Pressable>
           );
           return d < 0 ? [btn, <Text key="y" style={{ fontFamily: fonts.bold, fontSize: 20, color: c.ink }}>{yr}</Text>] : btn;

@@ -7,11 +7,13 @@ import * as Haptics from 'expo-haptics';
 import { Button, Label, Loading, Muted, Screen } from '../../components/ui';
 import { Chip } from '../../components/Gear';
 import { WeightChart } from '../../components/WeightChart';
+import { Chevron } from '../../components/Icon';
 import { useAuth } from '../../lib/auth';
 import { byDay } from '../../lib/clients';
 import { analyse, myAssignments, myLogs, wName, type MyAssignment, type MyLog } from '../../lib/mine';
 import { fonts, useTheme } from '../../lib/theme';
 import { addDays, parseDay, relDay, today, ymd } from '../../shared/logic';
+import { measurements } from '../../lib/measurements';
 import { t } from '../../shared/strings';
 
 export default function Progress() {
@@ -19,19 +21,31 @@ export default function Progress() {
   const { me } = useAuth();
   const [data, setData] = useState<{ asg: MyAssignment[]; logs: MyLog[] } | null>(null);
   const [pick, setPick] = useState<string | null>(null);
+  const [bmLast, setBmLast] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const load = useCallback(async () => {
     if (!me) return;
     const [asg, logs] = await Promise.all([myAssignments(me.id, '2000-01-01', ymd(today())), myLogs(me.id)]);
     setData({ asg, logs });
+    measurements(me.id).then(m => setBmLast(m?.[0]?.taken_on || null)).catch(() => {});
   }, [me]);
   useFocusEffect(useCallback(() => { load().catch(() => setData({ asg: [], logs: [] })); }, [load]));
 
+  const bmLink = (
+    <Pressable onPress={() => router.push('/body/me')} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderColor: c.line, borderRadius: 18, padding: 14, marginBottom: 12, backgroundColor: pressed ? c.tint : c.bg })}>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontFamily: fonts.bold, fontSize: 15, color: c.ink }}>{t('body_measurements')}</Text>
+        <Muted style={{ fontSize: 13 }}>{bmLast ? t('bm_last', { d: parseDay(bmLast).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) }) : t('add_measurements')}</Muted>
+      </View>
+      <Chevron dir="right" color={c.mut} strokeWidth={3} size={16} />
+    </Pressable>
+  );
   const refresh = async () => { setRefreshing(true); await load().catch(() => {}); setRefreshing(false); };
   if (!data) return <Screen title={t('your_progress')}><Loading /></Screen>;
   const done = data.asg.filter(a => a.completed_at).sort((x, y) => y.scheduled_on.localeCompare(x.scheduled_on));
   if (!done.length) return (
     <Screen title={t('your_progress')} refreshing={refreshing} onRefresh={refresh}>
+      {bmLink}
       <Muted style={{ marginVertical: 12 }}>{t('no_progress')}</Muted>
       <Button title={t('tab_today')} onPress={() => router.navigate('/today')} />
     </Screen>
@@ -56,6 +70,7 @@ export default function Progress() {
 
   return (
     <Screen kicker={t('since', { d: parseDay(done[done.length - 1].scheduled_on).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) })} title={t('your_progress')} refreshing={refreshing} onRefresh={refresh}>
+      {bmLink}
       <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>{stat(done.length, t('workouts'))}{stat(streak, t('week_streak'))}{stat(bests, t('new_bests'))}</View>
       {names.length ? (
         <>
@@ -79,7 +94,7 @@ export default function Progress() {
             <Pressable key={a.id} onPress={() => router.push(`/do/${a.id}`)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 10, borderRadius: 12, backgroundColor: pressed ? c.soft : 'transparent' })}>
               <Text style={{ flex: 1, fontFamily: fonts.semibold, fontSize: 15, color: c.ink }}>{wName(a.workout)}</Text>
               {bestIn.has(a.id) ? <Text style={{ fontSize: 11, fontFamily: fonts.bold, color: '#fff', backgroundColor: c.red, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, overflow: 'hidden' }}>{t('new_best')}</Text> : null}
-              <Text style={{ color: c.red, fontSize: 18, fontFamily: fonts.bold }}>›</Text>
+              <Chevron dir="right" color={c.mut} strokeWidth={3} size={16} />
             </Pressable>
           ))}
         </View>
