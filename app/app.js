@@ -648,7 +648,7 @@ async function vDo(id, q) {
       const n = setsDone(x), f = x.sets ? n / x.sets : 0;
       return ring(k, f, f >= 1 ? '✓' : k + 1, shortName(x.name), `${t('ex_x_of_y', { x: k + 1, y: ex.length })}: ${x.name}, ${n}/${x.sets} ${t('sets')}`);
     }).join('')}${ring(ex.length, 0, '✓', t('finish'), t('finish'))}</div>
-      <p><span>${i < ex.length ? t('ex_x_of_y', { x: i + 1, y: ex.length }) : ''}</span><span>${left ? t('n_left', { n: left }) : ex.length ? t('all_done') : ''}</span></p></div>`;
+      <p><span>${i < ex.length ? t('ex_x_of_y', { x: i + 1, y: ex.length }) : ''}</span><span>${left ? t('n_left', { n: left }) : ''}</span></p></div>`;
   }
   // slide the strip so the current exercise sits in the middle; from = where it was before a repaint
   function centerRing(m, from) {
