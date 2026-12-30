@@ -1,7 +1,8 @@
 // Rest and hold timer: a bottom sheet with a ring countdown, −15 / +15 / Skip, a ✕ to close it, sounds and haptics
 // (the web app's timer, done natively). The time is worked out from the clock, so it stays right in the background.
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, StyleSheet, Text, View } from 'react-native';
+import { MS, Pressable, slideTo } from './motion';
 import Svg, { Circle } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,7 +19,21 @@ const R = 52, C = 2 * Math.PI * R;
 // keyed by request, so every timer starts fresh instead of inheriting "Time's up" from the one before
 export function TimerSheet({ request, onClose }: { request: TimerRequest; onClose: () => void }) {
   useEffect(() => { loadTimerSounds(); return stopTimerSounds; }, []);
-  return request ? <Sheet key={request.key} request={request} onClose={onClose} /> : null;
+  // slides up when it opens; when it closes, the last timer stays on screen until it has slid away
+  const [shown, setShown] = useState<TimerRequest>(request);
+  if (request && request !== shown) setShown(request);
+  const up = useRef(new Animated.Value(0)).current, open = !!request;
+  useEffect(() => {
+    const a = slideTo(up, open ? 1 : 0, open ? MS : 200);
+    a.start(({ finished }) => { if (finished && !open) setShown(null); });
+    return () => a.stop();
+  }, [open, up]);
+  if (!shown) return null;
+  return (
+    <Animated.View pointerEvents={open ? 'box-none' : 'none'} style={[styles.place, { transform: [{ translateY: up.interpolate({ inputRange: [0, 1], outputRange: [340, 0] }) }] }]}>
+      <Sheet key={shown.key} request={shown} onClose={onClose} />
+    </Animated.View>
+  );
 }
 
 function Sheet({ request, onClose }: { request: NonNullable<TimerRequest>; onClose: () => void }) {
@@ -86,7 +101,8 @@ function Sheet({ request, onClose }: { request: NonNullable<TimerRequest>; onClo
 }
 
 const styles = StyleSheet.create({
-  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: '#1d1416', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingHorizontal: 18, paddingTop: 16, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 20, elevation: 20 },
+  place: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  sheet: { backgroundColor: '#1d1416', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingHorizontal: 18, paddingTop: 16, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 20, elevation: 20 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   dial: { width: 120, height: 120, alignItems: 'center', justifyContent: 'center' },
   time: { position: 'absolute', color: '#fff', fontFamily: fonts.bold, fontSize: 30, fontVariant: ['tabular-nums'] },

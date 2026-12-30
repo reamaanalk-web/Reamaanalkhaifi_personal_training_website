@@ -1,6 +1,7 @@
 // "Move this workout": pick a new day from the next 9 weeks (a completed one can also go back in time). Bottom sheet; resolves with YYYY-MM-DD or null.
 import { useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, ScrollView, Text, View } from 'react-native';
+import { Appear, Backdrop, Pressable } from './motion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Button } from './ui';
@@ -23,9 +24,10 @@ export function DayPicker({ req, onClose }: { req: DayPickRequest; onClose: () =
   const curIdx = Math.max(0, days.findIndex(d => ymd(d) === req.current));
   const done = (v: string | null) => { req.resolve(v); onClose(); };
   return (
-    <Modal transparent animationType="slide" onRequestClose={() => done(null)}>
-      <Pressable style={{ flex: 1, backgroundColor: 'rgba(10,6,7,.5)', justifyContent: 'flex-end' }} onPress={() => done(null)}>
-        <Pressable onPress={() => {}} style={{ backgroundColor: c.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: 20, paddingBottom: insets.bottom + 16 }}>
+    <Modal transparent animationType="fade" onRequestClose={() => done(null)}>
+      <Backdrop style={{ flex: 1, backgroundColor: 'rgba(10,6,7,.5)', justifyContent: 'flex-end' }} onPress={() => done(null)}>
+        <Appear y={360}>
+        <Backdrop onPress={() => {}} style={{ backgroundColor: c.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: 20, paddingBottom: insets.bottom + 16 }}>
           <Text style={{ fontFamily: fonts.heading, fontSize: 22, color: c.ink }}>{req.title}</Text>
           <Text style={{ fontFamily: fonts.body, color: c.mut, marginTop: 4, marginBottom: 14 }}>{req.text}</Text>
           <ScrollView ref={sv as never} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}
@@ -48,8 +50,9 @@ export function DayPicker({ req, onClose }: { req: DayPickRequest; onClose: () =
           <View style={{ height: 14 }} />
           <Button title={req.ok || t('move_btn')} disabled={!pick || pick === req.current} onPress={() => done(pick)} />
           <Button title={t('cancel')} kind="ghost" onPress={() => done(null)} />
-        </Pressable>
-      </Pressable>
+        </Backdrop>
+        </Appear>
+      </Backdrop>
     </Modal>
   );
 }

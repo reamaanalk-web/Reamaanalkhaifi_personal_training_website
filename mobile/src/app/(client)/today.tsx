@@ -1,7 +1,8 @@
 // Client: Today. Week strip (swipe week by week, tap a day to see it), that day's workouts from the coach,
 // "In this workout" (optional, remembered), and what's coming up (view only). Mirrors #/today in the web app.
 import { useCallback, useEffect, useState } from 'react';
-import { LayoutAnimation, Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, smooth, Turn } from '../../components/motion';
 import { router, useFocusEffect } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
@@ -43,12 +44,12 @@ export default function Today() {
   const next = byDay((list || []).filter(a => a.scheduled_on > sel && !a.completed_at)).slice(0, 3);
   const nEx = items.reduce((n, a) => n + a.workout.exercises.length, 0);
   const h = new Date().getHours(), first = (me?.full_name || '').split(' ')[0];
-  const toggleEx = () => { Haptics.selectionAsync(); LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setShowEx(v => { AsyncStorage.setItem('show-ex', v ? '0' : '1').catch(() => {}); return !v; }); };
+  const toggleEx = () => { Haptics.selectionAsync(); smooth(); setShowEx(v => { AsyncStorage.setItem('show-ex', v ? '0' : '1').catch(() => {}); return !v; }); };
 
   return (
     <Screen kicker={new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })} title={t(h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening', { name: first })}
       refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load().catch(() => {}); setRefreshing(false); }}>
-      <WeekStrip selected={sel} marks={marks} onPick={d => { Haptics.selectionAsync(); LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setSel(d); }} />
+      <WeekStrip selected={sel} marks={marks} onPick={d => { Haptics.selectionAsync(); smooth(); setSel(d); }} />
       <View style={{ height: 10 }} />
       {!list ? <Loading /> : items.length ? (
         <View style={[styles.hero, { backgroundColor: c.dark ? '#2A1D20' : '#141414' }]}>
@@ -78,7 +79,7 @@ export default function Today() {
           <Pressable onPress={toggleEx} accessibilityRole="button" accessibilityState={{ expanded: showEx }} style={{ flexDirection: 'row', alignItems: 'center', padding: 14 }}>
             <Text style={{ flex: 1, fontFamily: fonts.semibold, fontSize: 15, color: c.ink }}>{t(items.length > 1 ? 'in_these_workouts' : 'in_this_workout')}</Text>
             <Muted style={{ fontSize: 13, marginRight: 8 }}>{t('n_exercises', { n: nEx })}</Muted>
-            <Chevron dir={showEx ? 'up' : 'down'} color={c.mut} />
+            <Turn open={showEx}><Chevron dir="down" color={c.mut} /></Turn>
           </Pressable>
           {showEx ? items.map(a => (
             <View key={a.id} style={{ borderTopWidth: 1, borderTopColor: c.soft, paddingHorizontal: 14, paddingBottom: 8 }}>

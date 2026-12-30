@@ -1,7 +1,8 @@
 // Coach: your clients (live from Supabase). Invite a client, open one, see who hasn't logged in yet,
 // and paused clients under a fold. Bell in the corner for consultation requests. Pull down to refresh.
 import { useCallback, useState } from 'react';
-import { LayoutAnimation, Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Pressable, smooth, Turn } from '../../components/motion';
 import { router, useFocusEffect } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Avatar, Button, Card, Label, Loading, Muted, Screen } from '../../components/ui';
@@ -46,7 +47,7 @@ export default function Clients() {
   const dropInvite = async (email: string) => {
     if (armed !== email) { setArmed(email); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); setTimeout(() => setArmed(a => (a === email ? null : a)), 3000); return; }
     setArmed(null);
-    try { await removeInvite(email); LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setInvites(v => v.filter(i => i.email !== email)); toast(t('removed')); }
+    try { await removeInvite(email); smooth(); setInvites(v => v.filter(i => i.email !== email)); toast(t('removed')); }
     catch (e) { toast(String((e as Error)?.message || e)); }
   };
 
@@ -78,10 +79,10 @@ export default function Clients() {
 
       {gone.length ? (
         <>
-          <Pressable onPress={() => { Haptics.selectionAsync(); LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setShowGone(s => !s); }} accessibilityRole="button" accessibilityState={{ expanded: showGone }}
+          <Pressable onPress={() => { Haptics.selectionAsync(); smooth(); setShowGone(s => !s); }} accessibilityRole="button" accessibilityState={{ expanded: showGone }}
             style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 14, marginTop: 6 }}>
             <Text style={{ flex: 1, color: c.mut, fontFamily: fonts.semibold }}>{t('removed_clients', { n: gone.length })}</Text>
-            <Chevron dir={showGone ? 'up' : 'down'} color={c.mut} />
+            <Turn open={showGone}><Chevron dir="down" color={c.mut} /></Turn>
           </Pressable>
           {showGone ? gone.map(row) : null}
         </>
