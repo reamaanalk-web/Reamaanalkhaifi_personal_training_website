@@ -2,9 +2,9 @@
 import { chk, supabase } from './supabase';
 import type { CExercise } from './clients';
 
-export type MyAssignment = { id: string; scheduled_on: string; completed_at: string | null; workout: { name: string; client_name?: string | null; notes: string | null; exercises: CExercise[] } };
+export type MyAssignment = { id: string; scheduled_on: string; completed_at: string | null; rating?: number | null; workout: { name: string; client_name?: string | null; notes: string | null; exercises: CExercise[] } };
 let withX = true;
-const SEL = (x: boolean) => `id,scheduled_on,completed_at,workout:workouts(name,${x ? 'client_name,' : ''}notes,exercises:workout_exercises(id,position,name,sets,reps,rest_sec))`;
+const SEL = (x: boolean) => `*,workout:workouts(name,${x ? 'client_name,' : ''}notes,exercises:workout_exercises(id,position,name,sets,reps,rest_sec))`;
 
 export async function myAssignments(uid: string, from: string, to: string): Promise<MyAssignment[]> {
   const q = (x: boolean) => supabase.from('assignments').select(SEL(x)).eq('client_id', uid).gte('scheduled_on', from).lte('scheduled_on', to).order('scheduled_on');

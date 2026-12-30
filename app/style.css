@@ -85,27 +85,7 @@ textarea.fld{resize:vertical;line-height:1.4}
 /* doing a workout */
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin:0 0 10px;min-height:28px}
 .top a{color:var(--red);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* workout strip: a ring per exercise, filled by its ticked sets */
-.rings{margin:6px 0 12px}
-.rs{position:relative;display:flex;overflow-x:auto;margin:0 -18px;padding:0 10px;scrollbar-width:none}.rs::-webkit-scrollbar{display:none}
-.rs button{position:relative;flex:none;width:88px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
-.rs button::before{content:"";position:absolute;top:25px;inset-inline:0;height:2px;background:var(--line)}
-.rs button:first-child::before{inset-inline-start:50%}
-.rs button:last-child::before{inset-inline-end:50%}
-.xrg{position:relative;display:grid;place-items:center;width:52px;height:52px}
-.xrg svg{position:absolute;inset:0;fill:none}
-.xrg b{position:relative;font-size:15px;font-weight:700}
-.xrg .ha{fill:var(--bg);stroke:var(--bg);stroke-width:2.5}
-.xrg .tr{fill:var(--bg);stroke:var(--line);stroke-width:4}
-.xrg .fi{stroke:var(--red);stroke-width:4}
-.xrg .tk{stroke:var(--mut);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.rs .on .ha{stroke:var(--ink)}
-.rs .ok .tr{fill:var(--red);stroke:var(--red)}
-.rs .ok .tk{stroke:#fff}
-.rs .nm{padding:0 4px;font-size:12px;line-height:15px;font-weight:500;color:var(--mut);text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.rs .on .nm{font-weight:800;color:var(--ink)}
-.rings p{display:flex;justify-content:space-between;margin:10px 0 0;font-size:14px;font-weight:600;color:var(--mut)}
-.vid{display:flex;align-items:flex-end;justify-content:space-between;height:170px;border-radius:18px;background:linear-gradient(160deg,#3a2a2c,#141414) center/cover;margin-bottom:12px;padding:12px;color:#fff;position:relative;overflow:hidden}
+.vid{display:flex;align-items:flex-end;justify-content:space-between;height:170px;border-radius:var(--r-ctl,12px);background:linear-gradient(160deg,#3a2a2c,#141414) center/cover;margin-bottom:12px;padding:12px;color:#fff;position:relative;overflow:hidden}
 .vid .play{position:absolute;inset:0;margin:auto;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--red);display:grid;place-items:center;font-size:20px;padding-inline-start:4px}
 .vid .vt{font-size:13px;font-weight:600;background:rgba(0,0,0,.5);border-radius:8px;padding:3px 8px}
 .note{background:var(--bg);border-radius:var(--r-box);padding:10px 12px;font-size:14px;margin:12px 0;color:var(--mut)}
@@ -124,10 +104,9 @@ textarea.fld{resize:vertical;line-height:1.4}
 .ck path{stroke:none;stroke-width:3.3;stroke-linecap:round;stroke-linejoin:round}
 .ck.on circle{fill:var(--pale);stroke:var(--red);stroke-dasharray:none}
 .ck.on path{stroke:var(--red)}
-.mynote{border:1px solid var(--line);border-radius:14px;padding:10px 12px 6px;margin:10px 0 12px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 8px}
+.mynote{border:1px solid var(--line);border-radius:var(--r-ctl,12px);padding:10px 12px 6px;margin:10px 0 12px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 8px}
 .mynote label{font-weight:700;font-size:14px}.mynote small{font-size:12px;color:var(--mut)}.mynote small.bad{color:var(--red);font-weight:600}
 .mynote .fld{resize:none;field-sizing:content;min-height:52px;border:0;padding:2px 0;margin:0;border-radius:0}.mynote .fld:focus{outline:0}.mynote:focus-within{border-color:var(--red)}
-.navr{display:flex;gap:8px;margin-top:6px}.navr .btn{flex:1}.navr .btn.ghost{flex:0 0 auto;width:auto;padding-inline:18px}
 .restbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:calc(100% - 36px);max-width:520px;background:var(--ink);color:var(--bg);border-radius:var(--r-box);padding:12px 12px 12px 18px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;z-index:6;box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
 .restbar button{background:var(--red);color:#fff;border:0;border-radius:var(--r-ctl);padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer}
 .finish{text-align:center;padding-top:16px}
@@ -166,7 +145,7 @@ textarea.fld{resize:vertical;line-height:1.4}
 .lg{display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;font-size:13px;padding:7px 0;border-bottom:1px solid var(--soft);align-items:center}
 .lg:last-of-type{border-bottom:0}
 .lg p{grid-column:1/-1;margin:0;background:var(--tint);border-radius:var(--r-ctl);padding:7px 9px;color:var(--ink);line-height:1.4;overflow-wrap:anywhere;white-space:pre-line;unicode-bidi:plaintext}.lg p b{white-space:normal;display:inline;font-size:inherit}
-.lg em{font-style:normal;color:var(--mut);white-space:nowrap}.lg b{white-space:nowrap}
+.lg small{grid-column:1/-1;margin-top:-4px;font-size:12px;color:var(--mut);overflow-wrap:anywhere}.lg em{font-style:normal;color:var(--mut);white-space:nowrap}.lg b{white-space:nowrap}
 .pb{background:var(--red);color:#fff;font-size:10px;font-weight:700;border-radius:var(--r-tag);padding:2px 6px;margin-inline-start:5px;vertical-align:1px}
 .help{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}
 .help summary{cursor:pointer;font-weight:600;font-size:14px;padding:10px 0;color:var(--mut)}
@@ -185,6 +164,7 @@ textarea.fld{resize:vertical;line-height:1.4}
 .exg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 2px}
 .exg label{font-size:11px;color:var(--mut);font-weight:600}
 .exg .fld{margin-top:3px;padding:9px 8px}
+.enote{display:block;font-size:11px;color:var(--mut);font-weight:600;margin-top:8px}.enote .fld{margin-top:3px}
 .savebar{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);display:flex;gap:8px;background:var(--page);padding:8px 0}
 .savebar .btn{margin:0}
 /* toast */
@@ -212,11 +192,10 @@ textarea.fld{resize:vertical;line-height:1.4}
 .timer.over .tbtns button{background:rgba(0,0,0,.25)}
 .btn.hold{margin-top:12px}
 .tstart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 6px;margin:14px 0 4px}
-.tstart b{font-size:14px;grid-column:1/-1}
 .town{display:flex;align-items:center;gap:10px;margin:10px 0 4px}
 .town[hidden]{display:none}
 .town label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}
-.town input{width:58px;height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px;font-weight:600;text-align:center}
+.town input{width:58px;height:44px;border:1px solid var(--line);border-radius:var(--r-ctl,12px);background:var(--bg);color:var(--ink);font:inherit;font-size:17px;font-weight:600;text-align:center}
 .town .btn{flex:1;margin:0}
 .tstart .chip.tcustom{grid-column:span 2}
 .tstart .chip.on{color:#fff}
@@ -270,9 +249,61 @@ textarea.fld{resize:vertical;line-height:1.4}
 .coachnote b{display:block;font-size:14px}
 .coachnote p{margin:4px 0 0;font-size:17px;line-height:1.45;overflow-wrap:anywhere;unicode-bidi:plaintext}
 .sets td.last{white-space:normal;min-width:58px}
+/* workout: every exercise on its own card on one page, with a slim bar (name and progress line) pinned at the top */
+.main:has(.dohead){background:var(--page);min-height:100vh}
+.dohead{position:sticky;top:0;z-index:5;margin:0 -18px;padding:calc(env(safe-area-inset-top,0px) + 2px) 18px 0;background:var(--bg)}
+.dohead .top{margin:0;min-height:44px}
+.dline{height:4px;margin:0 -18px;background:var(--line);overflow:hidden}.dline i{display:block;height:100%;background:var(--red);transition:width .35s ease}
+@media (prefers-reduced-motion:reduce){.dline i{transition:none}}
+.wcardx{background:var(--bg);border:0;border-radius:var(--r-box,16px);margin:0 -6px 10px;padding:14px 12px 12px}
+.dohead+.wcardx{margin-top:12px}
+.whead{display:flex;align-items:center;gap:2px}.wcardx h2{flex:1;font-size:19px;line-height:1.2;font-weight:800;margin:0}
+.wico{flex:none;width:44px;height:44px;margin:-8px 0;border:0;background:none;padding:0;display:grid;place-items:center;border-radius:var(--r-round,999px);cursor:pointer}.wico svg{width:21px;height:21px;fill:none;stroke:var(--mut);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.wico[aria-expanded=true]{background:var(--soft)}.wico.has svg{stroke:var(--red);stroke-width:2.2}
+.wmeta{font-size:13px;color:var(--mut);margin:3px 0 0}.wmeta b,.wmeta .aim{font-weight:400;color:inherit}
+.wcardx .vid{margin-top:10px}
+.cnote2{margin:8px 0 0;font-size:15px;line-height:1.4;overflow-wrap:anywhere;unicode-bidi:plaintext}.cnote2 b{font-weight:700}
+.rpeq{border:0;background:none;padding:12px 4px 0;margin:-12px -4px 0;font:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.rpetxt{margin:6px 0 0;font-size:13px;color:var(--mut)}.sets .more{display:none!important}.sets.full .more{display:block!important}.wcardx .hold{min-height:44px;margin-top:8px;color:var(--ink)}
+/* a finished exercise: one line, tap to open it again */
+.wsum{display:none;width:100%;align-items:center;gap:12px;border:0;background:none;padding:0;text-align:start;cursor:pointer;min-height:44px}
+.min .wsum{display:flex}.min .wbody{display:none}.wcardx.min{padding-block:6px}
+.wsum i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--red);display:grid;place-items:center}.wsum i svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.wsum span{flex:1}.wsum b{display:block;font-size:16px;line-height:1.25}.wsum small{display:block;font-size:13px;color:var(--mut)}
+.wsum em svg{width:18px;height:18px;display:block;fill:none;stroke:var(--mut);transform:rotate(90deg)}
+/* set table: plain numbers. Previous and set reps are for reading; kg, actual reps and RPE are the client's */
+.wcardx .sets{table-layout:fixed;margin-top:8px;border-collapse:separate;border-spacing:0 2px}
+.wcardx .sets th{padding:4px 2px;text-align:center;line-height:1.15;vertical-align:bottom}.wcardx .sets th:nth-child(2),.wcardx .sets td:nth-child(2){text-align:start}.wcardx .sets th small{display:block;font-weight:400;font-size:11px}
+.wcardx .sets th:nth-child(1){width:8%}.wcardx .sets th:nth-child(2){width:25%}.wcardx .sets th:nth-child(3){width:15%}.wcardx .sets th:nth-child(4){width:13%}.wcardx .sets th:nth-child(5){width:14%}.wcardx .sets th:nth-child(6){width:12%}
+.wcardx .sets td{padding:2px;border:0;text-align:center}.wcardx .sets td:first-child{border-radius:var(--r-ctl,12px) 0 0 var(--r-ctl,12px)}.wcardx .sets td:last-child{border-radius:0 var(--r-ctl,12px) var(--r-ctl,12px) 0}
+.wcardx .sets td.last{min-width:0;font-size:13px}.wcardx .sets td.last small{display:inline;color:inherit;font-weight:400;font-size:11px;white-space:nowrap}
+.wcardx .sets td.goal{color:var(--mut);font-size:15px;line-height:1.15}
+.wcardx .sets input,.wcardx .sets select.rpe{border:0;background:none;width:100%;min-width:0;height:44px;padding:0;font-size:18px;font-weight:700}
+.wcardx .sets select.rpe{font-size:16px}
+.wcardx .sets input::placeholder{color:var(--mut);opacity:1}
+.wcardx .sets input:focus,.wcardx .sets select.rpe:focus{outline:0;background:var(--soft);border-radius:var(--r-ctl,12px)}
+.wcardx .ck{margin-inline:auto}
+/* only the next set stands out; everything else stays quiet */
+.wcardx .sets input,.wcardx .sets select.rpe,.wcardx .sets td:first-child b{color:var(--mut);font-weight:500}.wcardx .sets td:first-child b{font-size:14px}
+.wcardx .sets tr.dn td{background:none}.wcardx .ck{width:32px;height:32px}.wcardx .ck circle{stroke-dasharray:none;stroke:var(--line)}
+.wcardx .ck.on circle{fill:var(--pale);stroke:var(--pale)}
+.wcardx .sets tr.now td{background:var(--pale);padding-block:6px}
+.wcardx .sets tr.now input,.wcardx .sets tr.now td:first-child b{color:var(--ink);font-weight:800}.wcardx .sets tr.now input{font-size:21px}.wcardx .sets tr.now td.goal{color:var(--ink)}.wcardx .sets tr.now select.rpe{color:var(--ink)}
+.wcardx .sets tr.now .ck{width:36px;height:36px}.wcardx .sets tr.now .ck circle{stroke:var(--red);fill:var(--bg);stroke-width:2.5}
+@media (max-width:359px){.wcardx .sets tr.now input{font-size:18px}.wcardx .sets input{font-size:16px}.wcardx .sets td.last{font-size:12px}}
+.tbox .tstart{margin:10px 0 0}.wcardx .mynote{margin:10px 0 0}
+.wcardx.finish{background:none;padding:2px 12px 12px}.finish .btn{margin:0}
+/* after Finish: rate the workout out of 10 */
+.rate{text-align:center;padding-top:18px}.rate .h{margin:0}.rate .lbl,.rate textarea{text-align:start}
+.rnum{font-size:22px;color:var(--mut);margin:14px 0 16px}.rnum b{font-size:64px;line-height:1;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.rscale{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;direction:ltr}
+.rscale label{position:relative;cursor:pointer}.rscale input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.rscale span{display:grid;place-items:center;height:52px;border-radius:var(--r-ctl,12px);background:var(--soft);color:var(--mut);font-weight:700;font-size:16px}
+.rscale .on span{background:var(--red);color:#fff}.rscale input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.rends{display:flex;justify-content:space-between;margin:8px 0 22px;font-size:13px;color:var(--mut)}
+.rskip{display:block;margin:6px auto 0;min-height:44px}
+.rtop{display:flex}.rtop .link{width:auto;margin:0;padding-inline:0}
 @media (prefers-reduced-motion:reduce){.cb2,.cb3{animation:none;stroke-dashoffset:0}.celebrate.in .cbadge{animation:none}.cbox{transition:none}}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
-@media (min-width:600px){body{padding:24px 0}#app{border-radius:28px;min-height:calc(100vh - 48px);box-shadow:0 20px 50px -30px rgba(60,20,25,.4);overflow:hidden}.tb{bottom:24px;border-radius:0 0 28px 28px}}
+@media (min-width:600px){body{padding:24px 0}#app{border-radius:28px;min-height:calc(100vh - 48px);box-shadow:0 20px 50px -30px rgba(60,20,25,.4);overflow:clip}.tb{bottom:24px;border-radius:0 0 28px 28px}}
 
 /* On phones the app fills the screen: use its own background everywhere, including behind the status bar */
 @media (max-width:599px){html,body{background:var(--page)}}
@@ -684,7 +715,7 @@ a.dbox:active,.dbox a.drow:active{background:var(--soft)}
 .delreq .cracts{display:flex;gap:8px;margin:12px 0 0;padding:0}.delreq .cracts .btn{flex:1;margin:0}
 .privlink{display:block;text-align:center;margin:14px 0 0;font-size:13px;color:var(--mut)}
 /* bold chevrons (back / forward) */
-.top a svg,.navr svg,.chev svg,.kvlink svg,.bmlink svg,.pyear svg,.link svg{width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor}
+.top a svg,.chev svg,.kvlink svg,.bmlink svg,.pyear svg,.link svg{width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor}
 .top a{display:inline-flex;align-items:center;gap:4px}
 /* body measurements */
 :root{--bm-muscle:#E2D2D0;--bm-skin:#EADCDA;--bm-hair:#3A2A2C}

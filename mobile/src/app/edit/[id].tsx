@@ -126,8 +126,8 @@ export default function EditWorkout() {
                 </View>
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 12, color: c.mut, fontFamily: fonts.semibold, marginBottom: 4 }}>{t('reps')}</Text>
-                <TextInput style={[small, { textAlign: 'center' }]} value={String(r.reps)} onChangeText={v => setRow(r.key, { reps: v })} maxLength={20} placeholder="10" placeholderTextColor={c.mut} accessibilityLabel={`${t('reps')} ${i + 1}`} />
+                <Text style={{ fontSize: 12, color: c.mut, fontFamily: fonts.semibold, marginBottom: 4 }}>{t('set_reps')}</Text>
+                <TextInput style={[small, { textAlign: 'center' }]} value={String(r.reps)} onChangeText={v => setRow(r.key, { reps: v })} maxLength={20} placeholder="10" placeholderTextColor={c.mut} accessibilityLabel={`${t('set_reps')} ${i + 1}`} />
               </View>
             </View>
             {([['target_rpe', [null, ...RPES], r.target_rpe ?? null, (v: number | null) => setRow(r.key, { target_rpe: v })],
@@ -140,7 +140,10 @@ export default function EditWorkout() {
               </View>
             ))}
             <TextInput style={small} value={r.video_url || ''} onChangeText={v => setRow(r.key, { video_url: v })} placeholder={t('video_ph')} placeholderTextColor={c.mut} autoCapitalize="none" keyboardType="url" autoCorrect={false} />
-            <TextInput style={small} value={r.note || ''} onChangeText={v => setRow(r.key, { note: v })} placeholder={t('note_ex_ph')} placeholderTextColor={c.mut} maxLength={300} />
+            <View>
+              <Text style={{ fontSize: 12, color: c.mut, fontFamily: fonts.semibold, marginBottom: 4 }}>{t('coach_note')}</Text>
+              <TextInput style={small} value={r.note || ''} onChangeText={v => setRow(r.key, { note: v })} placeholder={t('note_ex_ph')} placeholderTextColor={c.mut} maxLength={300} accessibilityLabel={`${t('coach_note')} ${i + 1}`} />
+            </View>
           </View>
         );
       })}
