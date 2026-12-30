@@ -8,6 +8,7 @@ import { useKeepAwake } from 'expo-keep-awake';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Loading, Muted } from '../../components/ui';
+import { ExerciseRings } from '../../components/ExerciseRings';
 import { TimerSheet, type TimerRequest } from '../../components/Timer';
 import { niceError, useAuth } from '../../lib/auth';
 import { fonts, useTheme } from '../../lib/theme';
@@ -117,24 +118,15 @@ export default function Player() {
 
   const go = (k: number) => { Haptics.selectionAsync(); setI(Math.max(0, Math.min(k, ex.length))); setErr(''); };
   const e = ex[i];
-  const exDone = (k: number) => ex[k].sets > 0 && Array.from({ length: ex[k].sets }, (_, s) => L[`${ex[k].id}:${s + 1}`]?.done).every(Boolean);
+  const setsDone = (x: (typeof ex)[number]) => Array.from({ length: x.sets }, (_, s) => L[`${x.id}:${s + 1}`]?.done).filter(Boolean).length;
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 18, paddingBottom: insets.bottom + 220 }} keyboardShouldPersistTaps="handled">
         <View style={styles.top}>
           <Pressable onPress={() => router.back()} hitSlop={10}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}><Chevron dir="left" color={c.red} strokeWidth={3} size={20} /><Text style={[styles.back, { color: c.red, flexShrink: 1 }]} numberOfLines={1}>{a.workout.name}</Text></View></Pressable>
-          {e ? <Text style={{ color: c.mut, fontFamily: fonts.medium }}>{t('x_of_y', { x: i + 1, y: ex.length })}</Text> : null}
         </View>
-        <View style={[styles.pg, { backgroundColor: c.soft }]}><View style={{ width: `${total ? (doneCount / total) * 100 : 0}%`, height: '100%', backgroundColor: c.red, borderRadius: 3 }} /></View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 14 }} contentContainerStyle={{ gap: 6 }}>
-          {ex.map((x, k) => (
-            <Pressable key={x.id} onPress={() => go(k)} style={[styles.pill, { borderColor: k === i ? c.red : c.line, backgroundColor: exDone(k) ? c.red : c.bg }]}>
-              <Text style={{ color: exDone(k) ? '#fff' : k === i ? c.red : c.ink, fontFamily: fonts.semibold }}>{k + 1}</Text>
-            </Pressable>
-          ))}
-          <Pressable onPress={() => go(ex.length)} style={[styles.pill, { borderColor: i >= ex.length ? c.red : c.line }]}><Text style={{ color: c.ink, fontFamily: fonts.bold }}>✓</Text></Pressable>
-        </ScrollView>
+        <ExerciseRings exercises={ex} current={i} setsDone={setsDone} onPick={go} />
 
         {e ? (
           <>
@@ -244,8 +236,6 @@ const COL = [{ width: 22 }, { flex: 1.5, minWidth: 0 }, { flex: 1, minWidth: 0 }
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 36, gap: 10 },
   back: { fontFamily: fonts.semibold, fontSize: 16, maxWidth: 260 },
-  pg: { height: 6, borderRadius: 3, marginVertical: 10, overflow: 'hidden' },
-  pill: { minWidth: 38, height: 38, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
   video: { borderRadius: 14, padding: 14, marginBottom: 12 },
   h: { fontFamily: fonts.heading, fontSize: 28, marginBottom: 4 },
   note: { borderRadius: 14, padding: 12, marginVertical: 12 },
