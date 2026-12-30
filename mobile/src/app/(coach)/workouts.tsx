@@ -12,7 +12,7 @@ import { Chip, GearRow } from '../../components/Gear';
 import { Icon } from '../../components/Icon';
 import { toast } from '../../components/Toast';
 import { LIBRARY, LIBRARY_CATS, isFav, libFavs, libWorkout, listWorkouts, reorderWorkouts, setLibFav, type LibItem, type Workout } from '../../lib/coachWorkouts';
-import { fonts, useTheme } from '../../lib/theme';
+import { fonts, useTheme, radius } from '../../lib/theme';
 import { estMin } from '../../shared/logic';
 import { t } from '../../shared/strings';
 
@@ -61,8 +61,8 @@ export default function Workouts() {
   return (
     <Screen right={<Bell />} title={t('tab_workouts')} scrollEnabled={!dragging} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load().catch(() => {}); setRefreshing(false); }}>
       {/* My workouts | Library */}
-      <View onLayout={e => setSegW(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', backgroundColor: c.soft, borderRadius: 14, padding: 4, marginBottom: 14 }}>
-        {segW ? <Animated.View style={{ position: 'absolute', top: 4, bottom: 4, left: 4, width: (segW - 8) / 2, borderRadius: 11, backgroundColor: c.bg,
+      <View onLayout={e => setSegW(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', backgroundColor: c.soft, borderRadius: radius.ctl, padding: 4, marginBottom: 14 }}>
+        {segW ? <Animated.View style={{ position: 'absolute', top: 4, bottom: 4, left: 4, width: (segW - 8) / 2, borderRadius: radius.tag, backgroundColor: c.bg,
           shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 4, shadowOffset: { width: 0, height: 1 },
           transform: [{ translateX: pill.interpolate({ inputRange: [0, 1], outputRange: [0, (segW - 8) / 2] }) }] }} /> : null}
         {(['mine', 'lib'] as Tab[]).map(k => (
@@ -81,11 +81,11 @@ export default function Workouts() {
                 <ReorderList items={list} keyOf={w => w.id!} onDragState={setDragging} gripLabel={w => `${t('reorder')}: ${w.name}`}
                   onReorder={next => { setList(next); reorderWorkouts(next.map(w => w.id!)).catch(e => { toast(String((e as Error)?.message || e)); load(); }); }}
                   renderItem={(w, grip) => (
-                    <SwipeRow radius={18} actions={[
+                    <SwipeRow radius={radius.box} actions={[
                       { label: t('assign'), color: c.red, icon: 'send', onPress: () => router.push(`/assign/${w.id}`) },
                       { label: t('duplicate'), color: c.upcoming, icon: 'copy', onPress: () => router.push(`/edit/new?copy=${w.id}`) },
                     ]}>
-                      <View style={{ flexDirection: 'row', borderWidth: 1, borderColor: c.line, borderRadius: 18, backgroundColor: c.bg, overflow: 'hidden' }}>
+                      <View style={{ flexDirection: 'row', borderRadius: radius.box, backgroundColor: c.bg, overflow: 'hidden' }}>
                         {grip}
                         <Pressable onPress={() => { if (!justSwiped()) router.push(`/edit/${w.id}`); }} style={({ pressed }) => ({ flex: 1, paddingVertical: 14, paddingRight: 14, paddingLeft: grip ? 2 : 16, backgroundColor: pressed ? c.tint : 'transparent' })}>
                           <Text style={{ fontFamily: fonts.semibold, fontSize: 16, color: c.ink }}>{w.name}</Text>
@@ -110,7 +110,7 @@ export default function Workouts() {
             {items.length === 0 ? <Muted>{t('no_workouts')}</Muted> : items.map(L => {
               const w = libWorkout(L), on = isFav(L, favs);
               return (
-                <Pressable key={L.id} onPress={() => router.push(`/lib/${L.id}`)} style={({ pressed }) => ({ borderWidth: 1, borderColor: c.line, borderRadius: 18, padding: 14, marginBottom: 10, backgroundColor: pressed ? c.tint : c.bg })}>
+                <Pressable key={L.id} onPress={() => router.push(`/lib/${L.id}`)} style={({ pressed }) => ({ borderRadius: radius.box, padding: 14, marginBottom: 10, backgroundColor: pressed ? c.tint : c.bg })}>
                   <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
                     <View style={{ flex: 1 }}>
                       <Text style={{ fontSize: 11, fontFamily: fonts.bold, letterSpacing: 0.5, textTransform: 'uppercase', color: c.red }}>{t('cat_' + L.cat)} · {t('lvl_' + L.level)}</Text>
@@ -118,7 +118,7 @@ export default function Workouts() {
                       <Muted style={{ fontSize: 13, marginTop: 2 }}>{L.desc.en}</Muted>
                     </View>
                     <Pressable onPress={() => heart(L)} hitSlop={10} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${t(on ? 'unfav' : 'fav')}: ${w.name}`}
-                      style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.red + '18' : c.soft }}>
+                      style={{ width: 36, height: 36, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.red + '18' : c.soft }}>
                       <Icon name="heart" size={18} color={on ? c.red : c.mut} filled={on} />
                     </Pressable>
                   </View>

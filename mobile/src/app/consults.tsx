@@ -14,7 +14,7 @@ import { deleteClient } from '../lib/clients';
 import { Avatar } from '../components/ui';
 import { waLink } from '../lib/clients';
 import { supabase } from '../lib/supabase';
-import { fonts, useTheme } from '../lib/theme';
+import { fonts, useTheme, radius } from '../lib/theme';
 import { parseDay, relDay, ymd } from '../shared/logic';
 import { Chevron } from '../components/Icon';
 import { t } from '../shared/strings';
@@ -68,14 +68,14 @@ export default function Consults() {
   const goneCount = (all || []).filter(r => gone.has(consultKey(r))).length;
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg }} onLayout={() => setTimeout(checkSeen, 400)}>
+    <View style={{ flex: 1, backgroundColor: c.page }} onLayout={() => setTimeout(checkSeen, 400)}>
       <DetailScreen back={showGone ? t('back_to_requests') : t('tab_clients')} onScroll={y => { scrollY.current = y; checkSeen(); }}>
         <Text style={{ fontFamily: fonts.heading, fontSize: 28, color: c.ink, marginTop: 6 }} accessibilityRole="header">{showGone ? t('consult_requests') : t('notifications')}</Text>
         {!showGone && dels.length ? (
           <>
             <Label>{t('del_requests')}</Label>
             {dels.map(r => (
-              <View key={r.id} style={{ borderWidth: 1, borderColor: c.line, borderRadius: 18, padding: 14, marginBottom: 12, backgroundColor: c.bg }}>
+              <View key={r.id} style={{ borderRadius: radius.box, padding: 14, marginBottom: 12, backgroundColor: c.bg }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                   <Avatar name={r.client?.full_name || r.client?.email || ''} id={r.client_id} url={r.client?.avatar_url} size={40} />
                   <View style={{ flex: 1 }}>
@@ -89,7 +89,7 @@ export default function Consults() {
                       setArmed(null);
                       try { await deleteClient(r.client_id); toast(t('client_deleted')); LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setDels(v => v.filter(x => x.id !== r.id)); } catch (e) { toast(String((e as Error)?.message || e)); }
                     }}
-                    style={({ pressed }) => ({ flex: 1, marginTop: 10, minHeight: 50, borderRadius: 14, borderWidth: 1.5, borderColor: c.red, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}>
+                    style={({ pressed }) => ({ flex: 1, marginTop: 10, minHeight: 50, borderRadius: radius.ctl, borderWidth: 1, borderColor: c.red, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}>
                     <Text style={{ color: c.red, fontFamily: fonts.semibold, fontSize: 16 }}>{armed === r.id ? t('tap_again') : t('delete_account')}</Text>
                   </Pressable>
                   <View style={{ flex: 1 }}><Button title={t('keep_account')} kind="ghost" onPress={async () => {
@@ -109,15 +109,15 @@ export default function Consults() {
           const more = open.has(k);
           return (
             <View key={k} style={{ marginBottom: 12 }} onLayout={(e: LayoutChangeEvent) => { pos.current[k] = { y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height }; }}>
-              <SwipeRow radius={18} actions={[showGone ? { label: t('restore'), color: c.upcoming, icon: 'copy', onPress: () => drop(k, false) } : { label: t('dismiss'), color: c.red, icon: 'trash', onPress: () => drop(k, true) }]}>
-                <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: 18, padding: 14, backgroundColor: c.bg }}>
+              <SwipeRow radius={radius.box} actions={[showGone ? { label: t('restore'), color: c.upcoming, icon: 'copy', onPress: () => drop(k, false) } : { label: t('dismiss'), color: c.red, icon: 'trash', onPress: () => drop(k, true) }]}>
+                <View style={{ borderRadius: radius.box, padding: 14, backgroundColor: c.bg }}>
                   <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 4 }}>
                     <View style={{ flex: 1 }}>
                       <Text style={{ fontFamily: fonts.bold, fontSize: 17, color: c.ink }}>{r.name || '—'}</Text>
                       <Muted style={{ fontSize: 12 }}>{t('sent_on', { d: relDay(ymd(new Date(r.created_at)), t) })}</Muted>
                     </View>
-                    {m ? <Text style={{ fontSize: 11, fontFamily: fonts.bold, color: c.done, backgroundColor: c.done + '22', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, overflow: 'hidden' }}>{t(m.kind === 'client' ? 'already_client' : 'already_invited')}</Text>
-                      : seen.has(k) ? null : <Text style={{ fontSize: 11, fontFamily: fonts.bold, color: c.today, backgroundColor: c.today + '22', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, overflow: 'hidden' }}>{t('new_tag')}</Text>}
+                    {m ? <Text style={{ fontSize: 11, fontFamily: fonts.bold, color: c.done, backgroundColor: c.done + '22', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.tag, overflow: 'hidden' }}>{t(m.kind === 'client' ? 'already_client' : 'already_invited')}</Text>
+                      : seen.has(k) ? null : <Text style={{ fontSize: 11, fontFamily: fonts.bold, color: c.today, backgroundColor: c.today + '22', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.tag, overflow: 'hidden' }}>{t('new_tag')}</Text>}
                   </View>
                   {row(t('cf_preferred_time'), when)}{row(t('cf_goal'), r.goal)}{row(t('cf_interested_in'), r.interested_in)}{row(t('cf_age'), r.age)}{row(t('cf_area'), r.area)}{row(t('phone'), r.whatsapp)}
                   <Pressable onPress={() => { Haptics.selectionAsync(); LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setOpen(o => { const n = new Set(o); more ? n.delete(k) : n.add(k); return n; }); }}

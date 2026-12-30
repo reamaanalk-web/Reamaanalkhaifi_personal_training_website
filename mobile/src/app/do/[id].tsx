@@ -15,7 +15,7 @@ import { SetTick } from '../../components/SetTick';
 import { TimerSheet, type TimerRequest } from '../../components/Timer';
 import { toast } from '../../components/Toast';
 import { niceError, useAuth } from '../../lib/auth';
-import { fonts, useTheme } from '../../lib/theme';
+import { fonts, useTheme, radius } from '../../lib/theme';
 import { completeAssignment, exNotesFor, holdSecs, loadAssignment, logsFor, mmss, myLogs, prevSets, RPES, saveSet, type PlayerAssignment, type SetLog } from '../../lib/workouts';
 import { useExerciseNotes } from '../../lib/useExerciseNotes';
 import { Chevron } from '../../components/Icon';
@@ -96,8 +96,8 @@ export default function Player() {
   }, []);
   useEffect(() => { const sub = Keyboard.addListener('keyboardDidShow', reveal); return () => sub.remove(); }, [reveal]);
 
-  if (a === undefined) return <View style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top + 40 }}><Loading /></View>;
-  if (!a) return <View style={{ flex: 1, backgroundColor: c.bg, padding: 24, paddingTop: insets.top + 40 }}><Muted>{t('not_found')}</Muted><Button title={t('tab_today')} onPress={() => router.back()} /></View>;
+  if (a === undefined) return <View style={{ flex: 1, backgroundColor: c.page, paddingTop: insets.top + 40 }}><Loading /></View>;
+  if (!a) return <View style={{ flex: 1, backgroundColor: c.page, padding: 24, paddingTop: insets.top + 40 }}><Muted>{t('not_found')}</Muted><Button title={t('tab_today')} onPress={() => router.back()} /></View>;
 
   const persist = async (key: string, exId: string, exName: string, n: number, done: boolean, d: Draft) => {
     if (!me) return;
@@ -331,33 +331,33 @@ const COL = [{ width: 24 }, { flex: 1.8, minWidth: 0 }, { flex: 1.1, minWidth: 0
 const styles = StyleSheet.create({
   head: { paddingHorizontal: 18 },
   line: { height: 4, marginHorizontal: -18, overflow: 'hidden' },
-  card: { borderRadius: 16, paddingHorizontal: 12, paddingTop: 14, paddingBottom: 12, marginBottom: 10 },
+  card: { borderRadius: radius.box, paddingHorizontal: 12, paddingTop: 14, paddingBottom: 12, marginBottom: 10 },
   sum: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 8, paddingBottom: 8, minHeight: 56 },
-  ico: { width: 44, height: 44, marginVertical: -8, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  num: { height: 44, borderRadius: 12, padding: 0, textAlign: 'center', fontSize: 18, fontFamily: fonts.medium },
+  ico: { width: 44, height: 44, marginVertical: -8, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center' },
+  num: { height: 44, borderRadius: radius.ctl, padding: 0, textAlign: 'center', fontSize: 18, fontFamily: fonts.medium },
   numNow: { fontSize: 21, fontFamily: fonts.heading },
   goal: { textAlign: 'center', fontSize: 15, lineHeight: 18, fontFamily: fonts.body },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44, gap: 10 },
   back: { fontFamily: fonts.semibold, fontSize: 16, maxWidth: 260 },
-  video: { borderRadius: 12, padding: 14, marginTop: 10 },
+  video: { borderRadius: radius.ctl, padding: 14, marginTop: 10 },
   h: { flex: 1, fontFamily: fonts.heading, fontSize: 19, lineHeight: 23 },
-  exNote: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, marginTop: 10 },
+  exNote: { borderWidth: 1, borderRadius: radius.ctl, paddingHorizontal: 12, paddingVertical: 10, marginTop: 10 },
   exNoteInput: { minHeight: 52, paddingTop: 6, paddingBottom: 0, paddingHorizontal: 0, fontSize: 16, lineHeight: 21, textAlignVertical: 'top', fontFamily: fonts.body },
   headRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, paddingTop: 10, paddingBottom: 4 },
   th: { fontSize: 11, fontFamily: fonts.semibold },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 2, borderRadius: 12, marginTop: 2 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 2, borderRadius: radius.ctl, marginTop: 2 },
   td: { fontFamily: fonts.body, fontSize: 14 },
-  inp: { borderWidth: 1, borderRadius: 12, height: 44, textAlign: 'center', fontSize: 16, fontFamily: fonts.medium },
+  inp: { borderWidth: 1, borderRadius: radius.ctl, height: 44, textAlign: 'center', fontSize: 16, fontFamily: fonts.medium },
   ck: { height: 42, alignItems: 'center', justifyContent: 'center' },
   timerRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
   ownRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
-  ownStart: { flex: 1, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  timerBtn: { flexBasis: '15%', flexGrow: 1, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  ownStart: { flex: 1, height: 44, borderRadius: radius.ctl, alignItems: 'center', justifyContent: 'center' },
+  timerBtn: { flexBasis: '15%', flexGrow: 1, height: 44, borderRadius: radius.round, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   backdrop: { flex: 1, backgroundColor: 'rgba(10,6,7,.5)', justifyContent: 'flex-end' },
-  rpeSheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 18 },
+  rpeSheet: { borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: 18 },
   rpeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  rpeBtn: { width: 58, height: 46, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  rpeBtn: { width: 58, height: 46, borderRadius: radius.ctl, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   partyWrap: { flex: 1, backgroundColor: 'rgba(10,6,7,.6)', alignItems: 'center', justifyContent: 'center', padding: 24 },
-  party: { borderRadius: 24, padding: 22, alignItems: 'center', alignSelf: 'stretch' },
-  stat: { flex: 1, borderRadius: 12, padding: 10, alignItems: 'center' },
+  party: { borderRadius: radius.sheet, padding: 22, alignItems: 'center', alignSelf: 'stretch' },
+  stat: { flex: 1, borderRadius: radius.ctl, padding: 10, alignItems: 'center' },
 });

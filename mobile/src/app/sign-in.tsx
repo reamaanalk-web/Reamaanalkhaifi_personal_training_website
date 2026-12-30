@@ -7,7 +7,7 @@ import * as Haptics from 'expo-haptics';
 import { Button, Muted } from '../components/ui';
 import { niceError, useAuth } from '../lib/auth';
 import { useSwitcher } from '../lib/switcher';
-import { fonts, useTheme } from '../lib/theme';
+import { fonts, useTheme, radius } from '../lib/theme';
 import { t } from '../shared/strings';
 
 export default function SignIn() {
@@ -31,7 +31,7 @@ export default function SignIn() {
   const field = [styles.field, { borderColor: c.line, color: c.ink, backgroundColor: c.bg }];
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.page }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 60, paddingHorizontal: 24, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
         <View style={[styles.logo, { backgroundColor: c.red }]}><Text style={styles.logoText}>BBR</Text></View>
         <Text style={[styles.title, { color: c.ink }]}>{t('log_in')}</Text>
@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
   logoText: { color: '#fff', fontFamily: fonts.brand, letterSpacing: 3, fontSize: 13 },
   title: { fontFamily: fonts.heading, fontSize: 32, marginBottom: 8 },
   label: { fontFamily: fonts.semibold, fontSize: 14, marginTop: 20, marginBottom: 6 },
-  field: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 13, fontSize: 17, fontFamily: fonts.body },
+  field: { minHeight: 48, borderWidth: 1, borderRadius: radius.ctl, paddingHorizontal: 14, paddingVertical: 13, fontSize: 17, fontFamily: fonts.body },
   code: { letterSpacing: 8, fontSize: 24, fontFamily: fonts.semibold, textAlign: 'center' },
   err: { fontFamily: fonts.medium, marginTop: 14, fontSize: 14 },
 });

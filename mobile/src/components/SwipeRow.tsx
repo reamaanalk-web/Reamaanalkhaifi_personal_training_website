@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 import { RectButton } from 'react-native-gesture-handler';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 import * as Haptics from 'expo-haptics';
-import { fonts } from '../lib/theme';
+import { fonts, radius as corner } from '../lib/theme';
 import { Icon, type IconName } from './Icon';
 
 export type SwipeAction = { label: string; color: string; icon?: IconName; onPress: () => void };
@@ -14,7 +14,7 @@ let openRow: SwipeableMethods | null = null;
 let lastSwipe = 0;
 export const justSwiped = () => Date.now() - lastSwipe < 450 || openRow !== null;
 
-export function SwipeRow({ actions, children, radius = 14 }: { actions: SwipeAction[]; children: ReactNode; radius?: number }) {
+export function SwipeRow({ actions, children, radius = corner.ctl }: { actions: SwipeAction[]; children: ReactNode; radius?: number }) {
   const ref = useRef<SwipeableMethods>(null);
   return (
     <Swipeable ref={ref} friction={1.6} rightThreshold={36} overshootRight={false}

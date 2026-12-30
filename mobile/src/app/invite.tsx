@@ -10,7 +10,7 @@ import { toast } from '../components/Toast';
 import { saveInvite } from '../lib/consults';
 import { waLink } from '../lib/clients';
 import { WEB_APP } from '../lib/links';
-import { fonts, useTheme } from '../lib/theme';
+import { fonts, useTheme, radius } from '../lib/theme';
 import { t } from '../shared/strings';
 
 export default function InviteClient() {
@@ -19,7 +19,7 @@ export default function InviteClient() {
   const [f, setF] = useState({ full_name: p.name || '', email: p.email || '', phone: p.phone || '' });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const field = { borderWidth: 1, borderColor: c.line, borderRadius: 14, paddingHorizontal: 14, height: 48, fontSize: 16, color: c.ink, fontFamily: fonts.body } as const;
+  const field = { borderWidth: 1, borderColor: c.line, borderRadius: radius.ctl, backgroundColor: c.bg, paddingHorizontal: 14, height: 48, fontSize: 16, color: c.ink, fontFamily: fonts.body } as const;
   const ok = f.full_name.trim() && /\S+@\S+\.\S+/.test(f.email.trim());
 
   const save = async () => {
@@ -50,11 +50,11 @@ export default function InviteClient() {
         </>
       ) : (
         <>
-          <View style={{ backgroundColor: c.tint, borderRadius: 16, padding: 14, marginTop: 12 }}>
+          <View style={{ backgroundColor: c.bg, borderRadius: radius.box, padding: 14, marginTop: 12 }}>
             <Text style={{ fontFamily: fonts.bold, color: c.ink, fontSize: 16 }}>{t('invite_saved')}</Text>
             <Muted style={{ marginTop: 2 }}>{t('invite_next')}</Muted>
           </View>
-          <Text selectable style={{ borderWidth: 1, borderColor: c.line, borderRadius: 14, padding: 14, marginTop: 12, color: c.ink, fontFamily: fonts.body, fontSize: 15, lineHeight: 21 }}>{msg}</Text>
+          <Text selectable style={{ backgroundColor: c.bg, borderRadius: radius.box, padding: 14, marginTop: 12, color: c.ink, fontFamily: fonts.body, fontSize: 15, lineHeight: 21 }}>{msg}</Text>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {wa ? <View style={{ flex: 1 }}><Button title={t('send_whatsapp')} onPress={() => Linking.openURL(wa)} /></View> : null}
             <View style={{ flex: 1 }}><Button title={t('copy_msg')} kind={wa ? 'ghost' : 'primary'} onPress={async () => { await Clipboard.setStringAsync(msg); Haptics.selectionAsync(); toast(t('copied')); }} /></View>

@@ -9,7 +9,7 @@ import { Button, DetailScreen, Label, Loading, Muted } from '../../components/ui
 import { Chip, GearChips } from '../../components/Gear';
 import { toast } from '../../components/Toast';
 import { EXERCISE_NAMES, LIBRARY, archiveWorkout, copyName, libWorkout, listWorkouts, saveWorkout, type WExercise, type Workout } from '../../lib/coachWorkouts';
-import { fonts, useTheme } from '../../lib/theme';
+import { fonts, useTheme, radius } from '../../lib/theme';
 import { t } from '../../shared/strings';
 
 const RESTS = [0, 30, 45, 60, 90, 120, 180];
@@ -66,13 +66,13 @@ export default function EditWorkout() {
   };
 
   if (!w) return <DetailScreen back={t('tab_workouts')}><Loading /></DetailScreen>;
-  const field = { borderWidth: 1, borderColor: c.line, borderRadius: 14, paddingHorizontal: 14, height: 48, fontSize: 16, color: c.ink, fontFamily: fonts.body, backgroundColor: c.bg } as const;
-  const small = { ...field, height: 44, fontSize: 15 } as const;
+  const field = { borderWidth: 1, borderColor: c.line, borderRadius: radius.ctl, paddingHorizontal: 14, height: 48, fontSize: 16, color: c.ink, fontFamily: fonts.body, backgroundColor: c.bg } as const;
+  const small = { ...field, fontSize: 15 } as const;
 
   return (
     <DetailScreen back={t('tab_workouts')}>
       <Text style={{ fontFamily: fonts.heading, fontSize: 28, color: c.ink, marginTop: 6 }} accessibilityRole="header">{w.id ? t('edit_workout') : copyOf ? t('copy_workout') : t('new_workout')}</Text>
-      {copyOf ? <Text style={{ backgroundColor: c.tint, color: c.ink, borderRadius: 14, padding: 12, marginTop: 10, fontFamily: fonts.body, fontSize: 14, overflow: 'hidden' }}>{t('copy_hint', { name: copyOf })}</Text> : null}
+      {copyOf ? <Text style={{ backgroundColor: c.bg, color: c.ink, borderRadius: radius.box, padding: 12, marginTop: 10, fontFamily: fonts.body, fontSize: 14, overflow: 'hidden' }}>{t('copy_hint', { name: copyOf })}</Text> : null}
 
       <Label>{t('workout_name')}</Label>
       <TextInput style={field} value={w.name} onChangeText={v => setW({ ...w, name: v })} maxLength={120} placeholder={t('workout_name_ph')} placeholderTextColor={c.mut} />
@@ -82,31 +82,31 @@ export default function EditWorkout() {
       <Label>{t('workout_notes')}</Label>
       <TextInput style={field} value={w.notes || ''} onChangeText={v => setW({ ...w, notes: v })} maxLength={300} placeholder={t('workout_notes_ph')} placeholderTextColor={c.mut} />
 
-      <View style={{ backgroundColor: c.tint, borderRadius: 16, padding: 14, marginTop: 14 }}><GearChips exercises={rows.filter(r => r.name.trim())} /></View>
+      <View style={{ backgroundColor: c.bg, borderRadius: radius.box, padding: 14, marginTop: 14 }}><GearChips exercises={rows.filter(r => r.name.trim())} /></View>
 
       <Label>{t('exercises')}</Label>
       {rows.map((r, i) => {
         const q = r.name.trim().toLowerCase();
         const sugg = focus === r.key && q ? EXERCISE_NAMES.filter(x => x.toLowerCase().includes(q) && x.toLowerCase() !== q).slice(0, 6) : [];
         return (
-          <View key={r.key} style={{ borderWidth: 1, borderColor: c.line, borderRadius: 18, padding: 12, marginBottom: 10, backgroundColor: c.bg, gap: 10 }}>
+          <View key={r.key} style={{ borderRadius: radius.box, padding: 12, marginBottom: 10, backgroundColor: c.bg, gap: 10 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.red, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontFamily: fonts.bold, fontSize: 13 }}>{i + 1}</Text></View>
+              <View style={{ width: 28, height: 28, borderRadius: radius.round, backgroundColor: c.red, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontFamily: fonts.bold, fontSize: 13 }}>{i + 1}</Text></View>
               <TextInput style={[small, { flex: 1, minWidth: 0 }]} value={r.name} onChangeText={v => setRow(r.key, { name: v })} onFocus={() => setFocus(r.key)} onBlur={() => setTimeout(() => setFocus(f => (f === r.key ? null : f)), 150)}
                 placeholder={t('exercise_name')} placeholderTextColor={c.mut} maxLength={120} accessibilityLabel={`${t('exercise_name')} ${i + 1}`} autoCapitalize="words" />
               {([['↑', -1, i > 0, t('move_up')], ['↓', 1, i < rows.length - 1, t('move_down')]] as const).map(([s, d, ok, label]) => (
                 <Pressable key={s} disabled={!ok} onPress={() => move(i, d)} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}
-                  style={{ width: 34, height: 34, borderRadius: 10, borderWidth: 1, borderColor: c.line, alignItems: 'center', justifyContent: 'center', opacity: ok ? 1 : 0.35 }}>
+                  style={{ width: 36, height: 36, borderRadius: radius.round, borderWidth: 1, borderColor: c.line, alignItems: 'center', justifyContent: 'center', opacity: ok ? 1 : 0.35 }}>
                   <Text style={{ color: c.ink, fontFamily: fonts.bold }}>{s}</Text>
                 </Pressable>
               ))}
               <Pressable onPress={() => removeRow(r.key)} accessibilityRole="button" accessibilityLabel={t('remove')} hitSlop={4}
-                style={{ width: 34, height: 34, borderRadius: 10, borderWidth: 1, borderColor: c.line, alignItems: 'center', justifyContent: 'center' }}>
+                style={{ width: 36, height: 36, borderRadius: radius.round, borderWidth: 1, borderColor: c.line, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ color: c.red, fontFamily: fonts.bold }}>✕</Text>
               </Pressable>
             </View>
             {sugg.length ? (
-              <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: 14, overflow: 'hidden', marginTop: -4 }}>
+              <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.ctl, overflow: 'hidden', marginTop: -4 }}>
                 {sugg.map((s, k) => (
                   <Pressable key={s} onPress={() => { Haptics.selectionAsync(); setRow(r.key, { name: s }); setFocus(null); }} style={({ pressed }) => ({ paddingVertical: 10, paddingHorizontal: 14, borderTopWidth: k ? 1 : 0, borderTopColor: c.soft, backgroundColor: pressed ? c.tint : c.bg })}>
                     <Text style={{ color: c.ink, fontFamily: fonts.body, fontSize: 15 }}>{s}</Text>
@@ -117,7 +117,7 @@ export default function EditWorkout() {
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: 12, color: c.mut, fontFamily: fonts.semibold, marginBottom: 4 }}>{t('sets')}</Text>
-                <View style={{ flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: c.line, borderRadius: 14, height: 44, overflow: 'hidden' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: c.line, borderRadius: radius.ctl, height: 48, overflow: 'hidden' }}>
                   {(['−', '+'] as const).map((s, k) => {
                     const btn = <Pressable key={s} onPress={() => { Haptics.selectionAsync(); setRow(r.key, { sets: Math.min(20, Math.max(1, (Number(r.sets) || 3) + (k ? 1 : -1))) }); }} accessibilityRole="button" accessibilityLabel={`${t('sets')} ${s}`}
                       style={{ width: 40, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', backgroundColor: c.tint }}><Text style={{ color: c.red, fontFamily: fonts.bold, fontSize: 18 }}>{s}</Text></Pressable>;
