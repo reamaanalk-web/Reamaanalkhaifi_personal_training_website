@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useKeepAwake } from 'expo-keep-awake';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -33,7 +32,6 @@ export default function Player() {
   const [i, setI] = useState(0);
   const [timer, setTimer] = useState<TimerRequest>(null);
   const [rpeFor, setRpeFor] = useState<string | null>(null);
-  const [noteOpen, setNoteOpen] = useState(true);
   const [rpeHelp, setRpeHelp] = useState(false);
   const [clientNote, setClientNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -50,7 +48,6 @@ export default function Player() {
         setL(map); setHistory(all); setA(as); setClientNote(as?.client_note || '');
       } catch { setA(null); }
     })();
-    AsyncStorage.getItem('coach-note').then(v => setNoteOpen(v !== 'closed'));
   }, [id, me]);
 
   const ex = a?.workout.exercises || [];
@@ -135,10 +132,10 @@ export default function Player() {
             </Text>
             {holdSecs(e.reps) ? <Button kind="ghost" title={`▶ ${t('hold_timer', { t: mmss(holdSecs(e.reps)) })}`} onPress={() => setTimer({ mode: 'hold', seconds: holdSecs(e.reps), label: e.name, next: t('hold_go'), key: Date.now() })} /> : null}
             {e.note ? (
-              <Pressable onPress={() => { const o = !noteOpen; setNoteOpen(o); AsyncStorage.setItem('coach-note', o ? 'open' : 'closed'); }} style={[styles.note, { backgroundColor: c.tint }]}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Text style={{ fontFamily: fonts.bold, color: c.ink }}>{t('coach_note')}</Text><Chevron dir={noteOpen ? 'up' : 'down'} color={c.mut} /></View>
-                {noteOpen ? <Text style={{ color: c.mut, fontFamily: fonts.body, marginTop: 4, lineHeight: 20 }}>{e.note}</Text> : null}
-              </Pressable>
+              <View style={[styles.note, { backgroundColor: c.red + '1A', borderColor: c.red }]}>
+                <Text style={{ fontFamily: fonts.bold, fontSize: 14, color: c.ink }}>{t('coach_note')}</Text>
+                <Text style={{ color: c.ink, fontFamily: fonts.medium, fontSize: 17, lineHeight: 25, marginTop: 4 }}>{e.note}</Text>
+              </View>
             ) : <View style={{ height: 10 }} />}
 
             <View style={[styles.headRow]}>
@@ -245,7 +242,7 @@ const styles = StyleSheet.create({
   back: { fontFamily: fonts.semibold, fontSize: 16, maxWidth: 260 },
   video: { borderRadius: 14, padding: 14, marginBottom: 12 },
   h: { fontFamily: fonts.heading, fontSize: 28, marginBottom: 4 },
-  note: { borderRadius: 14, padding: 12, marginVertical: 12 },
+  note: { borderRadius: 12, borderLeftWidth: 4, paddingVertical: 12, paddingHorizontal: 14, marginVertical: 14 },
   headRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 6 },
   th: { fontSize: 11, fontFamily: fonts.semibold },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 6, borderRadius: 12, marginTop: 4 },
