@@ -101,6 +101,7 @@ export default function ClientPage() {
         {al.length || an.length || a.completed_at ? a.workout.exercises.map(e => {
           const ls = al.filter(l => (l.workout_exercise_id === e.id || (!l.workout_exercise_id && l.exercise_name === e.name)) && l.done);
           const top = ls.filter(l => l.weight != null).sort((x, y) => Number(y.weight) - Number(x.weight) || (y.reps || 0) - (x.reps || 0))[0] || ls[0];
+          const more = ls.filter(l => l.set_no > e.sets).length;   // sets the client added
           const en = an.find(n => n.workout_exercise_id === e.id || (!n.workout_exercise_id && n.exercise_name === e.name));
           return (
             <View key={e.id}>
@@ -108,7 +109,7 @@ export default function ClientPage() {
               <Text style={{ flex: 1, color: c.mut, fontSize: 13, fontFamily: fonts.body }} numberOfLines={1}>{e.name}</Text>
               <Text style={{ color: c.ink, fontSize: 13, fontFamily: fonts.semibold }}>{top ? setText(top) : '—'}</Text>
               {top && best[`${a.id}:${e.name}`] ? <Text style={{ fontSize: 10, fontFamily: fonts.bold, color: '#fff', backgroundColor: c.red, paddingHorizontal: 5, paddingVertical: 1, borderRadius: radius.tag, overflow: 'hidden' }}>{t('best')}</Text> : null}
-              <Text style={{ color: c.mut, fontSize: 12, fontFamily: fonts.body, width: 30, textAlign: 'right' }}>{ls.length}/{e.sets}</Text>
+              <Text style={{ color: c.mut, fontSize: 12, fontFamily: fonts.body, minWidth: 30, textAlign: 'right' }}>{ls.length - more}/{e.sets}{more ? ` ${t('n_extra', { n: more })}` : ''}</Text>
             </View>
             {ls.length ? <Text style={{ color: c.mut, fontSize: 12, fontFamily: fonts.body }}>{t('set_reps')} {e.reps || '–'} · {t('actual_reps')} {[...ls].sort((x, y) => x.set_no - y.set_no).map(l => l.reps ?? '–').join(', ')}</Text> : null}
             {en ? <Text style={{ marginTop: 5, fontSize: 13, lineHeight: 18, color: c.ink, fontFamily: fonts.body, backgroundColor: c.tint, padding: 8, borderRadius: radius.ctl, overflow: 'hidden' }}><Text style={{ fontFamily: fonts.bold }}>{first}: </Text>{en.note}</Text> : null}

@@ -768,3 +768,6 @@ a.dbox:active,.dbox a.drow:active{background:var(--soft)}
 .dbox.fold.closing > .dh::after{transform:rotate(-45deg)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}.btn:active,:where(button,a,.chip):active{transform:none!important}.wcardx.mv .wbody,.wcardx.mv .wsum{animation:none}}
 .tbox{display:flow-root}
+/* "Add set" under the last set, and "Remove set" once the client has added one */
+.xsets{display:flex;justify-content:space-between;gap:12px}.xsets .link{width:auto;margin:0;padding:0 4px;min-height:44px}.xsets .rmset{color:var(--mut);font-weight:500}.xsets [hidden]{display:none}
+.lg em small{display:block;font-size:11px;white-space:nowrap}

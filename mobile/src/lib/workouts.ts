@@ -43,6 +43,11 @@ export async function saveSet(uid: string, row: SetLog) {
   chk(await supabase.from('set_logs').upsert({ ...row, client_id: uid, updated_at: new Date().toISOString() }, { onConflict: 'assignment_id,workout_exercise_id,set_no' }));
 }
 
+// Only for a set the client added on top of the coach's
+export async function removeSet(assignmentId: string, exId: string, n: number) {
+  chk(await supabase.from('set_logs').delete().eq('assignment_id', assignmentId).eq('workout_exercise_id', exId).eq('set_no', n));
+}
+
 // The client's own note on each exercise. null = the database setup hasn't been run yet, so the note box stays hidden.
 export type ExNote = { assignment_id: string; workout_exercise_id: string | null; exercise_name: string; note: string };
 export async function exNotesFor(assignmentId: string): Promise<ExNote[] | null> {

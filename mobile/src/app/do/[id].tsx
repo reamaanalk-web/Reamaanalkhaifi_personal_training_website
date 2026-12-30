@@ -17,7 +17,7 @@ import { TimerSheet, type TimerRequest } from '../../components/Timer';
 import { toast } from '../../components/Toast';
 import { niceError, useAuth } from '../../lib/auth';
 import { fonts, useTheme, radius } from '../../lib/theme';
-import { completeAssignment, exNotesFor, holdSecs, loadAssignment, logsFor, mmss, myLogs, prevSets, RPES, saveSet, type PlayerAssignment, type SetLog } from '../../lib/workouts';
+import { completeAssignment, exNotesFor, holdSecs, loadAssignment, logsFor, mmss, myLogs, prevSets, removeSet, RPES, saveSet, type PlayerAssignment, type SetLog } from '../../lib/workouts';
 import { useExerciseNotes } from '../../lib/useExerciseNotes';
 import { Chevron } from '../../components/Icon';
 import { parseDay } from '../../shared/logic';
@@ -36,6 +36,9 @@ export default function Player() {
   const insets = useSafeAreaInsets();
   const [a, setA] = useState<PlayerAssignment | null | undefined>(undefined);
   const [L, setL] = useState<Record<string, SetLog>>({});
+  const [extra, setExtra] = useState<Record<string, number>>({});   // how many sets the client added after the coach's, per exercise; kept once ticked
+  const [askRemove, setAskRemove] = useState<string | null>(null);  // the added set waiting for a second tap on "Remove set"
+  const saving = useRef<Record<string, Promise<unknown>>>({}), removing = useRef(false);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [history, setHistory] = useState<SetLog[]>([]);
   const [timer, setTimer] = useState<TimerRequest>(null);
@@ -66,15 +69,19 @@ export default function Player() {
         try { const s = JSON.parse(saved || 'null'); if (s?.a === id) kept.current = s.m; } catch { /* start fresh */ }
         const map: Record<string, SetLog> = {};
         logs.forEach(l => { map[`${l.workout_exercise_id}:${l.set_no}`] = l; });
-        loadExNotes(xn); setL(map); setHistory(all); setA(as);
-        setSmall(Object.fromEntries((as?.workout.exercises || []).map(e => [e.id, kept.current[e.id] ?? (e.sets > 0 && Array.from({ length: e.sets }, (_, k) => map[`${e.id}:${k + 1}`]?.done).every(Boolean))])));
+        const more: Record<string, number> = {};
+        (as?.workout.exercises || []).forEach(e => { more[e.id] = Math.max(0, ...logs.filter(l => l.workout_exercise_id === e.id).map(l => l.set_no - e.sets)); });
+        setExtra(more); loadExNotes(xn); setL(map); setHistory(all); setA(as);
+        setSmall(Object.fromEntries((as?.workout.exercises || []).map(e => [e.id, kept.current[e.id] ?? (e.sets > 0 && Array.from({ length: e.sets + more[e.id] }, (_, k) => map[`${e.id}:${k + 1}`]?.done).every(Boolean))])));
       } catch { setA(null); }
     })();
   }, [id, me, loadExNotes]);
 
   const ex = a?.workout.exercises || [];
-  const total = ex.reduce((s, e) => s + e.sets, 0);
-  const doneCount = Object.values(L).filter(l => l.done && ex.some(e => e.id === l.workout_exercise_id && l.set_no <= e.sets)).length;
+  const nSets = (e: (typeof ex)[number]) => e.sets + (extra[e.id] || 0);
+  const setsDone = (x: (typeof ex)[number]) => Array.from({ length: nSets(x) }, (_, s) => L[`${x.id}:${s + 1}`]?.done).filter(Boolean).length;
+  const total = ex.reduce((s, e) => s + nSets(e), 0);
+  const doneCount = ex.reduce((s, e) => s + setsDone(e), 0);
 
   // the "Previous" column, per exercise
   const last = useMemo(() => {
@@ -108,11 +115,11 @@ export default function Player() {
     const row: SetLog = { assignment_id: a.id, workout_exercise_id: exId, exercise_name: exName, set_no: n, weight: w === '' || isNaN(Number(w)) ? null : Number(w), reps: r === '' || isNaN(parseInt(r)) ? null : parseInt(r), rpe: d.rpe, done };
     const prev = L[key];
     setL(m => ({ ...m, [key]: row }));
-    try { await saveSet(me.id, row); } catch (e) { setL(m => ({ ...m, [key]: prev })); toast(niceError(e, t)); }
+    const save = saving.current[key] = saveSet(me.id, row);
+    try { await save; } catch (e) { setL(m => ({ ...m, [key]: prev })); toast(niceError(e, t)); }
   };
 
-  const setsDone = (x: (typeof ex)[number]) => Array.from({ length: x.sets }, (_, s) => L[`${x.id}:${s + 1}`]?.done).filter(Boolean).length;
-  const full = (x: (typeof ex)[number]) => x.sets > 0 && setsDone(x) >= x.sets;
+  const full = (x: (typeof ex)[number]) => nSets(x) > 0 && setsDone(x) >= nSets(x);
   const open = (j: number) => !!ex[j] && !full(ex[j]);
   const now = open(act) ? act : ex.findIndex((_, j) => j > act && open(j)) >= 0 ? ex.findIndex((_, j) => j > act && open(j)) : ex.findIndex(x => !full(x));   // where the next set is
   const byHand = (exId: string, closed: boolean) => {
@@ -122,20 +129,45 @@ export default function Player() {
   const toggle = (k: string) => { clearTimeout(shrink.current); smooth(); setFold(f => (f === k ? null : k)); };
 
   const tick = (key: string, e: (typeof ex)[number], k: number, n: number) => {
-    const d = draftOf(key, e.id, n, e.reps), on = !L[key]?.done;
+    const d = draftOf(key, e.id, n, n > e.sets ? '' : e.reps), on = !L[key]?.done;
     Haptics.impactAsync(on ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light);
     smooth();   // the line fills, the highlight moves to the next set, and other finished exercises shrink
     persist(key, e.id, e.name, n, on, d);
     setAct(k); clearTimeout(shrink.current);
     if (!on) return;
     const doneNow = (s: number) => s === n || L[`${e.id}:${s}`]?.done;
-    const allDone = Array.from({ length: e.sets }, (_, s) => s + 1).every(doneNow);
+    const allDone = Array.from({ length: nSets(e) }, (_, s) => s + 1).every(doneNow);
     // other finished exercises shrink now; this one after a moment, unless something in it is touched first
     setSmall(m => { const o = { ...m }; ex.forEach(x => { if (x.id !== e.id && full(x) && !(x.id in kept.current)) o[x.id] = true; }); return o; });
     if (allDone && !(e.id in kept.current)) shrink.current = setTimeout(() => { smooth(); setSmall(m => ({ ...m, [e.id]: true })); if ((tops.current[k] ?? 0) < scrollY.current) scroller.current?.scrollTo({ y: Math.max(0, (tops.current[k] ?? 0) - 10), animated: true }); }, 1500);
     if (allDone && k + 1 >= ex.length) { setErr(''); setTimer(null); return; }
-    const nextUp = !allDone ? t('next_set', { n: Array.from({ length: e.sets }, (_, s) => s + 1).find(s => !doneNow(s)) ?? n, of: e.sets }) : t('next_ex', { name: shortName(ex[k + 1].name) });
+    const nextUp = !allDone ? t('next_set', { n: Array.from({ length: nSets(e) }, (_, s) => s + 1).find(s => !doneNow(s)) ?? n, of: nSets(e) }) : t('next_ex', { name: shortName(ex[k + 1].name) });
     if (e.rest_sec) setTimer({ mode: 'rest', seconds: e.rest_sec, label: t('rest'), next: nextUp, key: Date.now() });
+  };
+
+  // "Add set" goes under the last set and starts from last time's numbers, or the set above's
+  const addSet = (e: (typeof ex)[number], k: number) => {
+    const n = nSets(e) + 1, p = last[e.id]?.[n], up = n > 1 ? draftOf(`${e.id}:${n - 1}`, e.id, n - 1, n - 1 > e.sets ? '' : e.reps) : null;
+    if (n > 20) return;
+    clearTimeout(shrink.current); Haptics.selectionAsync(); smooth();
+    setDrafts(m => ({ ...m, [`${e.id}:${n}`]: { weight: p?.weight != null ? String(p.weight) : up?.weight ?? '', reps: p?.reps != null ? String(p.reps) : up?.reps ?? '', rpe: null } }));
+    setExtra(m => ({ ...m, [e.id]: (m[e.id] || 0) + 1 })); setAct(k);
+  };
+  // takes away the last set the client added, never the coach's; a ticked one asks for a second tap
+  const dropSet = async (e: (typeof ex)[number]) => {
+    const n = nSets(e), key = `${e.id}:${n}`;
+    if (n <= e.sets || removing.current) return;
+    clearTimeout(shrink.current); Haptics.selectionAsync();
+    if (L[key]?.done && askRemove !== key) { setAskRemove(key); setTimeout(() => setAskRemove(v => (v === key ? null : v)), 3000); return; }
+    setAskRemove(null); removing.current = true;
+    try {
+      await saving.current[key]?.catch(() => {});
+      if (L[key]) await removeSet(a.id, e.id, n);
+      smooth();
+      setL(m => { const o = { ...m }; delete o[key]; return o; });
+      setDrafts(m => { const o = { ...m }; delete o[key]; return o; });
+      setExtra(m => ({ ...m, [e.id]: m[e.id] - 1 }));
+    } catch (er) { toast(niceError(er, t)); } finally { removing.current = false; }
   };
 
   const startTimer = (seconds: number) => setTimer({ mode: 'timer', seconds, label: t('timer'), key: Date.now() });
@@ -174,7 +206,7 @@ export default function Player() {
 
   const place = (k: number) => (ev: { nativeEvent: { layout: { y: number } } }) => { tops.current[k] = ev.nativeEvent.layout.y; };
   // a closed exercise in one line: "42.5 × 12, 42.5 × 11", or "1 of 3 sets" while it isn't finished
-  const sumText = (e: (typeof ex)[number]) => !full(e) ? t('sets_of', { d: setsDone(e), n: e.sets }) : Array.from({ length: e.sets }, (_, j) => L[`${e.id}:${j + 1}`]).filter(l => l?.done).map(l => `${l!.weight != null ? `${Number(l!.weight)} × ` : ''}${l!.reps ?? '–'}`).join(', ');
+  const sumText = (e: (typeof ex)[number]) => !full(e) ? t('sets_of', { d: setsDone(e), n: nSets(e) }) : Array.from({ length: nSets(e) }, (_, j) => L[`${e.id}:${j + 1}`]).filter(l => l?.done).map(l => `${l!.weight != null ? `${Number(l!.weight)} × ` : ''}${l!.reps ?? '–'}`).join(', ');
 
   if (rate) return <Appear key="rate" x={40} fade style={{ flex: 1, backgroundColor: c.page }}><RateWorkout name={a.workout.name} rating={a.rating ?? null} note={a.client_note || ''} busy={busy} error={err} onBack={() => { smooth(); setErr(''); setRate(false); }} onSave={saveRating} onSkip={a.rating || a.client_note ? undefined : rated} /></Appear>;
 
@@ -189,7 +221,7 @@ export default function Player() {
       <ScrollView ref={scroller} onScroll={ev => { scrollY.current = ev.nativeEvent.contentOffset.y; }} scrollEventThrottle={32} maintainVisibleContentPosition={{ minIndexForVisible: 0 }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 12, paddingBottom: insets.bottom + 220 }} keyboardShouldPersistTaps="handled">
         {ex.map((e, x) => {
           const name = shortName(e.name), kind = kindOf(e.name), more = fold === 'more:' + e.id, hasNote = !!exNotes.texts[e.id]?.trim();
-          const nextSet = x === now ? Array.from({ length: e.sets }, (_, k) => k + 1).find(n => !L[`${e.id}:${n}`]?.done) : 0;
+          const nextSet = x === now ? Array.from({ length: nSets(e) }, (_, k) => k + 1).find(n => !L[`${e.id}:${n}`]?.done) : 0;
           const prevDay = Object.values(last[e.id] || {}).map(p => p.scheduled_on).filter(Boolean).sort().pop();
           // the outer card stays the same view open or closed, so it can grow and shrink while its content fades
           if (small[e.id]) return (
@@ -231,8 +263,8 @@ export default function Player() {
                 ? <Pressable key={k} onPress={() => toggle('rpe:' + e.id)} hitSlop={12} style={COL[k]} accessibilityRole="button" accessibilityLabel={t('rpe_what')} accessibilityState={{ expanded: fold === 'rpe:' + e.id }}><Text style={[styles.th, { color: c.mut, textAlign: 'center', textDecorationLine: 'underline', textDecorationStyle: 'dotted' }]}>{h}</Text></Pressable>
                 : <Text key={k} style={[styles.th, COL[k], { color: c.mut }, k > 1 && { textAlign: 'center' }]}>{h}{k === 1 && more && prevDay ? `\n${parseDay(prevDay).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''}</Text>)}
             </View>
-            {Array.from({ length: e.sets }, (_, k) => {
-              const n = k + 1, key = `${e.id}:${n}`, d = draftOf(key, e.id, n, e.reps), done = !!L[key]?.done, p = last[e.id]?.[n], next = n === nextSet;
+            {Array.from({ length: nSets(e) }, (_, k) => {
+              const n = k + 1, key = `${e.id}:${n}`, target = n > e.sets ? '' : e.reps, d = draftOf(key, e.id, n, target), done = !!L[key]?.done, p = last[e.id]?.[n], next = n === nextSet;
               const setD = (patch: Partial<Draft>) => { clearTimeout(shrink.current); setDrafts(m => ({ ...m, [key]: { ...d, ...patch } })); };
               const saveIfDone = (nd: Draft) => { if (done) persist(key, e.id, e.name, n, true, nd); };
               return (
@@ -243,7 +275,7 @@ export default function Player() {
                     {more && p?.rpe != null ? <Text style={[styles.td, { color: c.mut, fontSize: 11 }]}>RPE {Number(p.rpe)}</Text> : null}
                   </Pressable>
                   <TextInput style={[styles.num, COL[2], { color: next ? c.ink : c.mut, backgroundColor: focus === key + ':kg' ? c.soft : 'transparent' }, next && styles.numNow]} onFocus={() => { clearTimeout(shrink.current); setFocus(key + ':kg'); setTimeout(reveal, 300); }} onBlur={() => setFocus(null)} placeholder="–" placeholderTextColor={c.mut} value={d.weight} keyboardType="decimal-pad" onChangeText={v => setD({ weight: v })} onEndEditing={() => saveIfDone({ ...d })} accessibilityLabel={`${t('set')} ${n} ${t('kg')}`} />
-                  <Text style={[styles.goal, COL[3], { color: next ? c.ink : c.mut }]} numberOfLines={2} accessibilityLabel={`${t('set_reps')} ${e.reps}`}>{e.reps || '–'}</Text>
+                  <Text style={[styles.goal, COL[3], { color: next ? c.ink : c.mut }]} numberOfLines={2} accessibilityLabel={`${t('set_reps')} ${target || '–'}`}>{target || '–'}</Text>
                   <TextInput style={[styles.num, COL[4], { color: next ? c.ink : c.mut, backgroundColor: focus === key + ':reps' ? c.soft : 'transparent' }, next && styles.numNow]} onFocus={() => { clearTimeout(shrink.current); setFocus(key + ':reps'); setTimeout(reveal, 300); }} onBlur={() => setFocus(null)} placeholder="–" placeholderTextColor={c.mut} value={d.reps} keyboardType="number-pad" onChangeText={v => setD({ reps: v })} onEndEditing={() => saveIfDone({ ...d })} accessibilityLabel={`${t('set')} ${n} ${t('actual_reps')}`} />
                   <Pressable style={[COL[5], { height: 44, justifyContent: 'center' }]} onPress={() => { clearTimeout(shrink.current); setRpeFor(key); }} accessibilityLabel={`${t('set')} ${n} RPE`}>
                     <Text style={{ color: next ? c.ink : c.mut, textAlign: 'center', fontFamily: fonts.medium, fontSize: 16 }}>{d.rpe ?? '–'}</Text>
@@ -272,6 +304,10 @@ export default function Player() {
                 </View>
               );
             })}
+            <View style={styles.setBtns}>
+              {nSets(e) < 20 ? <Pressable onPress={() => addSet(e, x)} style={styles.setBtn} accessibilityRole="button"><Text style={{ color: c.red, fontFamily: fonts.semibold, fontSize: 14 }}>{t('add_set')}</Text></Pressable> : <View />}
+              {extra[e.id] ? <Pressable onPress={() => dropSet(e)} style={styles.setBtn} accessibilityRole="button"><Text style={{ color: c.mut, fontFamily: fonts.medium, fontSize: 14 }}>{t(askRemove === `${e.id}:${nSets(e)}` ? 'tap_again' : 'remove_set')}</Text></Pressable> : null}
+            </View>
             {fold === 'rpe:' + e.id ? <Muted style={{ marginTop: 6, fontSize: 13 }}>{t('rpe_help')}</Muted> : null}
             {holdSecs(e.reps) ? <Button kind="ghost" title={`▶\uFE0E ${t('hold_timer', { t: mmss(holdSecs(e.reps)) })}`} onPress={() => setTimer({ mode: 'hold', seconds: holdSecs(e.reps), label: name, next: t('hold_go'), key: Date.now() })} /> : null}
             {fold === 'timer:' + e.id ? (
@@ -364,6 +400,8 @@ const styles = StyleSheet.create({
   headRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, paddingTop: 10, paddingBottom: 4 },
   th: { fontSize: 11, fontFamily: fonts.semibold },
   row: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 2, borderRadius: radius.ctl, marginTop: 2 },
+  setBtns: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
+  setBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
   td: { fontFamily: fonts.body, fontSize: 14 },
   inp: { borderWidth: 1, borderRadius: radius.ctl, height: 44, textAlign: 'center', fontSize: 16, fontFamily: fonts.medium },
   ck: { height: 42, alignItems: 'center', justifyContent: 'center' },
