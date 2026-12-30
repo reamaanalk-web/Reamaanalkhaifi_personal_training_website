@@ -141,6 +141,7 @@
       async logsFor(id) { return chk(await sb.from('set_logs').select('*').eq('assignment_id', id)); },
       async myLogs() { return chk(await sb.from('set_logs').select('*,assignment:assignments(scheduled_on)').eq('client_id', uid).order('updated_at', { ascending: false }).limit(5000)).map(normLog); },
       async saveSet(row) { chk(await sb.from('set_logs').upsert({ ...row, client_id: uid, updated_at: new Date().toISOString() }, { onConflict: 'assignment_id,workout_exercise_id,set_no' })); },
+      async removeSet(k) { chk(await sb.from('set_logs').delete().eq('assignment_id', k.assignment_id).eq('workout_exercise_id', k.workout_exercise_id).eq('set_no', k.set_no)); },   // only a set the client added
       // A client's own note on each exercise. null = the setup hasn't been run yet, so the apps hide the note box.
       async exNotesFor(id) { const r = await sb.from('exercise_notes').select('*').eq('assignment_id', id); return r.error ? null : r.data; },
       async saveExNote(row) {
@@ -289,6 +290,7 @@
         if (i >= 0) D.logs[i] = { ...D.logs[i], ...r }; else D.logs.push({ id: id(), ...r });
         save(); return wait();
       },
+      async removeSet(k) { D.logs = D.logs.filter(l => !(l.assignment_id === k.assignment_id && l.workout_exercise_id === k.workout_exercise_id && l.set_no === k.set_no)); save(); return wait(); },
       async exNotesFor(aid) { return wait(D.exNotes.filter(n => n.assignment_id === aid)); },
       async exNotesForClient(cid) { return wait(D.exNotes.filter(n => n.client_id === cid)); },
       async saveExNote(row) {
