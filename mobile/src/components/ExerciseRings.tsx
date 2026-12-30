@@ -53,7 +53,7 @@ export function ExerciseRings<T extends Ex>({ exercises, current, setsDone, onPi
       </ScrollView>
       <View style={styles.count}>
         <Text style={{ color: c.mut, fontFamily: fonts.semibold, fontSize: 14 }}>{current < count ? t('ex_x_of_y', { x: current + 1, y: count }) : ''}</Text>
-        <Text style={{ color: c.mut, fontFamily: fonts.semibold, fontSize: 14 }}>{left ? t('n_left', { n: left }) : count ? t('all_done') : ''}</Text>
+        <Text style={{ color: c.mut, fontFamily: fonts.semibold, fontSize: 14 }}>{left ? t('n_left', { n: left }) : ''}</Text>
       </View>
     </View>
   );
