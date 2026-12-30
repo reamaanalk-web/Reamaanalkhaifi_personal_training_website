@@ -1,8 +1,9 @@
 // Workout player: one exercise at a time, log weight / reps / RPE per set, tick it off, rest timer starts,
 // then finish with a note for the coach and a celebration. Same data and rules as the web app's player.
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useKeepAwake } from 'expo-keep-awake';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,7 +18,7 @@ import { Chevron } from '../../components/Icon';
 import { parseDay } from '../../shared/logic';
 import { t } from '../../shared/strings';
 
-const TIMES = [30, 60, 120, 300];   // start a timer by hand, without ticking a set
+const TIMES = Array.from({ length: 10 }, (_, k) => (k + 1) * 30);   // every 30 s up to 5:00: start a timer by hand, without ticking a set (or type any time)
 type Draft = { weight: string; reps: string; rpe: number | null };
 
 export default function Player() {
@@ -32,6 +33,8 @@ export default function Player() {
   const [history, setHistory] = useState<SetLog[]>([]);
   const [i, setI] = useState(0);
   const [timer, setTimer] = useState<TimerRequest>(null);
+  const [own, setOwn] = useState({ open: false, m: '4', s: '0' });   // a timer length typed by hand; the last one is remembered
+  useEffect(() => { AsyncStorage.getItem('timer-custom').then(v => { const n = Number(v); if (n) setOwn(o => ({ ...o, m: String(Math.floor(n / 60)), s: String(n % 60) })); }).catch(() => {}); }, []);
   const [rpeFor, setRpeFor] = useState<string | null>(null);
   const [rpeHelp, setRpeHelp] = useState(false);
   const [clientNote, setClientNote] = useState('');
@@ -94,6 +97,10 @@ export default function Player() {
     const nextUp = !allDone ? t('next_set', { n: Array.from({ length: e.sets }, (_, s) => s + 1).find(s => !doneNow(s)) ?? n, of: e.sets }) : t('next_ex', { name: ex[i + 1].name });
     if (e.rest_sec) setTimer({ mode: 'rest', seconds: e.rest_sec, label: t('rest'), next: nextUp, key: Date.now() });
   };
+
+  const startTimer = (seconds: number) => setTimer({ mode: 'timer', seconds, label: t('timer'), key: Date.now() });
+  const ownSecs = (parseInt(own.m) || 0) * 60 + (parseInt(own.s) || 0);
+  const startOwn = () => { Keyboard.dismiss(); AsyncStorage.setItem('timer-custom', String(ownSecs)).catch(() => {}); startTimer(ownSecs); };
 
   const finish = async () => {
     setBusy(true); setErr('');
@@ -185,14 +192,26 @@ export default function Player() {
                 </View>
               );
             })}
+            <Text style={{ color: c.ink, fontFamily: fonts.bold, fontSize: 14, marginTop: 14 }}>{t('timer')}</Text>
             <View style={styles.timerRow}>
-              <Text style={{ color: c.ink, fontFamily: fonts.bold, fontSize: 14, marginRight: 4 }}>{t('timer')}</Text>
               {TIMES.map(s => (
-                <Pressable key={s} onPress={() => setTimer({ mode: 'timer', seconds: s, label: t('timer'), key: Date.now() })} style={[styles.timerBtn, { borderColor: c.line }]} accessibilityRole="button" accessibilityLabel={t('hold_timer', { t: mmss(s) })}>
+                <Pressable key={s} onPress={() => startTimer(s)} style={[styles.timerBtn, { borderColor: c.line }]} accessibilityRole="button" accessibilityLabel={t('hold_timer', { t: mmss(s) })}>
                   <Text style={{ color: c.ink, fontFamily: fonts.semibold, fontSize: 15 }}>{mmss(s)}</Text>
                 </Pressable>
               ))}
+              <Pressable onPress={() => setOwn(o => ({ ...o, open: !o.open }))} style={[styles.timerBtn, { flexBasis: '31%', flexGrow: 2, borderColor: own.open ? c.red : c.line, backgroundColor: own.open ? c.red : 'transparent' }]} accessibilityRole="button" accessibilityState={{ expanded: own.open }}>
+                <Text style={{ color: own.open ? '#fff' : c.ink, fontFamily: fonts.semibold, fontSize: 15 }}>{t('timer_custom')}</Text>
+              </Pressable>
             </View>
+            {own.open ? (
+              <View style={styles.ownRow}>
+                <TextInput style={[styles.inp, { width: 58, borderColor: c.line, color: c.ink }]} value={own.m} keyboardType="number-pad" maxLength={2} selectTextOnFocus onChangeText={v => setOwn(o => ({ ...o, m: v }))} accessibilityLabel={t('timer_min')} />
+                <Text style={{ color: c.mut, fontFamily: fonts.body }}>{t('timer_min')}</Text>
+                <TextInput style={[styles.inp, { width: 58, borderColor: c.line, color: c.ink }]} value={own.s} keyboardType="number-pad" maxLength={2} selectTextOnFocus onChangeText={v => setOwn(o => ({ ...o, s: v }))} accessibilityLabel={t('timer_sec')} />
+                <Text style={{ color: c.mut, fontFamily: fonts.body }}>{t('timer_sec')}</Text>
+                <Pressable onPress={startOwn} disabled={!ownSecs} style={[styles.ownStart, { backgroundColor: c.red, opacity: ownSecs ? 1 : 0.4 }]} accessibilityRole="button"><Text style={{ color: '#fff', fontFamily: fonts.bold, fontSize: 15 }}>{t('timer_start')}</Text></Pressable>
+              </View>
+            ) : null}
             <Pressable onPress={() => setRpeHelp(v => !v)} style={{ paddingVertical: 12 }}><Text style={{ color: c.mut, fontFamily: fonts.semibold }}>{rpeHelp ? '▾' : '▸'} {t('rpe_what')}</Text></Pressable>
             {rpeHelp ? <Muted style={{ marginBottom: 8 }}>{t('rpe_help')}</Muted> : null}
             {exNotes.ready ? (
@@ -266,8 +285,10 @@ const styles = StyleSheet.create({
   td: { fontFamily: fonts.body, fontSize: 14 },
   inp: { borderWidth: 1, borderRadius: 10, height: 42, textAlign: 'center', fontSize: 16, fontFamily: fonts.medium },
   ck: { height: 42, borderRadius: 10, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  timerRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 },
-  timerBtn: { flex: 1, height: 44, borderRadius: 22, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  timerRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
+  ownRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
+  ownStart: { flex: 1, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  timerBtn: { flexBasis: '15%', flexGrow: 1, height: 44, borderRadius: 22, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   backdrop: { flex: 1, backgroundColor: 'rgba(10,6,7,.5)', justifyContent: 'flex-end' },
   rpeSheet: { borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 18 },
   rpeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

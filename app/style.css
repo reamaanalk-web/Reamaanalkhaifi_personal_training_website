@@ -200,9 +200,16 @@ textarea.fld{resize:vertical;line-height:1.4}
 .timer.over .tinfo small{color:#fff}
 .timer.over .tbtns button{background:rgba(0,0,0,.25)}
 .btn.hold{margin-top:12px}
-.tstart{display:flex;align-items:center;gap:8px;margin:14px 0 4px}
-.tstart b{font-size:14px;margin-inline-end:4px}
-.tstart .chip{flex:1;min-height:44px;padding:7px 4px;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+.tstart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 6px;margin:14px 0 4px}
+.tstart b{font-size:14px;grid-column:1/-1}
+.town{display:flex;align-items:center;gap:10px;margin:10px 0 4px}
+.town[hidden]{display:none}
+.town label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}
+.town input{width:58px;height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:17px;font-weight:600;text-align:center}
+.town .btn{flex:1;margin:0}
+.tstart .chip.tcustom{grid-column:span 2}
+.tstart .chip.on{color:#fff}
+.tstart .chip{min-height:44px;padding:7px 2px;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
 /* library */
 .wseg{margin-bottom:12px}
 .seg a{flex:1;text-align:center;border-radius:9px;padding:9px;font-weight:600;color:var(--mut)}
