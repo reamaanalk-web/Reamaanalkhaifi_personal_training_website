@@ -43,8 +43,9 @@ export default function Player() {
   const [rpeFor, setRpeFor] = useState<string | null>(null);
   const [fold, setFold] = useState<string | null>(null);     // the open timer, note, RPE help or details, as kind:exercise
   const [focus, setFocus] = useState<string | null>(null);   // the number being typed, so it can be highlighted
-  const [small, setSmall] = useState<Record<string, boolean>>({});   // finished exercises, shrunk to one line
+  const [small, setSmall] = useState<Record<string, boolean>>({});   // closed exercises, shrunk to one line
   const [act, setAct] = useState(0);                         // the exercise being worked on: its next set stands out
+  const kept = useRef<Record<string, boolean>>({});          // opened or closed by hand (true = closed): stays that way, also after leaving the page
   const shrink = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(shrink.current), []);
   const [rate, setRate] = useState(false);                   // the rating screen is showing
@@ -60,11 +61,12 @@ export default function Player() {
     if (!id || !me) return;
     (async () => {
       try {
-        const [as, logs, all, xn] = await Promise.all([loadAssignment(id), logsFor(id), myLogs(me.id), exNotesFor(id)]);
+        const [as, logs, all, xn, saved] = await Promise.all([loadAssignment(id), logsFor(id), myLogs(me.id), exNotesFor(id), AsyncStorage.getItem('ex-kept').catch(() => null)]);
+        try { const s = JSON.parse(saved || 'null'); if (s?.a === id) kept.current = s.m; } catch { /* start fresh */ }
         const map: Record<string, SetLog> = {};
         logs.forEach(l => { map[`${l.workout_exercise_id}:${l.set_no}`] = l; });
         loadExNotes(xn); setL(map); setHistory(all); setA(as);
-        setSmall(Object.fromEntries((as?.workout.exercises || []).map(e => [e.id, e.sets > 0 && Array.from({ length: e.sets }, (_, k) => map[`${e.id}:${k + 1}`]?.done).every(Boolean)])));
+        setSmall(Object.fromEntries((as?.workout.exercises || []).map(e => [e.id, kept.current[e.id] ?? (e.sets > 0 && Array.from({ length: e.sets }, (_, k) => map[`${e.id}:${k + 1}`]?.done).every(Boolean))])));
       } catch { setA(null); }
     })();
   }, [id, me, loadExNotes]);
@@ -112,6 +114,10 @@ export default function Player() {
   const full = (x: (typeof ex)[number]) => x.sets > 0 && setsDone(x) >= x.sets;
   const open = (j: number) => !!ex[j] && !full(ex[j]);
   const now = open(act) ? act : ex.findIndex((_, j) => j > act && open(j)) >= 0 ? ex.findIndex((_, j) => j > act && open(j)) : ex.findIndex(x => !full(x));   // where the next set is
+  const byHand = (exId: string, closed: boolean) => {
+    clearTimeout(shrink.current); Haptics.selectionAsync(); setSmall(m => ({ ...m, [exId]: closed }));
+    kept.current = { ...kept.current, [exId]: closed }; AsyncStorage.setItem('ex-kept', JSON.stringify({ a: id, m: kept.current })).catch(() => {});
+  };
   const toggle = (k: string) => { clearTimeout(shrink.current); setFold(f => (f === k ? null : k)); };
 
   const tick = (key: string, e: (typeof ex)[number], k: number, n: number) => {
@@ -123,8 +129,8 @@ export default function Player() {
     const doneNow = (s: number) => s === n || L[`${e.id}:${s}`]?.done;
     const allDone = Array.from({ length: e.sets }, (_, s) => s + 1).every(doneNow);
     // other finished exercises shrink now; this one after a moment, unless something in it is touched first
-    setSmall(m => { const o = { ...m }; ex.forEach(x => { if (x.id !== e.id && full(x)) o[x.id] = true; }); return o; });
-    if (allDone) shrink.current = setTimeout(() => { setSmall(m => ({ ...m, [e.id]: true })); if ((tops.current[k] ?? 0) < scrollY.current) scroller.current?.scrollTo({ y: Math.max(0, (tops.current[k] ?? 0) - 10), animated: false }); }, 1500);
+    setSmall(m => { const o = { ...m }; ex.forEach(x => { if (x.id !== e.id && full(x) && !(x.id in kept.current)) o[x.id] = true; }); return o; });
+    if (allDone && !(e.id in kept.current)) shrink.current = setTimeout(() => { setSmall(m => ({ ...m, [e.id]: true })); if ((tops.current[k] ?? 0) < scrollY.current) scroller.current?.scrollTo({ y: Math.max(0, (tops.current[k] ?? 0) - 10), animated: false }); }, 1500);
     if (allDone && k + 1 >= ex.length) { setErr(''); setTimer(null); return; }
     const nextUp = !allDone ? t('next_set', { n: Array.from({ length: e.sets }, (_, s) => s + 1).find(s => !doneNow(s)) ?? n, of: e.sets }) : t('next_ex', { name: shortName(ex[k + 1].name) });
     if (e.rest_sec) setTimer({ mode: 'rest', seconds: e.rest_sec, label: t('rest'), next: nextUp, key: Date.now() });
@@ -165,8 +171,8 @@ export default function Player() {
   };
 
   const place = (k: number) => (ev: { nativeEvent: { layout: { y: number } } }) => { tops.current[k] = ev.nativeEvent.layout.y; };
-  // a finished exercise in one line: "42.5 × 12, 42.5 × 11"
-  const sumText = (e: (typeof ex)[number]) => Array.from({ length: e.sets }, (_, j) => L[`${e.id}:${j + 1}`]).filter(l => l?.done).map(l => `${l!.weight != null ? `${Number(l!.weight)} × ` : ''}${l!.reps ?? '–'}`).join(', ');
+  // a closed exercise in one line: "42.5 × 12, 42.5 × 11", or "1 of 3 sets" while it isn't finished
+  const sumText = (e: (typeof ex)[number]) => !full(e) ? t('sets_of', { d: setsDone(e), n: e.sets }) : Array.from({ length: e.sets }, (_, j) => L[`${e.id}:${j + 1}`]).filter(l => l?.done).map(l => `${l!.weight != null ? `${Number(l!.weight)} × ` : ''}${l!.reps ?? '–'}`).join(', ');
 
   if (rate) return <RateWorkout name={a.workout.name} rating={a.rating ?? null} note={a.client_note || ''} busy={busy} error={err} onBack={() => { setErr(''); setRate(false); }} onSave={saveRating} onSkip={a.rating || a.client_note ? undefined : rated} />;
 
@@ -183,9 +189,10 @@ export default function Player() {
           const name = shortName(e.name), kind = kindOf(e.name), more = fold === 'more:' + e.id, hasNote = !!exNotes.texts[e.id]?.trim();
           const nextSet = x === now ? Array.from({ length: e.sets }, (_, k) => k + 1).find(n => !L[`${e.id}:${n}`]?.done) : 0;
           const prevDay = Object.values(last[e.id] || {}).map(p => p.scheduled_on).filter(Boolean).sort().pop();
-          if (small[e.id] && full(e)) return (
-            <Pressable key={e.id} onLayout={place(x)} onPress={() => { clearTimeout(shrink.current); setSmall(m => ({ ...m, [e.id]: false })); }} style={[styles.card, styles.sum, { backgroundColor: c.bg }]} accessibilityRole="button" accessibilityState={{ expanded: false }}>
-              <Svg width={28} height={28} viewBox="0 0 28 28"><Circle cx={14} cy={14} r={14} fill={c.red} /><Path d="M8.5 14.5l3.6 3.6 7.4-8" fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+          if (small[e.id]) return (
+            <Pressable key={e.id} onLayout={place(x)} onPress={() => byHand(e.id, false)} style={[styles.card, styles.sum, { backgroundColor: c.bg }]} accessibilityRole="button" accessibilityState={{ expanded: false }}>
+              {full(e) ? <Svg width={28} height={28} viewBox="0 0 28 28"><Circle cx={14} cy={14} r={14} fill={c.red} /><Path d="M8.5 14.5l3.6 3.6 7.4-8" fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+                : <View style={[styles.badge, { backgroundColor: c.soft }]}><Text style={{ fontFamily: fonts.bold, fontSize: 13, color: c.mut }}>{x + 1}</Text></View>}
               <View style={{ flex: 1 }}>
                 <Text style={{ fontFamily: fonts.bold, fontSize: 16, color: c.ink }}>{name}</Text>
                 <Text style={{ fontFamily: fonts.body, fontSize: 13, color: c.mut }}>{sumText(e)}</Text>
@@ -196,7 +203,7 @@ export default function Player() {
           return (
           <View key={e.id} onLayout={place(x)} style={[styles.card, { backgroundColor: c.bg }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-              <Text style={[styles.h, { color: c.ink }]} accessibilityRole="header">{name}</Text>
+              <Pressable onPress={() => byHand(e.id, true)} hitSlop={{ top: 10, bottom: 10 }} style={{ flex: 1 }} accessibilityRole="button" accessibilityState={{ expanded: true }}><Text style={[styles.h, { color: c.ink }]}>{name}</Text></Pressable>
               <Pressable onPress={() => toggle('timer:' + e.id)} style={[styles.ico, fold === 'timer:' + e.id && { backgroundColor: c.soft }]} accessibilityRole="button" accessibilityLabel={t('timer')} accessibilityState={{ expanded: fold === 'timer:' + e.id }}>
                 <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke={c.mut} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><Circle cx={12} cy={13.5} r={7.5} /><Path d="M12 9.5v4l2.5 1.5M9.5 2.5h5" /></Svg>
               </Pressable>
@@ -205,10 +212,11 @@ export default function Player() {
                   <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke={hasNote ? c.red : c.mut} strokeWidth={hasNote ? 2.2 : 1.8} strokeLinecap="round" strokeLinejoin="round"><Path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z" /></Svg>
                 </Pressable>
               ) : null}
+              <Pressable onPress={() => byHand(e.id, true)} style={styles.arrow} accessible={false} testID="close"><Chevron dir="up" color={c.mut} /></Pressable>
             </View>
             <Text style={{ color: c.mut, fontFamily: fonts.body, fontSize: 13 }}>{[kind, e.rest_sec != null ? t('rest_s', { rest: e.rest_sec }) : '', e.target_rpe ? t('aim_rpe', { n: Number(e.target_rpe) }) : ''].filter(Boolean).join(' · ')}</Text>
             {e.video_url && /^https?:\/\//i.test(e.video_url) ? (
-              <Pressable onPress={() => Linking.openURL(e.video_url!)} style={[styles.video, { backgroundColor: c.tint }]}><Text style={{ color: c.red, fontFamily: fonts.semibold }}>▶  {t('watch_how')}</Text></Pressable>
+              <Pressable onPress={() => Linking.openURL(e.video_url!)} style={[styles.video, { backgroundColor: c.tint }]}><Svg width={16} height={16} viewBox="0 0 24 24"><Path d="M6 3l15 9-15 9z" fill={c.red} /></Svg><Text style={{ color: c.red, fontFamily: fonts.semibold }}>{t('watch_how')}</Text></Pressable>
             ) : null}
             {e.note ? <Text style={{ color: c.ink, fontFamily: fonts.body, fontSize: 15, lineHeight: 21, marginTop: 8 }}><Text style={{ fontFamily: fonts.bold }}>{t('coach_note')}:</Text> {e.note}</Text> : null}
 
@@ -259,7 +267,7 @@ export default function Player() {
               );
             })}
             {fold === 'rpe:' + e.id ? <Muted style={{ marginTop: 6, fontSize: 13 }}>{t('rpe_help')}</Muted> : null}
-            {holdSecs(e.reps) ? <Button kind="ghost" title={`▶ ${t('hold_timer', { t: mmss(holdSecs(e.reps)) })}`} onPress={() => setTimer({ mode: 'hold', seconds: holdSecs(e.reps), label: name, next: t('hold_go'), key: Date.now() })} /> : null}
+            {holdSecs(e.reps) ? <Button kind="ghost" title={`▶\uFE0E ${t('hold_timer', { t: mmss(holdSecs(e.reps)) })}`} onPress={() => setTimer({ mode: 'hold', seconds: holdSecs(e.reps), label: name, next: t('hold_go'), key: Date.now() })} /> : null}
             {fold === 'timer:' + e.id ? (
               <>
                 <View style={styles.timerRow}>
@@ -334,13 +342,15 @@ const styles = StyleSheet.create({
   card: { borderRadius: radius.box, paddingHorizontal: 12, paddingTop: 14, paddingBottom: 12, marginBottom: 10 },
   sum: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 8, paddingBottom: 8, minHeight: 56 },
   ico: { width: 44, height: 44, marginVertical: -8, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center' },
+  arrow: { width: 34, height: 44, marginVertical: -8, alignItems: 'flex-end', justifyContent: 'center' },
+  badge: { width: 28, height: 28, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center' },
   num: { height: 44, borderRadius: radius.ctl, padding: 0, textAlign: 'center', fontSize: 18, fontFamily: fonts.medium },
   numNow: { fontSize: 21, fontFamily: fonts.heading },
   goal: { textAlign: 'center', fontSize: 15, lineHeight: 18, fontFamily: fonts.body },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44, gap: 10 },
   back: { fontFamily: fonts.semibold, fontSize: 16, maxWidth: 260 },
-  video: { borderRadius: radius.ctl, padding: 14, marginTop: 10 },
-  h: { flex: 1, fontFamily: fonts.heading, fontSize: 19, lineHeight: 23 },
+  video: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, borderRadius: radius.ctl, paddingHorizontal: 14, marginTop: 10 },
+  h: { fontFamily: fonts.heading, fontSize: 19, lineHeight: 23 },
   exNote: { borderWidth: 1, borderRadius: radius.ctl, paddingHorizontal: 12, paddingVertical: 10, marginTop: 10 },
   exNoteInput: { minHeight: 52, paddingTop: 6, paddingBottom: 0, paddingHorizontal: 0, fontSize: 16, lineHeight: 21, textAlignVertical: 'top', fontFamily: fonts.body },
   headRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, paddingTop: 10, paddingBottom: 4 },
