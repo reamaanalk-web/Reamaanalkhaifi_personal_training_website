@@ -69,7 +69,7 @@
     const chk = ({ data, error }) => { if (error) throw error; return data; };
     // client_name (the short name clients see) needs a one-time setup; until then, ask without them
     let extra = true;
-    const AS_ = x => `id,client_id,scheduled_on,completed_at,client_note,workout:workouts(id,name,${x ? 'client_name,' : ''}notes,exercises:workout_exercises(id,position,name,sets,reps,rest_sec,video_url,note,target_rpe))`;
+    const AS_ = x => `*,workout:workouts(id,name,${x ? 'client_name,' : ''}notes,exercises:workout_exercises(id,position,name,sets,reps,rest_sec,video_url,note,target_rpe))`;
     const tryX = async f => { let r = await f(extra); if (r.error && extra && /client_name/i.test(r.error.message || '')) { extra = false; r = await f(false); } return r; };
     const norm = a => a && ({ ...a, workout: a.workout ? sortEx(a.workout) : { name: '—', exercises: [] } });
     const normLog = l => ({ ...l, scheduled_on: l.assignment?.scheduled_on });
@@ -147,7 +147,7 @@
         if (!row.note) { chk(await sb.from('exercise_notes').delete().eq('assignment_id', row.assignment_id).eq('workout_exercise_id', row.workout_exercise_id)); return; }
         chk(await sb.from('exercise_notes').upsert({ ...row, client_id: uid, updated_at: new Date().toISOString() }, { onConflict: 'assignment_id,workout_exercise_id' }));
       },
-      async complete(id, note) { chk(await sb.rpc('complete_assignment', { p_id: id, p_note: note })); },
+      async complete(id, note, rating) { chk(await sb.rpc('complete_assignment', { p_id: id, p_note: note, p_rating: rating ?? null })); },
 
       // coach
       async clients() { return chk(await sb.from('profiles').select('*').eq('role', 'client').order('full_name')); },
@@ -291,7 +291,7 @@
         if (row.note) D.exNotes.push({ ...row, client_id: uid, updated_at: new Date().toISOString() });
         save(); return wait();
       },
-      async complete(aid, note) { const a = D.assignments.find(a => a.id === aid && a.client_id === uid); if (!a) fail('not_found'); a.completed_at = a.completed_at || new Date().toISOString(); a.client_note = (note || '').trim() || null; save(); return wait(); },
+      async complete(aid, note, rating) { const a = D.assignments.find(a => a.id === aid && a.client_id === uid); if (!a) fail('not_found'); a.completed_at = a.completed_at || new Date().toISOString(); a.client_note = (note || '').trim() || null; a.rating = rating ?? null; save(); return wait(); },
       async clients() { return wait(D.profiles.filter(p => p.role === 'client').sort((a, b) => a.full_name.localeCompare(b.full_name))); },
       async client(cid) { return wait(D.profiles.find(p => p.id === cid) || null); },
       async updateClient(cid, f) { Object.assign(D.profiles.find(p => p.id === cid), f); save(); return wait(); },
@@ -392,6 +392,7 @@
       });
     });
     const lastSara = assignments.filter(a => a.client_id === 'sara' && a.completed_at).pop();
+    if (lastSara) lastSara.rating = 8;
     if (lastSara) lastSara.client_note = 'Knee felt a bit tight on the lunges, took them lighter.';
     exercises.forEach(e => { delete e._kg; delete e._inc; });
     return { profiles, workouts, exercises, assignments, logs, invites: [{ email: 'reem@example.com', full_name: 'Reem H.', phone: null, role: 'client', created_at: new Date().toISOString() }] };

@@ -697,9 +697,28 @@ async function vDo(id, q) {
       ${ex.map(exercise).join('')}
       <section class="wex wcardx finish" data-k="${ex.length}">
       ${a.completed_at ? `<p class="ok">${t('completed_on', { d: relDay(ymd(dayOf(a.completed_at))) })}</p>` : ''}
-      <label class="lbl" for="note">${t('note_for_coach')}</label>
-      <textarea class="fld" id="note" rows="3" maxlength="1000" placeholder="${t('note_ph')}">${esc(a.client_note || '')}</textarea>
-      <button type="button" class="btn" id="fin">${a.completed_at ? t('save_note') : t('finish_workout')}</button></section>`;
+      <button type="button" class="btn" id="fin">${t(a.completed_at ? 'edit_rating' : 'finish_workout')}</button></section>`;
+  }
+  // the screen after Finish: rate the workout out of 10 and leave a comment, both optional
+  function rateView() {
+    return `<div class="rtop"><button type="button" class="link" id="rback">${icon('back')} ${esc(wName(a.workout))}</button></div>
+      <div class="rate"><h1 class="h">${t('rate_title')}</h1>
+      <p class="rnum" aria-hidden="true"><b>${a.rating ?? '–'}</b>/10</p>
+      <div class="rscale" role="radiogroup" aria-label="${t('rate_title')}">${Array.from({ length: 10 }, (_, k) => `<label><input type="radio" name="rate" value="${k + 1}" ${a.rating === k + 1 ? 'checked' : ''}><span>${k + 1}</span></label>`).join('')}</div>
+      <p class="rends"><span>${t('rate_low')}</span><span>${t('rate_high')}</span></p>
+      <label class="lbl" for="note">${t('comment')}</label>
+      <textarea class="fld" id="note" rows="4" maxlength="1000" placeholder="${t('note_ph')}">${esc(a.client_note || '')}</textarea>
+      <button type="button" class="btn" id="rsave">${t('save')}</button>
+      ${a.rating || a.client_note ? '' : `<button type="button" class="link rskip" id="rskip">${t('rate_skip')}</button>`}</div>`;
+  }
+  function showRate(m, done) {
+    m.innerHTML = rateView(); window.scrollTo(0, 0);
+    const picked = () => +$('input[name=rate]:checked', m)?.value || null;
+    const paintScale = () => { const v = picked() || 0; $$('.rscale label', m).forEach((x, k) => x.classList.toggle('on', k < v)); $('.rnum b', m).textContent = v || '–'; };
+    $$('.rscale input', m).forEach(x => x.onchange = paintScale); paintScale();
+    $('#rback', m).onclick = () => route();
+    $('#rsave', m).onclick = ev => busy(ev.currentTarget, async () => { await api.complete(id, $('#note', m).value, picked()); done(); });
+    if ($('#rskip', m)) $('#rskip', m).onclick = done;
   }
   const headH = m => $('.dohead', m).getBoundingClientRect().height;
   function setCurrent(m, k) {
@@ -822,8 +841,9 @@ async function vDo(id, q) {
   function bindFinish(m) {
     $('#fin', m)?.addEventListener('click', ev => busy(ev.currentTarget, async () => {
       if (notes) await Promise.all(ex.map(saveNote));
-      await api.complete(id, $('#note').value);
-      if (a.completed_at) { toast(t('saved')); return go('#/today'); }
+      if (a.completed_at) return showRate(m, () => { toast(t('saved')); go('#/today'); });
+      // the workout counts as finished from here, even if the rating is never filled in
+      await api.complete(id, a.client_note || '', a.rating ?? null);
       Timer.stop();
       const doneSets = Object.values(L).filter(l => l.done);
       const volume = Math.round(doneSets.reduce((s, l) => s + (l.weight || 0) * (l.reps || 0), 0));
@@ -832,7 +852,7 @@ async function vDo(id, q) {
         const before = all.filter(l => l.exercise_name === e.name && l.assignment_id !== id && l.done && l.weight != null).map(l => +l.weight);
         return now > 0 && before.length && now > Math.max(...before);
       }).length;
-      celebrate({ name: (S.me.full_name || '').split(' ')[0], sets: doneCount(), total, volume, bests, onDone: () => go('#/today') });
+      showRate(m, () => celebrate({ name: (S.me.full_name || '').split(' ')[0], sets: doneCount(), total, volume, bests, onDone: () => go('#/today') }));
     }));
   }
   return { tabs: false, body: view(), after: el => { const m = $('.main', el); bind(m); mark(m, 0); centerRing(m); if (i) jump(m, i, true); Wake.on(); } };
@@ -1015,7 +1035,7 @@ async function vClient(id) {
     }).join('');
     const status = a.completed_at ? `<span class="tag st-done">${t('done')}</span>` : a.scheduled_on < ymd(t0) ? `<span class="tag st-missed">${t('missed')}</span>` : al.length ? `<span class="tag st-today">${t('in_progress')}</span>` : `<span class="tag st-today">${t('today')}</span>`;
     const inner = `<div class="blkh"><b>${esc(a.workout.name)}</b>${status}</div>${al.length || an.length || a.completed_at ? lines : ''}
-      ${a.client_note ? `<div class="note"><b>${esc((c.full_name || '').split(' ')[0])}:</b> ${esc(a.client_note)}</div>` : ''}`;
+      ${a.rating || a.client_note ? `<div class="note">${a.rating ? `<b class="rtag">${t('workout_rating')}: ${a.rating}/10</b>` : ''}${a.client_note ? `<b>${esc((c.full_name || '').split(' ')[0])}:</b> ${esc(a.client_note)}` : ''}</div>` : ''}`;
     return `<div class="wlist rlist di"><div class="wcard bcard st-${stOf(a)}" data-id="${a.id}"><div class="wacts"><button type="button" class="wact mv" data-mv="${a.id}" tabindex="-1" aria-label="${esc(t('reschedule'))}: ${esc(a.workout.name)}">${icon('cal')}<span>${t('reschedule')}</span></button></div><div class="wrow blk st-${stOf(a)}">${inner}</div></div></div>`;
   };
   const wa = waLink(c.phone, t('wa_hello', { name: (c.full_name || '').split(' ')[0] }));
