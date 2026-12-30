@@ -121,7 +121,6 @@ textarea.fld{resize:vertical;line-height:1.4}
 .mynote{border:1px solid var(--line);border-radius:14px;padding:10px 12px 6px;margin:10px 0 12px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 8px}
 .mynote label{font-weight:700;font-size:14px}.mynote small{font-size:12px;color:var(--mut)}.mynote small.bad{color:var(--red);font-weight:600}
 .mynote .fld{resize:none;field-sizing:content;min-height:52px;border:0;padding:2px 0;margin:0;border-radius:0}.mynote .fld:focus{outline:0}.mynote:focus-within{border-color:var(--red)}
-.navr{display:flex;gap:8px;margin-top:6px}.navr .btn{flex:1}.navr .btn.ghost{flex:0 0 auto;width:auto;padding-inline:18px}
 .restbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:calc(100% - 36px);max-width:520px;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 12px 12px 18px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;z-index:6;box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
 .restbar button{background:var(--red);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer}
 .finish{text-align:center;padding-top:16px}
@@ -160,7 +159,7 @@ textarea.fld{resize:vertical;line-height:1.4}
 .lg{display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;font-size:13px;padding:7px 0;border-bottom:1px solid var(--soft);align-items:center}
 .lg:last-of-type{border-bottom:0}
 .lg p{grid-column:1/-1;margin:0;background:var(--tint);border-radius:10px;padding:7px 9px;color:var(--ink);line-height:1.4;overflow-wrap:anywhere;white-space:pre-line;unicode-bidi:plaintext}.lg p b{white-space:normal;display:inline;font-size:inherit}
-.lg em{font-style:normal;color:var(--mut);white-space:nowrap}.lg b{white-space:nowrap}
+.lg small{grid-column:1/-1;margin-top:-4px;font-size:12px;color:var(--mut);overflow-wrap:anywhere}.lg em{font-style:normal;color:var(--mut);white-space:nowrap}.lg b{white-space:nowrap}
 .pb{background:var(--red);color:#fff;font-size:10px;font-weight:700;border-radius:6px;padding:2px 6px;margin-inline-start:5px;vertical-align:1px}
 .help{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}
 .help summary{cursor:pointer;font-weight:600;font-size:14px;padding:10px 0;color:var(--mut)}
@@ -206,7 +205,6 @@ textarea.fld{resize:vertical;line-height:1.4}
 .timer.over .tbtns button{background:rgba(0,0,0,.25)}
 .btn.hold{margin-top:12px}
 .tstart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 6px;margin:14px 0 4px}
-.tstart b{font-size:14px;grid-column:1/-1}
 .town{display:flex;align-items:center;gap:10px;margin:10px 0 4px}
 .town[hidden]{display:none}
 .town label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut)}
@@ -264,9 +262,25 @@ textarea.fld{resize:vertical;line-height:1.4}
 .coachnote b{display:block;font-size:14px}
 .coachnote p{margin:4px 0 0;font-size:17px;line-height:1.45;overflow-wrap:anywhere;unicode-bidi:plaintext}
 .sets td.last{white-space:normal;min-width:58px}
+/* workout: every exercise on one page, with the rings pinned at the top */
+.dohead{position:sticky;top:0;z-index:5;margin:0 -18px;padding:calc(env(safe-area-inset-top,0px) + 4px) 18px 8px;background:var(--bg);border-bottom:1px solid var(--line)}
+.dohead .top{margin-bottom:2px}.dohead .rings{margin:0}.dohead .rings p{margin-top:6px}.dohead .rs .nm{-webkit-line-clamp:2}
+.wex{padding:20px 0 14px}.wex+.wex{border-top:8px solid var(--tint);margin:0 -18px;padding-inline:18px}
+/* set table: plain numbers without boxes. Set reps come from the coach; kg, actual reps and RPE are the client's */
+.wex .sets{table-layout:fixed}.wex .sets th,.wex .sets td{padding-inline:2px}
+.wex .sets th:nth-child(1){width:7%}.wex .sets th:nth-child(2){width:25%}.wex .sets th:nth-child(3){width:15%}.wex .sets th:nth-child(4){width:14%}.wex .sets th:nth-child(5){width:15%}.wex .sets th:nth-child(6){width:12%}
+.wex .sets td.last{min-width:0}.wex .sets td.last small,.wex .sets td.last small.pd{display:inline;margin-inline-end:4px}.wex .sets td.last small:first-of-type::before{content:"\A";white-space:pre}
+.wex .sets th{text-align:center;line-height:1.15;vertical-align:bottom}.wex .sets th:nth-child(-n+2){text-align:start}
+.wex .sets td{text-align:center}.wex .sets td:nth-child(-n+2){text-align:start}
+.wex .sets td.goal{color:var(--mut);font-size:15px;line-height:1.15}
+.wex .sets input,.wex .sets select.rpe{border:0;background:none;width:100%;min-width:0;height:44px;padding:0;font-size:17px;font-weight:700}
+.wex .sets input::placeholder{color:var(--mut);opacity:1}
+.wex .sets input:focus,.wex .sets select.rpe:focus{outline:0;background:var(--soft);border-radius:10px}
+.wex .ck{margin-inline-start:auto}
+.folds{margin-top:4px}.folds .tstart{margin-top:4px}
 @media (prefers-reduced-motion:reduce){.cb2,.cb3{animation:none;stroke-dashoffset:0}.celebrate.in .cbadge{animation:none}.cbox{transition:none}}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
-@media (min-width:600px){body{padding:24px 0}#app{border-radius:28px;min-height:calc(100vh - 48px);box-shadow:0 20px 50px -30px rgba(60,20,25,.4);overflow:hidden}.tb{bottom:24px;border-radius:0 0 28px 28px}}
+@media (min-width:600px){body{padding:24px 0}#app{border-radius:28px;min-height:calc(100vh - 48px);box-shadow:0 20px 50px -30px rgba(60,20,25,.4);overflow:clip}.tb{bottom:24px;border-radius:0 0 28px 28px}}
 
 /* On phones the app fills the screen: use its own background everywhere, including behind the status bar */
 @media (max-width:599px){html,body{background:var(--bg)}}
@@ -678,7 +692,7 @@ a.dbox:active,.dbox a.drow:active{background:var(--soft)}
 .delreq .cracts{display:flex;gap:8px;margin:12px 0 0;padding:0}.delreq .cracts .btn{flex:1;margin:0}
 .privlink{display:block;text-align:center;margin:14px 0 0;font-size:13px;color:var(--mut)}
 /* bold chevrons (back / forward) */
-.top a svg,.navr svg,.chev svg,.kvlink svg,.bmlink svg,.pyear svg,.link svg{width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor}
+.top a svg,.chev svg,.kvlink svg,.bmlink svg,.pyear svg,.link svg{width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor}
 .top a{display:inline-flex;align-items:center;gap:4px}
 /* body measurements */
 :root{--bm-muscle:#E2D2D0;--bm-skin:#EADCDA;--bm-hair:#3A2A2C}
