@@ -55,6 +55,7 @@ create table if not exists public.assignments (
   scheduled_on date not null,
   completed_at timestamptz,
   client_note  text,
+  rating       smallint check (rating between 1 and 10),   -- the client's rating of the workout, out of 10
   created_at   timestamptz not null default now()
 );
 create index if not exists assignments_client_idx on public.assignments (client_id, scheduled_on);
@@ -112,13 +113,16 @@ create trigger on_auth_user_created
   for each row execute function public.handle_new_user();
 
 -- Client marks a workout finished (and can leave a note for the coach).
-create or replace function public.complete_assignment(p_id uuid, p_note text) returns void
+alter table public.assignments add column if not exists rating smallint check (rating between 1 and 10);
+drop function if exists public.complete_assignment(uuid, text);
+create or replace function public.complete_assignment(p_id uuid, p_note text, p_rating smallint default null) returns void
 language plpgsql security definer set search_path = public as $$
 begin
   if not public.is_active() then raise exception 'not_allowed'; end if;
   update public.assignments
      set completed_at = coalesce(completed_at, now()),
-         client_note  = nullif(left(trim(coalesce(p_note, '')), 1000), '')
+         client_note  = nullif(left(trim(coalesce(p_note, '')), 1000), ''),
+         rating       = p_rating
    where id = p_id and client_id = auth.uid();
   if not found then raise exception 'not_found'; end if;
 end $$;
@@ -133,10 +137,10 @@ begin
    where id = auth.uid() and active;
 end $$;
 
-revoke execute on function public.complete_assignment(uuid, text) from public, anon;
+revoke execute on function public.complete_assignment(uuid, text, smallint) from public, anon;
 revoke execute on function public.update_my_profile(text, text) from public, anon;
 revoke execute on function public.handle_new_user() from public, anon, authenticated;
-grant execute on function public.complete_assignment(uuid, text) to authenticated;
+grant execute on function public.complete_assignment(uuid, text, smallint) to authenticated;
 grant execute on function public.update_my_profile(text, text) to authenticated;
 
 -- ───────────────────────── Security rules (Row Level Security) ─────────────────────────
