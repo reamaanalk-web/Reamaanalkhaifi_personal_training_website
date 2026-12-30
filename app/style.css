@@ -2,6 +2,8 @@
    box = cards, panels, videos, stat tiles · ctl = buttons, inputs, day tiles, and boxes inside a box · tag = small labels
    sheet = pop-ups · round = chips, icon buttons (36px), number badges (28px). Cards are white on the soft page colour, with no outline; inputs, chips and icon buttons have a 1px outline. Buttons are 50px high, inputs 48px. */
 :root{--r-box:16px;--r-ctl:12px;--r-tag:8px;--r-sheet:24px;--r-round:999px}
+/* Movement, the same everywhere: one speed and one curve (MO in app.js) */
+:root{--mo:.24s;--ease:cubic-bezier(.2,.7,.2,1)}
 :root{--red:#C8102E;--red2:#A50D26;--ink:#141414;--mut:#7A5457;--bg:#fff;--page:#FBF4F3;--soft:#F3E6E4;--line:#EBD9D7;--tint:#FBF4F3;--done:#FFF4F4;--dash:#D3B9B6;--pale:#FCE3E6;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--ink:#F4ECEA;--mut:#C2AAA8;--bg:#1A1214;--page:#120C0E;--soft:#33262A;--line:#3A2A2E;--tint:#251A1D;--done:#2E1A1E;--dash:#5D464B;--pale:#3B161D;color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
@@ -23,7 +25,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .err{background:var(--done);color:var(--red);border-radius:var(--r-ctl);padding:10px 12px;font-size:14px;font-weight:600}
 .miss{color:var(--red);font-size:13px;font-weight:600;margin:4px 0 10px}
 /* buttons */
-.btn{display:block;width:100%;text-align:center;border:0;border-radius:var(--r-ctl);background:var(--red);color:#fff;font-weight:600;font-size:15px;padding:14px;min-height:50px;cursor:pointer;margin-top:10px;transition:background .15s}
+.btn{display:block;width:100%;text-align:center;border:0;border-radius:var(--r-ctl);background:var(--red);color:#fff;font-weight:600;font-size:15px;padding:14px;min-height:50px;cursor:pointer;margin-top:10px}
 .btn:hover,.btn:active{background:var(--red2)}
 .btn:disabled{opacity:.55;cursor:default}
 .btn.ghost{background:var(--soft);color:var(--red)}
@@ -307,7 +309,6 @@ textarea.fld{resize:vertical;line-height:1.4}
 .rskip{display:block;margin:6px auto 0;min-height:44px}
 .rtop{display:flex}.rtop .link{width:auto;margin:0;padding-inline:0}
 @media (prefers-reduced-motion:reduce){.cb2,.cb3{animation:none;stroke-dashoffset:0}.celebrate.in .cbadge{animation:none}.cbox{transition:none}}
-@media (prefers-reduced-motion:reduce){.btn{transition:none}}
 @media (min-width:600px){body{padding:24px 0}#app{border-radius:28px;min-height:calc(100vh - 48px);box-shadow:0 20px 50px -30px rgba(60,20,25,.4);overflow:clip}.tb{bottom:24px;border-radius:0 0 28px 28px}}
 
 /* On phones the app fills the screen: use its own background everywhere, including behind the status bar */
@@ -371,7 +372,7 @@ html[data-nav=tabback]::view-transition-new(root){animation-name:tab-in-left;ani
 .cfm-card h2{font-size:19px;margin:0 0 6px}
 .cfm-card p{margin:0 0 8px;color:var(--mut,#5C4A4C);line-height:1.5;font-size:15px}
 .btn.danger-solid{background:#D92D3A}
-.cfm.out{opacity:0;transition:opacity .18s}
+.cfm.out{opacity:0;transition:opacity .18s}.cfm.out .cfm-card{transform:translateY(24px);transition:transform .18s ease-in}
 @keyframes cfmIn{from{opacity:0}}@keyframes cfmUp{from{transform:translateY(24px)}}
 @media (prefers-reduced-motion:reduce){.cfm,.cfm-card{animation:none}}
 
@@ -749,3 +750,23 @@ a.dbox:active,.dbox a.drow:active{background:var(--soft)}
 .bmlink>svg:first-child{width:22px;height:22px;fill:none;stroke:var(--red);flex:none}
 .bmlink span{flex:1;display:flex;flex-direction:column}.bmlink small{font-weight:500;color:var(--mut);font-size:13px}
 .bmlink>svg:last-child{color:var(--mut)}
+
+/* taps: everything you can press gives a little and changes colour softly, instead of switching */
+:where(button,.btn,.chip,.icbtn,.seg a,.tb a,.wk a,a.row,a.cl,a.dbox,.dbox a.drow,.lcard,.bell,summary){transition:transform .15s var(--ease),background-color .18s,color .18s,border-color .18s,opacity .18s}
+.btn:active,:where(button:not(:disabled),.chip,.icbtn,.seg a,.tb a,.wk a,a.row,a.cl,a.dbox,.lcard,.bell):active{transform:scale(.97)}
+:where(.wsum,.wclose,.link,.bm-hist .drow):active{transform:none}
+.rscale span,.pdays button,.sets td,.wico svg,.wsum i{transition:background-color .18s,color .18s,border-color .18s,stroke .18s}
+/* ticking a set: the circle fills and the tick draws itself */
+.ck circle{transition:fill .2s,stroke .2s}.ck path{stroke-dasharray:21;stroke-dashoffset:21;transition:stroke-dashoffset .24s var(--ease)}.ck.on path{stroke-dashoffset:0}
+/* an exercise opening or closing: the full card and its one line fade into each other */
+.main:has(.dohead){overflow-anchor:none}
+.wcardx.mv{position:relative}
+.wcardx.mv .wbody,.wcardx.mv .wsum{animation:mo-in var(--mo) ease both}
+.wcardx.mv.min .wbody{display:block;position:absolute;inset:14px 12px auto;pointer-events:none;animation-name:mo-out}
+.wcardx.mv:not(.min) .wsum{display:flex;position:absolute;inset:6px 12px auto;width:auto;pointer-events:none;animation-name:mo-out}
+@keyframes mo-in{from{opacity:0}}@keyframes mo-out{to{opacity:0}}
+/* folding boxes: the arrow turns as the box starts to close */
+.exd.closing summary::after{transform:rotate(45deg) translateY(-3px)}
+.dbox.fold.closing > .dh::after{transform:rotate(-45deg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}.btn:active,:where(button,a,.chip):active{transform:none!important}.wcardx.mv .wbody,.wcardx.mv .wsum{animation:none}}
+.tbox{display:flow-root}
