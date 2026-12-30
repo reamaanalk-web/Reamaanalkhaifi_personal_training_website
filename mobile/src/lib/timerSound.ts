@@ -1,11 +1,9 @@
-// The timer's sounds: a bell at the start, ticks for the last 3 seconds, and three bells when time is up.
-// The files are the web app's sounds (made in app/app.js) saved as WAVs. On or off is remembered on the phone.
+// The timer's sounds: a beep for each of the last 3 seconds and a long one when time is up (starting is silent).
+// The same beeps as the web app (beep in app/app.js), saved as WAVs. On or off is remembered on the phone.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 
 const FILES = {
-  rest: require('../../assets/sounds/timer-rest.wav'),
-  go: require('../../assets/sounds/timer-go.wav'),
   tick: require('../../assets/sounds/timer-tick.wav'),
   over: require('../../assets/sounds/timer-over.wav'),
 };
@@ -14,11 +12,11 @@ export type TimerSound = keyof typeof FILES;
 let players: Record<TimerSound, AudioPlayer> | null = null;
 let on = true;
 
-// load once, before the first timer, so the first bell isn't late
+// load once, before the first timer, so the beeps aren't late
 export async function loadTimerSounds() {
   if (players) return;
   try {
-    players = { rest: createAudioPlayer(FILES.rest), go: createAudioPlayer(FILES.go), tick: createAudioPlayer(FILES.tick), over: createAudioPlayer(FILES.over) };
+    players = { tick: createAudioPlayer(FILES.tick), over: createAudioPlayer(FILES.over) };
     // heard even with the iPhone on silent, and without stopping the music someone trains to
     await setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'mixWithOthers' });
   } catch { /* the timer still works without sound */ }

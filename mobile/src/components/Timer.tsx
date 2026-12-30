@@ -34,7 +34,6 @@ function Sheet({ request, onClose }: { request: NonNullable<TimerRequest>; onClo
 
   useEffect(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    playTimerSound(request.mode === 'rest' ? 'rest' : 'go');
     const iv = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(iv);
   }, []);   // once per timer: the sheet is keyed by request
@@ -76,7 +75,7 @@ function Sheet({ request, onClose }: { request: NonNullable<TimerRequest>; onClo
         </View>
       </View>
       <View style={styles.btns}>
-        <Pressable style={[styles.btn, styles.sound]} onPress={() => { const v = !sound; setSound(v); setTimerSoundOn(v); if (v) playTimerSound('rest'); }} accessibilityRole="button" accessibilityLabel={t(sound ? 'sound_off' : 'sound_on')}><Icon name={sound ? 'bell' : 'bellOff'} color={sound ? '#fff' : '#C2AAA8'} /></Pressable>
+        <Pressable style={[styles.btn, styles.sound]} onPress={() => { const v = !sound; setSound(v); setTimerSoundOn(v); if (v) playTimerSound('tick'); }} accessibilityRole="button" accessibilityLabel={t(sound ? 'sound_off' : 'sound_on')}><Icon name={sound ? 'bell' : 'bellOff'} color={sound ? '#fff' : '#C2AAA8'} /></Pressable>
         <Pressable style={styles.btn} onPress={() => add(-15)}><Text style={styles.btnText}>−15</Text></Pressable>
         <Pressable style={styles.btn} onPress={() => add(15)}><Text style={styles.btnText}>+15</Text></Pressable>
         <Pressable style={[styles.btn, styles.skip]} onPress={() => { Haptics.selectionAsync(); onClose(); }}><Text style={styles.btnText}>{t(over ? 'done' : request.mode === 'rest' ? 'skip' : 'stop')}</Text></Pressable>
