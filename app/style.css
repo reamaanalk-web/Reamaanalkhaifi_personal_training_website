@@ -1,5 +1,5 @@
-:root{--red:#C8102E;--red2:#A50D26;--ink:#141414;--mut:#7A5457;--bg:#fff;--page:#FBF4F3;--soft:#F3E6E4;--line:#EBD9D7;--tint:#FBF4F3;--done:#FFF4F4;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--ink:#F4ECEA;--mut:#C2AAA8;--bg:#1A1214;--page:#120C0E;--soft:#33262A;--line:#3A2A2E;--tint:#251A1D;--done:#2E1A1E;color-scheme:dark}}
+:root{--red:#C8102E;--red2:#A50D26;--ink:#141414;--mut:#7A5457;--bg:#fff;--page:#FBF4F3;--soft:#F3E6E4;--line:#EBD9D7;--tint:#FBF4F3;--done:#FFF4F4;--dash:#D3B9B6;--pale:#FCE3E6;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--ink:#F4ECEA;--mut:#C2AAA8;--bg:#1A1214;--page:#120C0E;--soft:#33262A;--line:#3A2A2E;--tint:#251A1D;--done:#2E1A1E;--dash:#5D464B;--pale:#3B161D;color-scheme:dark}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 'Nunito Sans',system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
 body{-webkit-tap-highlight-color:transparent}
@@ -111,8 +111,13 @@ textarea.fld{resize:vertical;line-height:1.4}
 .sets td.last{color:var(--mut);white-space:nowrap;font-size:13px}
 .sets input{width:58px;font-weight:600;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:7px 4px;text-align:center;background:var(--bg)}
 .sets tr.dn td{background:var(--done)}
-.ck{width:38px;height:38px;border-radius:11px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;display:grid;place-items:center;color:transparent;font-size:17px;font-weight:700}
-.ck.on{background:var(--red);border-color:var(--red);color:#fff}
+/* a set's tick: a dashed circle until it is done, then a soft circle with a red tick */
+.ck{width:38px;height:38px;border:0;border-radius:50%;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.ck svg{width:100%;height:100%;fill:none;overflow:visible}
+.ck circle{stroke:var(--dash);stroke-width:2;stroke-dasharray:4.2 2.78}
+.ck path{stroke:none;stroke-width:3.3;stroke-linecap:round;stroke-linejoin:round}
+.ck.on circle{fill:var(--pale);stroke:var(--red);stroke-dasharray:none}
+.ck.on path{stroke:var(--red)}
 .mynote{border:1px solid var(--line);border-radius:14px;padding:10px 12px 6px;margin:10px 0 12px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 8px}
 .mynote label{font-weight:700;font-size:14px}.mynote small{font-size:12px;color:var(--mut)}.mynote small.bad{color:var(--red);font-weight:600}
 .mynote .fld{resize:none;field-sizing:content;min-height:52px;border:0;padding:2px 0;margin:0;border-radius:0}.mynote .fld:focus{outline:0}.mynote:focus-within{border-color:var(--red)}
