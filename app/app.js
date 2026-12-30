@@ -997,7 +997,7 @@ async function vClient(id) {
     const status = a.completed_at ? `<span class="tag st-done">${t('done')}</span>` : a.scheduled_on < ymd(t0) ? `<span class="tag st-missed">${t('missed')}</span>` : al.length ? `<span class="tag st-today">${t('in_progress')}</span>` : `<span class="tag st-today">${t('today')}</span>`;
     const inner = `<div class="blkh"><b>${esc(a.workout.name)}</b>${status}</div>${al.length || an.length || a.completed_at ? lines : ''}
       ${a.rating || a.client_note ? `<div class="note">${a.rating ? `<b class="rtag">${t('workout_rating')}: ${a.rating}/10</b>` : ''}${a.client_note ? `<b>${esc((c.full_name || '').split(' ')[0])}:</b> ${esc(a.client_note)}` : ''}</div>` : ''}`;
-    return `<div class="wlist rlist di"><div class="wcard bcard st-${stOf(a)}" data-id="${a.id}"><div class="wacts"><button type="button" class="wact mv" data-mv="${a.id}" tabindex="-1" aria-label="${esc(t('reschedule'))}: ${esc(a.workout.name)}">${icon('cal')}<span>${t('reschedule')}</span></button></div><div class="wrow blk st-${stOf(a)}">${inner}</div></div></div>`;
+    return `<div class="wlist rlist di"><div class="wcard bcard st-${stOf(a)}" data-id="${a.id}"><div class="wacts"><button type="button" class="wact mv" data-mv="${a.id}" tabindex="-1" aria-label="${esc(t('reschedule'))}: ${esc(a.workout.name)}">${icon('cal')}<span>${t('reschedule')}</span></button>${stOf(a) === 'missed' ? `<button type="button" class="wact del" data-del="${a.id}" tabindex="-1" aria-label="${esc(t('remove'))}: ${esc(a.workout.name)}">${icon('trash')}<span>${t('remove')}</span></button>` : ''}</div><div class="wrow blk st-${stOf(a)}">${inner}</div></div></div>`;
   };
   const wa = waLink(c.phone, t('wa_hello', { name: (c.full_name || '').split(' ')[0] }));
   const body = `<div class="top"><a href="#/clients">${icon('back')} ${t('tab_clients')}</a><span></span></div>
@@ -1009,6 +1009,7 @@ async function vClient(id) {
     <a class="btn ghost planbtn" href="#/plan/${c.id}">${icon('cal')} ${t('year_plan')}</a>
     <div class="lbl">${t('recent_workouts')}</div>
     ${recent.length ? byDay(recent).map(([d, as]) => `<div class="dbox fold"><div class="dh">${esc(relDay(d))}</div>${as.map(block).join('')}</div>`).join('') : `<p class="hi">${t('no_workouts_yet')}</p>`}
+    ${!upcoming.length && recent.some(a => stOf(a) === 'missed') ? `<p class="hi wtip">${t('swipe_remove_tip')}</p>` : ''}
     ${upcoming.length ? `<div class="lbl">${t('coming_up')}</div>${byDay(upcoming).map(([d, as]) => `<div class="dbox fold"><div class="dh">${esc(relDay(d))}</div><div class="wlist ulist">${as.map(a => `<div class="wcard st-${stOf(a)}" data-id="${a.id}"><div class="wacts"><button type="button" class="wact mv" data-mv="${a.id}" tabindex="-1" aria-label="${esc(t('reschedule'))}: ${esc(a.workout.name)}">${icon('cal')}<span>${t('reschedule')}</span></button><button type="button" class="wact del" data-del="${a.id}" tabindex="-1" aria-label="${esc(t('remove'))}: ${esc(a.workout.name)}">${icon('trash')}<span>${t('remove')}</span></button></div><div class="wrow"><span>${esc(a.workout.name)}</span></div></div>`).join('')}</div></div>`).join('')}<p class="hi wtip">${t('swipe_remove_tip')}</p>` : `<p class="miss">${t('nothing_upcoming_long')}</p>`}
     <details class="help"><summary>${t('edit_details')}</summary>
       <form id="cf"><label class="lbl" for="cn">${t('name')}</label><input class="fld" id="cn" value="${esc(c.full_name)}" maxlength="80" required>
@@ -1020,7 +1021,15 @@ async function vClient(id) {
       <button type="button" class="btn danger-btn" id="delc">${t('delete_client')}</button>
       <p class="hi">${t('delete_explain')}</p></details>`;
   return { body, after: el => {
-    $$('[data-del]', el).forEach(b => { b.onclick = () => busy(b, async () => { await api.deleteAssignment(b.dataset.del); toast(t('removed')); route(); }); });
+    $$('[data-del]', el).forEach(b => { b.onclick = async () => {
+      const a = asg.find(x => x.id === b.dataset.del); if (!a) return;
+      if (stOf(a) === 'missed') {   // ask first, and say so when the client's own entries go with it
+        const n = (c.full_name || '').split(' ')[0], logged = a.client_note || a.rating || logs.some(l => l.assignment_id === a.id) || exNotes.some(x => x.assignment_id === a.id);
+        const text = t('rm_text', { w: a.workout.name, d: fmt(a.scheduled_on, { weekday: 'long', day: 'numeric', month: 'short' }), n }) + (logged ? ' ' + t('rm_logged', { n }) : '');
+        if (!await askConfirm({ title: t('rm_title'), text, ok: t('remove'), danger: true })) return;
+      }
+      busy(b, async () => { await api.deleteAssignment(a.id); toast(t('removed')); route(); });
+    }; });
     $$('.ulist, .rlist', el).forEach(bindSwipe);
     $$('[data-mv]', el).forEach(b => { b.onclick = async () => {
       const a = asg.find(x => x.id === b.dataset.mv); if (!a) return;

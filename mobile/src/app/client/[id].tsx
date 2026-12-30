@@ -1,7 +1,7 @@
 // Coach only: one client — week strip with colour-coded days, recent workouts (what they lifted, new bests, their notes),
 // coming up, swipe to reschedule or remove, WhatsApp, edit details / pause / delete. Mirrors #/client/<id> in the web app.
 import { useCallback, useMemo, useState } from 'react';
-import { Linking, Modal, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, Linking, Modal, Platform, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
@@ -73,6 +73,13 @@ export default function ClientPage() {
   const remove = (a: CAssignment) => run('rm', async () => { await deleteAssignment(a.id); toast(t('removed')); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); await load(); });
 
   const first = (cl?.full_name || '').split(' ')[0];
+  // a missed workout asks first, and says so when the client's own entries go with it
+  const removeMissed = (a: CAssignment) => {
+    const logged = a.client_note || a.rating || logs.some(l => l.assignment_id === a.id) || exNotes.some(n => n.assignment_id === a.id);
+    const text = t('rm_text', { w: a.workout.name, d: longDay(a.scheduled_on), n: first }) + (logged ? ' ' + t('rm_logged', { n: first }) : '');
+    if (Platform.OS === 'web') { if (window.confirm(`${t('rm_title')}\n${text}`)) remove(a); return; }
+    Alert.alert(t('rm_title'), text, [{ text: t('cancel'), style: 'cancel' }, { text: t('remove'), style: 'destructive', onPress: () => remove(a) }]);
+  };
   const wa = cl ? waLink(cl.phone, t('wa_hello', { name: first })) : null;
 
   const statusTag = (a: CAssignment, logged: boolean) => {
@@ -110,7 +117,8 @@ export default function ClientPage() {
         {a.rating || a.client_note ? <Text style={{ marginTop: 8, fontSize: 13, lineHeight: 19, color: c.ink, fontFamily: fonts.body, backgroundColor: c.tint, padding: 10, borderRadius: radius.ctl, overflow: 'hidden' }}>{a.rating ? <Text style={{ fontFamily: fonts.bold }}>{t('workout_rating')}: {a.rating}/10{a.client_note ? '\n' : ''}</Text> : null}{a.client_note ? <><Text style={{ fontFamily: fonts.bold }}>{first}: </Text>{a.client_note}</> : null}</Text> : null}
       </View>
     );
-    return <SwipeRow key={a.id} actions={[{ label: t('reschedule'), color: c.upcoming, icon: 'cal', onPress: () => reschedule(a) }]}>{inner}</SwipeRow>;
+    return <SwipeRow key={a.id} actions={[{ label: t('reschedule'), color: c.upcoming, icon: 'cal', onPress: () => reschedule(a) },
+      ...(s === 'missed' ? [{ label: t('remove'), color: c.red, icon: 'trash' as const, onPress: () => removeMissed(a) }] : [])]}>{inner}</SwipeRow>;
   };
 
   const dayBox = (d: string, children: React.ReactNode) => (
@@ -151,6 +159,7 @@ export default function ClientPage() {
 
             <Label>{t('recent_workouts')}</Label>
             {recent.length ? byDay(recent).map(([d, as]) => dayBox(d, as.map(block))) : <Muted>{t('no_workouts_yet')}</Muted>}
+            {!upcoming.length && recent.some(a => stOf(a) === 'missed') ? <Muted style={{ fontSize: 12, marginBottom: 6 }}>{t('swipe_remove_tip')}</Muted> : null}
 
             <Label>{t('coming_up')}</Label>
             {upcoming.length ? (
