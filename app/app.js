@@ -645,7 +645,7 @@ async function vDo(id, q) {
       const n = setsDone(x), f = x.sets ? n / x.sets : 0;
       return ring(k, f, f >= 1 ? '✓' : k + 1, shortName(x.name), `${t('ex_x_of_y', { x: k + 1, y: ex.length })}: ${x.name}, ${n}/${x.sets} ${t('sets')}`);
     }).join('')}${ring(ex.length, 0, '✓', t('finish'), t('finish'))}</div>
-      <p><span>${i < ex.length ? t('ex_x_of_y', { x: i + 1, y: ex.length }) : ''}</span><span>${left ? t('n_left', { n: left }) : ex.length ? t('all_done') : ''}</span></p></div>`;
+      <p><span>${i < ex.length ? t('ex_x_of_y', { x: i + 1, y: ex.length }) : ''}</span><span>${left ? t('n_left', { n: left }) : ''}</span></p></div>`;
   }
   // slide the strip so the current exercise sits in the middle; from = where it was before a repaint
   function centerRing(m, from) {
@@ -667,7 +667,7 @@ async function vDo(id, q) {
         <td><input class="kg" inputmode="decimal" value="${esc(w)}" aria-label="${t('set')} ${n} ${t('kg')}"></td>
         <td><input class="rp" inputmode="numeric" value="${esc(r)}" aria-label="${t('set')} ${n} ${t('reps')}"></td>
         <td><select class="rpe" aria-label="${t('set')} ${n} RPE"><option value="">–</option>${RPES.map(v => `<option value="${v}" ${+rp === v ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
-        <td><button type="button" class="ck ${l?.done ? 'on' : ''}" aria-pressed="${!!l?.done}" aria-label="${t('mark_done', { n })}">✓</button></td></tr>`;
+        <td><button type="button" class="ck ${l?.done ? 'on' : ''}" aria-pressed="${!!l?.done}" aria-label="${t('mark_done', { n })}"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="20"/><path d="M14.3 21.8l4.5 4.5 9.1-9.8"/></svg></button></td></tr>`;
     }).join('');
     return `<div class="top"><a href="#/today">${icon('back')} ${esc(wName(a.workout))}</a></div>
       ${rings()}
