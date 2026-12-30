@@ -349,7 +349,7 @@
       async plan(cid, year) { return wait(((D.plans || {})[cid + ':' + year]) || null); },
       async savePlan(cid, year, data) { D.plans = D.plans || {}; D.plans[cid + ':' + year] = JSON.parse(JSON.stringify(data)); save(); return wait(); },
       async moveAssignment(aid, day) { const a = D.assignments.find(x => x.id === aid); if (a) a.scheduled_on = day; save(); return wait(); },
-      async deleteAssignment(aid) { D.assignments = D.assignments.filter(a => a.id !== aid); D.logs = D.logs.filter(l => l.assignment_id !== aid); save(); return wait(); }
+      async deleteAssignment(aid) { D.assignments = D.assignments.filter(a => a.id !== aid); D.logs = D.logs.filter(l => l.assignment_id !== aid); D.exNotes = D.exNotes.filter(n => n.assignment_id !== aid); save(); return wait(); }
     };
   }
 
