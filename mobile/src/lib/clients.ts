@@ -38,11 +38,11 @@ export const waLink = (phone?: string | null, text = '') => {
 
 // ───────── one client's workouts (same reads as app/api.js) ─────────
 export type CExercise = { id: string; position: number; name: string; sets: number; reps: string; rest_sec: number | null };
-export type CAssignment = { id: string; client_id: string; scheduled_on: string; completed_at: string | null; client_note: string | null; workout: { id?: string; name: string; client_name?: string | null; exercises: CExercise[] } };
+export type CAssignment = { id: string; client_id: string; scheduled_on: string; completed_at: string | null; client_note: string | null; rating?: number | null; workout: { id?: string; name: string; client_name?: string | null; exercises: CExercise[] } };
 export type CLog = { assignment_id: string; workout_exercise_id: string | null; exercise_name: string; set_no: number; weight: number | null; reps: number | null; rpe: number | null; done: boolean; updated_at: string; scheduled_on?: string };
 
 let withClientName = true;   // until the database has workouts.client_name, ask without it (like the web app)
-const AS_ = (x: boolean) => `id,client_id,scheduled_on,completed_at,client_note,workout:workouts(id,name,${x ? 'client_name,' : ''}exercises:workout_exercises(id,position,name,sets,reps,rest_sec))`;
+const AS_ = (x: boolean) => `*,workout:workouts(id,name,${x ? 'client_name,' : ''}exercises:workout_exercises(id,position,name,sets,reps,rest_sec))`;
 
 export async function assignmentsRange(from: string, to: string, clientId?: string): Promise<CAssignment[]> {
   const q = (x: boolean) => { let r = supabase.from('assignments').select(AS_(x)).gte('scheduled_on', from).lte('scheduled_on', to).order('scheduled_on'); if (clientId) r = r.eq('client_id', clientId); return r; };

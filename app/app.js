@@ -630,31 +630,15 @@ async function vDo(id, q) {
     }));
   };
   const unsaved = e => (N[e.id] || '').trim() !== (sent[e.id] || '');
-  let i = Math.min(Math.max(+q.get('e') || 0, 0), ex.length);
   const total = ex.reduce((s, e) => s + e.sets, 0);
   const doneCount = () => Object.values(L).filter(l => l.done && ex.some(e => e.id === l.workout_exercise_id && l.set_no <= e.sets)).length;
 
-  // the strip at the top: a ring per exercise that fills as its sets are ticked, then Finish
+  // the thin line at the top fills as sets are ticked
   const setsDone = x => Array.from({ length: x.sets }, (_, s) => L[`${x.id}:${s + 1}`]?.done).filter(Boolean).length;
   const shortName = n => n.replace(/^[A-Z][A-Z &/]+\s*[-–:]\s*/, '');   // "PULL - Face Pull" → "Face Pull"
   const full = x => x.sets > 0 && setsDone(x) >= x.sets;
-  function rings() {
-    const C = 2 * Math.PI * 18;
-    const ring = (k, f, inner, name, label) => `<button type="button" data-go="${k}" class="${k === i ? 'on' : ''} ${f >= 1 ? 'ok' : ''}" ${k === i ? 'aria-current="step"' : ''} aria-label="${esc(label)}">
-      <span class="xrg"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="ha" cx="26" cy="26" r="${k === i ? 24 : 20}"/><circle class="tr" cx="26" cy="26" r="18"/>${f > 0 ? `<circle class="fi" cx="26" cy="26" r="18" stroke-dasharray="${f * C} ${C}" transform="rotate(-90 26 26)"/>` : ''}${inner === '✓' ? '<path class="tk" d="M19 26.5l5 5 9.5-10"/>' : ''}</svg>${inner === '✓' ? '' : `<b>${inner}</b>`}</span><span class="nm">${esc(name)}</span></button>`;
-    return `<div class="rings"><div class="rs">${ex.map((x, k) => {
-      const n = setsDone(x), f = x.sets ? n / x.sets : 0;
-      return ring(k, f, f >= 1 ? '✓' : k + 1, shortName(x.name), `${t('ex_x_of_y', { x: k + 1, y: ex.length })}: ${x.name}, ${n}/${x.sets} ${t('sets')}`);
-    }).join('')}${ring(ex.length, 0, '✓', t('finish'), t('finish'))}</div></div>`;
-  }
-  // slide the strip so the current exercise sits in the middle; from = where it was before a repaint
-  function centerRing(m, from) {
-    const s = $('.rs', m), b = $('.rs .on', m); if (!s || !b) return;
-    if (from != null) s.scrollLeft = from;
-    const sr = s.getBoundingClientRect(), br = b.getBoundingClientRect();
-    const calm = from == null || matchMedia('(prefers-reduced-motion: reduce)').matches;
-    s.scrollBy({ left: br.left + br.width / 2 - sr.left - sr.width / 2, behavior: calm ? 'auto' : 'smooth' });
-  }
+  const linePart = () => { const n = ex.reduce((s, x) => s + setsDone(x), 0); return total ? n / total * 100 : 0; };
+  const paintLine = m => { const b = $('.dline', m); if (b) { b.firstElementChild.style.width = `${linePart()}%`; b.setAttribute('aria-valuenow', Math.round(linePart())); } };
 
   // reps the client did: starts at the coach's number, or at last time's when the coach set a range or no number
   const repsStart = (e, p) => /^\s*\d+\s*$/.test(e.reps) ? parseInt(e.reps) : p?.reps ?? (parseInt(e.reps) || '');
@@ -690,9 +674,9 @@ async function vDo(id, q) {
   }
   // a finished exercise in one line: "42.5 × 12, 42.5 × 11"
   const sumText = e => Array.from({ length: e.sets }, (_, j) => L[`${e.id}:${j + 1}`]).filter(l => l?.done).map(l => `${l.weight != null ? `${+l.weight} × ` : ''}${l.reps ?? '–'}`).join(', ');
-  // every exercise below the last on one page, then Finish; the rings stay at the top
+  // every exercise below the last on one page, then Finish; the name and the line stay at the top
   function view() {
-    return `<div class="dohead"><div class="top"><a href="#/today">${icon('back')} ${esc(wName(a.workout))}</a></div>${rings()}</div>
+    return `<div class="dohead"><div class="top"><a href="#/today">${icon('back')} ${esc(wName(a.workout))}</a></div><div class="dline" role="progressbar" aria-label="${t('sets')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(linePart())}"><i style="width:${linePart()}%"></i></div></div>
       ${ex.map(exercise).join('')}
       <section class="wex wcardx finish" data-k="${ex.length}">
       ${a.completed_at ? `<p class="ok">${t('completed_on', { d: relDay(ymd(dayOf(a.completed_at))) })}</p>` : ''}
@@ -716,15 +700,10 @@ async function vDo(id, q) {
     const paintScale = () => { const v = picked() || 0; $$('.rscale label', m).forEach((x, k) => x.classList.toggle('on', k < v)); $('.rnum b', m).textContent = v || '–'; };
     $$('.rscale input', m).forEach(x => x.onchange = paintScale); paintScale();
     $('#rback', m).onclick = () => route();
-    $('#rsave', m).onclick = ev => busy(ev.currentTarget, async () => { await api.complete(id, $('#note', m).value, picked()); done(); });
+    $('#rsave', m).onclick = ev => busy(ev.currentTarget, async () => { const kept = await api.complete(id, $('#note', m).value, picked()); done(); if (kept === false) toast(t('rating_not_saved')); });
     if ($('#rskip', m)) $('#rskip', m).onclick = done;
   }
   const headH = m => $('.dohead', m).getBoundingClientRect().height;
-  function setCurrent(m, k) {
-    if (k === i) return;
-    i = k; redrawRings(m); centerRing(m, $('.rs', m).scrollLeft);
-    history.replaceState(null, '', `#/do/${id}?e=${i}`);
-  }
   // one set stands out: the next one to do, in the exercise being worked on (the rest of the page stays quiet)
   let act = 0;
   function mark(m, k = act) {
@@ -742,34 +721,9 @@ async function vDo(id, q) {
     box.classList.toggle('min', on); $('.wsum', box).setAttribute('aria-expanded', !on);
     if (keep) window.scrollBy(0, keep.getBoundingClientRect().top - at);
   }
-  // a tapped ring slides the page to that exercise; until it arrives, scrolling doesn't change the ring
-  let held = 0;
-  function jump(m, k, calm) {
-    const s = $$('.wex', m)[k]; if (!s) return;
-    fold(s, false);
-    held = Date.now() + (calm ? 100 : 900); setCurrent(m, k);
-    const still = calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: k ? s.getBoundingClientRect().top + window.scrollY - headH(m) - 10 : 0, behavior: still ? 'auto' : 'smooth' });
-  }
-  // the exercise being read: the last one whose top has passed the upper third of the space under the rings
-  function follow(m) {
-    if (Date.now() < held) return;
-    const h = headH(m), at = h + (window.innerHeight - h) / 3;
-    const end = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
-    const passed = $$('.wex', m).filter(s => s.getBoundingClientRect().top <= at).length;
-    setCurrent(m, end ? ex.length : Math.max(0, passed - 1));
-  }
-  const bindGo = m => $$('[data-go]', m).forEach(b => b.onclick = () => jump(m, +b.dataset.go));
-  function redrawRings(m) {
-    const at = $('.rs', m)?.scrollLeft, r = $('.rings', m); if (!r) return;
-    r.outerHTML = rings(); $('.rs', m).scrollLeft = at; bindGo(m);
-  }
   function bind(m) {
-    bindGo(m);
     ex.forEach((e, k) => bindExercise(m, $(`.wex[data-k="${k}"]`, m), e, k));
     bindFinish(m);
-    const head = $('.dohead', m), onScroll = () => { if (!head.isConnected) return window.removeEventListener('scroll', onScroll); follow(m); };
-    window.addEventListener('scroll', onScroll, { passive: true });
   }
   function bindExercise(m, box, e, k) {
     let shrink = 0;
@@ -811,9 +765,9 @@ async function vDo(id, q) {
         const row = { assignment_id: id, workout_exercise_id: e.id, exercise_name: e.name, set_no: n, ...read(), done };
         const prev = L[key]; L[key] = row;
         tr.classList.toggle('dn', done); btn.classList.toggle('on', done); btn.setAttribute('aria-pressed', done);
-        redrawRings(m);
+        paintLine(m);
         try { await api.saveSet(row); } catch (err) {
-          L[key] = prev; tr.classList.toggle('dn', !!prev?.done); btn.classList.toggle('on', !!prev?.done); redrawRings(m); mark(m, k); toast(niceErr(err));
+          L[key] = prev; tr.classList.toggle('dn', !!prev?.done); btn.classList.toggle('on', !!prev?.done); paintLine(m); mark(m, k); toast(niceErr(err));
         }
       };
       btn.onclick = () => {
@@ -853,7 +807,7 @@ async function vDo(id, q) {
       showRate(m, () => celebrate({ name: (S.me.full_name || '').split(' ')[0], sets: doneCount(), total, volume, bests, onDone: () => go('#/today') }));
     }));
   }
-  return { tabs: false, body: view(), after: el => { const m = $('.main', el); bind(m); mark(m, 0); centerRing(m); if (i) jump(m, i, true); Wake.on(); } };
+  return { tabs: false, body: view(), after: el => { const m = $('.main', el); bind(m); mark(m, 0); Wake.on(); } };
 }
 
 // ───────── CLIENT: progress ─────────
@@ -880,7 +834,7 @@ async function vProgress(_, q) {
     ${names.length ? `<div class="chips scroll">${names.map(n => `<a class="chip ${n === pick ? 'on' : ''}" href="#/progress?x=${encodeURIComponent(n)}">${esc(n)}</a>`).join('')}</div>
     <div class="chart" data-soft><b>${esc(pick)}</b>${gain ? `<span class="gain">${gain > 0 ? '+' : ''}${+gain.toFixed(1)} ${t('kg')}</span>` : ''}<div id="ch" class="chbox"></div></div>` : ''}
     <div class="lbl">${t('recent_workouts')}</div>
-    ${byDay(done.slice(0, 12)).map(([d, as]) => `<div class="dbox"><div class="dh">${esc(relDay(d))}</div>${as.map(a => `<a class="drow" href="#/do/${a.id}"><span>${esc(wName(a.workout))}</span>${bestIn.has(a.id) ? `<em class="best">${t('new_best')}</em>` : ''}</a>`).join('')}</div>`).join('')}`;
+    ${byDay(done.slice(0, 12)).map(([d, as]) => `<div class="dbox"><div class="dh">${esc(relDay(d))}</div>${as.map(a => `<a class="drow" href="#/do/${a.id}"><span>${esc(wName(a.workout))}</span>${a.rating ? `<em>${a.rating}/10</em>` : ''}${bestIn.has(a.id) ? `<em class="best">${t('new_best')}</em>` : ''}</a>`).join('')}</div>`).join('')}`;
   return { body, keepScroll: !!q.get('x'), after: el => { const box = $('#ch', el); if (box && s.length) { const ro = new ResizeObserver(() => drawChart(box, s)); ro.observe(box); } } };
 }
 // per exercise: heaviest weight per session, in date order; count new personal bests
@@ -1603,7 +1557,7 @@ async function vLib(id) {
     <p class="sub">${esc(L.desc[S.lang] || L.desc.en)}</p>
     <div class="st"><div><b>${w.exercises.length}</b>${t('exercises')}</div><div><b>${w.exercises.reduce((s, e) => s + e.sets, 0)}</b>${t('sets')}</div><div><b>${wMin(w)}</b>${t('minutes')}</div></div>
     <div class="note"><b>${t('notes_label')}</b> ${esc(w.notes)}${gearChips(w.exercises)}</div>
-    ${w.exercises.map((e, k) => `<div class="ex lex"><div class="n">${k + 1}</div><span>${esc(e.name)}${e.note ? `<small>${esc(e.note)}</small>` : ''}</span><em>${esc(e.sets)} × ${esc(e.reps)}${e.rest_sec ? `<br>${t('rest')} ${e.rest_sec} s` : ''}</em></div>`).join('')}
+    ${w.exercises.map((e, k) => `<div class="ex lex"><div class="n">${k + 1}</div><span>${esc(e.name)}${e.note ? `<small><b>${t('coach_note')}:</b> ${esc(e.note)}</small>` : ''}</span><em>${esc(e.sets)} × ${esc(e.reps)}${e.rest_sec ? `<br>${t('rest_s', { rest: e.rest_sec })}` : ''}${e.target_rpe ? `<br>${t('target_rpe')} ${+e.target_rpe}` : ''}</em></div>`).join('')}
     <div class="savebar"><a class="btn ghost" href="#/edit/new?lib=${L.id}">${t('use_edit')}</a><button type="button" class="btn" id="la">${t('add_assign')}</button></div>`;
   return { body, after: el => { bindHearts($('.top', el), favs); $('#la', el).onclick = () => busy($('#la', el), async () => { const wid = await api.saveWorkout(w); toast(t('added')); go(`#/assign/${wid}`); }); } };
 }
@@ -1628,11 +1582,11 @@ async function vEdit(id, q) {
       <div class="exh"><b>${k + 1}</b><input class="fld en" list="exnames" value="${esc(e.name)}" placeholder="${t('exercise_name')}" aria-label="${t('exercise_name')}" maxlength="120">
         <button type="button" class="x" data-mv="-1" ${k ? '' : 'disabled'} aria-label="${t('move_up')}">↑</button><button type="button" class="x" data-mv="1" ${k < n - 1 ? '' : 'disabled'} aria-label="${t('move_down')}">↓</button><button type="button" class="x" data-rmx aria-label="${t('remove')}">✕</button></div>
       <div class="exg"><label>${t('sets')}<input class="fld es" type="number" min="1" max="20" inputmode="numeric" value="${esc(e.sets)}"></label>
-        <label>${t('reps')}<input class="fld er" value="${esc(e.reps)}" maxlength="20" placeholder="10"></label>
-        <label>${t('target_rpe')}<select class="fld eq"><option value="">–</option>${[6, 7, 7.5, 8, 8.5, 9, 10].map(v => `<option value="${v}" ${+e.target_rpe === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+        <label>${t('set_reps')}<input class="fld er" value="${esc(e.reps)}" maxlength="20" placeholder="10"></label>
+        <label>${t('target_rpe')}<select class="fld eq"><option value="">–</option>${RPES.map(v => `<option value="${v}" ${+e.target_rpe === v ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
         <label>${t('rest')}<select class="fld et">${rests.map(r => `<option value="${r}" ${+e.rest_sec === r ? 'selected' : ''}>${r ? r + ' s' : '–'}</option>`).join('')}${rests.includes(+e.rest_sec) ? '' : `<option value="${+e.rest_sec}" selected>${+e.rest_sec} s</option>`}</select></label></div>
       <input class="fld ev" type="url" value="${esc(e.video_url || '')}" placeholder="${t('video_ph')}" aria-label="${t('video_ph')}">
-      <input class="fld eo" value="${esc(e.note || '')}" placeholder="${t('note_ex_ph')}" aria-label="${t('note_ex_ph')}" maxlength="300"></div>`;
+      <label class="enote">${t('coach_note')}<input class="fld eo" value="${esc(e.note || '')}" placeholder="${t('note_ex_ph')}" maxlength="300"></label></div>`;
   const collect = el => ({
     ...w, name: $('#wn', el).value.trim(), notes: $('#wo', el).value.trim(), client_name: $('#wc', el).value.trim(),
     exercises: $$('.exc', el).map(c => ({ id: c.dataset.id || undefined, name: $('.en', c).value.trim(), sets: Math.min(20, Math.max(1, parseInt($('.es', c).value) || 3)), reps: $('.er', c).value.trim() || '10', rest_sec: +$('.et', c).value, target_rpe: $('.eq', c).value ? +$('.eq', c).value : null, video_url: $('.ev', c).value.trim(), note: $('.eo', c).value.trim() }))

@@ -1,14 +1,16 @@
-// Workout player: every exercise on one scrolling page with the rings pinned at the top. Log weight / reps / RPE per set,
-// tick it off, rest timer starts, then finish at the bottom with a note for the coach and a celebration. Same data and rules as the web app's player.
+// Workout player: every exercise on its own card on one scrolling page, under a slim bar with a line that fills set by set.
+// Log weight / reps / RPE per set, tick it off, rest timer starts, finished exercises shrink to one line. Finish leads to
+// the rating screen, then the celebration. Same data and rules as the web app's player (vDo in app/app.js).
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useKeepAwake } from 'expo-keep-awake';
 import * as Haptics from 'expo-haptics';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Loading, Muted } from '../../components/ui';
-import { ExerciseRings } from '../../components/ExerciseRings';
+import { RateWorkout } from '../../components/RateWorkout';
 import { SetTick } from '../../components/SetTick';
 import { TimerSheet, type TimerRequest } from '../../components/Timer';
 import { toast } from '../../components/Toast';
@@ -21,6 +23,8 @@ import { parseDay } from '../../shared/logic';
 import { t } from '../../shared/strings';
 
 const TIMES = Array.from({ length: 10 }, (_, k) => (k + 1) * 30);   // every 30 s up to 5:00: start a timer by hand, without ticking a set (or type any time)
+const shortName = (n: string) => n.replace(/^[A-Z][A-Z &/]+\s*[-–:]\s*/, '');   // "PULL - Face Pull" → "Face Pull"
+const kindOf = (n: string) => n.slice(0, n.length - shortName(n).length).replace(/[\s\-–:]+$/, '');   // → "PULL"
 type Draft = { weight: string; reps: string; rpe: number | null };
 
 export default function Player() {
@@ -33,19 +37,23 @@ export default function Player() {
   const [L, setL] = useState<Record<string, SetLog>>({});
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [history, setHistory] = useState<SetLog[]>([]);
-  const [i, setI] = useState(0);
   const [timer, setTimer] = useState<TimerRequest>(null);
   const [own, setOwn] = useState({ open: false, m: '4', s: '0' });   // a timer length typed by hand; the last one is remembered
   useEffect(() => { AsyncStorage.getItem('timer-custom').then(v => { const n = Number(v); if (n) setOwn(o => ({ ...o, m: String(Math.floor(n / 60)), s: String(n % 60) })); }).catch(() => {}); }, []);
   const [rpeFor, setRpeFor] = useState<string | null>(null);
-  const [fold, setFold] = useState<string | null>(null);     // the open "Timer" or "What is RPE?", as kind:exercise
+  const [fold, setFold] = useState<string | null>(null);     // the open timer, note, RPE help or details, as kind:exercise
   const [focus, setFocus] = useState<string | null>(null);   // the number being typed, so it can be highlighted
-  const [clientNote, setClientNote] = useState('');
+  const [small, setSmall] = useState<Record<string, boolean>>({});   // finished exercises, shrunk to one line
+  const [act, setAct] = useState(0);                         // the exercise being worked on: its next set stands out
+  const shrink = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(shrink.current), []);
+  const [rate, setRate] = useState(false);                   // the rating screen is showing
   const exNotes = useExerciseNotes(me?.id, String(id)), loadExNotes = exNotes.load;
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
-  const tops = useRef<number[]>([]), scrollY = useRef(0), held = useRef(0);   // where each exercise starts on the page
+  const tops = useRef<number[]>([]), scrollY = useRef(0);   // where each exercise starts on the page
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const stats = useRef<{ sets: number; total: number; volume: number; bests: number } | null>(null);
   const [party, setParty] = useState<{ sets: number; total: number; volume: number; bests: number } | null>(null);
 
   useEffect(() => {
@@ -55,7 +63,8 @@ export default function Player() {
         const [as, logs, all, xn] = await Promise.all([loadAssignment(id), logsFor(id), myLogs(me.id), exNotesFor(id)]);
         const map: Record<string, SetLog> = {};
         logs.forEach(l => { map[`${l.workout_exercise_id}:${l.set_no}`] = l; });
-        loadExNotes(xn); setL(map); setHistory(all); setA(as); setClientNote(as?.client_note || '');
+        loadExNotes(xn); setL(map); setHistory(all); setA(as);
+        setSmall(Object.fromEntries((as?.workout.exercises || []).map(e => [e.id, e.sets > 0 && Array.from({ length: e.sets }, (_, k) => map[`${e.id}:${k + 1}`]?.done).every(Boolean)])));
       } catch { setA(null); }
     })();
   }, [id, me, loadExNotes]);
@@ -99,15 +108,25 @@ export default function Player() {
     try { await saveSet(me.id, row); } catch (e) { setL(m => ({ ...m, [key]: prev })); toast(niceError(e, t)); }
   };
 
+  const setsDone = (x: (typeof ex)[number]) => Array.from({ length: x.sets }, (_, s) => L[`${x.id}:${s + 1}`]?.done).filter(Boolean).length;
+  const full = (x: (typeof ex)[number]) => x.sets > 0 && setsDone(x) >= x.sets;
+  const open = (j: number) => !!ex[j] && !full(ex[j]);
+  const now = open(act) ? act : ex.findIndex((_, j) => j > act && open(j)) >= 0 ? ex.findIndex((_, j) => j > act && open(j)) : ex.findIndex(x => !full(x));   // where the next set is
+  const toggle = (k: string) => { clearTimeout(shrink.current); setFold(f => (f === k ? null : k)); };
+
   const tick = (key: string, e: (typeof ex)[number], k: number, n: number) => {
     const d = draftOf(key, e.id, n, e.reps), on = !L[key]?.done;
     Haptics.impactAsync(on ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light);
     persist(key, e.id, e.name, n, on, d);
+    setAct(k); clearTimeout(shrink.current);
     if (!on) return;
     const doneNow = (s: number) => s === n || L[`${e.id}:${s}`]?.done;
     const allDone = Array.from({ length: e.sets }, (_, s) => s + 1).every(doneNow);
+    // other finished exercises shrink now; this one after a moment, unless something in it is touched first
+    setSmall(m => { const o = { ...m }; ex.forEach(x => { if (x.id !== e.id && full(x)) o[x.id] = true; }); return o; });
+    if (allDone) shrink.current = setTimeout(() => { setSmall(m => ({ ...m, [e.id]: true })); if ((tops.current[k] ?? 0) < scrollY.current) scroller.current?.scrollTo({ y: Math.max(0, (tops.current[k] ?? 0) - 10), animated: false }); }, 1500);
     if (allDone && k + 1 >= ex.length) { setErr(''); setTimer(null); return; }
-    const nextUp = !allDone ? t('next_set', { n: Array.from({ length: e.sets }, (_, s) => s + 1).find(s => !doneNow(s)) ?? n, of: e.sets }) : t('next_ex', { name: ex[k + 1].name });
+    const nextUp = !allDone ? t('next_set', { n: Array.from({ length: e.sets }, (_, s) => s + 1).find(s => !doneNow(s)) ?? n, of: e.sets }) : t('next_ex', { name: shortName(ex[k + 1].name) });
     if (e.rest_sec) setTimer({ mode: 'rest', seconds: e.rest_sec, label: t('rest'), next: nextUp, key: Date.now() });
   };
 
@@ -115,86 +134,108 @@ export default function Player() {
   const ownSecs = (parseInt(own.m) || 0) * 60 + (parseInt(own.s) || 0);
   const startOwn = () => { Keyboard.dismiss(); AsyncStorage.setItem('timer-custom', String(ownSecs)).catch(() => {}); startTimer(ownSecs); };
 
+  // the workout counts as finished from here, even if the rating is never filled in
   const finish = async () => {
     setBusy(true); setErr('');
     try {
       await exNotes.saveAll();
-      await completeAssignment(a.id, clientNote);
-      if (a.completed_at) { router.back(); return; }
+      if (a.completed_at) { stats.current = null; setRate(true); return; }
+      await completeAssignment(a.id, a.client_note || '', a.rating ?? null);
       const doneSets = Object.values(L).filter(l => l.done);
       const volume = Math.round(doneSets.reduce((s, l) => s + (l.weight || 0) * (l.reps || 0), 0));
       const bests = ex.filter(e => {
-        const now = Math.max(-1, ...doneSets.filter(l => l.workout_exercise_id === e.id && l.weight != null).map(l => Number(l.weight)));
+        const best = Math.max(-1, ...doneSets.filter(l => l.workout_exercise_id === e.id && l.weight != null).map(l => Number(l.weight)));
         const before = history.filter(l => l.exercise_name === e.name && l.assignment_id !== a.id && l.done && l.weight != null).map(l => Number(l.weight));
-        return now > 0 && before.length > 0 && now > Math.max(...before);
+        return best > 0 && before.length > 0 && best > Math.max(...before);
       }).length;
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      setTimer(null); setParty({ sets: doneCount, total, volume, bests });
+      stats.current = { sets: doneCount, total, volume, bests };
+      setTimer(null); setA({ ...a, completed_at: new Date().toISOString() }); setRate(true);
+    } catch (e) { setErr(niceError(e, t)); } finally { setBusy(false); }
+  };
+  const rated = () => { if (stats.current) { setRate(false); setParty(stats.current); } else { toast(t('saved')); router.back(); } };
+  const saveRating = async (rating: number | null, note: string) => {
+    setBusy(true); setErr('');
+    try {
+      const kept = await completeAssignment(a.id, note, rating);
+      setA({ ...a, rating: kept ? rating : null, client_note: note });
+      if (!kept) toast(t('rating_not_saved'));
+      rated();
     } catch (e) { setErr(niceError(e, t)); } finally { setBusy(false); }
   };
 
-  // a tapped ring slides the page to that exercise; until it arrives, scrolling doesn't change the ring
-  const go = (k: number) => { Haptics.selectionAsync(); held.current = Date.now() + 700; setI(k); scroller.current?.scrollTo({ y: k ? tops.current[k] ?? 0 : 0, animated: true }); };
-  // the ring follows the exercise being read: the last one whose top has passed the upper third of the page
-  const follow = ({ nativeEvent: { contentOffset, layoutMeasurement, contentSize } }: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const y = scrollY.current = contentOffset.y;
-    if (Date.now() < held.current) return;
-    if (y > 0 && y + layoutMeasurement.height >= contentSize.height - 4) return setI(ex.length);
-    let k = 0;
-    for (let j = 1; j <= ex.length; j++) if ((tops.current[j] ?? Infinity) <= y + layoutMeasurement.height / 3) k = j;
-    setI(k);
-  };
   const place = (k: number) => (ev: { nativeEvent: { layout: { y: number } } }) => { tops.current[k] = ev.nativeEvent.layout.y; };
-  const setsDone = (x: (typeof ex)[number]) => Array.from({ length: x.sets }, (_, s) => L[`${x.id}:${s + 1}`]?.done).filter(Boolean).length;
+  // a finished exercise in one line: "42.5 × 12, 42.5 × 11"
+  const sumText = (e: (typeof ex)[number]) => Array.from({ length: e.sets }, (_, j) => L[`${e.id}:${j + 1}`]).filter(l => l?.done).map(l => `${l!.weight != null ? `${Number(l!.weight)} × ` : ''}${l!.reps ?? '–'}`).join(', ');
+
+  if (rate) return <RateWorkout name={a.workout.name} rating={a.rating ?? null} note={a.client_note || ''} busy={busy} error={err} onBack={() => { setErr(''); setRate(false); }} onSave={saveRating} onSkip={a.rating || a.client_note ? undefined : rated} />;
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <View style={[styles.head, { paddingTop: insets.top + 4, borderColor: c.line }]}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.page }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <View style={[styles.head, { paddingTop: insets.top + 4, backgroundColor: c.bg }]}>
         <View style={styles.top}>
           <Pressable onPress={() => router.back()} hitSlop={10}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}><Chevron dir="left" color={c.red} strokeWidth={3} size={20} /><Text style={[styles.back, { color: c.red, flexShrink: 1 }]} numberOfLines={1}>{a.workout.name}</Text></View></Pressable>
         </View>
-        <ExerciseRings exercises={ex} current={i} setsDone={setsDone} onPick={go} />
+        <View style={[styles.line, { backgroundColor: c.line }]} accessibilityRole="progressbar" accessibilityLabel={t('sets')} accessibilityValue={{ min: 0, max: total, now: doneCount }}><View testID="line" style={{ height: 4, width: `${total ? (doneCount / total) * 100 : 0}%`, backgroundColor: c.red }} /></View>
       </View>
-      <ScrollView ref={scroller} onScroll={follow} scrollEventThrottle={32} contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: insets.bottom + 220 }} keyboardShouldPersistTaps="handled">
-        {ex.map((e, x) => (
-          <View key={e.id} onLayout={place(x)} style={[styles.ex, x > 0 && { borderTopWidth: 8, borderColor: c.tint }]}>
+      <ScrollView ref={scroller} onScroll={ev => { scrollY.current = ev.nativeEvent.contentOffset.y; }} scrollEventThrottle={32} maintainVisibleContentPosition={{ minIndexForVisible: 0 }} contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 12, paddingBottom: insets.bottom + 220 }} keyboardShouldPersistTaps="handled">
+        {ex.map((e, x) => {
+          const name = shortName(e.name), kind = kindOf(e.name), more = fold === 'more:' + e.id, hasNote = !!exNotes.texts[e.id]?.trim();
+          const nextSet = x === now ? Array.from({ length: e.sets }, (_, k) => k + 1).find(n => !L[`${e.id}:${n}`]?.done) : 0;
+          const prevDay = Object.values(last[e.id] || {}).map(p => p.scheduled_on).filter(Boolean).sort().pop();
+          if (small[e.id] && full(e)) return (
+            <Pressable key={e.id} onLayout={place(x)} onPress={() => { clearTimeout(shrink.current); setSmall(m => ({ ...m, [e.id]: false })); }} style={[styles.card, styles.sum, { backgroundColor: c.bg }]} accessibilityRole="button" accessibilityState={{ expanded: false }}>
+              <Svg width={28} height={28} viewBox="0 0 28 28"><Circle cx={14} cy={14} r={14} fill={c.red} /><Path d="M8.5 14.5l3.6 3.6 7.4-8" fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" /></Svg>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontFamily: fonts.bold, fontSize: 16, color: c.ink }}>{name}</Text>
+                <Text style={{ fontFamily: fonts.body, fontSize: 13, color: c.mut }}>{sumText(e)}</Text>
+              </View>
+              <Chevron dir="down" color={c.mut} />
+            </Pressable>
+          );
+          return (
+          <View key={e.id} onLayout={place(x)} style={[styles.card, { backgroundColor: c.bg }]}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+              <Text style={[styles.h, { color: c.ink }]} accessibilityRole="header">{name}</Text>
+              <Pressable onPress={() => toggle('timer:' + e.id)} style={[styles.ico, fold === 'timer:' + e.id && { backgroundColor: c.soft }]} accessibilityRole="button" accessibilityLabel={t('timer')} accessibilityState={{ expanded: fold === 'timer:' + e.id }}>
+                <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke={c.mut} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><Circle cx={12} cy={13.5} r={7.5} /><Path d="M12 9.5v4l2.5 1.5M9.5 2.5h5" /></Svg>
+              </Pressable>
+              {exNotes.ready ? (
+                <Pressable onPress={() => toggle('note:' + e.id)} style={[styles.ico, fold === 'note:' + e.id && { backgroundColor: c.soft }]} accessibilityRole="button" accessibilityLabel={t('my_note')} accessibilityState={{ expanded: fold === 'note:' + e.id }}>
+                  <Svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke={hasNote ? c.red : c.mut} strokeWidth={hasNote ? 2.2 : 1.8} strokeLinecap="round" strokeLinejoin="round"><Path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z" /></Svg>
+                </Pressable>
+              ) : null}
+            </View>
+            <Text style={{ color: c.mut, fontFamily: fonts.body, fontSize: 13 }}>{[kind, e.rest_sec != null ? t('rest_s', { rest: e.rest_sec }) : '', e.target_rpe ? t('aim_rpe', { n: Number(e.target_rpe) }) : ''].filter(Boolean).join(' · ')}</Text>
             {e.video_url && /^https?:\/\//i.test(e.video_url) ? (
               <Pressable onPress={() => Linking.openURL(e.video_url!)} style={[styles.video, { backgroundColor: c.tint }]}><Text style={{ color: c.red, fontFamily: fonts.semibold }}>▶  {t('watch_how')}</Text></Pressable>
             ) : null}
-            <Text style={[styles.h, { color: c.ink }]}>{e.name}</Text>
-            <Text style={{ color: c.mut, fontFamily: fonts.body, fontSize: 14 }}>
-              {t('sets_meta', { s: e.sets, r: e.reps, rest: e.rest_sec })}{e.target_rpe ? <Text style={{ color: c.red, fontFamily: fonts.semibold }}> · {t('aim_rpe', { n: Number(e.target_rpe) })}</Text> : null}
-            </Text>
-            {holdSecs(e.reps) ? <Button kind="ghost" title={`▶ ${t('hold_timer', { t: mmss(holdSecs(e.reps)) })}`} onPress={() => setTimer({ mode: 'hold', seconds: holdSecs(e.reps), label: e.name, next: t('hold_go'), key: Date.now() })} /> : null}
-            {e.note ? (
-              <View style={[styles.note, { backgroundColor: c.red + '1A', borderColor: c.red }]}>
-                <Text style={{ fontFamily: fonts.bold, fontSize: 14, color: c.ink }}>{t('coach_note')}</Text>
-                <Text style={{ color: c.ink, fontFamily: fonts.medium, fontSize: 17, lineHeight: 25, marginTop: 4 }}>{e.note}</Text>
-              </View>
-            ) : <View style={{ height: 10 }} />}
+            {e.note ? <Text style={{ color: c.ink, fontFamily: fonts.body, fontSize: 15, lineHeight: 21, marginTop: 8 }}><Text style={{ fontFamily: fonts.bold }}>{t('coach_note')}:</Text> {e.note}</Text> : null}
 
-            <View style={[styles.headRow]}>
-              {[t('set'), t('last_time'), t('kg'), t('set_reps'), t('actual_reps'), 'RPE', ''].map((h, k) => <Text key={k} style={[styles.th, COL[k], { color: c.mut }, k > 1 && { textAlign: 'center' }]}>{h}</Text>)}
+            <View style={styles.headRow}>
+              {[t('set'), t('last_time'), t('kg'), t('set_reps'), t('actual_reps'), 'RPE', ''].map((h, k) => h === 'RPE'
+                ? <Pressable key={k} onPress={() => toggle('rpe:' + e.id)} hitSlop={12} style={COL[k]} accessibilityRole="button" accessibilityLabel={t('rpe_what')} accessibilityState={{ expanded: fold === 'rpe:' + e.id }}><Text style={[styles.th, { color: c.mut, textAlign: 'center', textDecorationLine: 'underline', textDecorationStyle: 'dotted' }]}>{h}</Text></Pressable>
+                : <Text key={k} style={[styles.th, COL[k], { color: c.mut }, k > 1 && { textAlign: 'center' }]}>{h}{k === 1 && more && prevDay ? `\n${parseDay(prevDay).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''}</Text>)}
             </View>
             {Array.from({ length: e.sets }, (_, k) => {
-              const n = k + 1, key = `${e.id}:${n}`, d = draftOf(key, e.id, n, e.reps), done = !!L[key]?.done, p = last[e.id]?.[n];
-              const setD = (patch: Partial<Draft>) => setDrafts(m => ({ ...m, [key]: { ...d, ...patch } }));
+              const n = k + 1, key = `${e.id}:${n}`, d = draftOf(key, e.id, n, e.reps), done = !!L[key]?.done, p = last[e.id]?.[n], next = n === nextSet;
+              const setD = (patch: Partial<Draft>) => { clearTimeout(shrink.current); setDrafts(m => ({ ...m, [key]: { ...d, ...patch } })); };
               const saveIfDone = (nd: Draft) => { if (done) persist(key, e.id, e.name, n, true, nd); };
               return (
-                <View key={key} style={[styles.row, { borderColor: c.soft, backgroundColor: done ? c.tint : 'transparent' }]}>
-                  <Text style={[styles.td, COL[0], { color: c.ink, fontFamily: fonts.bold }]}>{n}</Text>
-                  <View style={COL[1]}>
-                    <Text style={[styles.td, { color: c.mut, fontSize: 12 }]} numberOfLines={2}>{p ? (p.weight != null ? `${Number(p.weight)} ${t('kg')} × ${p.reps ?? '–'}` : `${p.reps ?? '–'}`) : '–'}</Text>
-                    {p ? <Text style={[styles.td, { color: c.mut, fontSize: 11 }]}>{p.rpe != null ? <Text style={{ color: c.red, fontFamily: fonts.semibold }}>@{Number(p.rpe)} </Text> : null}{p.scheduled_on ? parseDay(p.scheduled_on).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''}</Text> : null}
-                  </View>
-                  <TextInput style={[styles.num, COL[2], { color: c.ink, backgroundColor: focus === key + ':kg' ? c.soft : 'transparent' }]} onFocus={() => { setFocus(key + ':kg'); setTimeout(reveal, 300); }} onBlur={() => setFocus(null)} placeholder="–" placeholderTextColor={c.mut} value={d.weight} keyboardType="decimal-pad" onChangeText={v => setD({ weight: v })} onEndEditing={() => saveIfDone({ ...d })} accessibilityLabel={`${t('set')} ${n} ${t('kg')}`} />
-                  <Text style={[styles.goal, COL[3], { color: c.mut }]} numberOfLines={2} accessibilityLabel={`${t('set_reps')} ${e.reps}`}>{e.reps || '–'}</Text>
-                  <TextInput style={[styles.num, COL[4], { color: c.ink, backgroundColor: focus === key + ':reps' ? c.soft : 'transparent' }]} onFocus={() => { setFocus(key + ':reps'); setTimeout(reveal, 300); }} onBlur={() => setFocus(null)} placeholder="–" placeholderTextColor={c.mut} value={d.reps} keyboardType="number-pad" onChangeText={v => setD({ reps: v })} onEndEditing={() => saveIfDone({ ...d })} accessibilityLabel={`${t('set')} ${n} ${t('actual_reps')}`} />
-                  <Pressable style={[COL[5], { height: 44, justifyContent: 'center' }]} onPress={() => setRpeFor(key)} accessibilityLabel={`${t('set')} ${n} RPE`}>
-                    <Text style={{ color: d.rpe ? c.ink : c.mut, textAlign: 'center', fontFamily: fonts.bold, fontSize: 17 }}>{d.rpe ?? '–'}</Text>
+                <View key={key} style={[styles.row, next && { backgroundColor: c.pale, paddingVertical: 6 }]}>
+                  <Text style={[styles.td, COL[0], { textAlign: 'center', color: next ? c.ink : c.mut, fontFamily: next ? fonts.heading : fonts.medium }]}>{n}</Text>
+                  <Pressable style={[COL[1], { minHeight: 44, justifyContent: 'center' }]} onPress={() => toggle('more:' + e.id)} accessibilityLabel={`${t('last_time')} ${p ? `${p.weight != null ? `${Number(p.weight)} × ` : ''}${p.reps ?? '–'}` : '–'}`}>
+                    <Text style={[styles.td, { color: c.mut, fontSize: 13 }]} numberOfLines={1} adjustsFontSizeToFit>{p ? `${p.weight != null ? `${Number(p.weight)} × ` : ''}${p.reps ?? '–'}` : '–'}</Text>
+                    {more && p?.rpe != null ? <Text style={[styles.td, { color: c.mut, fontSize: 11 }]}>RPE {Number(p.rpe)}</Text> : null}
+                  </Pressable>
+                  <TextInput style={[styles.num, COL[2], { color: next ? c.ink : c.mut, backgroundColor: focus === key + ':kg' ? c.soft : 'transparent' }, next && styles.numNow]} onFocus={() => { clearTimeout(shrink.current); setFocus(key + ':kg'); setTimeout(reveal, 300); }} onBlur={() => setFocus(null)} placeholder="–" placeholderTextColor={c.mut} value={d.weight} keyboardType="decimal-pad" onChangeText={v => setD({ weight: v })} onEndEditing={() => saveIfDone({ ...d })} accessibilityLabel={`${t('set')} ${n} ${t('kg')}`} />
+                  <Text style={[styles.goal, COL[3], { color: next ? c.ink : c.mut }]} numberOfLines={2} accessibilityLabel={`${t('set_reps')} ${e.reps}`}>{e.reps || '–'}</Text>
+                  <TextInput style={[styles.num, COL[4], { color: next ? c.ink : c.mut, backgroundColor: focus === key + ':reps' ? c.soft : 'transparent' }, next && styles.numNow]} onFocus={() => { clearTimeout(shrink.current); setFocus(key + ':reps'); setTimeout(reveal, 300); }} onBlur={() => setFocus(null)} placeholder="–" placeholderTextColor={c.mut} value={d.reps} keyboardType="number-pad" onChangeText={v => setD({ reps: v })} onEndEditing={() => saveIfDone({ ...d })} accessibilityLabel={`${t('set')} ${n} ${t('actual_reps')}`} />
+                  <Pressable style={[COL[5], { height: 44, justifyContent: 'center' }]} onPress={() => { clearTimeout(shrink.current); setRpeFor(key); }} accessibilityLabel={`${t('set')} ${n} RPE`}>
+                    <Text style={{ color: next ? c.ink : c.mut, textAlign: 'center', fontFamily: fonts.medium, fontSize: 16 }}>{d.rpe ?? '–'}</Text>
                   </Pressable>
                   <Pressable onPress={() => tick(key, e, x, n)} style={[styles.ck, COL[6]]} accessibilityRole="checkbox" accessibilityState={{ checked: done }} hitSlop={6}>
-                    <SetTick done={done} size={40} />
+                    <SetTick done={done} next={next} size={next ? 36 : 32} />
                   </Pressable>
                   {rpeFor === key ? (
                     <Modal transparent animationType="fade" onRequestClose={() => setRpeFor(null)}>
@@ -217,7 +258,8 @@ export default function Player() {
                 </View>
               );
             })}
-            <Pressable onPress={() => setFold(f => (f === 'timer:' + e.id ? null : 'timer:' + e.id))} style={styles.fold} accessibilityRole="button" accessibilityState={{ expanded: fold === 'timer:' + e.id }}><Text style={{ color: c.red, fontFamily: fonts.semibold }}>{fold === 'timer:' + e.id ? '▾' : '▸'} {t('timer')}</Text></Pressable>
+            {fold === 'rpe:' + e.id ? <Muted style={{ marginTop: 6, fontSize: 13 }}>{t('rpe_help')}</Muted> : null}
+            {holdSecs(e.reps) ? <Button kind="ghost" title={`▶ ${t('hold_timer', { t: mmss(holdSecs(e.reps)) })}`} onPress={() => setTimer({ mode: 'hold', seconds: holdSecs(e.reps), label: name, next: t('hold_go'), key: Date.now() })} /> : null}
             {fold === 'timer:' + e.id ? (
               <>
                 <View style={styles.timerRow}>
@@ -241,9 +283,7 @@ export default function Player() {
                 ) : null}
               </>
             ) : null}
-            <Pressable onPress={() => setFold(f => (f === 'rpe:' + e.id ? null : 'rpe:' + e.id))} style={styles.fold} accessibilityRole="button" accessibilityState={{ expanded: fold === 'rpe:' + e.id }}><Text style={{ color: c.red, fontFamily: fonts.semibold }}>{fold === 'rpe:' + e.id ? '▾' : '▸'} {t('rpe_what')}</Text></Pressable>
-            {fold === 'rpe:' + e.id ? <Muted style={{ marginBottom: 8 }}>{t('rpe_help')}</Muted> : null}
-            {exNotes.ready ? (
+            {exNotes.ready && fold === 'note:' + e.id ? (
               <View style={[styles.exNote, { borderColor: c.line }]}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
                   <Text style={{ fontFamily: fonts.bold, fontSize: 14, color: c.ink }}>{t('my_note')}</Text>
@@ -255,16 +295,10 @@ export default function Player() {
               </View>
             ) : null}
           </View>
-        ))}
-        <View onLayout={place(ex.length)} style={[styles.ex, { alignItems: 'center', borderTopWidth: 8, borderColor: c.tint }]}>
-            <Text style={{ fontFamily: fonts.heading, fontSize: 56, color: c.ink }}>{doneCount}/{total}</Text>
-            <Muted>{t('sets_logged')}</Muted>
-            <View style={{ alignSelf: 'stretch', marginTop: 20 }}>
-              <Text style={{ fontFamily: fonts.semibold, color: c.ink, marginBottom: 6 }}>{t('note_for_coach')}</Text>
-              <TextInput style={[styles.textarea, { borderColor: c.line, color: c.ink }]} value={clientNote} onChangeText={setClientNote} multiline maxLength={1000} placeholder={t('note_ph')} placeholderTextColor={c.mut} onFocus={() => setTimeout(reveal, 300)} />
-              <Button title={a.completed_at ? t('save_note') : t('finish_workout')} busy={busy} onPress={finish} />
-            </View>
-        </View>
+          );
+        })}
+        {a.completed_at ? <Text style={{ textAlign: 'center', color: c.done, fontFamily: fonts.semibold, marginTop: 4 }}>{t('completed_on', { d: new Date(a.completed_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) })}</Text> : null}
+        <View style={{ paddingHorizontal: 12 }}><Button title={t(a.completed_at ? 'edit_rating' : 'finish_workout')} busy={busy} onPress={finish} /></View>
         {err ? <Text style={{ color: c.red, fontFamily: fonts.medium, marginTop: 12 }}>{err}</Text> : null}
       </ScrollView>
 
@@ -292,37 +326,38 @@ export default function Player() {
 }
 
 // Column widths for the set table: set no · previous · kg · set reps · actual reps · RPE · tick. minWidth 0 lets them shrink.
-const COL = [{ width: 22 }, { flex: 1.75, minWidth: 0 }, { flex: 1.1, minWidth: 0 }, { flex: 0.9, minWidth: 0 }, { flex: 1, minWidth: 0 }, { flex: 0.8, minWidth: 0 }, { width: 40 }] as const;
+const COL = [{ width: 24 }, { flex: 1.8, minWidth: 0 }, { flex: 1.1, minWidth: 0 }, { flex: 0.9, minWidth: 0 }, { flex: 1, minWidth: 0 }, { flex: 0.8, minWidth: 0 }, { width: 40 }] as const;
 
 const styles = StyleSheet.create({
-  head: { paddingHorizontal: 18, borderBottomWidth: 1 },
-  ex: { marginHorizontal: -18, paddingHorizontal: 18, paddingTop: 18, paddingBottom: 12 },
-  fold: { minHeight: 44, justifyContent: 'center' },
-  num: { height: 44, borderRadius: 10, padding: 0, textAlign: 'center', fontSize: 17, fontFamily: fonts.bold },
+  head: { paddingHorizontal: 18 },
+  line: { height: 4, marginHorizontal: -18, overflow: 'hidden' },
+  card: { borderRadius: 16, paddingHorizontal: 12, paddingTop: 14, paddingBottom: 12, marginBottom: 10 },
+  sum: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 8, paddingBottom: 8, minHeight: 56 },
+  ico: { width: 44, height: 44, marginVertical: -8, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  num: { height: 44, borderRadius: 12, padding: 0, textAlign: 'center', fontSize: 18, fontFamily: fonts.medium },
+  numNow: { fontSize: 21, fontFamily: fonts.heading },
   goal: { textAlign: 'center', fontSize: 15, lineHeight: 18, fontFamily: fonts.body },
-  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 36, gap: 10 },
+  top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 44, gap: 10 },
   back: { fontFamily: fonts.semibold, fontSize: 16, maxWidth: 260 },
-  video: { borderRadius: 14, padding: 14, marginBottom: 12 },
-  h: { fontFamily: fonts.heading, fontSize: 28, marginBottom: 4 },
-  note: { borderRadius: 12, borderLeftWidth: 4, paddingVertical: 12, paddingHorizontal: 14, marginVertical: 14 },
-  exNote: { borderWidth: 1, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10, marginTop: 4, marginBottom: 12 },
+  video: { borderRadius: 12, padding: 14, marginTop: 10 },
+  h: { flex: 1, fontFamily: fonts.heading, fontSize: 19, lineHeight: 23 },
+  exNote: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10, marginTop: 10 },
   exNoteInput: { minHeight: 52, paddingTop: 6, paddingBottom: 0, paddingHorizontal: 0, fontSize: 16, lineHeight: 21, textAlignVertical: 'top', fontFamily: fonts.body },
-  headRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, paddingVertical: 6, paddingHorizontal: 4 },
+  headRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, paddingTop: 10, paddingBottom: 4 },
   th: { fontSize: 11, fontFamily: fonts.semibold },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, paddingHorizontal: 4, borderRadius: 12, marginTop: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 2, borderRadius: 12, marginTop: 2 },
   td: { fontFamily: fonts.body, fontSize: 14 },
-  inp: { borderWidth: 1, borderRadius: 10, height: 42, textAlign: 'center', fontSize: 16, fontFamily: fonts.medium },
+  inp: { borderWidth: 1, borderRadius: 12, height: 44, textAlign: 'center', fontSize: 16, fontFamily: fonts.medium },
   ck: { height: 42, alignItems: 'center', justifyContent: 'center' },
   timerRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
   ownRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
   ownStart: { flex: 1, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  timerBtn: { flexBasis: '15%', flexGrow: 1, height: 44, borderRadius: 22, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  timerBtn: { flexBasis: '15%', flexGrow: 1, height: 44, borderRadius: 22, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   backdrop: { flex: 1, backgroundColor: 'rgba(10,6,7,.5)', justifyContent: 'flex-end' },
-  rpeSheet: { borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 18 },
+  rpeSheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 18 },
   rpeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  rpeBtn: { width: 58, height: 46, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  textarea: { borderWidth: 1, borderRadius: 12, minHeight: 90, padding: 12, fontSize: 16, textAlignVertical: 'top', fontFamily: fonts.body },
+  rpeBtn: { width: 58, height: 46, borderRadius: 12, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   partyWrap: { flex: 1, backgroundColor: 'rgba(10,6,7,.6)', alignItems: 'center', justifyContent: 'center', padding: 24 },
   party: { borderRadius: 24, padding: 22, alignItems: 'center', alignSelf: 'stretch' },
-  stat: { flex: 1, borderRadius: 14, padding: 10, alignItems: 'center' },
+  stat: { flex: 1, borderRadius: 12, padding: 10, alignItems: 'center' },
 });

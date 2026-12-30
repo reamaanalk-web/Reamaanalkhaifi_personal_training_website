@@ -81,25 +81,6 @@ textarea.fld{resize:vertical;line-height:1.4}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin:0 0 10px;min-height:28px}
 .top a{color:var(--red);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* workout strip: a ring per exercise, filled by its ticked sets */
-.rings{margin:6px 0 12px}
-.rs{position:relative;display:flex;overflow-x:auto;margin:0 -18px;padding:0 10px;scrollbar-width:none}.rs::-webkit-scrollbar{display:none}
-.rs button{position:relative;flex:none;width:88px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
-.rs button::before{content:"";position:absolute;top:25px;inset-inline:0;height:2px;background:var(--line)}
-.rs button:first-child::before{inset-inline-start:50%}
-.rs button:last-child::before{inset-inline-end:50%}
-.xrg{position:relative;display:grid;place-items:center;width:52px;height:52px}
-.xrg svg{position:absolute;inset:0;fill:none}
-.xrg b{position:relative;font-size:15px;font-weight:700}
-.xrg .ha{fill:var(--bg);stroke:var(--bg);stroke-width:2.5}
-.xrg .tr{fill:var(--bg);stroke:var(--line);stroke-width:4}
-.xrg .fi{stroke:var(--red);stroke-width:4}
-.xrg .tk{stroke:var(--mut);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.rs .on .ha{stroke:var(--ink)}
-.rs .ok .tr{fill:var(--red);stroke:var(--red)}
-.rs .ok .tk{stroke:#fff}
-.rs .nm{padding:0 4px;font-size:12px;line-height:15px;font-weight:500;color:var(--mut);text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.rs .on .nm{font-weight:800;color:var(--ink)}
-.rings p{display:flex;justify-content:space-between;margin:10px 0 0;font-size:14px;font-weight:600;color:var(--mut)}
 .vid{display:flex;align-items:flex-end;justify-content:space-between;height:170px;border-radius:var(--r-ctl,12px);background:linear-gradient(160deg,#3a2a2c,#141414) center/cover;margin-bottom:12px;padding:12px;color:#fff;position:relative;overflow:hidden}
 .vid .play{position:absolute;inset:0;margin:auto;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--red);display:grid;place-items:center;font-size:20px;padding-inline-start:4px}
 .vid .vt{font-size:13px;font-weight:600;background:rgba(0,0,0,.5);border-radius:8px;padding:3px 8px}
@@ -178,6 +159,7 @@ textarea.fld{resize:vertical;line-height:1.4}
 .exg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 2px}
 .exg label{font-size:11px;color:var(--mut);font-weight:600}
 .exg .fld{margin-top:3px;padding:9px 8px}
+.enote{display:block;font-size:11px;color:var(--mut);font-weight:600;margin-top:8px}.enote .fld{margin-top:3px}
 .savebar{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);display:flex;gap:8px;background:var(--bg);padding:8px 0}
 .savebar .btn{margin:0}
 /* toast */
@@ -262,12 +244,12 @@ textarea.fld{resize:vertical;line-height:1.4}
 .coachnote b{display:block;font-size:14px}
 .coachnote p{margin:4px 0 0;font-size:17px;line-height:1.45;overflow-wrap:anywhere;unicode-bidi:plaintext}
 .sets td.last{white-space:normal;min-width:58px}
-/* workout: every exercise on its own card on one page, with a slim bar of rings pinned at the top */
+/* workout: every exercise on its own card on one page, with a slim bar (name and progress line) pinned at the top */
 .main:has(.dohead){background:var(--page);min-height:100vh}
-.dohead{position:sticky;top:0;z-index:5;margin:0 -18px;padding:calc(env(safe-area-inset-top,0px) + 2px) 18px 6px;background:var(--bg);border-bottom:1px solid var(--line)}
-.dohead .top{margin:0}.dohead .rings{margin:0}
-.dohead .rs button{width:78px;gap:0}.dohead .rs button::before{top:20px}.dohead .xrg{width:42px;height:42px}.dohead .xrg svg{width:100%;height:100%}
-.dohead .rs .nm{-webkit-line-clamp:1;overflow-wrap:normal;word-break:break-all;font-size:11px}
+.dohead{position:sticky;top:0;z-index:5;margin:0 -18px;padding:calc(env(safe-area-inset-top,0px) + 2px) 18px 0;background:var(--bg)}
+.dohead .top{margin:0;min-height:44px}
+.dline{height:4px;margin:0 -18px;background:var(--line);overflow:hidden}.dline i{display:block;height:100%;background:var(--red);transition:width .35s ease}
+@media (prefers-reduced-motion:reduce){.dline i{transition:none}}
 .wcardx{background:var(--bg);border:0;border-radius:var(--r-box,16px);margin:0 -6px 10px;padding:14px 12px 12px}
 .dohead+.wcardx{margin-top:12px}
 .whead{display:flex;align-items:center;gap:2px}.wcardx h2{flex:1;font-size:19px;line-height:1.2;font-weight:800;margin:0}

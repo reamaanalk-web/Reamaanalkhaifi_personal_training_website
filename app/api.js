@@ -147,7 +147,12 @@
         if (!row.note) { chk(await sb.from('exercise_notes').delete().eq('assignment_id', row.assignment_id).eq('workout_exercise_id', row.workout_exercise_id)); return; }
         chk(await sb.from('exercise_notes').upsert({ ...row, client_id: uid, updated_at: new Date().toISOString() }, { onConflict: 'assignment_id,workout_exercise_id' }));
       },
-      async complete(id, note, rating) { chk(await sb.rpc('complete_assignment', { p_id: id, p_note: note, p_rating: rating ?? null })); },
+      // false: the workout and comment are saved, but the database can't store ratings yet (the rating step in supabase/schema.sql)
+      async complete(id, note, rating) {
+        const r = await sb.rpc('complete_assignment', { p_id: id, p_note: note, p_rating: rating ?? null });
+        if (r.error?.code === 'PGRST202') { chk(await sb.rpc('complete_assignment', { p_id: id, p_note: note })); return rating == null; }
+        chk(r); return true;
+      },
 
       // coach
       async clients() { return chk(await sb.from('profiles').select('*').eq('role', 'client').order('full_name')); },

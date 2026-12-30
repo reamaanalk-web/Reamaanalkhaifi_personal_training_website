@@ -3,13 +3,13 @@
 import { chk, supabase } from './supabase';
 
 export type PlayerExercise = { id: string; position: number; name: string; sets: number; reps: string; rest_sec: number; video_url: string | null; note: string | null; target_rpe: number | null };
-export type PlayerAssignment = { id: string; scheduled_on: string; completed_at: string | null; client_note: string | null; workout: { name: string; notes: string | null; exercises: PlayerExercise[] } };
+export type PlayerAssignment = { id: string; scheduled_on: string; completed_at: string | null; client_note: string | null; rating?: number | null; workout: { name: string; notes: string | null; exercises: PlayerExercise[] } };
 export type SetLog = { assignment_id: string; workout_exercise_id: string | null; exercise_name: string; set_no: number; weight: number | null; reps: number | null; rpe: number | null; done: boolean; updated_at?: string; scheduled_on?: string };
 
 export const RPES = [5, 6, 7, 7.5, 8, 8.5, 9, 9.5, 10];
 
 export async function loadAssignment(id: string): Promise<PlayerAssignment | null> {
-  const sel = (x: boolean) => `id,scheduled_on,completed_at,client_note,workout:workouts(name,${x ? 'client_name,' : ''}notes,exercises:workout_exercises(id,position,name,sets,reps,rest_sec,video_url,note,target_rpe))`;
+  const sel = (x: boolean) => `*,workout:workouts(name,${x ? 'client_name,' : ''}notes,exercises:workout_exercises(id,position,name,sets,reps,rest_sec,video_url,note,target_rpe))`;
   let r = await supabase.from('assignments').select(sel(true)).eq('id', id).maybeSingle();
   if (r.error && /client_name/i.test(r.error.message || '')) r = await supabase.from('assignments').select(sel(false)).eq('id', id).maybeSingle();
   const a = chk(r) as unknown as PlayerAssignment | null;
@@ -54,8 +54,11 @@ export async function saveExNote(uid: string, row: ExNote & { workout_exercise_i
   chk(await supabase.from('exercise_notes').upsert({ ...row, client_id: uid, updated_at: new Date().toISOString() }, { onConflict: 'assignment_id,workout_exercise_id' }));
 }
 
-export async function completeAssignment(id: string, note: string) {
-  chk(await supabase.rpc('complete_assignment', { p_id: id, p_note: note }));
+// false: the workout and comment are saved, but the database can't store ratings yet (the rating step in supabase/schema.sql)
+export async function completeAssignment(id: string, note: string, rating: number | null): Promise<boolean> {
+  const r = await supabase.rpc('complete_assignment', { p_id: id, p_note: note, p_rating: rating });
+  if (r.error?.code === 'PGRST202') { chk(await supabase.rpc('complete_assignment', { p_id: id, p_note: note })); return rating == null; }
+  chk(r); return true;
 }
 
 // seconds for timed sets like "40 s" or "1 min" (same rule as the web app)

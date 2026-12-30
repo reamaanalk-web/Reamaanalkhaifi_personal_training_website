@@ -54,11 +54,12 @@ export default function LibWorkout() {
             <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.bold, fontSize: 13, color: c.ink }}>{k + 1}</Text></View>
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: fonts.semibold, fontSize: 15, color: c.ink }}>{e.name}</Text>
-              {e.note ? <Muted style={{ fontSize: 12 }}>{e.note}</Muted> : null}
+              {e.note ? <Muted style={{ fontSize: 12 }}><Text style={{ fontFamily: fonts.bold }}>{t('coach_note')}:</Text> {e.note}</Muted> : null}
             </View>
             <View style={{ alignItems: 'flex-end' }}>
               <Text style={{ fontFamily: fonts.semibold, fontSize: 14, color: c.ink }}>{e.sets} × {e.reps}</Text>
-              {e.rest_sec ? <Muted style={{ fontSize: 12 }}>{t('rest')} {e.rest_sec} s</Muted> : null}
+              {e.rest_sec ? <Muted style={{ fontSize: 12 }}>{t('rest_s', { rest: e.rest_sec })}</Muted> : null}
+              {e.target_rpe ? <Muted style={{ fontSize: 12 }}>{t('target_rpe')} {Number(e.target_rpe)}</Muted> : null}
             </View>
           </View>
         ))}

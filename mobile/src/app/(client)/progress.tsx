@@ -93,6 +93,7 @@ export default function Progress() {
           {as.map(a => (
             <Pressable key={a.id} onPress={() => router.push(`/do/${a.id}`)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 10, borderRadius: 12, backgroundColor: pressed ? c.soft : 'transparent' })}>
               <Text style={{ flex: 1, fontFamily: fonts.semibold, fontSize: 15, color: c.ink }}>{wName(a.workout)}</Text>
+              {a.rating ? <Text style={{ fontSize: 13, fontFamily: fonts.semibold, color: c.mut }}>{a.rating}/10</Text> : null}
               {bestIn.has(a.id) ? <Text style={{ fontSize: 11, fontFamily: fonts.bold, color: '#fff', backgroundColor: c.red, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6, overflow: 'hidden' }}>{t('new_best')}</Text> : null}
               <Chevron dir="right" color={c.mut} strokeWidth={3} size={16} />
             </Pressable>
