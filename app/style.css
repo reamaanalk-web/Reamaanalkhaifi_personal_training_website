@@ -1,6 +1,6 @@
 /* Shapes, the same on every screen. Use these instead of a number:
-   box = cards, panels, videos, stat tiles · ctl = buttons, inputs, day tiles, and boxes inside a box · tag = small labels
-   sheet = pop-ups · round = chips, icon buttons (36px), number badges (28px). Cards are white on the soft page colour, with no outline; inputs, chips and icon buttons have a 1px outline. Buttons are 50px high, inputs 48px. */
+   box = cards, panels, videos, stat tiles · ctl = buttons, inputs, and boxes inside a box · tag = small labels
+   sheet = pop-ups · round = chips, calendar days, icon buttons (36px), number badges (28px). Cards are white on the soft page colour, with no outline; inputs, chips and icon buttons have a 1px outline. Buttons are 50px high, inputs 48px. */
 :root{--r-box:16px;--r-ctl:12px;--r-tag:8px;--r-sheet:24px;--r-round:999px}
 /* Movement, the same everywhere: one speed and one curve (MO in app.js) */
 :root{--mo:.24s;--ease:cubic-bezier(.2,.7,.2,1)}
@@ -59,13 +59,13 @@ textarea.fld{resize:vertical;line-height:1.4}
 .tb svg{width:22px;height:22px}
 /* week strip */
 .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:16px}
-.wk>*{text-align:center;font-size:11px;color:var(--mut);padding:6px 0 4px;border-radius:var(--r-ctl)}
-.wk b{display:block;font-size:16px;color:var(--ink);margin-top:1px}
-.wk b::after{content:'';display:block;width:6px;height:6px;border-radius:50%;margin:3px auto 0;background:transparent}
+.wk>*{text-align:center;font-size:11px;color:var(--mut);padding:6px 0 4px}
+/* the day number sits in a circle, filled red when picked; the dot is under it */
+.wk b{position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:var(--r-round);font-size:16px;color:var(--ink);margin:2px auto 9px}
+.wk b::after{content:'';position:absolute;top:calc(100% + 3px);left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:transparent}
 .wk .dn b::after{background:var(--red)}
 .wk .has b::after{box-shadow:inset 0 0 0 1.5px var(--red)}
-.wk .td{background:var(--red);color:#fff}.wk .td b{color:#fff}
-.wk .td.dn b::after{background:#fff}.wk .td.has b::after{box-shadow:inset 0 0 0 1.5px #fff}
+.wk .td b{background:var(--red);color:#fff}
 /* cards */
 .card{background:#141414;color:#fff;border-radius:var(--r-box);padding:16px;margin-bottom:12px}
 .card small{color:#E6CFCC;font-size:12px}
@@ -445,12 +445,11 @@ html[data-nav=tabback]::view-transition-new(root){animation-name:tab-in-left;ani
 .blkf{display:flex;justify-content:flex-end;margin-top:2px}
 .pdays{display:flex;gap:6px;overflow-x:auto;margin:12px -18px 4px;padding:2px 18px 8px;scroll-snap-type:x proximity;scrollbar-width:none}
 .pdays::-webkit-scrollbar{display:none}
-.pdays button{flex:none;width:54px;padding:8px 0;border-radius:var(--r-ctl);border:1px solid var(--line);background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;scroll-snap-align:center;font:inherit}
+.pdays button{flex:none;width:48px;padding:4px 0;border:0;background:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;scroll-snap-align:center;font:inherit}
 .pdays button span,.pdays button small{font-size:11px;color:var(--mut)}
-.pdays button b{font-size:17px}
-.pdays button.cur{border-style:dashed}
-.pdays button.on{background:var(--red);border-color:var(--red);color:#fff}
-.pdays button.on span,.pdays button.on small{color:#fff}
+.pdays button b{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-round);border:1px solid transparent;font-size:17px;margin:2px 0}
+.pdays button.cur b{border-color:var(--mut)}
+.pdays button.on b{background:var(--red);border-color:var(--red);color:#fff}
 .pday .btn[disabled]{opacity:.45}
 
 /* your photo in the bottom bar instead of the Profile icon */
@@ -512,7 +511,6 @@ html[data-nav=tabback]::view-transition-new(root){animation-name:tab-in-left;ani
 .wk.cc .missed b::after{background:var(--c-missed)}
 .wk.cc .today b::after{background:var(--c-today)}
 .wk.cc .up b::after{background:var(--c-up)}
-.wk.cc .td b::after{box-shadow:0 0 0 1.5px #fff}
 .clegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:-8px 0 14px;font-size:12px;color:var(--mut)}
 .clegend span{display:inline-flex;align-items:center;gap:5px}
 .clegend i{width:9px;height:9px;border-radius:50%;background:var(--c-up)}
