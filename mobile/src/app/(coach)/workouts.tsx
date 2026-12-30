@@ -1,7 +1,8 @@
 // Coach: Workouts tab. "My workouts" (hold ≡ to reorder, slide left to Assign or Duplicate, tap to edit)
 // and "Library" (categories, hearts, equipment). Mirrors #/workouts in the web app.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, ScrollView, Text, View } from 'react-native';
+import { Animated, ScrollView, Text, View } from 'react-native';
+import { Pressable, smooth } from '../../components/motion';
 import { router, useFocusEffect } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Button, Loading, Muted, Screen } from '../../components/ui';
@@ -104,7 +105,7 @@ export default function Workouts() {
             <Muted style={{ marginBottom: 10 }}>{t('library_sub')}</Muted>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 12 }} style={{ marginHorizontal: -18 }} contentInset={{ left: 18, right: 18 }} contentOffset={{ x: -18, y: 0 }}>
               <View style={{ width: 10 }} />
-              {['all', ...LIBRARY_CATS].map(k => <Chip key={k} label={t('cat_' + k)} on={k === cat} onPress={() => { Haptics.selectionAsync(); lastCat = k; setCat(k); }} />)}
+              {['all', ...LIBRARY_CATS].map(k => <Chip key={k} label={t('cat_' + k)} on={k === cat} onPress={() => { Haptics.selectionAsync(); smooth(); lastCat = k; setCat(k); }} />)}
               <View style={{ width: 10 }} />
             </ScrollView>
             {items.length === 0 ? <Muted>{t('no_workouts')}</Muted> : items.map(L => {

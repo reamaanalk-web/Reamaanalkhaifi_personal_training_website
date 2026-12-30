@@ -1,7 +1,8 @@
 // Coach: consultation requests from the website, newest first. "New" until the card has been on screen;
 // slide left to Dismiss (or Restore in the dismissed list). Open card / Invite as client / WhatsApp. Mirrors #/consults.
 import { useCallback, useRef, useState } from 'react';
-import { LayoutAnimation, Linking, Pressable, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { Linking, Text, View, useWindowDimensions, type LayoutChangeEvent } from 'react-native';
+import { Pressable, smooth, Turn } from '../components/motion';
 import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
@@ -55,8 +56,7 @@ export default function Consults() {
   };
   const drop = async (k: string, on: boolean) => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    await setDismissed(k, on); setGone(g => { const n = new Set(g); on ? n.add(k) : n.delete(k); return n; });
+    await setDismissed(k, on); smooth(); setGone(g => { const n = new Set(g); on ? n.add(k) : n.delete(k); return n; });
     toast(t(on ? 'dismissed' : 'restored'));
   };
   const row = (label: string, v?: string | number | null) => v ? (
@@ -87,13 +87,13 @@ export default function Consults() {
                   <Pressable accessibilityRole="button" onPress={async () => {
                       if (armed !== r.id) { setArmed(r.id); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); setTimeout(() => setArmed(a => (a === r.id ? null : a)), 3000); return; }
                       setArmed(null);
-                      try { await deleteClient(r.client_id); toast(t('client_deleted')); LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setDels(v => v.filter(x => x.id !== r.id)); } catch (e) { toast(String((e as Error)?.message || e)); }
+                      try { await deleteClient(r.client_id); toast(t('client_deleted')); smooth(); setDels(v => v.filter(x => x.id !== r.id)); } catch (e) { toast(String((e as Error)?.message || e)); }
                     }}
                     style={({ pressed }) => ({ flex: 1, marginTop: 10, minHeight: 50, borderRadius: radius.ctl, borderWidth: 1, borderColor: c.red, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 })}>
                     <Text style={{ color: c.red, fontFamily: fonts.semibold, fontSize: 16 }}>{armed === r.id ? t('tap_again') : t('delete_account')}</Text>
                   </Pressable>
                   <View style={{ flex: 1 }}><Button title={t('keep_account')} kind="ghost" onPress={async () => {
-                    try { await clearDeletionRequest(r.id); toast(t('kept')); LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setDels(v => v.filter(x => x.id !== r.id)); } catch (e) { toast(String((e as Error)?.message || e)); }
+                    try { await clearDeletionRequest(r.id); toast(t('kept')); smooth(); setDels(v => v.filter(x => x.id !== r.id)); } catch (e) { toast(String((e as Error)?.message || e)); }
                   }} /></View>
                 </View>
               </View>
@@ -120,10 +120,10 @@ export default function Consults() {
                       : seen.has(k) ? null : <Text style={{ fontSize: 11, fontFamily: fonts.bold, color: c.today, backgroundColor: c.today + '22', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.tag, overflow: 'hidden' }}>{t('new_tag')}</Text>}
                   </View>
                   {row(t('cf_preferred_time'), when)}{row(t('cf_goal'), r.goal)}{row(t('cf_interested_in'), r.interested_in)}{row(t('cf_age'), r.age)}{row(t('cf_area'), r.area)}{row(t('phone'), r.whatsapp)}
-                  <Pressable onPress={() => { Haptics.selectionAsync(); LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setOpen(o => { const n = new Set(o); more ? n.delete(k) : n.add(k); return n; }); }}
+                  <Pressable onPress={() => { Haptics.selectionAsync(); smooth(); setOpen(o => { const n = new Set(o); more ? n.delete(k) : n.add(k); return n; }); }}
                     accessibilityRole="button" accessibilityState={{ expanded: more }} style={{ paddingVertical: 10, borderTopWidth: 1, borderTopColor: c.soft, flexDirection: 'row' }}>
                     <Text style={{ flex: 1, color: c.red, fontFamily: fonts.semibold, fontSize: 14 }}>{t('more_answers')}</Text>
-                    <Chevron dir={more ? 'up' : 'down'} color={c.mut} />
+                    <Turn open={more}><Chevron dir="down" color={c.mut} /></Turn>
                   </Pressable>
                   {more ? <>{row(t('cf_experience'), r.experience)}{row(t('cf_why'), r.why ? (WHY[r.why] ? t(WHY[r.why]) : r.why) : '')}{row(t('email'), r.email)}{row(t('cf_language'), r.language)}{row(t('cf_message'), r.message)}</> : null}
                   <View style={{ flexDirection: 'row', gap: 8 }}>

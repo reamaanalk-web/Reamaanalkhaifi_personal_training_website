@@ -1,6 +1,7 @@
 // A rounded box with a title that folds open/closed; remembers its state on this phone (like the web app's "min-" keys).
 import { ReactNode, useEffect, useState } from 'react';
-import { LayoutAnimation, Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Pressable, smooth, Turn } from './motion';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { fonts, useTheme, radius } from '../lib/theme';
@@ -11,14 +12,14 @@ export function Fold({ id, title, children }: { id: string; title: string; child
   const [min, setMin] = useState(false);
   useEffect(() => { AsyncStorage.getItem('min-' + id).then(v => setMin(v === '1')).catch(() => {}); }, [id]);
   const toggle = () => {
-    Haptics.selectionAsync(); LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    Haptics.selectionAsync(); smooth();
     const n = !min; setMin(n); AsyncStorage.setItem('min-' + id, n ? '1' : '0').catch(() => {});
   };
   return (
     <View style={{ borderRadius: radius.box, paddingHorizontal: 16, paddingVertical: 4, marginBottom: 12, backgroundColor: c.bg }}>
       <Pressable onPress={toggle} accessibilityRole="button" accessibilityState={{ expanded: !min }} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 12 }}>
         <Text style={{ flex: 1, fontFamily: fonts.bold, fontSize: 13, letterSpacing: 0.6, textTransform: 'uppercase', color: c.red }}>{title}</Text>
-        <Chevron dir={min ? 'down' : 'up'} color={c.mut} />
+        <Turn open={!min}><Chevron dir="down" color={c.mut} /></Turn>
       </Pressable>
       {min ? null : <View style={{ paddingBottom: 10 }}>{children}</View>}
     </View>

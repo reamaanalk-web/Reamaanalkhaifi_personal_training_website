@@ -2,7 +2,8 @@
 // Monthly plan: pick a month, add a note, and tick each day per phase, cardio or re-assess. Every tap saves (same
 // client_plans row as the web app, so both stay in step). Mirrors #/plan/<id>.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, smooth } from '../../components/motion';
 import { useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { DetailScreen, Label, Loading, Muted } from '../../components/ui';
@@ -109,7 +110,7 @@ export default function YearPlan() {
           <Label>{t('monthly_plan')}</Label>
           <ScrollView ref={monthsRef as never} horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -18 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 18, paddingBottom: 10 }}
             onLayout={() => monthsRef.current?.scrollTo({ x: Math.max(0, (m - 3) * 70), animated: false })}>
-            {Array.from({ length: 12 }, (_, i) => <Chip key={i} label={mName(i + 1) + (P.months[i + 1]?.cells?.length ? ' •' : '')} on={i + 1 === m} onPress={() => { Haptics.selectionAsync(); setM(i + 1); }} />)}
+            {Array.from({ length: 12 }, (_, i) => <Chip key={i} label={mName(i + 1) + (P.months[i + 1]?.cells?.length ? ' •' : '')} on={i + 1 === m} onPress={() => { Haptics.selectionAsync(); smooth(); setM(i + 1); }} />)}
           </ScrollView>
           <Label>{t('month_note', { m: mName(m, true) })}</Label>
           <TextInput style={field} value={month.note || ''} placeholder={t('month_note_ph')} placeholderTextColor={c.mut} maxLength={200}

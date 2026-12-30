@@ -2,7 +2,8 @@
 // (with the same "Sign out?" check as the web app). Double-tapping the Profile tab also switches accounts.
 import { useEffect, useState } from 'react';
 import * as Haptics from 'expo-haptics';
-import { ActivityIndicator, Alert, Linking, Platform, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Platform, Text, View } from 'react-native';
+import { Pressable } from '../components/motion';
 import { PRIVACY_URL } from '../lib/links';
 import { myDeletionRequest, requestDeletion } from '../lib/consults';
 import { relDay, ymd } from '../shared/logic';

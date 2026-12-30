@@ -1,7 +1,8 @@
 // Coach only: one client — week strip with colour-coded days, recent workouts (what they lifted, new bests, their notes),
 // coming up, swipe to reschedule or remove, WhatsApp, edit details / pause / delete. Mirrors #/client/<id> in the web app.
 import { useCallback, useMemo, useState } from 'react';
-import { Linking, Modal, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { Linking, Modal, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
+import { Backdrop, Pressable, smooth, Turn } from '../../components/motion';
 import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
@@ -167,10 +168,10 @@ export default function ClientPage() {
               </>
             ) : <Muted>{t('nothing_upcoming_long')}</Muted>}
 
-            <Pressable onPress={() => { Haptics.selectionAsync(); setEditOpen(o => !o); }} accessibilityRole="button" accessibilityState={{ expanded: editOpen }}
+            <Pressable onPress={() => { Haptics.selectionAsync(); smooth(); setEditOpen(o => !o); }} accessibilityRole="button" accessibilityState={{ expanded: editOpen }}
               style={{ marginTop: 18, backgroundColor: c.bg, borderRadius: radius.box, padding: 14, flexDirection: 'row', alignItems: 'center' }}>
               <Text style={{ flex: 1, fontFamily: fonts.semibold, color: c.ink }}>{t('edit_details')}</Text>
-              <Chevron dir={editOpen ? 'up' : 'down'} color={c.mut} />
+              <Turn open={editOpen}><Chevron dir="down" color={c.mut} /></Turn>
             </Pressable>
             {editOpen ? (
               <View style={{ paddingTop: 6 }}>
@@ -203,10 +204,10 @@ export default function ClientPage() {
       <DayPicker req={pickReq} onClose={() => setPickReq(null)} />
       {photo && cl?.avatar_url ? (
         <Modal transparent animationType="fade" onRequestClose={() => setPhoto(false)}>
-          <Pressable onPress={() => setPhoto(false)} accessibilityLabel={t('close')} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,.92)', alignItems: 'center', justifyContent: 'center' }}>
+          <Backdrop onPress={() => setPhoto(false)} accessibilityLabel={t('close')} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,.92)', alignItems: 'center', justifyContent: 'center' }}>
             <Avatar name={cl.full_name || ''} url={cl.avatar_url} size={300} />
             <Text style={{ color: '#fff', fontFamily: fonts.semibold, fontSize: 18, marginTop: 18 }}>{cl.full_name}</Text>
-          </Pressable>
+          </Backdrop>
         </Modal>
       ) : null}
     </View>

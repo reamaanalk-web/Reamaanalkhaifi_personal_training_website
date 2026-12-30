@@ -1,7 +1,8 @@
 // Coach only: a client's card — details, website consultation answers, assessments. Mirrors #/card/<id> in the web app.
 // Empty details are filled from the consultation (never overwriting), every field shows, missing ones get a placeholder.
 import { useCallback, useState } from 'react';
-import { Linking, Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Linking, Modal, ScrollView, Text, View } from 'react-native';
+import { Backdrop, Pressable } from '../../components/motion';
 import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar, Loading, Muted } from '../../components/ui';
@@ -103,10 +104,10 @@ export default function ClientCard() {
 
       {photo && cl?.avatar_url ? (
         <Modal transparent animationType="fade" onRequestClose={() => setPhoto(false)}>
-          <Pressable onPress={() => setPhoto(false)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,.92)', alignItems: 'center', justifyContent: 'center', padding: 24 }} accessibilityLabel={t('close')}>
+          <Backdrop onPress={() => setPhoto(false)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,.92)', alignItems: 'center', justifyContent: 'center', padding: 24 }} accessibilityLabel={t('close')}>
             <Avatar name={cl.full_name || ''} url={cl.avatar_url} size={300} />
             <Text style={{ color: '#fff', fontFamily: fonts.semibold, fontSize: 18, marginTop: 18 }}>{cl.full_name}</Text>
-          </Pressable>
+          </Backdrop>
         </Modal>
       ) : null}
     </View>

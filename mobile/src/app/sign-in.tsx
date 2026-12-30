@@ -1,6 +1,7 @@
 // Sign in with an email code, the same way as the web app (invite-only).
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { smooth } from '../components/motion';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
@@ -47,8 +48,8 @@ export default function SignIn() {
             ) : null}
             <Text style={[styles.label, { color: c.ink }]}>{t('email')}</Text>
             <TextInput style={field} value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" autoComplete="email" returnKeyType="send"
-              onSubmitEditing={() => email && run(async () => { await sendCode(email); setStep('code'); })} placeholder="you@example.com" placeholderTextColor={c.mut} />
-            <Button title={t('send_code')} busy={busy} disabled={!email.includes('@')} onPress={() => run(async () => { await sendCode(email); setStep('code'); })} />
+              onSubmitEditing={() => email && run(async () => { await sendCode(email); smooth(); setStep('code'); })} placeholder="you@example.com" placeholderTextColor={c.mut} />
+            <Button title={t('send_code')} busy={busy} disabled={!email.includes('@')} onPress={() => run(async () => { await sendCode(email); smooth(); setStep('code'); })} />
           </>
         ) : (
           <>
@@ -57,7 +58,7 @@ export default function SignIn() {
             <TextInput style={[field, styles.code]} value={code} onChangeText={setCode} keyboardType="number-pad" textContentType="oneTimeCode" autoComplete="one-time-code" maxLength={8} autoFocus
               onSubmitEditing={() => run(() => verifyCode(email, code))} placeholder="123456" placeholderTextColor={c.mut} />
             <Button title={t('log_in')} busy={busy} disabled={code.replace(/\D/g, '').length < 6} onPress={() => run(() => verifyCode(email, code))} />
-            <Button title={t('other_email')} kind="ghost" onPress={() => { setStep('email'); setCode(''); setErr(''); }} />
+            <Button title={t('other_email')} kind="ghost" onPress={() => { smooth(); setStep('email'); setCode(''); setErr(''); }} />
           </>
         )}
         {err ? <Text style={[styles.err, { color: c.red }]}>{err}</Text> : null}

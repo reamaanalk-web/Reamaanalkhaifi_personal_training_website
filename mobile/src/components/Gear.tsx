@@ -1,6 +1,8 @@
 // Equipment a workout needs, worked out from its exercise names: a compact icon row for cards, and "You'll need" chips.
-import { Text, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Animated, StyleSheet, Text, View } from 'react-native';
 import { GearIcon } from './Icon';
+import { Pressable, slideTo } from './motion';
 import { gearOf } from '../lib/coachWorkouts';
 import { fonts, useTheme, radius } from '../lib/theme';
 import { t } from '../shared/strings';
@@ -39,11 +41,17 @@ export function GearChips({ exercises }: { exercises: { name: string }[] }) {
 }
 
 // Chip used for categories, clients, days and options
+// The chosen (red) look lies over the plain one and fades in and out
 export function Chip({ label, on, onPress }: { label: string; on?: boolean; onPress: () => void }) {
   const c = useTheme();
+  const a = useRef(new Animated.Value(on ? 1 : 0)).current;
+  useEffect(() => { slideTo(a, on ? 1 : 0, 180).start(); }, [a, on]);
+  const look = (bg: string, line: string, color: string) => ({ overflow: 'hidden', borderRadius: radius.round, borderWidth: 1, borderColor: line, backgroundColor: bg, color,
+    paddingHorizontal: 14, paddingVertical: 8, fontFamily: fonts.semibold, fontSize: 14 }) as const;
   return (
-    <Text onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!on }} suppressHighlighting
-      style={{ overflow: 'hidden', borderRadius: radius.round, borderWidth: 1, borderColor: on ? c.red : c.line, backgroundColor: on ? c.red : c.bg, color: on ? '#fff' : c.ink,
-        paddingHorizontal: 14, paddingVertical: 8, fontFamily: fonts.semibold, fontSize: 14 }}>{label}</Text>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: !!on }}>
+      <Text style={look(c.bg, c.line, c.ink)}>{label}</Text>
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: a }]}><Text style={look(c.red, c.red, '#fff')}>{label}</Text></Animated.View>
+    </Pressable>
   );
 }

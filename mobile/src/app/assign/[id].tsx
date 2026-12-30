@@ -1,7 +1,8 @@
 // Coach: assign a workout. Pick the workout, who gets it (or Everyone), the first day, and whether it repeats weekly.
 // /assign/<workoutId> or /assign/new?client=<id> (from a client's page). Mirrors #/assign in the web app.
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, ScrollView, Text, View } from 'react-native';
+import { Appear, Backdrop, Pressable } from '../../components/motion';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
@@ -104,9 +105,10 @@ export default function Assign() {
       </DetailScreen>
 
       {sheet ? (
-        <Modal transparent animationType="slide" onRequestClose={() => setSheet(false)}>
-          <Pressable style={{ flex: 1, backgroundColor: 'rgba(10,6,7,.5)', justifyContent: 'flex-end' }} onPress={() => setSheet(false)}>
-            <Pressable onPress={() => {}} style={{ backgroundColor: c.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: 18, maxHeight: '75%', paddingBottom: insets.bottom + 10 }}>
+        <Modal transparent animationType="fade" onRequestClose={() => setSheet(false)}>
+          <Backdrop style={{ flex: 1, backgroundColor: 'rgba(10,6,7,.5)', justifyContent: 'flex-end' }} onPress={() => setSheet(false)}>
+            <Appear y={360} style={{ maxHeight: '75%' }}>
+            <Backdrop onPress={() => {}} style={{ backgroundColor: c.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: 18, flexShrink: 1, paddingBottom: insets.bottom + 10 }}>
               <Text style={{ fontFamily: fonts.heading, fontSize: 22, color: c.ink, paddingHorizontal: 20, marginBottom: 8 }}>{t('workout')}</Text>
               <ScrollView contentContainerStyle={{ paddingHorizontal: 16, gap: 8, paddingBottom: 10 }}>
                 {ws.map(x => (
@@ -117,8 +119,9 @@ export default function Assign() {
                   </Pressable>
                 ))}
               </ScrollView>
-            </Pressable>
-          </Pressable>
+            </Backdrop>
+            </Appear>
+          </Backdrop>
         </Modal>
       ) : null}
       <DayPicker req={pickReq} onClose={() => setPickReq(null)} />
