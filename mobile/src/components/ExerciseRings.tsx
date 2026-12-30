@@ -29,7 +29,7 @@ export function ExerciseRings<T extends Ex>({ exercises, current, setsDone, onPi
   ];
 
   return (
-    <View style={{ marginTop: 6, marginBottom: 12 }}>
+    <View style={{ marginTop: 2, marginBottom: 8 }}>
       <ScrollView ref={strip} horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" onContentSizeChange={() => center(false)}
         style={{ marginHorizontal: -SCREEN_PAD }} contentContainerStyle={{ paddingHorizontal: PAD }}>
         {items.map((x, k) => {
@@ -46,7 +46,7 @@ export function ExerciseRings<T extends Ex>({ exercises, current, setsDone, onPi
                 </Svg>
                 {!full && x.num !== null ? <Text style={{ color: c.ink, fontFamily: fonts.bold, fontSize: 15 }}>{x.num}</Text> : null}
               </View>
-              <Text numberOfLines={3} style={[styles.name, { color: on ? c.ink : c.mut, fontFamily: on ? fonts.heading : fonts.medium }]}>{x.name}</Text>
+              <Text numberOfLines={2} style={[styles.name, { color: on ? c.ink : c.mut, fontFamily: on ? fonts.heading : fonts.medium }]}>{x.name}</Text>
             </Pressable>
           );
         })}
@@ -64,5 +64,5 @@ const styles = StyleSheet.create({
   line: { position: 'absolute', top: 25, height: 2 },
   ring: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
   name: { fontSize: 12, lineHeight: 15, textAlign: 'center', paddingHorizontal: 4 },
-  count: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 10 },
+  count: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
 });

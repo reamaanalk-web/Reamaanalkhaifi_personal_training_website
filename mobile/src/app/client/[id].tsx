@@ -102,6 +102,7 @@ export default function ClientPage() {
               {top && best[`${a.id}:${e.name}`] ? <Text style={{ fontSize: 10, fontFamily: fonts.bold, color: '#fff', backgroundColor: c.red, paddingHorizontal: 5, paddingVertical: 1, borderRadius: 5, overflow: 'hidden' }}>{t('best')}</Text> : null}
               <Text style={{ color: c.mut, fontSize: 12, fontFamily: fonts.body, width: 30, textAlign: 'right' }}>{ls.length}/{e.sets}</Text>
             </View>
+            {ls.length ? <Text style={{ color: c.mut, fontSize: 12, fontFamily: fonts.body }}>{t('set_reps')} {e.reps || '–'} · {t('actual_reps')} {[...ls].sort((x, y) => x.set_no - y.set_no).map(l => l.reps ?? '–').join(', ')}</Text> : null}
             {en ? <Text style={{ marginTop: 5, fontSize: 13, lineHeight: 18, color: c.ink, fontFamily: fonts.body, backgroundColor: c.tint, padding: 8, borderRadius: 10, overflow: 'hidden' }}><Text style={{ fontFamily: fonts.bold }}>{first}: </Text>{en.note}</Text> : null}
             </View>
           );
