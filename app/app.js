@@ -381,6 +381,7 @@ function celebrate({ name, sets, total, volume, bests, onDone }) {
 // ───────── timer (rest after each set, or timed holds like planks) ─────────
 const holdSecs = reps => { const s = String(reps || ''); let m = s.match(/(\d+)\s*(?:s|sec|secs|seconds|ث)\b/i); if (m) return +m[1]; m = s.match(/(\d+)\s*min/i); return m ? +m[1] * 60 : 0; };
 const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const TIMES = [30, 60, 120, 300];   // start a timer by hand, without ticking a set
 const Timer = (() => {
   let el = null, end = 0, total = 1, iv = null, mode = 'rest', ctx = null, hideT = null, last = 0;
   const C = 2 * Math.PI * 52;
@@ -423,10 +424,10 @@ const Timer = (() => {
   function ring() { bell(0, .6, 880); bell(.45, .6, 880); bell(.9, .7, 1175); buzz([300, 150, 300]); }
   function start(sec, label, next, m) {
     if (!sec) return;
-    track(m === 'rest' ? 'rest-timer' : 'hold-timer');
+    track(m === 'timer' ? 'free-timer' : m + '-timer');
     ensure(); audio(); clearInterval(iv); clearTimeout(hideT);
     mode = m; total = sec; end = Date.now() + sec * 1000;
-    el.innerHTML = `<div class="tsheet ${m}"><div class="tdial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="tbg"/><circle cx="60" cy="60" r="52" class="tfg" stroke-dasharray="${C}" transform="rotate(-90 60 60)"/></svg><span class="tnum"></span></div>
+    el.innerHTML = `<div class="tsheet t-${m}"><button type="button" data-t="skip" class="tclose" aria-label="${t('close')}">✕</button><div class="tdial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="tbg"/><circle cx="60" cy="60" r="52" class="tfg" stroke-dasharray="${C}" transform="rotate(-90 60 60)"/></svg><span class="tnum"></span></div>
       <div class="tinfo"><b class="tl">${esc(label)}</b><small>${esc(next || '')}</small>
       <div class="tbtns"><button type="button" data-t="snd" class="tsnd"></button><button type="button" data-t="-15">−15</button><button type="button" data-t="15">+15</button><button type="button" data-t="skip" class="tskip">${t(m === 'rest' ? 'skip' : 'stop')}</button></div></div></div>`;
     el.hidden = false; el.classList.remove('over'); last = sec; paintSnd();
@@ -443,11 +444,11 @@ const Timer = (() => {
     if (left > 0) return;
     clearInterval(iv); iv = null; ring();
     el.classList.add('over');
-    $('.tl', el).textContent = t(mode === 'rest' ? 'rest_over' : 'hold_over');
+    $('.tl', el).textContent = t(mode + '_over');
     hideT = setTimeout(stop, 4000);
   }
   function stop() { clearInterval(iv); iv = null; clearTimeout(hideT); if (el) el.hidden = true; }
-  return { rest: (s, next) => start(s, t('rest'), next, 'rest'), hold: (s, label) => start(s, label, t('hold_go'), 'hold'), stop };
+  return { rest: (s, next) => start(s, t('rest'), next, 'rest'), hold: (s, label) => start(s, label, t('hold_go'), 'hold'), free: s => start(s, t('timer'), '', 'timer'), stop };
 })();
 
 // keep the phone screen on during a workout so the timer bell can ring
@@ -663,6 +664,7 @@ async function vDo(id, q) {
       ${holdSecs(e.reps) ? `<button type="button" class="btn ghost hold" id="hold">▶ ${t('hold_timer', { t: mmss(holdSecs(e.reps)) })}</button>` : ''}
       ${e.note ? `<div class="note cnote ${store.get('coach-note') === 'closed' ? '' : 'open'}" role="button" tabindex="0" aria-expanded="${store.get('coach-note') !== 'closed'}"><div class="cnh">${t('coach_note')}</div><p>${esc(e.note)}</p></div>` : '<div style="height:12px"></div>'}
       <table class="sets"><thead><tr><th>${t('set')}</th><th>${t('last_time')}</th><th>${t('kg')}</th><th>${t('reps')}</th><th>RPE</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="tstart" role="group" aria-label="${t('timer')}"><b>${t('timer')}</b>${TIMES.map(s => `<button type="button" class="chip" data-time="${s}">${mmss(s)}</button>`).join('')}</div>
       <details class="rpehelp"><summary>${t('rpe_what')}</summary><p>${t('rpe_help')}</p></details>
       <div class="navr">${i > 0 ? `<button type="button" class="btn ghost" data-go="${i - 1}">${icon('back')} ${t('prev')}</button>` : ''}
         <button type="button" class="btn" data-go="${i + 1}">${i + 1 < ex.length ? t('next_ex', { name: ex[i + 1].name }) : t('finish')}</button></div>
@@ -697,6 +699,7 @@ async function vDo(id, q) {
     const flip = () => { const o = cn.classList.toggle('open'); cn.setAttribute('aria-expanded', o); store.set('coach-note', o ? 'open' : 'closed'); };
     cn?.addEventListener('click', flip);
     cn?.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); flip(); } });
+    $$('[data-time]', m).forEach(b => b.onclick = () => Timer.free(+b.dataset.time));
     $('#hold', m)?.addEventListener('click', () => Timer.hold(holdSecs(e.reps), e.name));
     $$('tr[data-n]', m).forEach(tr => {
       const n = +tr.dataset.n, key = `${e.id}:${n}`, btn = $('.ck', tr);

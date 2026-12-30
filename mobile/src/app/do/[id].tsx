@@ -17,6 +17,7 @@ import { Chevron } from '../../components/Icon';
 import { parseDay } from '../../shared/logic';
 import { t } from '../../shared/strings';
 
+const TIMES = [30, 60, 120, 300];   // start a timer by hand, without ticking a set
 type Draft = { weight: string; reps: string; rpe: number | null };
 
 export default function Player() {
@@ -183,6 +184,14 @@ export default function Player() {
                 </View>
               );
             })}
+            <View style={styles.timerRow}>
+              <Text style={{ color: c.ink, fontFamily: fonts.bold, fontSize: 14, marginRight: 4 }}>{t('timer')}</Text>
+              {TIMES.map(s => (
+                <Pressable key={s} onPress={() => setTimer({ mode: 'timer', seconds: s, label: t('timer'), key: Date.now() })} style={[styles.timerBtn, { borderColor: c.line }]} accessibilityRole="button" accessibilityLabel={t('hold_timer', { t: mmss(s) })}>
+                  <Text style={{ color: c.ink, fontFamily: fonts.semibold, fontSize: 15 }}>{mmss(s)}</Text>
+                </Pressable>
+              ))}
+            </View>
             <Pressable onPress={() => setRpeHelp(v => !v)} style={{ paddingVertical: 12 }}><Text style={{ color: c.mut, fontFamily: fonts.semibold }}>{rpeHelp ? '▾' : '▸'} {t('rpe_what')}</Text></Pressable>
             {rpeHelp ? <Muted style={{ marginBottom: 8 }}>{t('rpe_help')}</Muted> : null}
             <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -243,6 +252,8 @@ const styles = StyleSheet.create({
   td: { fontFamily: fonts.body, fontSize: 14 },
   inp: { borderWidth: 1, borderRadius: 10, height: 42, textAlign: 'center', fontSize: 16, fontFamily: fonts.medium },
   ck: { height: 42, borderRadius: 10, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  timerRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 },
+  timerBtn: { flex: 1, height: 44, borderRadius: 22, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   backdrop: { flex: 1, backgroundColor: 'rgba(10,6,7,.5)', justifyContent: 'flex-end' },
   rpeSheet: { borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 18 },
   rpeGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
