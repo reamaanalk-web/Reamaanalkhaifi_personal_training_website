@@ -633,6 +633,8 @@ async function vDo(id, q) {
   const total = ex.reduce((s, e) => s + e.sets, 0);
   const doneCount = () => Object.values(L).filter(l => l.done && ex.some(e => e.id === l.workout_exercise_id && l.set_no <= e.sets)).length;
 
+  // which exercises the person opened or closed by hand in this workout (true = closed)
+  let kept = {}; try { const s = JSON.parse(store.get('ex-kept')); if (s?.a === id) kept = s.m; } catch (e) {}
   // the thin line at the top fills as sets are ticked
   const setsDone = x => Array.from({ length: x.sets }, (_, s) => L[`${x.id}:${s + 1}`]?.done).filter(Boolean).length;
   const shortName = n => n.replace(/^[A-Z][A-Z &/]+\s*[-–:]\s*/, '');   // "PULL - Face Pull" → "Face Pull"
@@ -657,23 +659,24 @@ async function vDo(id, q) {
     }).join('');
     // "Previous" shows weight × reps; its day and RPE appear when it's tapped. "PULL - Face Pull" shows PULL small and Face Pull as the name
     const prevDay = Object.values(last[e.id]).map(p => p.scheduled_on).filter(Boolean).sort().pop(), name = shortName(e.name), kind = e.name.slice(0, e.name.length - name.length).replace(/[\s\-–:]+$/, '');
-    return `<section class="wex wcardx ${full(e) ? 'min' : ''}" data-k="${k}">
-      <button type="button" class="wsum" aria-expanded="false"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span><b>${esc(name)}</b><small>${esc(sumText(e))}</small></span><em aria-hidden="true">${icon('fwd')}</em></button>
-      <div class="wbody"><div class="whead"><h2>${esc(name)}</h2><button type="button" class="wico tbtn" aria-expanded="false" aria-controls="tm${k}" aria-label="${t('timer')}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/></svg></button>${notes ? `<button type="button" class="wico nbtn ${N[e.id] ? 'has' : ''}" aria-controls="nt${k}" aria-expanded="false" aria-label="${t('my_note')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z"/></svg></button>` : ''}</div>
+    const min = kept[e.id] ?? full(e);
+    return `<section class="wex wcardx ${min ? 'min' : ''}" data-k="${k}">
+      <button type="button" class="wsum ${full(e) ? '' : 'part'}" aria-expanded="false"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><u>${k + 1}</u></i><span><b>${esc(name)}</b><small>${esc(sumText(e))}</small></span><em aria-hidden="true">${icon('fwd')}</em></button>
+      <div class="wbody"><div class="whead"><h2><button type="button" class="wclose" aria-expanded="true">${esc(name)}</button></h2><button type="button" class="wico tbtn" aria-expanded="false" aria-controls="tm${k}" aria-label="${t('timer')}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/></svg></button>${notes ? `<button type="button" class="wico nbtn ${N[e.id] ? 'has' : ''}" aria-controls="nt${k}" aria-expanded="false" aria-label="${t('my_note')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z"/></svg></button>` : ''}<button type="button" class="wclose warr" tabindex="-1" aria-hidden="true">${icon('fwd')}</button></div>
       <p class="wmeta">${kind ? `<b>${esc(kind)}</b> · ` : ''}${t('rest_s', { rest: e.rest_sec })}${e.target_rpe ? ` · <b class="aim">${t('aim_rpe', { n: +e.target_rpe })}</b>` : ''}</p>
-      ${url ? `<a class="vid" href="${esc(url)}" target="_blank" rel="noopener" ${yt ? `style="background-image:url('https://i.ytimg.com/vi/${yt}/hqdefault.jpg')"` : ''}><span class="play">▶</span><span class="vt">${t('watch_how')}</span></a>` : ''}
+      ${url ? `<a class="vid" href="${esc(url)}" target="_blank" rel="noopener" ${yt ? `style="background-image:url('https://i.ytimg.com/vi/${yt}/hqdefault.jpg')"` : ''}><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></span><span class="vt">${t('watch_how')}</span></a>` : ''}
       ${e.note ? `<p class="cnote2"><b>${t('coach_note')}:</b> ${esc(e.note)}</p>` : ''}
       <table class="sets"><thead><tr><th>${t('set')}</th><th>${t('last_time')}${prevDay ? `<small class="more">${esc(fmt(prevDay, { day: 'numeric', month: 'short' }))}</small>` : ''}</th><th>${t('kg')}</th><th>${t('set_reps')}</th><th>${t('actual_reps')}</th><th><button type="button" class="rpeq" aria-expanded="false" aria-label="${t('rpe_what')}">RPE</button></th><th></th></tr></thead><tbody>${rows}</tbody></table>
       <p class="rpetxt" hidden>${t('rpe_help')}</p>
-      ${holdSecs(e.reps) ? `<button type="button" class="chip hold">▶ ${t('hold_timer', { t: mmss(holdSecs(e.reps)) })}</button>` : ''}
+      ${holdSecs(e.reps) ? `<button type="button" class="chip hold">▶\uFE0E ${t('hold_timer', { t: mmss(holdSecs(e.reps)) })}</button>` : ''}
       <div id="tm${k}" class="tbox" hidden><div class="tstart" role="group" aria-label="${t('timer')}">${TIMES.map(s => `<button type="button" class="chip" data-time="${s}">${mmss(s)}</button>`).join('')}<button type="button" class="chip tcustom" aria-expanded="false" aria-controls="town${k}">${t('timer_custom')}</button></div>
         <form class="town" id="town${k}" hidden><label><input name="m" inputmode="numeric" maxlength="2" value="${Math.floor(ownTime() / 60)}" aria-label="${t('timer_min')}">${t('timer_min')}</label><label><input name="s" inputmode="numeric" maxlength="2" value="${ownTime() % 60}" aria-label="${t('timer_sec')}">${t('timer_sec')}</label><button class="btn">${t('timer_start')}</button></form></div>
       ${notes ? `<div class="mynote" id="nt${k}" data-ex="${e.id}" hidden><label for="xn${k}">${t('my_note')}</label><small role="status" class="${unsaved(e) ? 'bad' : ''}">${unsaved(e) ? t('note_not_saved') : ''}</small>
         <textarea class="fld" id="xn${k}" rows="1" maxlength="500" placeholder="${t('my_note_ph')}">${esc(N[e.id] || '')}</textarea></div>` : ''}</div>
     </section>`;
   }
-  // a finished exercise in one line: "42.5 × 12, 42.5 × 11"
-  const sumText = e => Array.from({ length: e.sets }, (_, j) => L[`${e.id}:${j + 1}`]).filter(l => l?.done).map(l => `${l.weight != null ? `${+l.weight} × ` : ''}${l.reps ?? '–'}`).join(', ');
+  // a closed exercise in one line: "42.5 × 12, 42.5 × 11", or "1 of 3 sets" while it isn't finished
+  const sumText = e => !full(e) ? t('sets_of', { d: setsDone(e), n: e.sets }) : Array.from({ length: e.sets }, (_, j) => L[`${e.id}:${j + 1}`]).filter(l => l?.done).map(l => `${l.weight != null ? `${+l.weight} × ` : ''}${l.reps ?? '–'}`).join(', ');
   // every exercise below the last on one page, then Finish; the name and the line stay at the top
   function view() {
     return `<div class="dohead"><div class="top"><a href="#/today">${icon('back')} ${esc(wName(a.workout))}</a></div><div class="dline" role="progressbar" aria-label="${t('sets')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(linePart())}"><i style="width:${linePart()}%"></i></div></div>
@@ -713,12 +716,18 @@ async function vDo(id, q) {
     const box = act < 0 ? null : $(`.wex[data-k="${act}"]`, m); if (!box) return;
     box.classList.add('act'); $$('tr[data-n]', box).find(tr => !L[`${ex[act].id}:${tr.dataset.n}`]?.done)?.classList.add('now');
   }
+  // opened or closed by hand: it stays that way, also after leaving the page
+  function byHand(box, e) {
+    const on = !box.classList.contains('min'); fold(box, on);
+    kept[e.id] = on; store.set('ex-kept', JSON.stringify({ a: id, m: kept }));
+    if (!box.contains(document.activeElement) || document.activeElement.offsetParent === null) $(on ? '.wsum' : 'h2 .wclose', box).focus({ preventScroll: true });
+  }
   // finished exercises shrink to one line, without moving what the person is looking at
   function fold(box, on, keep) {
     if (!box || box.classList.contains('finish') || box.classList.contains('min') === on) return;
     const at = keep?.getBoundingClientRect().top, k = +box.dataset.k;
-    if (on) $('.wsum small', box).textContent = sumText(ex[k]);
-    box.classList.toggle('min', on); $('.wsum', box).setAttribute('aria-expanded', !on);
+    if (on) { $('.wsum small', box).textContent = sumText(ex[k]); $('.wsum', box).classList.toggle('part', !full(ex[k])); }
+    box.classList.toggle('min', on);
     if (keep) window.scrollBy(0, keep.getBoundingClientRect().top - at);
   }
   function bind(m) {
@@ -727,7 +736,7 @@ async function vDo(id, q) {
   }
   function bindExercise(m, box, e, k) {
     let shrink = 0;
-    $('.wsum', box).onclick = () => fold(box, !box.classList.contains('min'));
+    $$('.wsum,.wclose', box).forEach(b => b.onclick = () => byHand(box, e));
     // touching the card again (to add an RPE, say) keeps it open until the next exercise is started
     ['pointerdown', 'focusin', 'input'].forEach(ev => box.addEventListener(ev, () => clearTimeout(shrink)));
     const toggle = (btn, el) => { el.hidden = !el.hidden; btn.setAttribute('aria-expanded', !el.hidden); };
@@ -774,10 +783,10 @@ async function vDo(id, q) {
         const d = !L[key]?.done; persist(d);
         if (!d) return mark(m, k);
         mark(m, k);
-        ex.forEach((x, j) => { if (j !== k && full(x)) fold($(`.wex[data-k="${j}"]`, m), true, box); });
+        ex.forEach((x, j) => { if (j !== k && full(x) && !(x.id in kept)) fold($(`.wex[data-k="${j}"]`, m), true, box); });
         const allDone = full(e);
         clearTimeout(shrink);
-        if (allDone) shrink = setTimeout(() => {
+        if (allDone && !(e.id in kept)) shrink = setTimeout(() => {
           if (!box.isConnected || !full(e)) return;
           fold(box, true);
           const gone = headH(m) + 10 - box.getBoundingClientRect().top; if (gone > 0) window.scrollBy(0, -gone);

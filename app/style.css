@@ -87,6 +87,7 @@ textarea.fld{resize:vertical;line-height:1.4}
 .top a{color:var(--red);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vid{display:flex;align-items:flex-end;justify-content:space-between;height:170px;border-radius:var(--r-ctl,12px);background:linear-gradient(160deg,#3a2a2c,#141414) center/cover;margin-bottom:12px;padding:12px;color:#fff;position:relative;overflow:hidden}
 .vid .play{position:absolute;inset:0;margin:auto;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--red);display:grid;place-items:center;font-size:20px;padding-inline-start:4px}
+.vid .play svg{width:22px;height:22px;fill:currentColor}
 .vid .vt{font-size:13px;font-weight:600;background:rgba(0,0,0,.5);border-radius:8px;padding:3px 8px}
 .note{background:var(--bg);border-radius:var(--r-box);padding:10px 12px;font-size:14px;margin:12px 0;color:var(--mut)}
 .note b{color:var(--ink)}
@@ -268,7 +269,11 @@ textarea.fld{resize:vertical;line-height:1.4}
 .min .wsum{display:flex}.min .wbody{display:none}.wcardx.min{padding-block:6px}
 .wsum i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--red);display:grid;place-items:center}.wsum i svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 .wsum span{flex:1}.wsum b{display:block;font-size:16px;line-height:1.25}.wsum small{display:block;font-size:13px;color:var(--mut)}
-.wsum em svg{width:18px;height:18px;display:block;fill:none;stroke:var(--mut);transform:rotate(90deg)}
+.wsum em svg,.warr svg{width:18px;height:18px;display:block;fill:none;stroke:var(--mut);transform:rotate(90deg)}
+/* every exercise opens and closes: its name or the arrow, which sits in the same place either way */
+.wclose{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;text-align:start;cursor:pointer}h2 .wclose{display:block;width:100%;padding:10px 0;margin:-10px 0}
+.warr{flex:none;width:34px;height:44px;margin:-8px 0;display:grid;place-items:center end}.warr svg{transform:rotate(-90deg)}
+.wsum u{display:none;text-decoration:none;font-style:normal;font-size:13px;font-weight:700;color:var(--mut)}.wsum.part i{background:var(--soft)}.wsum.part i svg{display:none}.wsum.part u{display:block}
 /* set table: plain numbers. Previous and set reps are for reading; kg, actual reps and RPE are the client's */
 .wcardx .sets{table-layout:fixed;margin-top:8px;border-collapse:separate;border-spacing:0 2px}
 .wcardx .sets th{padding:4px 2px;text-align:center;line-height:1.15;vertical-align:bottom}.wcardx .sets th:nth-child(2),.wcardx .sets td:nth-child(2){text-align:start}.wcardx .sets th small{display:block;font-weight:400;font-size:11px}
