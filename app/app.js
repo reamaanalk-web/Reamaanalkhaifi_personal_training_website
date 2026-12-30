@@ -637,7 +637,6 @@ async function vDo(id, q) {
   // the strip at the top: a ring per exercise that fills as its sets are ticked, then Finish
   const setsDone = x => Array.from({ length: x.sets }, (_, s) => L[`${x.id}:${s + 1}`]?.done).filter(Boolean).length;
   const shortName = n => n.replace(/^[A-Z][A-Z &/]+\s*[-–:]\s*/, '');   // "PULL - Face Pull" → "Face Pull"
-  const leftTxt = () => { const n = ex.filter(x => !full(x)).length; return n ? t('n_left', { n }) : ''; };
   const full = x => x.sets > 0 && setsDone(x) >= x.sets;
   function rings() {
     const C = 2 * Math.PI * 18;
@@ -693,7 +692,7 @@ async function vDo(id, q) {
   const sumText = e => Array.from({ length: e.sets }, (_, j) => L[`${e.id}:${j + 1}`]).filter(l => l?.done).map(l => `${l.weight != null ? `${+l.weight} × ` : ''}${l.reps ?? '–'}`).join(', ');
   // every exercise below the last on one page, then Finish; the rings stay at the top
   function view() {
-    return `<div class="dohead"><div class="top"><a href="#/today">${icon('back')} ${esc(wName(a.workout))}</a><span class="nleft">${leftTxt()}</span></div>${rings()}</div>
+    return `<div class="dohead"><div class="top"><a href="#/today">${icon('back')} ${esc(wName(a.workout))}</a></div>${rings()}</div>
       ${ex.map(exercise).join('')}
       <section class="wex wcardx finish" data-k="${ex.length}">
       ${a.completed_at ? `<p class="ok">${t('completed_on', { d: relDay(ymd(dayOf(a.completed_at))) })}</p>` : ''}
@@ -764,7 +763,7 @@ async function vDo(id, q) {
   function redrawRings(m) {
     const at = $('.rs', m)?.scrollLeft, r = $('.rings', m); if (!r) return;
     r.outerHTML = rings(); $('.rs', m).scrollLeft = at; bindGo(m);
-    $('.nleft', m).textContent = leftTxt();
+    
   }
   function bind(m) {
     bindGo(m);
