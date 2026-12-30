@@ -195,7 +195,7 @@ textarea.fld{resize:vertical;line-height:1.4}
 .lex em{text-align:end;line-height:1.5}
 /* RPE + compact set table */
 .sets td{padding:6px 3px}.sets th{padding:4px 3px}
-.sets td.last{font-size:12px;line-height:1.2}.sets td.last small{display:block;color:var(--red);font-weight:600}
+.sets td.last{font-size:12px;line-height:1.2}.sets td.last small{display:block;color:var(--red);font-weight:600}.sets td.last small.pd{color:inherit;font-weight:400;font-size:11px;opacity:.8}
 .sets input.kg{width:52px}.sets input.rp{width:44px}
 .sets select.rpe{width:50px;font-weight:600;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:7px 2px;background:var(--bg);color:var(--ink);text-align:center;text-align-last:center;-webkit-appearance:none;appearance:none}
 .sets select.rpe:focus{outline:2px solid var(--red);outline-offset:-1px}

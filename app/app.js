@@ -600,20 +600,22 @@ async function vToday(_, q) {
 }
 
 // ───────── CLIENT: do a workout ─────────
+// "Previous": for each set number, what was ticked the last time this exercise was done on another day.
+// A set skipped that day falls back to the workout before it. A completed workout only looks at days before its own.
+const exKey = s => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+function prevSets(all, e, a) {
+  const out = {}, day = l => l.scheduled_on || '';
+  all.filter(l => l.done && l.assignment_id !== a.id && exKey(l.exercise_name) === exKey(e.name) && (a.completed_at ? day(l) < a.scheduled_on : day(l) !== a.scheduled_on))
+    .sort((x, y) => day(y).localeCompare(day(x)) || (y.workout_exercise_id === e.id) - (x.workout_exercise_id === e.id) || String(y.updated_at).localeCompare(String(x.updated_at)))
+    .forEach(l => { out[l.set_no] ||= l; });
+  return out;
+}
 async function vDo(id, q) {
   const [a, logs, all] = await Promise.all([api.assignment(id), api.logsFor(id), api.myLogs()]);
   if (!a) throw new Error(t('not_found'));
   const ex = a.workout.exercises;
   const L = {}; logs.forEach(l => { L[`${l.workout_exercise_id}:${l.set_no}`] = l; });
-  // last time: most recent other session of the same exercise
-  const last = {};
-  ex.forEach(e => {
-    const prev = all.filter(l => l.exercise_name === e.name && l.assignment_id !== id && l.done);
-    if (!prev.length) return;
-    prev.sort((x, y) => (y.scheduled_on || '').localeCompare(x.scheduled_on || '') || y.updated_at.localeCompare(x.updated_at));
-    const aid = prev[0].assignment_id;
-    last[e.name] = {}; prev.filter(l => l.assignment_id === aid).forEach(l => { last[e.name][l.set_no] = l; });
-  });
+  const last = {}; ex.forEach(e => { last[e.id] = prevSets(all, e, a); });   // the "Previous" column
   let i = Math.min(Math.max(+q.get('e') || 0, 0), ex.length);
   const total = ex.reduce((s, e) => s + e.sets, 0);
   const doneCount = () => Object.values(L).filter(l => l.done && ex.some(e => e.id === l.workout_exercise_id && l.set_no <= e.sets)).length;
@@ -622,10 +624,10 @@ async function vDo(id, q) {
     if (i >= ex.length || !ex.length) return finishView();
     const e = ex[i], yt = ytId(e.video_url), url = safeUrl(e.video_url);
     const rows = Array.from({ length: e.sets }, (_, k) => {
-      const n = k + 1, l = L[`${e.id}:${n}`], p = last[e.name]?.[n];
+      const n = k + 1, l = L[`${e.id}:${n}`], p = last[e.id][n];
       const w = l?.weight ?? p?.weight ?? '', r = l?.reps ?? p?.reps ?? (parseInt(e.reps) || ''), rp = l?.rpe ?? '';
       const lastTxt = p ? (p.weight != null ? `${+p.weight} ${t('kg')} × ${p.reps ?? '–'}` : `${p.reps ?? '–'}`) : '–';
-      return `<tr class="${l?.done ? 'dn' : ''}" data-n="${n}"><td><b>${n}</b></td><td class="last">${esc(lastTxt)}${p?.rpe != null ? `<small>@${+p.rpe}</small>` : ''}</td>
+      return `<tr class="${l?.done ? 'dn' : ''}" data-n="${n}"><td><b>${n}</b></td><td class="last">${esc(lastTxt)}${p?.rpe != null ? `<small>@${+p.rpe}</small>` : ''}${p?.scheduled_on ? `<small class="pd">${esc(fmt(p.scheduled_on, { day: 'numeric', month: 'short' }))}</small>` : ''}</td>
         <td><input class="kg" inputmode="decimal" value="${esc(w)}" aria-label="${t('set')} ${n} ${t('kg')}"></td>
         <td><input class="rp" inputmode="numeric" value="${esc(r)}" aria-label="${t('set')} ${n} ${t('reps')}"></td>
         <td><select class="rpe" aria-label="${t('set')} ${n} RPE"><option value="">–</option>${RPES.map(v => `<option value="${v}" ${+rp === v ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
