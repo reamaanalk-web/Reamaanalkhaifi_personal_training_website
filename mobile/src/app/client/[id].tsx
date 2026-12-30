@@ -65,7 +65,7 @@ export default function ClientPage() {
     setArmed(null); run(key, fn);
   };
   const reschedule = (a: CAssignment) => new Promise<void>(resolve => setPickReq({
-    title: t('move_title'), text: t('move_text', { w: a.workout.name, d: longDay(a.scheduled_on) }), current: a.scheduled_on,
+    title: t('move_title'), text: t('move_text', { w: a.workout.name, d: longDay(a.scheduled_on) }), current: a.scheduled_on, around: !!a.completed_at,
     resolve: d => { resolve(); if (d) run('mv', async () => { await moveAssignment(a.id, d); toast(t('moved_to', { d: longDay(d) })); await load(); }); },
   }));
   const remove = (a: CAssignment) => run('rm', async () => { await deleteAssignment(a.id); toast(t('removed')); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); await load(); });
@@ -103,7 +103,6 @@ export default function ClientPage() {
         {a.client_note ? <Text style={{ marginTop: 8, fontSize: 13, color: c.ink, fontFamily: fonts.body, backgroundColor: c.tint, padding: 8, borderRadius: 10, overflow: 'hidden' }}><Text style={{ fontFamily: fonts.bold }}>{first}: </Text>{a.client_note}</Text> : null}
       </View>
     );
-    if (a.completed_at) return <View key={a.id}>{inner}</View>;
     return <SwipeRow key={a.id} actions={[{ label: t('reschedule'), color: c.upcoming, icon: 'cal', onPress: () => reschedule(a) }]}>{inner}</SwipeRow>;
   };
 
