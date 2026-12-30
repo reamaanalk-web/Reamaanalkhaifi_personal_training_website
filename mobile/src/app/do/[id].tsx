@@ -8,6 +8,7 @@ import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Loading, Muted } from '../../components/ui';
 import { ExerciseRings } from '../../components/ExerciseRings';
+import { SetTick } from '../../components/SetTick';
 import { TimerSheet, type TimerRequest } from '../../components/Timer';
 import { niceError, useAuth } from '../../lib/auth';
 import { fonts, useTheme } from '../../lib/theme';
@@ -161,8 +162,8 @@ export default function Player() {
                   <Pressable style={[styles.inp, COL[4], { borderColor: c.line, justifyContent: 'center' }]} onPress={() => setRpeFor(key)} accessibilityLabel={`${t('set')} ${n} RPE`}>
                     <Text style={{ color: d.rpe ? c.ink : c.mut, textAlign: 'center', fontFamily: fonts.medium }}>{d.rpe ?? '–'}</Text>
                   </Pressable>
-                  <Pressable onPress={() => tick(key, e, n)} style={[styles.ck, COL[5], { borderColor: done ? c.red : c.line, backgroundColor: done ? c.red : 'transparent' }]} accessibilityRole="checkbox" accessibilityState={{ checked: done }} hitSlop={6}>
-                    <Text style={{ color: done ? '#fff' : c.mut, fontFamily: fonts.bold, fontSize: 16 }}>✓</Text>
+                  <Pressable onPress={() => tick(key, e, n)} style={[styles.ck, COL[5]]} accessibilityRole="checkbox" accessibilityState={{ checked: done }} hitSlop={6}>
+                    <SetTick done={done} size={40} />
                   </Pressable>
                   {rpeFor === key ? (
                     <Modal transparent animationType="fade" onRequestClose={() => setRpeFor(null)}>
@@ -265,7 +266,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 6, borderRadius: 12, marginTop: 4 },
   td: { fontFamily: fonts.body, fontSize: 14 },
   inp: { borderWidth: 1, borderRadius: 10, height: 42, textAlign: 'center', fontSize: 16, fontFamily: fonts.medium },
-  ck: { height: 42, borderRadius: 10, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  ck: { height: 42, alignItems: 'center', justifyContent: 'center' },
   timerRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 },
   timerBtn: { flex: 1, height: 44, borderRadius: 22, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   backdrop: { flex: 1, backgroundColor: 'rgba(10,6,7,.5)', justifyContent: 'flex-end' },
