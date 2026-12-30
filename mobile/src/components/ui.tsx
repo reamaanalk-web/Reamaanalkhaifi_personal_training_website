@@ -13,7 +13,7 @@ export function Screen({ title, kicker, children, refreshing, onRefresh, right, 
   const insets = useSafeAreaInsets();
   return (
     <ScrollView
-      style={{ flex: 1, backgroundColor: c.bg }}
+      style={{ flex: 1, backgroundColor: c.page }}
       contentContainerStyle={{ paddingTop: insets.top + 2, paddingBottom: insets.bottom + 110, paddingHorizontal: 18 }}
       contentInsetAdjustmentBehavior="never"
       automaticallyAdjustContentInsets={false}
@@ -34,7 +34,7 @@ export function Screen({ title, kicker, children, refreshing, onRefresh, right, 
 
 export function Card({ children, style, onPress }: { children: ReactNode; style?: ViewStyle; onPress?: () => void }) {
   const c = useTheme();
-  const base = [styles.card, { borderColor: c.line, backgroundColor: c.bg }, style];
+  const base = [styles.card, { backgroundColor: c.bg }, style];
   if (!onPress) return <View style={base}>{children}</View>;
   return (
     <Pressable onPress={() => { Haptics.selectionAsync(); onPress(); }} style={({ pressed }) => [base, pressed && { backgroundColor: c.soft }]}>
@@ -43,7 +43,7 @@ export function Card({ children, style, onPress }: { children: ReactNode; style?
   );
 }
 
-export function Button({ title, onPress, kind = 'primary', busy, disabled }: { title: string; onPress: () => void; kind?: 'primary' | 'ghost'; busy?: boolean; disabled?: boolean }) {
+export function Button({ title, onPress, kind = 'primary', busy, disabled, fill }: { title: string; onPress: () => void; kind?: 'primary' | 'ghost'; busy?: boolean; disabled?: boolean; fill?: boolean }) {
   const c = useTheme();
   const primary = kind === 'primary';
   return (
@@ -51,9 +51,9 @@ export function Button({ title, onPress, kind = 'primary', busy, disabled }: { t
       accessibilityRole="button"
       disabled={disabled || busy}
       onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); onPress(); }}
-      style={({ pressed }) => [styles.btn, { backgroundColor: primary ? c.red : c.tint, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 }]}
+      style={({ pressed }) => [styles.btn, fill && { flexGrow: 1 }, { backgroundColor: primary ? c.red : c.soft, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 }]}
     >
-      {busy ? <ActivityIndicator color={primary ? '#fff' : c.red} /> : <Text style={[styles.btnText, { color: primary ? '#fff' : c.red }]}>{title}</Text>}
+      {busy ? <ActivityIndicator color={primary ? '#fff' : c.dark ? '#FF9DAA' : c.red} /> : <Text style={[styles.btnText, { color: primary ? '#fff' : c.dark ? '#FF9DAA' : c.red }]}>{title}</Text>}
     </Pressable>
   );
 }
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
   brand: { fontFamily: fonts.brand, fontSize: 15, letterSpacing: 4.8 },
   kicker: { fontFamily: fonts.body, fontSize: 14, marginTop: 4 },
   title: { fontFamily: fonts.heading, fontSize: 30, lineHeight: 34, marginTop: 2, marginBottom: 14 },
-  card: { borderWidth: 1, borderRadius: radius.box, padding: 14, marginBottom: 8 },
+  card: { borderRadius: radius.box, padding: 14, marginBottom: 8 },
   btn: { paddingHorizontal: 14, borderRadius: radius.ctl, paddingVertical: 14, alignItems: 'center', justifyContent: 'center', marginTop: 10, minHeight: 50 },
   btnText: { textAlign: 'center', fontFamily: fonts.semibold, fontSize: 16 },
   label: { fontFamily: fonts.semibold, fontSize: 14, marginTop: 14, marginBottom: 6 },
@@ -103,7 +103,7 @@ export function DetailScreen({ back, right, children, onBack, onScroll }: { back
   const c = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: c.bg }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets
+    <ScrollView style={{ flex: 1, backgroundColor: c.page }} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" automaticallyAdjustKeyboardInsets
       onScroll={onScroll ? e => onScroll(e.nativeEvent.contentOffset.y) : undefined} scrollEventThrottle={100}
       contentContainerStyle={{ paddingTop: insets.top + 2, paddingBottom: insets.bottom + 40, paddingHorizontal: 18 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 }}>

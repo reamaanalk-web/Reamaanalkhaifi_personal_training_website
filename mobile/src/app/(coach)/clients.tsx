@@ -52,14 +52,14 @@ export default function Clients() {
 
   return (
     <Screen right={<Bell />} kicker={t('this_week')} title={t('your_clients')} refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load().catch(() => {}); setRefreshing(false); }}>
-      <View style={{ marginBottom: 6 }}><Button title={`+ ${t('invite_client')}`} onPress={() => router.push('/invite')} /></View>
+      <View style={{ marginBottom: 10 }}><Button title={`+ ${t('invite_client')}`} onPress={() => router.push('/invite')} /></View>
       {!list ? <Loading /> : active.length === 0 ? <Muted style={{ marginTop: 10 }}>{t('no_clients')}</Muted> : active.map(row)}
 
       {pending.length ? (
         <>
           <Label>{t('waiting_login')}</Label>
           {pending.map(i => (
-            <View key={i.email} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: c.line, borderRadius: radius.box, padding: 12, marginBottom: 10 }}>
+            <View key={i.email} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: c.bg, borderRadius: radius.box, padding: 12, marginBottom: 10 }}>
               <View style={{ width: 44, height: 44, borderRadius: radius.round, borderWidth: 1, borderColor: c.line, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ color: c.mut, fontFamily: fonts.bold }}>{(i.full_name || '?').split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase()}</Text>
               </View>

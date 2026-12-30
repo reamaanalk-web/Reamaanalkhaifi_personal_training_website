@@ -85,7 +85,7 @@ export default function Workouts() {
                       { label: t('assign'), color: c.red, icon: 'send', onPress: () => router.push(`/assign/${w.id}`) },
                       { label: t('duplicate'), color: c.upcoming, icon: 'copy', onPress: () => router.push(`/edit/new?copy=${w.id}`) },
                     ]}>
-                      <View style={{ flexDirection: 'row', borderWidth: 1, borderColor: c.line, borderRadius: radius.box, backgroundColor: c.bg, overflow: 'hidden' }}>
+                      <View style={{ flexDirection: 'row', borderRadius: radius.box, backgroundColor: c.bg, overflow: 'hidden' }}>
                         {grip}
                         <Pressable onPress={() => { if (!justSwiped()) router.push(`/edit/${w.id}`); }} style={({ pressed }) => ({ flex: 1, paddingVertical: 14, paddingRight: 14, paddingLeft: grip ? 2 : 16, backgroundColor: pressed ? c.tint : 'transparent' })}>
                           <Text style={{ fontFamily: fonts.semibold, fontSize: 16, color: c.ink }}>{w.name}</Text>
@@ -110,7 +110,7 @@ export default function Workouts() {
             {items.length === 0 ? <Muted>{t('no_workouts')}</Muted> : items.map(L => {
               const w = libWorkout(L), on = isFav(L, favs);
               return (
-                <Pressable key={L.id} onPress={() => router.push(`/lib/${L.id}`)} style={({ pressed }) => ({ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, padding: 14, marginBottom: 10, backgroundColor: pressed ? c.tint : c.bg })}>
+                <Pressable key={L.id} onPress={() => router.push(`/lib/${L.id}`)} style={({ pressed }) => ({ borderRadius: radius.box, padding: 14, marginBottom: 10, backgroundColor: pressed ? c.tint : c.bg })}>
                   <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
                     <View style={{ flex: 1 }}>
                       <Text style={{ fontSize: 11, fontFamily: fonts.bold, letterSpacing: 0.5, textTransform: 'uppercase', color: c.red }}>{t('cat_' + L.cat)} · {t('lvl_' + L.level)}</Text>

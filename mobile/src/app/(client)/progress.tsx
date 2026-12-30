@@ -32,7 +32,7 @@ export default function Progress() {
   useFocusEffect(useCallback(() => { load().catch(() => setData({ asg: [], logs: [] })); }, [load]));
 
   const bmLink = (
-    <Pressable onPress={() => router.push('/body/me')} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderColor: c.line, borderRadius: radius.box, padding: 14, marginBottom: 12, backgroundColor: pressed ? c.tint : c.bg })}>
+    <Pressable onPress={() => router.push('/body/me')} accessibilityRole="button" style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.box, padding: 14, marginBottom: 12, backgroundColor: pressed ? c.tint : c.bg })}>
       <View style={{ flex: 1 }}>
         <Text style={{ fontFamily: fonts.bold, fontSize: 15, color: c.ink }}>{t('body_measurements')}</Text>
         <Muted style={{ fontSize: 13 }}>{bmLast ? t('bm_last', { d: parseDay(bmLast).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) }) : t('add_measurements')}</Muted>
@@ -62,7 +62,7 @@ export default function Progress() {
   if (!weeks.has(ymd(w))) w = addDays(w, -7);
   while (weeks.has(ymd(w))) { streak++; w = addDays(w, -7); }
   const stat = (v: number, label: string) => (
-    <View style={{ flex: 1, backgroundColor: c.tint, borderRadius: radius.box, padding: 12 }}>
+    <View style={{ flex: 1, backgroundColor: c.bg, borderRadius: radius.box, padding: 12 }}>
       <Text style={{ fontFamily: fonts.heading, fontSize: 26, color: c.ink }}>{v}</Text>
       <Text style={{ fontSize: 12, color: c.mut, fontFamily: fonts.body }}>{label}</Text>
     </View>
@@ -77,7 +77,7 @@ export default function Progress() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -18 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 18, paddingBottom: 12 }}>
             {names.map(n => <Chip key={n} label={n} on={n === cur} onPress={() => { Haptics.selectionAsync(); setPick(n); }} />)}
           </ScrollView>
-          <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, padding: 14, marginBottom: 6 }}>
+          <View style={{ backgroundColor: c.bg, borderRadius: radius.box, padding: 14, marginBottom: 6 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>
               <Text style={{ flex: 1, fontFamily: fonts.bold, fontSize: 16, color: c.ink }}>{cur}</Text>
               {gain ? <Text style={{ fontFamily: fonts.bold, fontSize: 13, color: gain > 0 ? c.done : c.red, backgroundColor: (gain > 0 ? c.done : c.red) + '1F', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.tag, overflow: 'hidden' }}>{gain > 0 ? '+' : ''}{Number(gain.toFixed(1))} {t('kg')}</Text> : null}
@@ -88,7 +88,7 @@ export default function Progress() {
       ) : null}
       <Label>{t('recent_workouts')}</Label>
       {byDay(done.slice(0, 12)).map(([d, as]) => (
-        <View key={d} style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, padding: 6, marginBottom: 10, backgroundColor: c.tint }}>
+        <View key={d} style={{ borderRadius: radius.box, padding: 6, marginBottom: 10, backgroundColor: c.bg }}>
           <Text style={{ fontFamily: fonts.bold, fontSize: 12, letterSpacing: 0.5, textTransform: 'uppercase', color: c.mut, paddingHorizontal: 10, paddingTop: 8, paddingBottom: 4 }}>{relDay(d, t)}</Text>
           {as.map(a => (
             <Pressable key={a.id} onPress={() => router.push(`/do/${a.id}`)} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 10, borderRadius: radius.ctl, backgroundColor: pressed ? c.soft : 'transparent' })}>

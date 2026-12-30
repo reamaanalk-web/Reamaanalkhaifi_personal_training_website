@@ -53,7 +53,7 @@ export default function BodyMeasurements() {
   const photos = latest ? VIEWS.filter(v => latest[`photo_${v}`] && urls[latest[`photo_${v}`]!]) : [];
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg }}>
+    <View style={{ flex: 1, backgroundColor: c.page }}>
       <DetailScreen back={back}>
         <Text style={{ fontFamily: fonts.heading, fontSize: 28, color: c.ink, marginTop: 6 }} accessibilityRole="header">{t('body_measurements')}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4, marginBottom: 10 }}>
@@ -69,7 +69,7 @@ export default function BodyMeasurements() {
             </View>
           ) : null}
         </View>
-        <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, padding: 6, alignItems: 'center' }}>
+        <View style={{ backgroundColor: c.bg, borderRadius: radius.box, padding: 6, alignItems: 'center' }}>
           <BodyFigure latest={latest} prev={prev} unit={unit} onPick={k => { Haptics.selectionAsync(); setSheet({ entry: null, focus: k }); }} />
         </View>
         <Button title={`+ ${t('add_measurements')}`} onPress={() => setSheet({ entry: null })} />
@@ -91,7 +91,7 @@ export default function BodyMeasurements() {
         {list.length ? (
           <>
             <Label>{t('bm_history')}</Label>
-            <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, overflow: 'hidden' }}>
+            <View style={{ backgroundColor: c.bg, borderRadius: radius.box, overflow: 'hidden' }}>
               {list.map((m, i) => (
                 <Pressable key={m.id} disabled={!canEdit(m)} onPress={() => setSheet({ entry: m })} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderTopWidth: i ? 1 : 0, borderTopColor: c.soft, backgroundColor: pressed ? c.tint : c.bg })}>
                   <View style={{ flex: 1 }}>
@@ -139,7 +139,7 @@ function EntrySheet({ client, entry, focus, unit, uid, coach, onClose }: { clien
     } catch (x) { setErr(String((x as Error)?.message) === 'needs_setup' ? t('err_needs_setup') : String((x as Error)?.message || x)); }
     finally { setBusy(false); }
   };
-  const field = { borderWidth: 1, borderColor: c.line, borderRadius: radius.ctl, paddingLeft: 14, paddingRight: 40, height: 48, fontSize: 16, color: c.ink, fontFamily: fonts.body } as const;
+  const field = { borderWidth: 1, borderColor: c.line, borderRadius: radius.ctl, backgroundColor: c.bg, paddingLeft: 14, paddingRight: 40, height: 48, fontSize: 16, color: c.ink, fontFamily: fonts.body } as const;
   return (
     <Modal transparent animationType="slide" onRequestClose={() => onClose(false)}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: 'rgba(10,6,7,.5)', justifyContent: 'flex-end' }}>

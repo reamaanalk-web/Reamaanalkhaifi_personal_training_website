@@ -31,7 +31,7 @@ export default function SignIn() {
   const field = [styles.field, { borderColor: c.line, color: c.ink, backgroundColor: c.bg }];
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.page }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 60, paddingHorizontal: 24, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
         <View style={[styles.logo, { backgroundColor: c.red }]}><Text style={styles.logoText}>BBR</Text></View>
         <Text style={[styles.title, { color: c.ink }]}>{t('log_in')}</Text>

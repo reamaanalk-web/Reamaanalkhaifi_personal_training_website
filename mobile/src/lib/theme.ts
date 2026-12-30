@@ -23,5 +23,5 @@ export const fonts = {
 
 // Corner sizes, the same on every screen and in the web app (--r-box and friends in app/style.css). Use these instead of a number:
 // box = cards, panels, videos, stat tiles; ctl = buttons, inputs, day tiles, and boxes inside a box; tag = small labels;
-// sheet = pop-ups; round = chips, icon buttons (36), number badges (28). Outlines are 1. Buttons are 50 high, inputs 48.
+// sheet = pop-ups; round = chips, icon buttons (36), number badges (28). Cards are c.bg on c.page with no outline; inputs, chips and icon buttons have a 1 px outline. Buttons are 50 high, inputs 48.
 export const radius = { box: 16, ctl: 12, tag: 8, sheet: 24, round: 999 };

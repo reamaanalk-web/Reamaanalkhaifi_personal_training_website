@@ -68,14 +68,14 @@ export default function Consults() {
   const goneCount = (all || []).filter(r => gone.has(consultKey(r))).length;
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg }} onLayout={() => setTimeout(checkSeen, 400)}>
+    <View style={{ flex: 1, backgroundColor: c.page }} onLayout={() => setTimeout(checkSeen, 400)}>
       <DetailScreen back={showGone ? t('back_to_requests') : t('tab_clients')} onScroll={y => { scrollY.current = y; checkSeen(); }}>
         <Text style={{ fontFamily: fonts.heading, fontSize: 28, color: c.ink, marginTop: 6 }} accessibilityRole="header">{showGone ? t('consult_requests') : t('notifications')}</Text>
         {!showGone && dels.length ? (
           <>
             <Label>{t('del_requests')}</Label>
             {dels.map(r => (
-              <View key={r.id} style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, padding: 14, marginBottom: 12, backgroundColor: c.bg }}>
+              <View key={r.id} style={{ borderRadius: radius.box, padding: 14, marginBottom: 12, backgroundColor: c.bg }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                   <Avatar name={r.client?.full_name || r.client?.email || ''} id={r.client_id} url={r.client?.avatar_url} size={40} />
                   <View style={{ flex: 1 }}>
@@ -110,7 +110,7 @@ export default function Consults() {
           return (
             <View key={k} style={{ marginBottom: 12 }} onLayout={(e: LayoutChangeEvent) => { pos.current[k] = { y: e.nativeEvent.layout.y, h: e.nativeEvent.layout.height }; }}>
               <SwipeRow radius={radius.box} actions={[showGone ? { label: t('restore'), color: c.upcoming, icon: 'copy', onPress: () => drop(k, false) } : { label: t('dismiss'), color: c.red, icon: 'trash', onPress: () => drop(k, true) }]}>
-                <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, padding: 14, backgroundColor: c.bg }}>
+                <View style={{ borderRadius: radius.box, padding: 14, backgroundColor: c.bg }}>
                   <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 4 }}>
                     <View style={{ flex: 1 }}>
                       <Text style={{ fontFamily: fonts.bold, fontSize: 17, color: c.ink }}>{r.name || '—'}</Text>

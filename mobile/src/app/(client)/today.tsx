@@ -67,14 +67,14 @@ export default function Today() {
           })}
         </View>
       ) : (
-        <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, padding: 16, marginBottom: 12 }}>
+        <View style={{ backgroundColor: c.bg, borderRadius: radius.box, padding: 16, marginBottom: 12 }}>
           <Text style={{ fontFamily: fonts.bold, fontSize: 17, color: c.ink }}>{t('rest_day')}</Text>
           <Muted>{t('rest_day_sub')}</Muted>
         </View>
       )}
 
       {items.length ? (
-        <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, overflow: 'hidden', marginBottom: 6 }}>
+        <View style={{ backgroundColor: c.bg, borderRadius: radius.box, overflow: 'hidden', marginBottom: 6 }}>
           <Pressable onPress={toggleEx} accessibilityRole="button" accessibilityState={{ expanded: showEx }} style={{ flexDirection: 'row', alignItems: 'center', padding: 14 }}>
             <Text style={{ flex: 1, fontFamily: fonts.semibold, fontSize: 15, color: c.ink }}>{t(items.length > 1 ? 'in_these_workouts' : 'in_this_workout')}</Text>
             <Muted style={{ fontSize: 13, marginRight: 8 }}>{t('n_exercises', { n: nEx })}</Muted>
@@ -97,7 +97,7 @@ export default function Today() {
 
       {next.length ? <Label>{t('coming_up')}</Label> : null}
       {next.map(([d, as]) => (
-        <View key={d} style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, padding: 14, marginBottom: 10, backgroundColor: c.tint }}>
+        <View key={d} style={{ borderRadius: radius.box, padding: 14, marginBottom: 10, backgroundColor: c.bg }}>
           <Text style={{ fontFamily: fonts.bold, fontSize: 12, letterSpacing: 0.5, textTransform: 'uppercase', color: c.mut, marginBottom: 4 }}>{relDay(d, t)}</Text>
           {as.map(a => <Text key={a.id} style={{ fontFamily: fonts.semibold, fontSize: 15, color: c.ink, paddingVertical: 4 }}>{wName(a.workout)}</Text>)}
         </View>

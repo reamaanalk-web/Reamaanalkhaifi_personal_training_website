@@ -84,8 +84,8 @@ export default function ClientPage() {
   const block = (a: CAssignment) => {
     const al = logs.filter(l => l.assignment_id === a.id), an = exNotes.filter(n => n.assignment_id === a.id), s = stOf(a);
     const inner = (
-      <View style={{ backgroundColor: c.bg, borderRadius: radius.ctl, borderWidth: 1, borderColor: c.line, overflow: 'hidden', padding: 12, paddingLeft: 16 }}>
-        <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 5, backgroundColor: col[s] }} />
+      <View style={{ backgroundColor: c.bg, borderRadius: radius.ctl, overflow: 'hidden', padding: 10, paddingLeft: 24 }}>
+        <View style={{ position: 'absolute', left: 9, top: 10, bottom: 10, width: 4, borderRadius: 2, backgroundColor: col[s] }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Text style={{ flex: 1, fontFamily: fonts.bold, fontSize: 15, color: c.ink }} numberOfLines={2}>{a.workout.name}</Text>
           {statusTag(a, al.length > 0)}
@@ -113,14 +113,14 @@ export default function ClientPage() {
   };
 
   const dayBox = (d: string, children: React.ReactNode) => (
-    <View key={d} style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, padding: 10, marginBottom: 10, gap: 8, backgroundColor: c.tint }}>
-      <Text style={{ fontFamily: fonts.bold, fontSize: 12, letterSpacing: 0.5, textTransform: 'uppercase', color: c.mut, paddingLeft: 16, paddingTop: 2 }}>{relDay(d, t)}</Text>
+    <View key={d} style={{ borderRadius: radius.box, padding: 4, marginBottom: 10, gap: 2, backgroundColor: c.bg }}>
+      <Text style={{ fontFamily: fonts.bold, fontSize: 12, letterSpacing: 0.5, textTransform: 'uppercase', color: c.mut, paddingLeft: 10, paddingTop: 9 }}>{relDay(d, t)}</Text>
       {children}
     </View>
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg }}>
+    <View style={{ flex: 1, backgroundColor: c.page }}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 2, paddingBottom: insets.bottom + 40, paddingHorizontal: 18 }} keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} tintColor={c.red} onRefresh={async () => { setRefreshing(true); await load().catch(() => {}); setRefreshing(false); }} />}>
         <Pressable onPress={() => router.back()} hitSlop={10} style={{ alignSelf: 'flex-start', paddingVertical: 6 }} accessibilityRole="button">
@@ -143,8 +143,8 @@ export default function ClientPage() {
             <MarkLegend labels={{ today: t('today'), up: t('upcoming'), done: t('done'), missed: t('missed') }} />
 
             <View style={{ flexDirection: 'row', gap: 8 }}>
-              {wa ? <View style={{ flex: 1 }}><Button title={t('whatsapp')} onPress={() => Linking.openURL(wa)} /></View> : null}
-              <View style={{ flex: 1 }}><Button title={t('assign_workout')} kind={wa ? 'ghost' : 'primary'} onPress={() => router.push(`/assign/new?client=${cl.id}`)} /></View>
+              {wa ? <View style={{ flex: 1 }}><Button fill title={t('whatsapp')} onPress={() => Linking.openURL(wa)} /></View> : null}
+              <View style={{ flex: 1 }}><Button fill title={t('assign_workout')} kind={wa ? 'ghost' : 'primary'} onPress={() => router.push(`/assign/new?client=${cl.id}`)} /></View>
             </View>
             <Button title={t('year_plan')} kind="ghost" onPress={() => router.push(`/plan/${cl.id}`)} />
 
@@ -156,8 +156,8 @@ export default function ClientPage() {
               <>
                 {byDay(upcoming).map(([d, as]) => dayBox(d, as.map(a => (
                   <SwipeRow key={a.id} actions={[{ label: t('reschedule'), color: c.upcoming, icon: 'cal', onPress: () => reschedule(a) }, { label: t('remove'), color: c.red, icon: 'trash', onPress: () => remove(a) }]}>
-                    <View style={{ backgroundColor: c.bg, borderRadius: radius.ctl, borderWidth: 1, borderColor: c.line, overflow: 'hidden', paddingVertical: 13, paddingLeft: 16, paddingRight: 12 }}>
-                      <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 5, backgroundColor: c.upcoming }} />
+                    <View style={{ backgroundColor: c.bg, borderRadius: radius.ctl, overflow: 'hidden', paddingVertical: 11, paddingLeft: 24, paddingRight: 10 }}>
+                      <View style={{ position: 'absolute', left: 9, top: 10, bottom: 10, width: 4, borderRadius: 2, backgroundColor: c.upcoming }} />
                       <Text style={{ fontFamily: fonts.semibold, fontSize: 15, color: c.ink }}>{a.workout.name}</Text>
                     </View>
                   </SwipeRow>
@@ -167,7 +167,7 @@ export default function ClientPage() {
             ) : <Muted>{t('nothing_upcoming_long')}</Muted>}
 
             <Pressable onPress={() => { Haptics.selectionAsync(); setEditOpen(o => !o); }} accessibilityRole="button" accessibilityState={{ expanded: editOpen }}
-              style={{ marginTop: 18, borderWidth: 1, borderColor: c.line, borderRadius: radius.box, padding: 14, flexDirection: 'row', alignItems: 'center' }}>
+              style={{ marginTop: 18, backgroundColor: c.bg, borderRadius: radius.box, padding: 14, flexDirection: 'row', alignItems: 'center' }}>
               <Text style={{ flex: 1, fontFamily: fonts.semibold, color: c.ink }}>{t('edit_details')}</Text>
               <Chevron dir={editOpen ? 'up' : 'down'} color={c.mut} />
             </Pressable>
@@ -178,7 +178,7 @@ export default function ClientPage() {
                     <Label>{label}</Label>
                     <TextInput value={form[k]} onChangeText={v => setForm(f => ({ ...f, [k]: v }))} keyboardType={kb} maxLength={k === 'goal' ? 200 : 80} placeholderTextColor={c.mut}
                       placeholder={k === 'phone' ? '+968 9…' : undefined}
-                      style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.ctl, paddingHorizontal: 14, height: 48, fontSize: 16, color: c.ink, fontFamily: fonts.body }} />
+                      style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.ctl, backgroundColor: c.bg, paddingHorizontal: 14, height: 48, fontSize: 16, color: c.ink, fontFamily: fonts.body }} />
                   </View>
                 ))}
                 <Button title={t('save')} busy={busy === 'save'} disabled={!form.full_name.trim()} onPress={() => run('save', async () => {

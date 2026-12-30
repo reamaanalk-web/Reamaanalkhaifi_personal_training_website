@@ -65,13 +65,13 @@ export default function Assign() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg }}>
+    <View style={{ flex: 1, backgroundColor: c.page }}>
       <DetailScreen back={back}>
         <Text style={{ fontFamily: fonts.heading, fontSize: 28, color: c.ink, marginTop: 6 }} accessibilityRole="header">{t('assign_workout')}</Text>
 
         <Label>{t('workout')}</Label>
         <Pressable onPress={() => { Haptics.selectionAsync(); setSheet(true); }} accessibilityRole="button" accessibilityHint={t('workout')}
-          style={({ pressed }) => ({ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, padding: 14, flexDirection: 'row', alignItems: 'center', backgroundColor: pressed ? c.tint : c.bg })}>
+          style={({ pressed }) => ({ borderRadius: radius.box, padding: 14, flexDirection: 'row', alignItems: 'center', backgroundColor: pressed ? c.tint : c.bg })}>
           <View style={{ flex: 1 }}>
             <Text style={{ fontFamily: fonts.semibold, fontSize: 16, color: c.ink }}>{w.name}</Text>
             <Muted style={{ fontSize: 13 }}>{t('n_exercises', { n: w.exercises.length })} · {t('about_min', { n: estMin(w.exercises) })}</Muted>

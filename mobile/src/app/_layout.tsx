@@ -25,7 +25,7 @@ function Shell() {
     <>
       <StatusBar style={c.dark ? 'light' : 'dark'} />
       {/* iPhone-style slide between screens, swipe back from anywhere; sign-in, sign-out and account switches cross-fade */}
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: 'slide_from_right', gestureEnabled: true, fullScreenGestureEnabled: true, animationDuration: 280 }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.page }, animation: 'slide_from_right', gestureEnabled: true, fullScreenGestureEnabled: true, animationDuration: 280 }}>
         <Stack.Screen name="index" options={{ animation: 'fade' }} />
         <Stack.Screen name="sign-in" options={{ animation: 'fade' }} />
         <Stack.Screen name="(coach)" options={{ animation: 'fade' }} />

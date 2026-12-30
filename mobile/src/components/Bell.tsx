@@ -18,7 +18,7 @@ export function Bell() {
       style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name="bell" size={25} color={c.ink} />
       {n ? (
-        <View style={{ position: 'absolute', top: 2, right: 0, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: c.red, borderWidth: 2, borderColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ position: 'absolute', top: 2, right: 0, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: c.red, borderWidth: 2, borderColor: c.page, alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ color: '#fff', fontSize: 10, fontFamily: fonts.bold, lineHeight: 12 }}>{n > 9 ? '9+' : n}</Text>
         </View>
       ) : null}

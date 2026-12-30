@@ -27,7 +27,7 @@ export default function LibWorkout() {
     try { await setLibFav(L.id, !on); toast(t(!on ? 'faved' : 'unfaved')); } catch { setFavs(f => ({ ...f, [L.id]: on })); toast(t('err_needs_setup')); }
   };
   const stat = (v: string | number, label: string) => (
-    <View style={{ flex: 1, backgroundColor: c.tint, borderRadius: radius.box, paddingVertical: 12, alignItems: 'center' }}>
+    <View style={{ flex: 1, backgroundColor: c.bg, borderRadius: radius.box, paddingVertical: 12, alignItems: 'center' }}>
       <Text style={{ fontFamily: fonts.bold, fontSize: 20, color: c.ink }}>{v}</Text>
       <Text style={{ fontSize: 12, color: c.mut, fontFamily: fonts.body }}>{label}</Text>
     </View>
@@ -44,11 +44,11 @@ export default function LibWorkout() {
       <View style={{ flexDirection: 'row', gap: 8, marginVertical: 14 }}>
         {stat(w.exercises.length, t('exercises'))}{stat(w.exercises.reduce((s, e) => s + e.sets, 0), t('sets'))}{stat(estMin(w.exercises), t('minutes'))}
       </View>
-      <View style={{ backgroundColor: c.tint, borderRadius: radius.box, padding: 14, marginBottom: 14, gap: 12 }}>
+      <View style={{ backgroundColor: c.bg, borderRadius: radius.box, padding: 14, marginBottom: 14, gap: 12 }}>
         <Text style={{ color: c.ink, fontFamily: fonts.body, fontSize: 14 }}><Text style={{ fontFamily: fonts.bold }}>{t('notes_label')} </Text>{w.notes}</Text>
         <GearChips exercises={w.exercises} />
       </View>
-      <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, overflow: 'hidden', marginBottom: 16 }}>
+      <View style={{ backgroundColor: c.bg, borderRadius: radius.box, overflow: 'hidden', marginBottom: 16 }}>
         {w.exercises.map((e, k) => (
           <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderTopWidth: k ? 1 : 0, borderTopColor: c.soft }}>
             <View style={{ width: 28, height: 28, borderRadius: radius.round, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.bold, fontSize: 13, color: c.ink }}>{k + 1}</Text></View>

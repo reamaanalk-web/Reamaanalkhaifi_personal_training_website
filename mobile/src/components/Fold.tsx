@@ -15,7 +15,7 @@ export function Fold({ id, title, children }: { id: string; title: string; child
     const n = !min; setMin(n); AsyncStorage.setItem('min-' + id, n ? '1' : '0').catch(() => {});
   };
   return (
-    <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, paddingHorizontal: 16, paddingVertical: 4, marginBottom: 12, backgroundColor: c.bg }}>
+    <View style={{ borderRadius: radius.box, paddingHorizontal: 16, paddingVertical: 4, marginBottom: 12, backgroundColor: c.bg }}>
       <Pressable onPress={toggle} accessibilityRole="button" accessibilityState={{ expanded: !min }} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 12 }}>
         <Text style={{ flex: 1, fontFamily: fonts.bold, fontSize: 13, letterSpacing: 0.6, textTransform: 'uppercase', color: c.red }}>{title}</Text>
         <Chevron dir={min ? 'down' : 'up'} color={c.mut} />

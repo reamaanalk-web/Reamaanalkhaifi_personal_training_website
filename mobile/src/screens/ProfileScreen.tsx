@@ -67,7 +67,7 @@ export default function ProfileScreen() {
       {coach || accounts.length > 1 ? (
         <>
           <Label>{t('accounts')}</Label>
-          <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, overflow: 'hidden', marginBottom: 10 }}>
+          <View style={{ backgroundColor: c.bg, borderRadius: radius.box, overflow: 'hidden', marginBottom: 10 }}>
             {accounts.map((a, k) => (
               <View key={a.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderTopWidth: k ? 1 : 0, borderTopColor: c.soft }}>
                 <Avatar name={a.name} id={a.id} url={a.avatar} size={36} />

@@ -72,7 +72,7 @@ export default function EditWorkout() {
   return (
     <DetailScreen back={t('tab_workouts')}>
       <Text style={{ fontFamily: fonts.heading, fontSize: 28, color: c.ink, marginTop: 6 }} accessibilityRole="header">{w.id ? t('edit_workout') : copyOf ? t('copy_workout') : t('new_workout')}</Text>
-      {copyOf ? <Text style={{ backgroundColor: c.tint, color: c.ink, borderRadius: radius.box, padding: 12, marginTop: 10, fontFamily: fonts.body, fontSize: 14, overflow: 'hidden' }}>{t('copy_hint', { name: copyOf })}</Text> : null}
+      {copyOf ? <Text style={{ backgroundColor: c.bg, color: c.ink, borderRadius: radius.box, padding: 12, marginTop: 10, fontFamily: fonts.body, fontSize: 14, overflow: 'hidden' }}>{t('copy_hint', { name: copyOf })}</Text> : null}
 
       <Label>{t('workout_name')}</Label>
       <TextInput style={field} value={w.name} onChangeText={v => setW({ ...w, name: v })} maxLength={120} placeholder={t('workout_name_ph')} placeholderTextColor={c.mut} />
@@ -82,14 +82,14 @@ export default function EditWorkout() {
       <Label>{t('workout_notes')}</Label>
       <TextInput style={field} value={w.notes || ''} onChangeText={v => setW({ ...w, notes: v })} maxLength={300} placeholder={t('workout_notes_ph')} placeholderTextColor={c.mut} />
 
-      <View style={{ backgroundColor: c.tint, borderRadius: radius.box, padding: 14, marginTop: 14 }}><GearChips exercises={rows.filter(r => r.name.trim())} /></View>
+      <View style={{ backgroundColor: c.bg, borderRadius: radius.box, padding: 14, marginTop: 14 }}><GearChips exercises={rows.filter(r => r.name.trim())} /></View>
 
       <Label>{t('exercises')}</Label>
       {rows.map((r, i) => {
         const q = r.name.trim().toLowerCase();
         const sugg = focus === r.key && q ? EXERCISE_NAMES.filter(x => x.toLowerCase().includes(q) && x.toLowerCase() !== q).slice(0, 6) : [];
         return (
-          <View key={r.key} style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, padding: 12, marginBottom: 10, backgroundColor: c.bg, gap: 10 }}>
+          <View key={r.key} style={{ borderRadius: radius.box, padding: 12, marginBottom: 10, backgroundColor: c.bg, gap: 10 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <View style={{ width: 28, height: 28, borderRadius: radius.round, backgroundColor: c.red, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontFamily: fonts.bold, fontSize: 13 }}>{i + 1}</Text></View>
               <TextInput style={[small, { flex: 1, minWidth: 0 }]} value={r.name} onChangeText={v => setRow(r.key, { name: v })} onFocus={() => setFocus(r.key)} onBlur={() => setTimeout(() => setFocus(f => (f === r.key ? null : f)), 150)}
