@@ -454,3 +454,28 @@ create policy "progress photos: add own, coach any" on storage.objects for inser
 drop policy if exists "progress photos: delete own, coach any" on storage.objects;
 create policy "progress photos: delete own, coach any" on storage.objects for delete to authenticated
   using (bucket_id = 'progress' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_coach()));
+
+-- ───────────────────────── Client notes on each exercise ─────────────────────────
+-- A client's own note on one exercise of one workout. Only that client can write it; the coach can read it.
+-- Safe to run on its own (select from here to the end of the file). Until it is run, the apps hide the note box.
+create table if not exists public.exercise_notes (
+  id                  uuid primary key default gen_random_uuid(),
+  assignment_id       uuid not null references public.assignments (id) on delete cascade,
+  client_id           uuid not null references public.profiles (id) on delete cascade,
+  workout_exercise_id uuid references public.workout_exercises (id) on delete set null,
+  exercise_name       text not null,
+  note                text not null check (length(note) between 1 and 500),
+  updated_at          timestamptz not null default now(),
+  unique (assignment_id, workout_exercise_id)
+);
+create index if not exists exercise_notes_client_idx on public.exercise_notes (client_id, updated_at desc);
+alter table public.exercise_notes enable row level security;
+grant select, insert, update, delete on public.exercise_notes to authenticated;
+drop policy if exists "coach reads exercise notes" on public.exercise_notes;
+create policy "coach reads exercise notes" on public.exercise_notes for select to authenticated using (public.is_coach());
+drop policy if exists "client manages own exercise notes" on public.exercise_notes;
+create policy "client manages own exercise notes" on public.exercise_notes for all to authenticated
+  using (client_id = auth.uid() and public.is_active())
+  with check (
+    client_id = auth.uid() and public.is_active() and exists (
+      select 1 from public.assignments a where a.id = exercise_notes.assignment_id and a.client_id = auth.uid()));

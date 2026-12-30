@@ -43,6 +43,17 @@ export async function saveSet(uid: string, row: SetLog) {
   chk(await supabase.from('set_logs').upsert({ ...row, client_id: uid, updated_at: new Date().toISOString() }, { onConflict: 'assignment_id,workout_exercise_id,set_no' }));
 }
 
+// The client's own note on each exercise. null = the database setup hasn't been run yet, so the note box stays hidden.
+export type ExNote = { assignment_id: string; workout_exercise_id: string | null; exercise_name: string; note: string };
+export async function exNotesFor(assignmentId: string): Promise<ExNote[] | null> {
+  const r = await supabase.from('exercise_notes').select('assignment_id,workout_exercise_id,exercise_name,note').eq('assignment_id', assignmentId);
+  return r.error ? null : (r.data as ExNote[]);
+}
+export async function saveExNote(uid: string, row: ExNote & { workout_exercise_id: string }) {
+  if (!row.note) { chk(await supabase.from('exercise_notes').delete().eq('assignment_id', row.assignment_id).eq('workout_exercise_id', row.workout_exercise_id)); return; }
+  chk(await supabase.from('exercise_notes').upsert({ ...row, client_id: uid, updated_at: new Date().toISOString() }, { onConflict: 'assignment_id,workout_exercise_id' }));
+}
+
 export async function completeAssignment(id: string, note: string) {
   chk(await supabase.rpc('complete_assignment', { p_id: id, p_note: note }));
 }

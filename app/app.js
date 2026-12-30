@@ -612,11 +612,27 @@ function prevSets(all, e, a) {
   return out;
 }
 async function vDo(id, q) {
-  const [a, logs, all] = await Promise.all([api.assignment(id), api.logsFor(id), api.myLogs()]);
+  const [a, logs, all, notes] = await Promise.all([api.assignment(id), api.logsFor(id), api.myLogs(), api.exNotesFor(id)]);
   if (!a) throw new Error(t('not_found'));
   const ex = a.workout.exercises;
   const L = {}; logs.forEach(l => { L[`${l.workout_exercise_id}:${l.set_no}`] = l; });
   const last = {}; ex.forEach(e => { last[e.id] = prevSets(all, e, a); });   // the "Previous" column
+  // the client's own note on each exercise: saved shortly after typing stops, and always before finishing
+  const N = {}, sent = {}, noteTimer = {}, noteBusy = {};
+  (notes || []).forEach(n => { if (n.workout_exercise_id) N[n.workout_exercise_id] = sent[n.workout_exercise_id] = n.note; });
+  const noteState = (exId, k) => { const s = $(`.mynote[data-ex="${exId}"] small`); if (s) { s.textContent = k ? t(k) : ''; s.classList.toggle('bad', k === 'note_not_saved'); } };
+  const saveNote = e => {
+    clearTimeout(noteTimer[e.id]);
+    // one save at a time per exercise, so an older text can never land after a newer one
+    return (noteBusy[e.id] = (noteBusy[e.id] || Promise.resolve()).catch(() => {}).then(async () => {
+      const text = (N[e.id] || '').trim();
+      if (text === (sent[e.id] || '')) return;
+      noteState(e.id, 'saving');
+      try { await api.saveExNote({ assignment_id: id, workout_exercise_id: e.id, exercise_name: e.name, note: text }); sent[e.id] = text; noteState(e.id, 'saved'); }
+      catch (err) { noteState(e.id, 'note_not_saved'); throw err; }
+    }));
+  };
+  const unsaved = e => (N[e.id] || '').trim() !== (sent[e.id] || '');
   let i = Math.min(Math.max(+q.get('e') || 0, 0), ex.length);
   const total = ex.reduce((s, e) => s + e.sets, 0);
   const doneCount = () => Object.values(L).filter(l => l.done && ex.some(e => e.id === l.workout_exercise_id && l.set_no <= e.sets)).length;
@@ -666,6 +682,8 @@ async function vDo(id, q) {
       <table class="sets"><thead><tr><th>${t('set')}</th><th>${t('last_time')}</th><th>${t('kg')}</th><th>${t('reps')}</th><th>RPE</th><th></th></tr></thead><tbody>${rows}</tbody></table>
       <div class="tstart" role="group" aria-label="${t('timer')}"><b>${t('timer')}</b>${TIMES.map(s => `<button type="button" class="chip" data-time="${s}">${mmss(s)}</button>`).join('')}</div>
       <details class="rpehelp"><summary>${t('rpe_what')}</summary><p>${t('rpe_help')}</p></details>
+      ${notes ? `<div class="mynote" data-ex="${e.id}"><label for="exnote">${t('my_note')}</label><small role="status" class="${unsaved(e) ? 'bad' : ''}">${unsaved(e) ? t('note_not_saved') : ''}</small>
+        <textarea class="fld" id="exnote" rows="2" maxlength="500" placeholder="${t('my_note_ph')}">${esc(N[e.id] || '')}</textarea></div>` : ''}
       <div class="navr">${i > 0 ? `<button type="button" class="btn ghost" data-go="${i - 1}">${icon('back')} ${t('prev')}</button>` : ''}
         <button type="button" class="btn" data-go="${i + 1}">${i + 1 < ex.length ? t('next_ex', { name: ex[i + 1].name }) : t('finish')}</button></div>
 `;
@@ -695,6 +713,12 @@ async function vDo(id, q) {
     bindGo(m);
     const e = ex[i];
     $$('[data-time]', m).forEach(b => b.onclick = () => Timer.free(+b.dataset.time));
+    const xn = $('#exnote', m);
+    if (xn) {
+      const push = () => saveNote(e).catch(() => {});
+      xn.oninput = () => { N[e.id] = xn.value; noteState(e.id, ''); clearTimeout(noteTimer[e.id]); noteTimer[e.id] = setTimeout(push, 800); };
+      xn.onchange = push;
+    }
     $('#hold', m)?.addEventListener('click', () => Timer.hold(holdSecs(e.reps), e.name));
     $$('tr[data-n]', m).forEach(tr => {
       const n = +tr.dataset.n, key = `${e.id}:${n}`, btn = $('.ck', tr);
@@ -724,6 +748,7 @@ async function vDo(id, q) {
       $$('input,select', tr).forEach(inp => inp.onchange = () => { if (L[key]?.done) persist(true); });
     });
     $('#fin', m)?.addEventListener('click', ev => busy(ev.currentTarget, async () => {
+      if (notes) await Promise.all(ex.map(saveNote));
       await api.complete(id, $('#note').value);
       if (a.completed_at) { toast(t('saved')); return go('#/today'); }
       Timer.stop();
@@ -898,7 +923,7 @@ async function vClients() {
 // ───────── COACH: one client ─────────
 async function vClient(id) {
   const t0 = today();
-  const [c, asg, logs] = await Promise.all([api.client(id), api.assignmentsRange(ymd(addDays(t0, -60)), ymd(addDays(t0, 60)), id), api.logsForClient(id)]);
+  const [c, asg, logs, exNotes] = await Promise.all([api.client(id), api.assignmentsRange(ymd(addDays(t0, -60)), ymd(addDays(t0, 60)), id), api.logsForClient(id), api.exNotesForClient(id)]);
   if (!c) throw new Error(t('not_found'));
   const { bestSet } = analyse(logs);
   // colour by date: done, missed (date passed, not done), today, upcoming
@@ -908,14 +933,15 @@ async function vClient(id) {
   const upcoming = asg.filter(a => a.scheduled_on > ymd(t0) && !a.completed_at);
   const recent = asg.filter(a => a.scheduled_on <= ymd(t0) || a.completed_at).sort((x, y) => y.scheduled_on.localeCompare(x.scheduled_on)).slice(0, 10);
   const block = a => {
-    const al = logs.filter(l => l.assignment_id === a.id);
+    const al = logs.filter(l => l.assignment_id === a.id), an = exNotes.filter(n => n.assignment_id === a.id), who = esc((c.full_name || '').split(' ')[0]);
     const lines = a.workout.exercises.map(e => {
       const ls = al.filter(l => (l.workout_exercise_id === e.id || (!l.workout_exercise_id && l.exercise_name === e.name)) && l.done);
       const top = ls.filter(l => l.weight != null).sort((x, y) => y.weight - x.weight || (y.reps || 0) - (x.reps || 0))[0] || ls[0];
-      return `<div class="lg"><span>${esc(e.name)}</span><b>${top ? esc(setText(top) + rpeTag(top.rpe)) : '—'}${top && bestSet[`${a.id}:${e.name}`] ? `<span class="pb">${t('best')}</span>` : ''}</b><em>${ls.length}/${e.sets}</em></div>`;
+      const en = an.find(n => n.workout_exercise_id === e.id || (!n.workout_exercise_id && n.exercise_name === e.name));
+      return `<div class="lg"><span>${esc(e.name)}</span><b>${top ? esc(setText(top) + rpeTag(top.rpe)) : '—'}${top && bestSet[`${a.id}:${e.name}`] ? `<span class="pb">${t('best')}</span>` : ''}</b><em>${ls.length}/${e.sets}</em>${en ? `<p><b>${who}:</b> ${esc(en.note)}</p>` : ''}</div>`;
     }).join('');
     const status = a.completed_at ? `<span class="tag st-done">${t('done')}</span>` : a.scheduled_on < ymd(t0) ? `<span class="tag st-missed">${t('missed')}</span>` : al.length ? `<span class="tag st-today">${t('in_progress')}</span>` : `<span class="tag st-today">${t('today')}</span>`;
-    const inner = `<div class="blkh"><b>${esc(a.workout.name)}</b>${status}</div>${al.length || a.completed_at ? lines : ''}
+    const inner = `<div class="blkh"><b>${esc(a.workout.name)}</b>${status}</div>${al.length || an.length || a.completed_at ? lines : ''}
       ${a.client_note ? `<div class="note"><b>${esc((c.full_name || '').split(' ')[0])}:</b> ${esc(a.client_note)}</div>` : ''}`;
     return `<div class="wlist rlist di"><div class="wcard bcard st-${stOf(a)}" data-id="${a.id}"><div class="wacts"><button type="button" class="wact mv" data-mv="${a.id}" tabindex="-1" aria-label="${esc(t('reschedule'))}: ${esc(a.workout.name)}">${icon('cal')}<span>${t('reschedule')}</span></button></div><div class="wrow blk st-${stOf(a)}">${inner}</div></div></div>`;
   };
