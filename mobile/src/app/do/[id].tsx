@@ -11,8 +11,9 @@ import { Button, Loading, Muted } from '../../components/ui';
 import { TimerSheet, type TimerRequest } from '../../components/Timer';
 import { niceError, useAuth } from '../../lib/auth';
 import { fonts, useTheme } from '../../lib/theme';
-import { completeAssignment, holdSecs, loadAssignment, logsFor, mmss, myLogs, RPES, saveSet, type PlayerAssignment, type SetLog } from '../../lib/workouts';
+import { completeAssignment, holdSecs, loadAssignment, logsFor, mmss, myLogs, prevSets, RPES, saveSet, type PlayerAssignment, type SetLog } from '../../lib/workouts';
 import { Chevron } from '../../components/Icon';
+import { parseDay } from '../../shared/logic';
 import { t } from '../../shared/strings';
 
 type Draft = { weight: string; reps: string; rpe: number | null };
@@ -54,22 +55,16 @@ export default function Player() {
   const total = ex.reduce((s, e) => s + e.sets, 0);
   const doneCount = Object.values(L).filter(l => l.done && ex.some(e => e.id === l.workout_exercise_id && l.set_no <= e.sets)).length;
 
-  // "Last time": the most recent other workout where this exercise was logged
+  // the "Previous" column, per exercise
   const last = useMemo(() => {
     const out: Record<string, Record<number, SetLog>> = {};
-    ex.forEach(e => {
-      const prev = history.filter(l => l.exercise_name === e.name && l.assignment_id !== id && l.done);
-      if (!prev.length) return;
-      prev.sort((x, y) => (y.scheduled_on || '').localeCompare(x.scheduled_on || '') || String(y.updated_at).localeCompare(String(x.updated_at)));
-      const aid = prev[0].assignment_id; out[e.name] = {};
-      prev.filter(l => l.assignment_id === aid).forEach(l => { out[e.name][l.set_no] = l; });
-    });
+    if (a) a.workout.exercises.forEach(e => { out[e.id] = prevSets(history, e, a); });
     return out;
-  }, [history, ex, id]);
+  }, [history, a]);
 
-  const draftOf = useCallback((key: string, exName: string, n: number, repsText: string): Draft => {
+  const draftOf = useCallback((key: string, exId: string, n: number, repsText: string): Draft => {
     if (drafts[key]) return drafts[key];
-    const l = L[key], p = last[exName]?.[n];
+    const l = L[key], p = last[exId]?.[n];
     const w = l?.weight ?? p?.weight, r = l?.reps ?? p?.reps ?? (parseInt(repsText) || null);
     return { weight: w != null ? String(w) : '', reps: r != null ? String(r) : '', rpe: l?.rpe ?? null };
   }, [drafts, L, last]);
@@ -87,7 +82,7 @@ export default function Player() {
   };
 
   const tick = (key: string, e: (typeof ex)[number], n: number) => {
-    const d = draftOf(key, e.name, n, e.reps), on = !L[key]?.done;
+    const d = draftOf(key, e.id, n, e.reps), on = !L[key]?.done;
     Haptics.impactAsync(on ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light);
     persist(key, e.id, e.name, n, on, d);
     if (!on) return;
@@ -157,13 +152,16 @@ export default function Player() {
               {[t('set'), t('last_time'), t('kg'), t('reps'), 'RPE', ''].map((h, k) => <Text key={k} style={[styles.th, COL[k], { color: c.mut }, k > 1 && { textAlign: 'center' }]}>{h}</Text>)}
             </View>
             {Array.from({ length: e.sets }, (_, k) => {
-              const n = k + 1, key = `${e.id}:${n}`, d = draftOf(key, e.name, n, e.reps), done = !!L[key]?.done, p = last[e.name]?.[n];
+              const n = k + 1, key = `${e.id}:${n}`, d = draftOf(key, e.id, n, e.reps), done = !!L[key]?.done, p = last[e.id]?.[n];
               const setD = (patch: Partial<Draft>) => setDrafts(m => ({ ...m, [key]: { ...d, ...patch } }));
               const saveIfDone = (nd: Draft) => { if (done) persist(key, e.id, e.name, n, true, nd); };
               return (
                 <View key={key} style={[styles.row, { borderColor: c.soft, backgroundColor: done ? c.tint : 'transparent' }]}>
                   <Text style={[styles.td, COL[0], { color: c.ink, fontFamily: fonts.bold }]}>{n}</Text>
-                  <Text style={[styles.td, COL[1], { color: c.mut, fontSize: 12 }]} numberOfLines={2}>{p ? (p.weight != null ? `${Number(p.weight)} ${t('kg')} × ${p.reps ?? '–'}` : `${p.reps ?? '–'}`) + (p.rpe != null ? ` @${Number(p.rpe)}` : '') : '–'}</Text>
+                  <View style={COL[1]}>
+                    <Text style={[styles.td, { color: c.mut, fontSize: 12 }]} numberOfLines={2}>{p ? (p.weight != null ? `${Number(p.weight)} ${t('kg')} × ${p.reps ?? '–'}` : `${p.reps ?? '–'}`) + (p.rpe != null ? ` @${Number(p.rpe)}` : '') : '–'}</Text>
+                    {p?.scheduled_on ? <Text style={[styles.td, { color: c.mut, fontSize: 11, opacity: 0.8 }]}>{parseDay(p.scheduled_on).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</Text> : null}
+                  </View>
                   <TextInput style={[styles.inp, COL[2], { borderColor: c.line, color: c.ink }]} value={d.weight} keyboardType="decimal-pad" onChangeText={v => setD({ weight: v })} onEndEditing={() => saveIfDone({ ...d })} accessibilityLabel={`${t('set')} ${n} ${t('kg')}`} />
                   <TextInput style={[styles.inp, COL[3], { borderColor: c.line, color: c.ink }]} value={d.reps} keyboardType="number-pad" onChangeText={v => setD({ reps: v })} onEndEditing={() => saveIfDone({ ...d })} accessibilityLabel={`${t('set')} ${n} ${t('reps')}`} />
                   <Pressable style={[styles.inp, COL[4], { borderColor: c.line, justifyContent: 'center' }]} onPress={() => setRpeFor(key)} accessibilityLabel={`${t('set')} ${n} RPE`}>
@@ -238,7 +236,7 @@ export default function Player() {
   );
 }
 
-// Column widths for the set table: set no · last time · kg · reps · RPE · tick. minWidth 0 lets inputs shrink.
+// Column widths for the set table: set no · previous · kg · reps · RPE · tick. minWidth 0 lets inputs shrink.
 const COL = [{ width: 22 }, { flex: 1.5, minWidth: 0 }, { flex: 1, minWidth: 0 }, { flex: 1, minWidth: 0 }, { flex: 0.9, minWidth: 0 }, { width: 42 }] as const;
 
 const styles = StyleSheet.create({
