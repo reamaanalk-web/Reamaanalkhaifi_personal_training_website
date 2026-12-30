@@ -1,0 +1,2 @@
+# The native app (Expo) is built separately; keep it out of the website/web app deployment.
+mobile/
