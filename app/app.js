@@ -637,15 +637,16 @@ async function vDo(id, q) {
   // the strip at the top: a ring per exercise that fills as its sets are ticked, then Finish
   const setsDone = x => Array.from({ length: x.sets }, (_, s) => L[`${x.id}:${s + 1}`]?.done).filter(Boolean).length;
   const shortName = n => n.replace(/^[A-Z][A-Z &/]+\s*[-–:]\s*/, '');   // "PULL - Face Pull" → "Face Pull"
+  const leftTxt = () => { const n = ex.filter(x => !full(x)).length; return n ? t('n_left', { n }) : ''; };
+  const full = x => x.sets > 0 && setsDone(x) >= x.sets;
   function rings() {
-    const left = ex.filter(x => x.sets && setsDone(x) < x.sets).length, C = 2 * Math.PI * 18;
+    const C = 2 * Math.PI * 18;
     const ring = (k, f, inner, name, label) => `<button type="button" data-go="${k}" class="${k === i ? 'on' : ''} ${f >= 1 ? 'ok' : ''}" ${k === i ? 'aria-current="step"' : ''} aria-label="${esc(label)}">
       <span class="xrg"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="ha" cx="26" cy="26" r="${k === i ? 24 : 20}"/><circle class="tr" cx="26" cy="26" r="18"/>${f > 0 ? `<circle class="fi" cx="26" cy="26" r="18" stroke-dasharray="${f * C} ${C}" transform="rotate(-90 26 26)"/>` : ''}${inner === '✓' ? '<path class="tk" d="M19 26.5l5 5 9.5-10"/>' : ''}</svg>${inner === '✓' ? '' : `<b>${inner}</b>`}</span><span class="nm">${esc(name)}</span></button>`;
     return `<div class="rings"><div class="rs">${ex.map((x, k) => {
       const n = setsDone(x), f = x.sets ? n / x.sets : 0;
       return ring(k, f, f >= 1 ? '✓' : k + 1, shortName(x.name), `${t('ex_x_of_y', { x: k + 1, y: ex.length })}: ${x.name}, ${n}/${x.sets} ${t('sets')}`);
-    }).join('')}${ring(ex.length, 0, '✓', t('finish'), t('finish'))}</div>
-      <p><span>${i < ex.length ? t('ex_x_of_y', { x: i + 1, y: ex.length }) : ''}</span><span>${left ? t('n_left', { n: left }) : ''}</span></p></div>`;
+    }).join('')}${ring(ex.length, 0, '✓', t('finish'), t('finish'))}</div></div>`;
   }
   // slide the strip so the current exercise sits in the middle; from = where it was before a repaint
   function centerRing(m, from) {
@@ -663,34 +664,38 @@ async function vDo(id, q) {
     const rows = Array.from({ length: e.sets }, (_, j) => {
       const n = j + 1, l = L[`${e.id}:${n}`], p = last[e.id][n];
       const w = l?.weight ?? p?.weight ?? '', r = l ? l.reps ?? '' : repsStart(e, p), rp = l?.rpe ?? '';
-      const lastTxt = p ? (p.weight != null ? `${+p.weight} ${t('kg')} × ${p.reps ?? '–'}` : `${p.reps ?? '–'}`) : '–';
-      return `<tr class="${l?.done ? 'dn' : ''}" data-n="${n}"><td><b>${n}</b></td><td class="last">${esc(lastTxt)}${p?.rpe != null ? `<small>@${+p.rpe}</small>` : ''}${p?.scheduled_on ? `<small class="pd">${esc(fmt(p.scheduled_on, { day: 'numeric', month: 'short' }))}</small>` : ''}</td>
+      const lastTxt = p ? `${p.weight != null ? `${+p.weight} × ` : ''}${p.reps ?? '–'}` : '–';
+      return `<tr class="${l?.done ? 'dn' : ''}" data-n="${n}"><td><b>${n}</b></td><td class="last">${esc(lastTxt)}${p?.rpe != null ? ` <small class="more">RPE ${+p.rpe}</small>` : ''}</td>
         <td><input class="kg" inputmode="decimal" placeholder="–" value="${esc(w)}" aria-label="${t('set')} ${n} ${t('kg')}"></td>
         <td class="goal">${esc(e.reps || '–')}</td>
         <td><input class="rp" inputmode="numeric" placeholder="–" value="${esc(r)}" aria-label="${t('set')} ${n} ${t('actual_reps')}"></td>
         <td><select class="rpe" aria-label="${t('set')} ${n} RPE"><option value="">–</option>${RPES.map(v => `<option value="${v}" ${+rp === v ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
         <td><button type="button" class="ck ${l?.done ? 'on' : ''}" aria-pressed="${!!l?.done}" aria-label="${t('mark_done', { n })}"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="20"/><path d="M14.3 21.8l4.5 4.5 9.1-9.8"/></svg></button></td></tr>`;
     }).join('');
-    return `<section class="wex" data-k="${k}">
+    // "Previous" shows weight × reps; its day and RPE appear when it's tapped. "PULL - Face Pull" shows PULL small and Face Pull as the name
+    const prevDay = Object.values(last[e.id]).map(p => p.scheduled_on).filter(Boolean).sort().pop(), name = shortName(e.name), kind = e.name.slice(0, e.name.length - name.length).replace(/[\s\-–:]+$/, '');
+    return `<section class="wex wcardx ${full(e) ? 'min' : ''}" data-k="${k}">
+      <button type="button" class="wsum" aria-expanded="false"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span><b>${esc(name)}</b><small>${esc(sumText(e))}</small></span><em aria-hidden="true">${icon('fwd')}</em></button>
+      <div class="wbody"><div class="whead"><h2>${esc(name)}</h2><button type="button" class="wico tbtn" aria-expanded="false" aria-controls="tm${k}" aria-label="${t('timer')}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/></svg></button>${notes ? `<button type="button" class="wico nbtn ${N[e.id] ? 'has' : ''}" aria-controls="nt${k}" aria-expanded="false" aria-label="${t('my_note')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z"/></svg></button>` : ''}</div>
+      <p class="wmeta">${kind ? `<b>${esc(kind)}</b> · ` : ''}${t('sets_rest', { s: e.sets, rest: e.rest_sec })}${e.target_rpe ? ` · <b class="aim">${t('aim_rpe', { n: +e.target_rpe })}</b>` : ''}</p>
       ${url ? `<a class="vid" href="${esc(url)}" target="_blank" rel="noopener" ${yt ? `style="background-image:url('https://i.ytimg.com/vi/${yt}/hqdefault.jpg')"` : ''}><span class="play">▶</span><span class="vt">${t('watch_how')}</span></a>` : ''}
-      <h2 class="h" style="margin-bottom:4px">${esc(e.name)}</h2>
-      <p class="hi" style="margin:0">${t('sets_meta', { s: e.sets, r: e.reps, rest: e.rest_sec })}${e.target_rpe ? ` · <b class="aim">${t('aim_rpe', { n: +e.target_rpe })}</b>` : ''}</p>
-      ${holdSecs(e.reps) ? `<button type="button" class="btn ghost hold">▶ ${t('hold_timer', { t: mmss(holdSecs(e.reps)) })}</button>` : ''}
-      ${e.note ? `<div class="coachnote"><b>${t('coach_note')}</b><p>${esc(e.note)}</p></div>` : '<div style="height:12px"></div>'}
-      <table class="sets"><thead><tr><th>${t('set')}</th><th>${t('last_time')}</th><th>${t('kg')}</th><th>${t('set_reps')}</th><th>${t('actual_reps')}</th><th>RPE</th><th></th></tr></thead><tbody>${rows}</tbody></table>
-      <div class="folds"><details class="rpehelp"><summary>${t('timer')}</summary>
-        <div class="tstart" role="group" aria-label="${t('timer')}">${TIMES.map(s => `<button type="button" class="chip" data-time="${s}">${mmss(s)}</button>`).join('')}<button type="button" class="chip tcustom" aria-expanded="false" aria-controls="town${k}">${t('timer_custom')}</button></div>
-        <form class="town" id="town${k}" hidden><label><input name="m" inputmode="numeric" maxlength="2" value="${Math.floor(ownTime() / 60)}" aria-label="${t('timer_min')}">${t('timer_min')}</label><label><input name="s" inputmode="numeric" maxlength="2" value="${ownTime() % 60}" aria-label="${t('timer_sec')}">${t('timer_sec')}</label><button class="btn">${t('timer_start')}</button></form></details>
-      <details class="rpehelp"><summary>${t('rpe_what')}</summary><p>${t('rpe_help')}</p></details></div>
-      ${notes ? `<div class="mynote" data-ex="${e.id}"><label for="xn${k}">${t('my_note')}</label><small role="status" class="${unsaved(e) ? 'bad' : ''}">${unsaved(e) ? t('note_not_saved') : ''}</small>
-        <textarea class="fld" id="xn${k}" rows="1" maxlength="500" placeholder="${t('my_note_ph')}">${esc(N[e.id] || '')}</textarea></div>` : ''}
+      ${e.note ? `<p class="cnote2"><b>${t('coach_note')}:</b> ${esc(e.note)}</p>` : ''}
+      <table class="sets"><thead><tr><th>${t('set')}</th><th>${t('last_time')}${prevDay ? `<small class="more">${esc(fmt(prevDay, { day: 'numeric', month: 'short' }))}</small>` : ''}</th><th>${t('kg')}</th><th>${t('set_reps')}</th><th>${t('actual_reps')}</th><th><button type="button" class="rpeq" aria-expanded="false" aria-label="${t('rpe_what')}">RPE</button></th><th></th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="rpetxt" hidden>${t('rpe_help')}</p>
+      ${holdSecs(e.reps) ? `<button type="button" class="chip hold">▶ ${t('hold_timer', { t: mmss(holdSecs(e.reps)) })}</button>` : ''}
+      <div id="tm${k}" class="tbox" hidden><div class="tstart" role="group" aria-label="${t('timer')}">${TIMES.map(s => `<button type="button" class="chip" data-time="${s}">${mmss(s)}</button>`).join('')}<button type="button" class="chip tcustom" aria-expanded="false" aria-controls="town${k}">${t('timer_custom')}</button></div>
+        <form class="town" id="town${k}" hidden><label><input name="m" inputmode="numeric" maxlength="2" value="${Math.floor(ownTime() / 60)}" aria-label="${t('timer_min')}">${t('timer_min')}</label><label><input name="s" inputmode="numeric" maxlength="2" value="${ownTime() % 60}" aria-label="${t('timer_sec')}">${t('timer_sec')}</label><button class="btn">${t('timer_start')}</button></form></div>
+      ${notes ? `<div class="mynote" id="nt${k}" data-ex="${e.id}" hidden><label for="xn${k}">${t('my_note')}</label><small role="status" class="${unsaved(e) ? 'bad' : ''}">${unsaved(e) ? t('note_not_saved') : ''}</small>
+        <textarea class="fld" id="xn${k}" rows="1" maxlength="500" placeholder="${t('my_note_ph')}">${esc(N[e.id] || '')}</textarea></div>` : ''}</div>
     </section>`;
   }
+  // a finished exercise in one line: "42.5 × 12, 42.5 × 11"
+  const sumText = e => Array.from({ length: e.sets }, (_, j) => L[`${e.id}:${j + 1}`]).filter(l => l?.done).map(l => `${l.weight != null ? `${+l.weight} × ` : ''}${l.reps ?? '–'}`).join(', ');
   // every exercise below the last on one page, then Finish; the rings stay at the top
   function view() {
-    return `<div class="dohead"><div class="top"><a href="#/today">${icon('back')} ${esc(wName(a.workout))}</a></div>${rings()}</div>
+    return `<div class="dohead"><div class="top"><a href="#/today">${icon('back')} ${esc(wName(a.workout))}</a><span class="nleft">${leftTxt()}</span></div>${rings()}</div>
       ${ex.map(exercise).join('')}
-      <section class="wex finish" data-k="${ex.length}"><div class="big">${doneCount()}/${total}</div><p>${t('sets_logged')}</p>
+      <section class="wex wcardx finish" data-k="${ex.length}">
       ${a.completed_at ? `<p class="ok">${t('completed_on', { d: relDay(ymd(dayOf(a.completed_at))) })}</p>` : ''}
       <label class="lbl" for="note">${t('note_for_coach')}</label>
       <textarea class="fld" id="note" rows="3" maxlength="1000" placeholder="${t('note_ph')}">${esc(a.client_note || '')}</textarea>
@@ -702,13 +707,31 @@ async function vDo(id, q) {
     i = k; redrawRings(m); centerRing(m, $('.rs', m).scrollLeft);
     history.replaceState(null, '', `#/do/${id}?e=${i}`);
   }
+  // one set stands out: the next one to do, in the exercise being worked on (the rest of the page stays quiet)
+  let act = 0;
+  function mark(m, k = act) {
+    const open = j => ex[j] && !full(ex[j]);
+    act = open(k) ? k : [...ex.keys()].find(j => j > k && open(j)) ?? ex.findIndex(x => !full(x));
+    $$('.act,.now', m).forEach(x => x.classList.remove('act', 'now'));
+    const box = act < 0 ? null : $(`.wex[data-k="${act}"]`, m); if (!box) return;
+    box.classList.add('act'); $$('tr[data-n]', box).find(tr => !L[`${ex[act].id}:${tr.dataset.n}`]?.done)?.classList.add('now');
+  }
+  // finished exercises shrink to one line, without moving what the person is looking at
+  function fold(box, on, keep) {
+    if (!box || box.classList.contains('finish') || box.classList.contains('min') === on) return;
+    const at = keep?.getBoundingClientRect().top, k = +box.dataset.k;
+    if (on) $('.wsum small', box).textContent = sumText(ex[k]);
+    box.classList.toggle('min', on); $('.wsum', box).setAttribute('aria-expanded', !on);
+    if (keep) window.scrollBy(0, keep.getBoundingClientRect().top - at);
+  }
   // a tapped ring slides the page to that exercise; until it arrives, scrolling doesn't change the ring
   let held = 0;
   function jump(m, k, calm) {
     const s = $$('.wex', m)[k]; if (!s) return;
+    fold(s, false);
     held = Date.now() + (calm ? 100 : 900); setCurrent(m, k);
     const still = calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: k ? s.getBoundingClientRect().top + window.scrollY - headH(m) + 1 : 0, behavior: still ? 'auto' : 'smooth' });
+    window.scrollTo({ top: k ? s.getBoundingClientRect().top + window.scrollY - headH(m) - 10 : 0, behavior: still ? 'auto' : 'smooth' });
   }
   // the exercise being read: the last one whose top has passed the upper third of the space under the rings
   function follow(m) {
@@ -722,7 +745,7 @@ async function vDo(id, q) {
   function redrawRings(m) {
     const at = $('.rs', m)?.scrollLeft, r = $('.rings', m); if (!r) return;
     r.outerHTML = rings(); $('.rs', m).scrollLeft = at; bindGo(m);
-    $('.finish .big', m).textContent = `${doneCount()}/${total}`;
+    $('.nleft', m).textContent = leftTxt();
   }
   function bind(m) {
     bindGo(m);
@@ -732,6 +755,17 @@ async function vDo(id, q) {
     window.addEventListener('scroll', onScroll, { passive: true });
   }
   function bindExercise(m, box, e, k) {
+    let shrink = 0;
+    $('.wsum', box).onclick = () => fold(box, !box.classList.contains('min'));
+    // touching the card again (to add an RPE, say) keeps it open until the next exercise is started
+    ['pointerdown', 'focusin', 'input'].forEach(ev => box.addEventListener(ev, () => clearTimeout(shrink)));
+    const toggle = (btn, el) => { el.hidden = !el.hidden; btn.setAttribute('aria-expanded', !el.hidden); };
+    const tb = $('.tbtn', box), nb = $('.nbtn', box), rq = $('.rpeq', box);
+    rq.onclick = () => toggle(rq, $('.rpetxt', box));
+    $$('.last,th:nth-child(2)', box).forEach(x => x.onclick = () => $('.sets', box).classList.toggle('full'));
+    box.addEventListener('focusin', ev => { if (ev.target.closest('.sets tbody')) mark(m, k); });
+    tb.onclick = () => toggle(tb, $('.tbox', box));
+    if (nb) nb.onclick = () => { const n = $('.mynote', box); toggle(nb, n); if (!n.hidden) $('textarea', n).focus(); };
     $$('[data-time]', box).forEach(b => b.onclick = () => Timer.free(+b.dataset.time));
     const own = $('.town', box), ownBtn = $('.tcustom', box);
     ownBtn.onclick = () => { own.hidden = !own.hidden; ownBtn.classList.toggle('on', !own.hidden); ownBtn.setAttribute('aria-expanded', !own.hidden); };
@@ -745,7 +779,7 @@ async function vDo(id, q) {
     const xn = $('.mynote textarea', box);
     if (xn) {
       const push = () => saveNote(e).catch(() => {});
-      xn.oninput = () => { N[e.id] = xn.value; noteState(e.id, ''); clearTimeout(noteTimer[e.id]); noteTimer[e.id] = setTimeout(push, 800); };
+      xn.oninput = () => { N[e.id] = xn.value; nb.classList.toggle('has', !!xn.value.trim()); noteState(e.id, ''); clearTimeout(noteTimer[e.id]); noteTimer[e.id] = setTimeout(push, 800); };
       xn.onchange = push;
     }
     $('.hold', box)?.addEventListener('click', () => Timer.hold(holdSecs(e.reps), e.name));
@@ -762,13 +796,21 @@ async function vDo(id, q) {
         tr.classList.toggle('dn', done); btn.classList.toggle('on', done); btn.setAttribute('aria-pressed', done);
         redrawRings(m);
         try { await api.saveSet(row); } catch (err) {
-          L[key] = prev; tr.classList.toggle('dn', !!prev?.done); btn.classList.toggle('on', !!prev?.done); redrawRings(m); toast(niceErr(err));
+          L[key] = prev; tr.classList.toggle('dn', !!prev?.done); btn.classList.toggle('on', !!prev?.done); redrawRings(m); mark(m, k); toast(niceErr(err));
         }
       };
       btn.onclick = () => {
         const d = !L[key]?.done; persist(d);
-        if (!d) return;
-        const allDone = Array.from({ length: e.sets }, (_, s) => L[`${e.id}:${s + 1}`]?.done).every(Boolean);
+        if (!d) return mark(m, k);
+        mark(m, k);
+        ex.forEach((x, j) => { if (j !== k && full(x)) fold($(`.wex[data-k="${j}"]`, m), true, box); });
+        const allDone = full(e);
+        clearTimeout(shrink);
+        if (allDone) shrink = setTimeout(() => {
+          if (!box.isConnected || !full(e)) return;
+          fold(box, true);
+          const gone = headH(m) + 10 - box.getBoundingClientRect().top; if (gone > 0) window.scrollBy(0, -gone);
+        }, 1500);
         const nextUp = !allDone ? t('next_set', { n: Array.from({ length: e.sets }, (_, s) => s + 1).find(s => !L[`${e.id}:${s}`]?.done), of: e.sets })
           : k + 1 < ex.length ? t('next_ex', { name: ex[k + 1].name }) : t('last_set_done');
         if (allDone && k + 1 >= ex.length) return toast(t('last_set_done'));
@@ -793,7 +835,7 @@ async function vDo(id, q) {
       celebrate({ name: (S.me.full_name || '').split(' ')[0], sets: doneCount(), total, volume, bests, onDone: () => go('#/today') });
     }));
   }
-  return { tabs: false, body: view(), after: el => { const m = $('.main', el); bind(m); centerRing(m); if (i) jump(m, i, true); Wake.on(); } };
+  return { tabs: false, body: view(), after: el => { const m = $('.main', el); bind(m); mark(m, 0); centerRing(m); if (i) jump(m, i, true); Wake.on(); } };
 }
 
 // ───────── CLIENT: progress ─────────

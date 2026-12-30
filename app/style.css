@@ -262,22 +262,48 @@ textarea.fld{resize:vertical;line-height:1.4}
 .coachnote b{display:block;font-size:14px}
 .coachnote p{margin:4px 0 0;font-size:17px;line-height:1.45;overflow-wrap:anywhere;unicode-bidi:plaintext}
 .sets td.last{white-space:normal;min-width:58px}
-/* workout: every exercise on one page, with the rings pinned at the top */
-.dohead{position:sticky;top:0;z-index:5;margin:0 -18px;padding:calc(env(safe-area-inset-top,0px) + 4px) 18px 8px;background:var(--bg);border-bottom:1px solid var(--line)}
-.dohead .top{margin-bottom:2px}.dohead .rings{margin:0}.dohead .rings p{margin-top:6px}.dohead .rs .nm{-webkit-line-clamp:2}
-.wex{padding:20px 0 14px}.wex+.wex{border-top:8px solid var(--tint);margin:0 -18px;padding-inline:18px}
-/* set table: plain numbers without boxes. Set reps come from the coach; kg, actual reps and RPE are the client's */
-.wex .sets{table-layout:fixed}.wex .sets th,.wex .sets td{padding-inline:2px}
-.wex .sets th:nth-child(1){width:7%}.wex .sets th:nth-child(2){width:25%}.wex .sets th:nth-child(3){width:15%}.wex .sets th:nth-child(4){width:14%}.wex .sets th:nth-child(5){width:15%}.wex .sets th:nth-child(6){width:12%}
-.wex .sets td.last{min-width:0}.wex .sets td.last small,.wex .sets td.last small.pd{display:inline;margin-inline-end:4px}.wex .sets td.last small:first-of-type::before{content:"\A";white-space:pre}
-.wex .sets th{text-align:center;line-height:1.15;vertical-align:bottom}.wex .sets th:nth-child(-n+2){text-align:start}
-.wex .sets td{text-align:center}.wex .sets td:nth-child(-n+2){text-align:start}
-.wex .sets td.goal{color:var(--mut);font-size:15px;line-height:1.15}
-.wex .sets input,.wex .sets select.rpe{border:0;background:none;width:100%;min-width:0;height:44px;padding:0;font-size:17px;font-weight:700}
-.wex .sets input::placeholder{color:var(--mut);opacity:1}
-.wex .sets input:focus,.wex .sets select.rpe:focus{outline:0;background:var(--soft);border-radius:10px}
-.wex .ck{margin-inline-start:auto}
-.folds{margin-top:4px}.folds .tstart{margin-top:4px}
+/* workout: every exercise on its own card on one page, with a slim bar of rings pinned at the top */
+.main:has(.dohead){background:var(--page);min-height:100vh}
+.dohead{position:sticky;top:0;z-index:5;margin:0 -18px;padding:calc(env(safe-area-inset-top,0px) + 2px) 18px 6px;background:var(--bg);border-bottom:1px solid var(--line)}
+.dohead .top{margin:0}.dohead .nleft{flex:none;font-weight:600}.dohead .rings{margin:0}
+.dohead .rs button{width:78px;gap:0}.dohead .rs button::before{top:20px}.dohead .xrg{width:42px;height:42px}.dohead .xrg svg{width:100%;height:100%}
+.dohead .rs .nm{-webkit-line-clamp:1;overflow-wrap:normal;word-break:break-all;font-size:11px}
+.wcardx{background:var(--bg);border:0;border-radius:18px;margin:0 -6px 10px;padding:14px 12px 12px}
+.dohead+.wcardx{margin-top:12px}
+.whead{display:flex;align-items:center;gap:2px}.wcardx h2{flex:1;font-size:19px;line-height:1.2;font-weight:800;margin:0}
+.wico{flex:none;width:44px;height:44px;margin:-8px 0;border:0;background:none;padding:0;display:grid;place-items:center;border-radius:12px;cursor:pointer}.wico svg{width:21px;height:21px;fill:none;stroke:var(--mut);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.wico[aria-expanded=true]{background:var(--soft)}.wico.has svg{stroke:var(--red);stroke-width:2.2}
+.wmeta{font-size:13px;color:var(--mut);margin:3px 0 0}.wmeta b,.wmeta .aim{font-weight:400;color:inherit}
+.wcardx .vid{margin-top:10px}
+.cnote2{margin:8px 0 0;font-size:15px;line-height:1.4;overflow-wrap:anywhere;unicode-bidi:plaintext}.cnote2 b{font-weight:700}
+.rpeq{border:0;background:none;padding:12px 4px 0;margin:-12px -4px 0;font:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.rpetxt{margin:6px 0 0;font-size:13px;color:var(--mut)}.sets .more{display:none!important}.sets.full .more{display:block!important}.wcardx .hold{min-height:44px;margin-top:8px;color:var(--ink)}
+/* a finished exercise: one line, tap to open it again */
+.wsum{display:none;width:100%;align-items:center;gap:12px;border:0;background:none;padding:0;text-align:start;cursor:pointer;min-height:44px}
+.min .wsum{display:flex}.min .wbody{display:none}.wcardx.min{padding-block:6px}
+.wsum i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--red);display:grid;place-items:center}.wsum i svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.wsum span{flex:1}.wsum b{display:block;font-size:16px;line-height:1.25}.wsum small{display:block;font-size:13px;color:var(--mut)}
+.wsum em svg{width:18px;height:18px;display:block;fill:none;stroke:var(--mut);transform:rotate(90deg)}
+/* set table: plain numbers. Previous and set reps are for reading; kg, actual reps and RPE are the client's */
+.wcardx .sets{table-layout:fixed;margin-top:8px;border-collapse:separate;border-spacing:0 2px}
+.wcardx .sets th{padding:4px 2px;text-align:center;line-height:1.15;vertical-align:bottom}.wcardx .sets th:nth-child(2),.wcardx .sets td:nth-child(2){text-align:start}.wcardx .sets th small{display:block;font-weight:400;font-size:11px}
+.wcardx .sets th:nth-child(1){width:8%}.wcardx .sets th:nth-child(2){width:25%}.wcardx .sets th:nth-child(3){width:15%}.wcardx .sets th:nth-child(4){width:13%}.wcardx .sets th:nth-child(5){width:14%}.wcardx .sets th:nth-child(6){width:12%}
+.wcardx .sets td{padding:2px;border:0;text-align:center}.wcardx .sets td:first-child{border-radius:12px 0 0 12px}.wcardx .sets td:last-child{border-radius:0 12px 12px 0}
+.wcardx .sets td.last{min-width:0;font-size:13px}.wcardx .sets td.last small{display:inline;color:inherit;font-weight:400;font-size:11px;white-space:nowrap}
+.wcardx .sets td.goal{color:var(--mut);font-size:15px;line-height:1.15}
+.wcardx .sets input,.wcardx .sets select.rpe{border:0;background:none;width:100%;min-width:0;height:44px;padding:0;font-size:18px;font-weight:700}
+.wcardx .sets select.rpe{font-size:16px}
+.wcardx .sets input::placeholder{color:var(--mut);opacity:1}
+.wcardx .sets input:focus,.wcardx .sets select.rpe:focus{outline:0;background:var(--soft);border-radius:10px}
+.wcardx .ck{margin-inline:auto}
+/* only the next set stands out; everything else stays quiet */
+.wcardx .sets input,.wcardx .sets select.rpe,.wcardx .sets td:first-child b{color:var(--mut);font-weight:500}.wcardx .sets td:first-child b{font-size:14px}
+.wcardx .sets tr.dn td{background:none}.wcardx .ck{width:32px;height:32px}.wcardx .ck circle{stroke-dasharray:none;stroke:var(--line)}
+.wcardx .ck.on circle{fill:var(--pale);stroke:var(--pale)}
+.wcardx .sets tr.now td{background:var(--pale);padding-block:6px}
+.wcardx .sets tr.now input,.wcardx .sets tr.now td:first-child b{color:var(--ink);font-weight:800}.wcardx .sets tr.now input{font-size:21px}.wcardx .sets tr.now td.goal{color:var(--ink)}.wcardx .sets tr.now select.rpe{color:var(--ink)}
+.wcardx .sets tr.now .ck{width:36px;height:36px}.wcardx .sets tr.now .ck circle{stroke:var(--red);fill:var(--bg);stroke-width:2.5}
+@media (max-width:359px){.wcardx .sets tr.now input{font-size:18px}.wcardx .sets input{font-size:16px}.wcardx .sets td.last{font-size:12px}}
+.tbox .tstart{margin:10px 0 0}.wcardx .mynote{margin:10px 0 0}
+.wcardx.finish{padding:6px 14px 14px}
 @media (prefers-reduced-motion:reduce){.cb2,.cb3{animation:none;stroke-dashoffset:0}.celebrate.in .cbadge{animation:none}.cbox{transition:none}}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
 @media (min-width:600px){body{padding:24px 0}#app{border-radius:28px;min-height:calc(100vh - 48px);box-shadow:0 20px 50px -30px rgba(60,20,25,.4);overflow:clip}.tb{bottom:24px;border-radius:0 0 28px 28px}}
