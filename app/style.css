@@ -99,6 +99,9 @@ textarea.fld{resize:vertical;line-height:1.4}
 .sets tr.dn td{background:var(--done)}
 .ck{width:38px;height:38px;border-radius:11px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;display:grid;place-items:center;color:transparent;font-size:17px;font-weight:700}
 .ck.on{background:var(--red);border-color:var(--red);color:#fff}
+.mynote{border:1px solid var(--line);border-radius:14px;padding:10px 12px 6px;margin:10px 0 12px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 8px}
+.mynote label{font-weight:700;font-size:14px}.mynote small{font-size:12px;color:var(--mut)}.mynote small.bad{color:var(--red);font-weight:600}
+.mynote .fld{resize:none;field-sizing:content;min-height:52px;border:0;padding:2px 0;margin:0;border-radius:0}.mynote .fld:focus{outline:0}.mynote:focus-within{border-color:var(--red)}
 .navr{display:flex;gap:8px;margin-top:6px}.navr .btn{flex:1}.navr .btn.ghost{flex:0 0 auto;width:auto;padding-inline:18px}
 .restbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:calc(100% - 36px);max-width:520px;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 12px 12px 18px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;z-index:6;box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
 .restbar button{background:var(--red);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer}
@@ -137,6 +140,7 @@ textarea.fld{resize:vertical;line-height:1.4}
 .tag.ok{background:var(--ink);color:var(--bg)}.tag.w{background:var(--done);color:var(--red)}
 .lg{display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;font-size:13px;padding:7px 0;border-bottom:1px solid var(--soft);align-items:center}
 .lg:last-of-type{border-bottom:0}
+.lg p{grid-column:1/-1;margin:0;background:var(--tint);border-radius:10px;padding:7px 9px;color:var(--ink);line-height:1.4;overflow-wrap:anywhere;white-space:pre-line;unicode-bidi:plaintext}.lg p b{white-space:normal;display:inline;font-size:inherit}
 .lg em{font-style:normal;color:var(--mut);white-space:nowrap}.lg b{white-space:nowrap}
 .pb{background:var(--red);color:#fff;font-size:10px;font-weight:700;border-radius:6px;padding:2px 6px;margin-inline-start:5px;vertical-align:1px}
 .help{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}
