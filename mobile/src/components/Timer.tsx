@@ -1,4 +1,4 @@
-// Rest and hold timer: a bottom sheet with a ring countdown, −15 / +15 / Skip, a ✕ to close it, and haptics at the start and end
+// Rest and hold timer: a bottom sheet with a ring countdown, −15 / +15 / Skip, a ✕ to close it, sounds and haptics
 // (the web app's timer, done natively). The time is worked out from the clock, so it stays right in the background.
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -6,7 +6,9 @@ import Svg, { Circle } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fonts } from '../lib/theme';
+import { loadTimerSounds, playTimerSound, setTimerSoundOn, stopTimerSounds, timerSoundOn } from '../lib/timerSound';
 import { mmss } from '../lib/workouts';
+import { Icon } from './Icon';
 import { t } from '../shared/strings';
 
 export type TimerRequest = { mode: 'rest' | 'hold' | 'timer'; seconds: number; label: string; next?: string; key: number } | null;
@@ -15,6 +17,7 @@ const R = 52, C = 2 * Math.PI * R;
 
 // keyed by request, so every timer starts fresh instead of inheriting "Time's up" from the one before
 export function TimerSheet({ request, onClose }: { request: TimerRequest; onClose: () => void }) {
+  useEffect(() => { loadTimerSounds(); return stopTimerSounds; }, []);
   return request ? <Sheet key={request.key} request={request} onClose={onClose} /> : null;
 }
 
@@ -24,19 +27,25 @@ function Sheet({ request, onClose }: { request: NonNullable<TimerRequest>; onClo
   const [total, setTotal] = useState(Math.max(1, request.seconds));
   const [now, setNow] = useState(Date.now());
   const [over, setOver] = useState(false);
+  const [sound, setSound] = useState(timerSoundOn);
+  const lastTick = useRef(request.seconds);
   const close = useRef(onClose);
   useEffect(() => { close.current = onClose; });
 
   useEffect(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    playTimerSound(request.mode === 'rest' ? 'rest' : 'go');
     const iv = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(iv);
-  }, []);
+  }, []);   // once per timer: the sheet is keyed by request
 
   const left = Math.max(0, Math.ceil((end - now) / 1000));
   useEffect(() => {
+    if (left > 0 && left <= 3 && left < lastTick.current) playTimerSound('tick');
+    lastTick.current = left;
     if (left > 0 || over) return;
     setOver(true);
+    playTimerSound('over');
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   }, [left, over]);
   // closes itself 4 s after it ends, even if the screen behind it updates meanwhile
@@ -67,6 +76,7 @@ function Sheet({ request, onClose }: { request: NonNullable<TimerRequest>; onClo
         </View>
       </View>
       <View style={styles.btns}>
+        <Pressable style={[styles.btn, styles.sound]} onPress={() => { const v = !sound; setSound(v); setTimerSoundOn(v); if (v) playTimerSound('rest'); }} accessibilityRole="button" accessibilityLabel={t(sound ? 'sound_off' : 'sound_on')}><Icon name={sound ? 'bell' : 'bellOff'} color={sound ? '#fff' : '#C2AAA8'} /></Pressable>
         <Pressable style={styles.btn} onPress={() => add(-15)}><Text style={styles.btnText}>−15</Text></Pressable>
         <Pressable style={styles.btn} onPress={() => add(15)}><Text style={styles.btnText}>+15</Text></Pressable>
         <Pressable style={[styles.btn, styles.skip]} onPress={() => { Haptics.selectionAsync(); onClose(); }}><Text style={styles.btnText}>{t(over ? 'done' : request.mode === 'rest' ? 'skip' : 'stop')}</Text></Pressable>
@@ -87,6 +97,7 @@ const styles = StyleSheet.create({
   closeText: { color: '#fff', fontFamily: fonts.bold, fontSize: 18 },
   btns: { flexDirection: 'row', gap: 8, marginTop: 12 },
   btn: { flex: 1, backgroundColor: '#2b2224', borderRadius: 12, paddingVertical: 12, alignItems: 'center' },
+  sound: { flexGrow: 0, flexShrink: 0, flexBasis: 52, justifyContent: 'center' },
   skip: { backgroundColor: '#C8102E' },
   btnText: { color: '#fff', fontFamily: fonts.bold, fontSize: 15 },
 });
