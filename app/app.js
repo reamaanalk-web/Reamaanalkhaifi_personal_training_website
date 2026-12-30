@@ -381,7 +381,8 @@ function celebrate({ name, sets, total, volume, bests, onDone }) {
 // ───────── timer (rest after each set, or timed holds like planks) ─────────
 const holdSecs = reps => { const s = String(reps || ''); let m = s.match(/(\d+)\s*(?:s|sec|secs|seconds|ث)\b/i); if (m) return +m[1]; m = s.match(/(\d+)\s*min/i); return m ? +m[1] * 60 : 0; };
 const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-const TIMES = [30, 60, 120, 300];   // start a timer by hand, without ticking a set
+const TIMES = Array.from({ length: 10 }, (_, k) => (k + 1) * 30);   // every 30 s up to 5:00: start a timer by hand, without ticking a set (or type any time)
+const ownTime = () => +store.get('timer-custom') || 240;   // the last time someone typed, offered again
 const Timer = (() => {
   let el = null, end = 0, total = 1, iv = null, mode = 'rest', ctx = null, hideT = null, last = 0;
   const C = 2 * Math.PI * 52;
@@ -392,7 +393,7 @@ const Timer = (() => {
     el.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.t === 'skip') return stop();
-      if (b.dataset.t === 'snd') { store.set('timer-sound', soundOn() ? 'off' : 'on'); paintSnd(); if (soundOn()) bell(0, .4); return; }
+      if (b.dataset.t === 'snd') { store.set('timer-sound', soundOn() ? 'off' : 'on'); paintSnd(); beep(.12, 880, .45); return; }
       end = Math.max(Date.now(), end) + +b.dataset.t * 1000;
       total = Math.max(total, Math.ceil((end - Date.now()) / 1000)); clearTimeout(hideT);
       if (!iv) iv = setInterval(tick, 250);
@@ -401,27 +402,23 @@ const Timer = (() => {
   }
   function audio() { ctx = getAudio(); }
   const soundOn = () => store.get('timer-sound') !== 'off';
-  // a struck bell: a few out-of-tune partials that fade out
-  function bell(delay = 0, vol = .5, pitch = 880) {
+  // a clean beep, like a race start: d seconds at f Hz
+  function beep(d, f, vol = .5) {
     if (!soundOn()) return;
     try {
       audio(); if (!ctx) return;
-      const at = ctx.currentTime + delay;
-      [[1, 1], [2, .5], [2.76, .35], [5.4, .15]].forEach(([mult, amp]) => {
+      const at = ctx.currentTime;
+      [[1, 1], [3, .25]].forEach(([mult, amp]) => {
         const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = 'sine'; o.frequency.value = pitch * mult;
-        g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(vol * amp, at + .01);
-        g.gain.exponentialRampToValueAtTime(.0001, at + 1.6 / mult + .3);
-        o.connect(g); g.connect(ctx.destination); o.start(at); o.stop(at + 2);
+        o.type = 'sine'; o.frequency.value = f * mult;
+        g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol * amp, at + .004);
+        g.gain.setValueAtTime(vol * amp, at + d - .012); g.gain.linearRampToValueAtTime(0, at + d);
+        o.connect(g); g.connect(ctx.destination); o.start(at); o.stop(at + d + .02);
       });
     } catch (e) {}
   }
-  function tickSound() {
-    if (!soundOn()) return;
-    try { audio(); if (!ctx) return; const o = ctx.createOscillator(), g = ctx.createGain(), at = ctx.currentTime; o.frequency.value = 1500; g.gain.setValueAtTime(.18, at); g.gain.exponentialRampToValueAtTime(.0001, at + .08); o.connect(g); g.connect(ctx.destination); o.start(at); o.stop(at + .1); } catch (e) {}
-  }
   function buzz(p) { try { navigator.vibrate?.(p); } catch (e) {} }
-  function ring() { bell(0, .6, 880); bell(.45, .6, 880); bell(.9, .7, 1175); buzz([300, 150, 300]); }
+  function ring() { beep(.75, 1320, .6); buzz([300, 150, 300]); }
   function start(sec, label, next, m) {
     if (!sec) return;
     track(m === 'timer' ? 'free-timer' : m + '-timer');
@@ -431,7 +428,7 @@ const Timer = (() => {
       <div class="tinfo"><b class="tl">${esc(label)}</b><small>${esc(next || '')}</small>
       <div class="tbtns"><button type="button" data-t="snd" class="tsnd"></button><button type="button" data-t="-15">−15</button><button type="button" data-t="15">+15</button><button type="button" data-t="skip" class="tskip">${t(m === 'rest' ? 'skip' : 'stop')}</button></div></div></div>`;
     el.hidden = false; el.classList.remove('over'); last = sec; paintSnd();
-    bell(0, .35, m === 'rest' ? 660 : 990); buzz(80);
+    buzz(80);
     iv = setInterval(tick, 250); tick();
   }
   function paintSnd() { const b = $('.tsnd', el); if (!b) return; b.innerHTML = icon(soundOn() ? 'bell' : 'bellOff'); b.setAttribute('aria-label', t(soundOn() ? 'sound_off' : 'sound_on')); b.classList.toggle('off', !soundOn()); }
@@ -439,7 +436,7 @@ const Timer = (() => {
     const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
     $('.tnum', el).textContent = mmss(left);
     $('.tfg', el).style.strokeDashoffset = C * (1 - left / total);
-    if (left > 0 && left <= 3 && left < last) tickSound();
+    if (left > 0 && left <= 3 && left < last) beep(.12, 880, .45);
     last = left;
     if (left > 0) return;
     clearInterval(iv); iv = null; ring();
@@ -680,7 +677,8 @@ async function vDo(id, q) {
       ${holdSecs(e.reps) ? `<button type="button" class="btn ghost hold" id="hold">▶ ${t('hold_timer', { t: mmss(holdSecs(e.reps)) })}</button>` : ''}
       ${e.note ? `<div class="coachnote"><b>${t('coach_note')}</b><p>${esc(e.note)}</p></div>` : '<div style="height:12px"></div>'}
       <table class="sets"><thead><tr><th>${t('set')}</th><th>${t('last_time')}</th><th>${t('kg')}</th><th>${t('reps')}</th><th>RPE</th><th></th></tr></thead><tbody>${rows}</tbody></table>
-      <div class="tstart" role="group" aria-label="${t('timer')}"><b>${t('timer')}</b>${TIMES.map(s => `<button type="button" class="chip" data-time="${s}">${mmss(s)}</button>`).join('')}</div>
+      <div class="tstart" role="group" aria-label="${t('timer')}"><b>${t('timer')}</b>${TIMES.map(s => `<button type="button" class="chip" data-time="${s}">${mmss(s)}</button>`).join('')}<button type="button" class="chip tcustom" aria-expanded="false" aria-controls="town">${t('timer_custom')}</button></div>
+      <form class="town" id="town" hidden><label><input name="m" inputmode="numeric" maxlength="2" value="${Math.floor(ownTime() / 60)}" aria-label="${t('timer_min')}">${t('timer_min')}</label><label><input name="s" inputmode="numeric" maxlength="2" value="${ownTime() % 60}" aria-label="${t('timer_sec')}">${t('timer_sec')}</label><button class="btn">${t('timer_start')}</button></form>
       <details class="rpehelp"><summary>${t('rpe_what')}</summary><p>${t('rpe_help')}</p></details>
       ${notes ? `<div class="mynote" data-ex="${e.id}"><label for="exnote">${t('my_note')}</label><small role="status" class="${unsaved(e) ? 'bad' : ''}">${unsaved(e) ? t('note_not_saved') : ''}</small>
         <textarea class="fld" id="exnote" rows="2" maxlength="500" placeholder="${t('my_note_ph')}">${esc(N[e.id] || '')}</textarea></div>` : ''}
@@ -713,6 +711,17 @@ async function vDo(id, q) {
     bindGo(m);
     const e = ex[i];
     $$('[data-time]', m).forEach(b => b.onclick = () => Timer.free(+b.dataset.time));
+    const own = $('#town', m), ownBtn = $('.tcustom', m);
+    if (own) {
+      ownBtn.onclick = () => { own.hidden = !own.hidden; ownBtn.classList.toggle('on', !own.hidden); ownBtn.setAttribute('aria-expanded', !own.hidden); };
+      $$('input', own).forEach(x => x.onfocus = () => x.select());
+      own.onsubmit = ev => {
+        ev.preventDefault();
+        const sec = (parseInt(own.elements.m.value) || 0) * 60 + (parseInt(own.elements.s.value) || 0);
+        if (sec < 1) return own.elements.m.focus();
+        store.set('timer-custom', String(sec)); document.activeElement?.blur(); Timer.free(sec);
+      };
+    }
     const xn = $('#exnote', m);
     if (xn) {
       const push = () => saveNote(e).catch(() => {});
