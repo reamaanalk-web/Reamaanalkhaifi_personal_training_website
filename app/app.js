@@ -676,7 +676,7 @@ async function vDo(id, q) {
     return `<section class="wex wcardx ${full(e) ? 'min' : ''}" data-k="${k}">
       <button type="button" class="wsum" aria-expanded="false"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span><b>${esc(name)}</b><small>${esc(sumText(e))}</small></span><em aria-hidden="true">${icon('fwd')}</em></button>
       <div class="wbody"><div class="whead"><h2>${esc(name)}</h2><button type="button" class="wico tbtn" aria-expanded="false" aria-controls="tm${k}" aria-label="${t('timer')}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/></svg></button>${notes ? `<button type="button" class="wico nbtn ${N[e.id] ? 'has' : ''}" aria-controls="nt${k}" aria-expanded="false" aria-label="${t('my_note')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z"/></svg></button>` : ''}</div>
-      <p class="wmeta">${kind ? `<b>${esc(kind)}</b> · ` : ''}${t('sets_rest', { s: e.sets, rest: e.rest_sec })}${e.target_rpe ? ` · <b class="aim">${t('aim_rpe', { n: +e.target_rpe })}</b>` : ''}</p>
+      <p class="wmeta">${kind ? `<b>${esc(kind)}</b> · ` : ''}${t('rest_s', { rest: e.rest_sec })}${e.target_rpe ? ` · <b class="aim">${t('aim_rpe', { n: +e.target_rpe })}</b>` : ''}</p>
       ${url ? `<a class="vid" href="${esc(url)}" target="_blank" rel="noopener" ${yt ? `style="background-image:url('https://i.ytimg.com/vi/${yt}/hqdefault.jpg')"` : ''}><span class="play">▶</span><span class="vt">${t('watch_how')}</span></a>` : ''}
       ${e.note ? `<p class="cnote2"><b>${t('coach_note')}:</b> ${esc(e.note)}</p>` : ''}
       <table class="sets"><thead><tr><th>${t('set')}</th><th>${t('last_time')}${prevDay ? `<small class="more">${esc(fmt(prevDay, { day: 'numeric', month: 'short' }))}</small>` : ''}</th><th>${t('kg')}</th><th>${t('set_reps')}</th><th>${t('actual_reps')}</th><th><button type="button" class="rpeq" aria-expanded="false" aria-label="${t('rpe_what')}">RPE</button></th><th></th></tr></thead><tbody>${rows}</tbody></table>
@@ -763,13 +763,12 @@ async function vDo(id, q) {
   function redrawRings(m) {
     const at = $('.rs', m)?.scrollLeft, r = $('.rings', m); if (!r) return;
     r.outerHTML = rings(); $('.rs', m).scrollLeft = at; bindGo(m);
-    
   }
   function bind(m) {
     bindGo(m);
     ex.forEach((e, k) => bindExercise(m, $(`.wex[data-k="${k}"]`, m), e, k));
     bindFinish(m);
-    const onScroll = () => { if (!$('.dohead', m)) return window.removeEventListener('scroll', onScroll); follow(m); };
+    const head = $('.dohead', m), onScroll = () => { if (!head.isConnected) return window.removeEventListener('scroll', onScroll); follow(m); };
     window.addEventListener('scroll', onScroll, { passive: true });
   }
   function bindExercise(m, box, e, k) {
