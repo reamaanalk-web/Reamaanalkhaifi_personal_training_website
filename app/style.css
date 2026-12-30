@@ -80,12 +80,26 @@ textarea.fld{resize:vertical;line-height:1.4}
 /* doing a workout */
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin:0 0 10px;min-height:28px}
 .top a{color:var(--red);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pg{height:6px;background:var(--soft);border-radius:9px;overflow:hidden;margin-bottom:10px}
-.pg i{display:block;height:100%;background:var(--red);transition:width .3s}
-.pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
-.pills button{flex:none;width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;font-size:13px;cursor:pointer;color:var(--mut)}
-.pills .ok{background:var(--tint);color:var(--red);border-color:var(--tint)}
-.pills .on{border-color:var(--red);color:var(--red)}
+/* workout strip: a ring per exercise, filled by its ticked sets */
+.rings{margin:6px 0 12px}
+.rs{position:relative;display:flex;overflow-x:auto;margin:0 -18px;padding:0 10px;scrollbar-width:none}.rs::-webkit-scrollbar{display:none}
+.rs button{position:relative;flex:none;width:88px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.rs button::before{content:"";position:absolute;top:25px;inset-inline:0;height:2px;background:var(--line)}
+.rs button:first-child::before{inset-inline-start:50%}
+.rs button:last-child::before{inset-inline-end:50%}
+.xrg{position:relative;display:grid;place-items:center;width:52px;height:52px}
+.xrg svg{position:absolute;inset:0;fill:none}
+.xrg b{position:relative;font-size:15px;font-weight:700}
+.xrg .ha{fill:var(--bg);stroke:var(--bg);stroke-width:2.5}
+.xrg .tr{fill:var(--bg);stroke:var(--line);stroke-width:4}
+.xrg .fi{stroke:var(--red);stroke-width:4}
+.xrg .tk{stroke:var(--mut);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.rs .on .ha{stroke:var(--ink)}
+.rs .ok .tr{fill:var(--red);stroke:var(--red)}
+.rs .ok .tk{stroke:#fff}
+.rs .nm{padding:0 4px;font-size:12px;line-height:15px;font-weight:500;color:var(--mut);text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.rs .on .nm{font-weight:800;color:var(--ink)}
+.rings p{display:flex;justify-content:space-between;margin:10px 0 0;font-size:14px;font-weight:600;color:var(--mut)}
 .vid{display:flex;align-items:flex-end;justify-content:space-between;height:170px;border-radius:18px;background:linear-gradient(160deg,#3a2a2c,#141414) center/cover;margin-bottom:12px;padding:12px;color:#fff;position:relative;overflow:hidden}
 .vid .play{position:absolute;inset:0;margin:auto;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--red);display:grid;place-items:center;font-size:20px;padding-inline-start:4px}
 .vid .vt{font-size:13px;font-weight:600;background:rgba(0,0,0,.5);border-radius:8px;padding:3px 8px}
@@ -99,6 +113,9 @@ textarea.fld{resize:vertical;line-height:1.4}
 .sets tr.dn td{background:var(--done)}
 .ck{width:38px;height:38px;border-radius:11px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;display:grid;place-items:center;color:transparent;font-size:17px;font-weight:700}
 .ck.on{background:var(--red);border-color:var(--red);color:#fff}
+.mynote{border:1px solid var(--line);border-radius:14px;padding:10px 12px 6px;margin:10px 0 12px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 8px}
+.mynote label{font-weight:700;font-size:14px}.mynote small{font-size:12px;color:var(--mut)}.mynote small.bad{color:var(--red);font-weight:600}
+.mynote .fld{resize:none;field-sizing:content;min-height:52px;border:0;padding:2px 0;margin:0;border-radius:0}.mynote .fld:focus{outline:0}.mynote:focus-within{border-color:var(--red)}
 .navr{display:flex;gap:8px;margin-top:6px}.navr .btn{flex:1}.navr .btn.ghost{flex:0 0 auto;width:auto;padding-inline:18px}
 .restbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:calc(100% - 36px);max-width:520px;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 12px 12px 18px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;z-index:6;box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
 .restbar button{background:var(--red);color:#fff;border:0;border-radius:10px;padding:8px 14px;font-weight:600;font-size:14px;cursor:pointer}
@@ -137,6 +154,7 @@ textarea.fld{resize:vertical;line-height:1.4}
 .tag.ok{background:var(--ink);color:var(--bg)}.tag.w{background:var(--done);color:var(--red)}
 .lg{display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;font-size:13px;padding:7px 0;border-bottom:1px solid var(--soft);align-items:center}
 .lg:last-of-type{border-bottom:0}
+.lg p{grid-column:1/-1;margin:0;background:var(--tint);border-radius:10px;padding:7px 9px;color:var(--ink);line-height:1.4;overflow-wrap:anywhere;white-space:pre-line;unicode-bidi:plaintext}.lg p b{white-space:normal;display:inline;font-size:inherit}
 .lg em{font-style:normal;color:var(--mut);white-space:nowrap}.lg b{white-space:nowrap}
 .pb{background:var(--red);color:#fff;font-size:10px;font-weight:700;border-radius:6px;padding:2px 6px;margin-inline-start:5px;vertical-align:1px}
 .help{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}
@@ -165,14 +183,15 @@ textarea.fld{resize:vertical;line-height:1.4}
 .card .cnote,.note p{unicode-bidi:plaintext}
 /* rest timer: pops up after each set */
 .timer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:calc(100% - 24px);max-width:536px;z-index:8}
-.tsheet{display:flex;align-items:center;gap:16px;background:#141414;color:#fff;border-radius:24px;padding:16px;box-shadow:0 18px 40px -12px rgba(0,0,0,.55)}
+.tsheet{position:relative;display:flex;align-items:center;gap:16px;background:#141414;color:#fff;border-radius:24px;padding:16px;box-shadow:0 18px 40px -12px rgba(0,0,0,.55)}
 .tdial{position:relative;width:112px;height:112px;flex:none}
 .tdial svg{width:100%;height:100%;display:block}
 .tbg{fill:none;stroke:#3a2a2d;stroke-width:9}
 .tfg{fill:none;stroke:var(--red);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
 .tnum{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr}
 .tinfo{flex:1;display:flex;flex-direction:column;gap:2px}
-.tinfo b{font-size:18px}.tinfo small{color:#E6CFCC;font-size:13px}
+.tclose{position:absolute;top:4px;inset-inline-end:4px;width:44px;height:44px;border:0;background:none;color:#fff;font-size:18px;font-weight:700;cursor:pointer}
+.tinfo b{font-size:18px;padding-inline-end:30px}.tinfo small{color:#E6CFCC;font-size:13px}
 .tbtns{display:flex;gap:6px;margin-top:10px}
 .tbtns button{flex:1;border:0;border-radius:12px;padding:11px 4px;font-weight:700;font-size:15px;cursor:pointer;background:#2b2224;color:#fff;direction:ltr}
 .tbtns .tskip{background:var(--red)}
@@ -181,6 +200,9 @@ textarea.fld{resize:vertical;line-height:1.4}
 .timer.over .tinfo small{color:#fff}
 .timer.over .tbtns button{background:rgba(0,0,0,.25)}
 .btn.hold{margin-top:12px}
+.tstart{display:flex;align-items:center;gap:8px;margin:14px 0 4px}
+.tstart b{font-size:14px;margin-inline-end:4px}
+.tstart .chip{flex:1;min-height:44px;padding:7px 4px;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
 /* library */
 .wseg{margin-bottom:12px}
 .seg a{flex:1;text-align:center;border-radius:9px;padding:9px;font-weight:600;color:var(--mut)}
@@ -195,7 +217,7 @@ textarea.fld{resize:vertical;line-height:1.4}
 .lex em{text-align:end;line-height:1.5}
 /* RPE + compact set table */
 .sets td{padding:6px 3px}.sets th{padding:4px 3px}
-.sets td.last{font-size:12px;line-height:1.2}.sets td.last small{display:block;color:var(--red);font-weight:600}
+.sets td.last{font-size:12px;line-height:1.2}.sets td.last small{display:block;color:var(--red);font-weight:600}.sets td.last small.pd{color:inherit;font-weight:400;font-size:11px;opacity:.8}
 .sets input.kg{width:52px}.sets input.rp{width:44px}
 .sets select.rpe{width:50px;font-weight:600;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:7px 2px;background:var(--bg);color:var(--ink);text-align:center;text-align-last:center;-webkit-appearance:none;appearance:none}
 .sets select.rpe:focus{outline:2px solid var(--red);outline-offset:-1px}
@@ -225,17 +247,13 @@ textarea.fld{resize:vertical;line-height:1.4}
 .cstats{display:flex;gap:8px;margin-bottom:4px}
 .cstats div{flex:1;background:var(--tint);border-radius:14px;padding:10px 6px;font-size:12px;color:var(--mut)}
 .cstats b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums;direction:ltr}
-/* coach note: tap to open or close; when closed, the first line still shows */
-.cnote{padding:11px 12px;cursor:pointer;user-select:none}
-.cnh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;color:var(--ink)}
-.cnh::after{content:'';width:8px;height:8px;border-right:2px solid var(--red);border-bottom:2px solid var(--red);transform:rotate(45deg);margin:-4px 4px 0;transition:transform .2s}
-.cnote.open .cnh::after{transform:rotate(-135deg);margin-top:4px}
-.cnote p{margin:4px 0 0;line-height:1.45}
-.cnote:not(.open) p{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-.cnote:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+/* coach note on an exercise: always shown in full */
+.coachnote{background:color-mix(in srgb,var(--red) 10%,transparent);border-inline-start:4px solid var(--red);border-radius:12px;padding:12px 14px;margin:14px 0;color:var(--ink)}
+.coachnote b{display:block;font-size:14px}
+.coachnote p{margin:4px 0 0;font-size:17px;line-height:1.45;overflow-wrap:anywhere;unicode-bidi:plaintext}
 .sets td.last{white-space:normal;min-width:58px}
 @media (prefers-reduced-motion:reduce){.cb2,.cb3{animation:none;stroke-dashoffset:0}.celebrate.in .cbadge{animation:none}.cbox{transition:none}}
-@media (prefers-reduced-motion:reduce){.pg i,.btn{transition:none}}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
 @media (min-width:600px){body{padding:24px 0}#app{border-radius:28px;min-height:calc(100vh - 48px);box-shadow:0 20px 50px -30px rgba(60,20,25,.4);overflow:hidden}.tb{bottom:24px;border-radius:0 0 28px 28px}}
 
 /* On phones the app fills the screen: use its own background everywhere, including behind the status bar */

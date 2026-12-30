@@ -381,6 +381,7 @@ function celebrate({ name, sets, total, volume, bests, onDone }) {
 // ───────── timer (rest after each set, or timed holds like planks) ─────────
 const holdSecs = reps => { const s = String(reps || ''); let m = s.match(/(\d+)\s*(?:s|sec|secs|seconds|ث)\b/i); if (m) return +m[1]; m = s.match(/(\d+)\s*min/i); return m ? +m[1] * 60 : 0; };
 const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const TIMES = [30, 60, 120, 300];   // start a timer by hand, without ticking a set
 const Timer = (() => {
   let el = null, end = 0, total = 1, iv = null, mode = 'rest', ctx = null, hideT = null, last = 0;
   const C = 2 * Math.PI * 52;
@@ -423,10 +424,10 @@ const Timer = (() => {
   function ring() { bell(0, .6, 880); bell(.45, .6, 880); bell(.9, .7, 1175); buzz([300, 150, 300]); }
   function start(sec, label, next, m) {
     if (!sec) return;
-    track(m === 'rest' ? 'rest-timer' : 'hold-timer');
+    track(m === 'timer' ? 'free-timer' : m + '-timer');
     ensure(); audio(); clearInterval(iv); clearTimeout(hideT);
     mode = m; total = sec; end = Date.now() + sec * 1000;
-    el.innerHTML = `<div class="tsheet ${m}"><div class="tdial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="tbg"/><circle cx="60" cy="60" r="52" class="tfg" stroke-dasharray="${C}" transform="rotate(-90 60 60)"/></svg><span class="tnum"></span></div>
+    el.innerHTML = `<div class="tsheet t-${m}"><button type="button" data-t="skip" class="tclose" aria-label="${t('close')}">✕</button><div class="tdial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="tbg"/><circle cx="60" cy="60" r="52" class="tfg" stroke-dasharray="${C}" transform="rotate(-90 60 60)"/></svg><span class="tnum"></span></div>
       <div class="tinfo"><b class="tl">${esc(label)}</b><small>${esc(next || '')}</small>
       <div class="tbtns"><button type="button" data-t="snd" class="tsnd"></button><button type="button" data-t="-15">−15</button><button type="button" data-t="15">+15</button><button type="button" data-t="skip" class="tskip">${t(m === 'rest' ? 'skip' : 'stop')}</button></div></div></div>`;
     el.hidden = false; el.classList.remove('over'); last = sec; paintSnd();
@@ -443,11 +444,11 @@ const Timer = (() => {
     if (left > 0) return;
     clearInterval(iv); iv = null; ring();
     el.classList.add('over');
-    $('.tl', el).textContent = t(mode === 'rest' ? 'rest_over' : 'hold_over');
+    $('.tl', el).textContent = t(mode + '_over');
     hideT = setTimeout(stop, 4000);
   }
   function stop() { clearInterval(iv); iv = null; clearTimeout(hideT); if (el) el.hidden = true; }
-  return { rest: (s, next) => start(s, t('rest'), next, 'rest'), hold: (s, label) => start(s, label, t('hold_go'), 'hold'), stop };
+  return { rest: (s, next) => start(s, t('rest'), next, 'rest'), hold: (s, label) => start(s, label, t('hold_go'), 'hold'), free: s => start(s, t('timer'), '', 'timer'), stop };
 })();
 
 // keep the phone screen on during a workout so the timer bell can ring
@@ -600,55 +601,97 @@ async function vToday(_, q) {
 }
 
 // ───────── CLIENT: do a workout ─────────
+// "Previous": for each set number, what was ticked the last time this exercise was done on another day.
+// A set skipped that day falls back to the workout before it. A completed workout only looks at days before its own.
+const exKey = s => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+function prevSets(all, e, a) {
+  const out = {}, day = l => l.scheduled_on || '';
+  all.filter(l => l.done && l.assignment_id !== a.id && exKey(l.exercise_name) === exKey(e.name) && (a.completed_at ? day(l) < a.scheduled_on : day(l) !== a.scheduled_on))
+    .sort((x, y) => day(y).localeCompare(day(x)) || (y.workout_exercise_id === e.id) - (x.workout_exercise_id === e.id) || String(y.updated_at).localeCompare(String(x.updated_at)))
+    .forEach(l => { out[l.set_no] ||= l; });
+  return out;
+}
 async function vDo(id, q) {
-  const [a, logs, all] = await Promise.all([api.assignment(id), api.logsFor(id), api.myLogs()]);
+  const [a, logs, all, notes] = await Promise.all([api.assignment(id), api.logsFor(id), api.myLogs(), api.exNotesFor(id)]);
   if (!a) throw new Error(t('not_found'));
   const ex = a.workout.exercises;
   const L = {}; logs.forEach(l => { L[`${l.workout_exercise_id}:${l.set_no}`] = l; });
-  // last time: most recent other session of the same exercise
-  const last = {};
-  ex.forEach(e => {
-    const prev = all.filter(l => l.exercise_name === e.name && l.assignment_id !== id && l.done);
-    if (!prev.length) return;
-    prev.sort((x, y) => (y.scheduled_on || '').localeCompare(x.scheduled_on || '') || y.updated_at.localeCompare(x.updated_at));
-    const aid = prev[0].assignment_id;
-    last[e.name] = {}; prev.filter(l => l.assignment_id === aid).forEach(l => { last[e.name][l.set_no] = l; });
-  });
+  const last = {}; ex.forEach(e => { last[e.id] = prevSets(all, e, a); });   // the "Previous" column
+  // the client's own note on each exercise: saved shortly after typing stops, and always before finishing
+  const N = {}, sent = {}, noteTimer = {}, noteBusy = {};
+  (notes || []).forEach(n => { if (n.workout_exercise_id) N[n.workout_exercise_id] = sent[n.workout_exercise_id] = n.note; });
+  const noteState = (exId, k) => { const s = $(`.mynote[data-ex="${exId}"] small`); if (s) { s.textContent = k ? t(k) : ''; s.classList.toggle('bad', k === 'note_not_saved'); } };
+  const saveNote = e => {
+    clearTimeout(noteTimer[e.id]);
+    // one save at a time per exercise, so an older text can never land after a newer one
+    return (noteBusy[e.id] = (noteBusy[e.id] || Promise.resolve()).catch(() => {}).then(async () => {
+      const text = (N[e.id] || '').trim();
+      if (text === (sent[e.id] || '')) return;
+      noteState(e.id, 'saving');
+      try { await api.saveExNote({ assignment_id: id, workout_exercise_id: e.id, exercise_name: e.name, note: text }); sent[e.id] = text; noteState(e.id, 'saved'); }
+      catch (err) { noteState(e.id, 'note_not_saved'); throw err; }
+    }));
+  };
+  const unsaved = e => (N[e.id] || '').trim() !== (sent[e.id] || '');
   let i = Math.min(Math.max(+q.get('e') || 0, 0), ex.length);
   const total = ex.reduce((s, e) => s + e.sets, 0);
   const doneCount = () => Object.values(L).filter(l => l.done && ex.some(e => e.id === l.workout_exercise_id && l.set_no <= e.sets)).length;
+
+  // the strip at the top: a ring per exercise that fills as its sets are ticked, then Finish
+  const setsDone = x => Array.from({ length: x.sets }, (_, s) => L[`${x.id}:${s + 1}`]?.done).filter(Boolean).length;
+  const shortName = n => n.replace(/^[A-Z][A-Z &/]+\s*[-–:]\s*/, '');   // "PULL - Face Pull" → "Face Pull"
+  function rings() {
+    const left = ex.filter(x => x.sets && setsDone(x) < x.sets).length, C = 2 * Math.PI * 18;
+    const ring = (k, f, inner, name, label) => `<button type="button" data-go="${k}" class="${k === i ? 'on' : ''} ${f >= 1 ? 'ok' : ''}" ${k === i ? 'aria-current="step"' : ''} aria-label="${esc(label)}">
+      <span class="xrg"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="ha" cx="26" cy="26" r="${k === i ? 24 : 20}"/><circle class="tr" cx="26" cy="26" r="18"/>${f > 0 ? `<circle class="fi" cx="26" cy="26" r="18" stroke-dasharray="${f * C} ${C}" transform="rotate(-90 26 26)"/>` : ''}${inner === '✓' ? '<path class="tk" d="M19 26.5l5 5 9.5-10"/>' : ''}</svg>${inner === '✓' ? '' : `<b>${inner}</b>`}</span><span class="nm">${esc(name)}</span></button>`;
+    return `<div class="rings"><div class="rs">${ex.map((x, k) => {
+      const n = setsDone(x), f = x.sets ? n / x.sets : 0;
+      return ring(k, f, f >= 1 ? '✓' : k + 1, shortName(x.name), `${t('ex_x_of_y', { x: k + 1, y: ex.length })}: ${x.name}, ${n}/${x.sets} ${t('sets')}`);
+    }).join('')}${ring(ex.length, 0, '✓', t('finish'), t('finish'))}</div>
+      <p><span>${i < ex.length ? t('ex_x_of_y', { x: i + 1, y: ex.length }) : ''}</span><span>${left ? t('n_left', { n: left }) : ex.length ? t('all_done') : ''}</span></p></div>`;
+  }
+  // slide the strip so the current exercise sits in the middle; from = where it was before a repaint
+  function centerRing(m, from) {
+    const s = $('.rs', m), b = $('.rs .on', m); if (!s || !b) return;
+    if (from != null) s.scrollLeft = from;
+    const sr = s.getBoundingClientRect(), br = b.getBoundingClientRect();
+    const calm = from == null || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    s.scrollBy({ left: br.left + br.width / 2 - sr.left - sr.width / 2, behavior: calm ? 'auto' : 'smooth' });
+  }
 
   function view() {
     if (i >= ex.length || !ex.length) return finishView();
     const e = ex[i], yt = ytId(e.video_url), url = safeUrl(e.video_url);
     const rows = Array.from({ length: e.sets }, (_, k) => {
-      const n = k + 1, l = L[`${e.id}:${n}`], p = last[e.name]?.[n];
+      const n = k + 1, l = L[`${e.id}:${n}`], p = last[e.id][n];
       const w = l?.weight ?? p?.weight ?? '', r = l?.reps ?? p?.reps ?? (parseInt(e.reps) || ''), rp = l?.rpe ?? '';
       const lastTxt = p ? (p.weight != null ? `${+p.weight} ${t('kg')} × ${p.reps ?? '–'}` : `${p.reps ?? '–'}`) : '–';
-      return `<tr class="${l?.done ? 'dn' : ''}" data-n="${n}"><td><b>${n}</b></td><td class="last">${esc(lastTxt)}${p?.rpe != null ? `<small>@${+p.rpe}</small>` : ''}</td>
+      return `<tr class="${l?.done ? 'dn' : ''}" data-n="${n}"><td><b>${n}</b></td><td class="last">${esc(lastTxt)}${p?.rpe != null ? `<small>@${+p.rpe}</small>` : ''}${p?.scheduled_on ? `<small class="pd">${esc(fmt(p.scheduled_on, { day: 'numeric', month: 'short' }))}</small>` : ''}</td>
         <td><input class="kg" inputmode="decimal" value="${esc(w)}" aria-label="${t('set')} ${n} ${t('kg')}"></td>
         <td><input class="rp" inputmode="numeric" value="${esc(r)}" aria-label="${t('set')} ${n} ${t('reps')}"></td>
         <td><select class="rpe" aria-label="${t('set')} ${n} RPE"><option value="">–</option>${RPES.map(v => `<option value="${v}" ${+rp === v ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
         <td><button type="button" class="ck ${l?.done ? 'on' : ''}" aria-pressed="${!!l?.done}" aria-label="${t('mark_done', { n })}">✓</button></td></tr>`;
     }).join('');
-    return `<div class="top"><a href="#/today">${icon('back')} ${esc(wName(a.workout))}</a><span>${t('x_of_y', { x: i + 1, y: ex.length })}</span></div>
-      <div class="pg"><i style="width:${total ? doneCount() / total * 100 : 0}%"></i></div>
-      <div class="pills">${ex.map((x, k) => `<button type="button" data-go="${k}" class="${k === i ? 'on' : ''} ${x.sets && Array.from({ length: x.sets }, (_, s) => L[`${x.id}:${s + 1}`]?.done).every(Boolean) ? 'ok' : ''}">${k + 1}</button>`).join('')}<button type="button" data-go="${ex.length}" aria-label="${t('finish')}">✓</button></div>
+    return `<div class="top"><a href="#/today">${icon('back')} ${esc(wName(a.workout))}</a></div>
+      ${rings()}
       ${url ? `<a class="vid" href="${esc(url)}" target="_blank" rel="noopener" ${yt ? `style="background-image:url('https://i.ytimg.com/vi/${yt}/hqdefault.jpg')"` : ''}><span class="play">▶</span><span class="vt">${t('watch_how')}</span></a>` : ''}
       <h1 class="h" style="margin-bottom:4px">${esc(e.name)}</h1>
       <p class="hi" style="margin:0">${t('sets_meta', { s: e.sets, r: e.reps, rest: e.rest_sec })}${e.target_rpe ? ` · <b class="aim">${t('aim_rpe', { n: +e.target_rpe })}</b>` : ''}</p>
       ${holdSecs(e.reps) ? `<button type="button" class="btn ghost hold" id="hold">▶ ${t('hold_timer', { t: mmss(holdSecs(e.reps)) })}</button>` : ''}
-      ${e.note ? `<div class="note cnote ${store.get('coach-note') === 'closed' ? '' : 'open'}" role="button" tabindex="0" aria-expanded="${store.get('coach-note') !== 'closed'}"><div class="cnh">${t('coach_note')}</div><p>${esc(e.note)}</p></div>` : '<div style="height:12px"></div>'}
+      ${e.note ? `<div class="coachnote"><b>${t('coach_note')}</b><p>${esc(e.note)}</p></div>` : '<div style="height:12px"></div>'}
       <table class="sets"><thead><tr><th>${t('set')}</th><th>${t('last_time')}</th><th>${t('kg')}</th><th>${t('reps')}</th><th>RPE</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="tstart" role="group" aria-label="${t('timer')}"><b>${t('timer')}</b>${TIMES.map(s => `<button type="button" class="chip" data-time="${s}">${mmss(s)}</button>`).join('')}</div>
       <details class="rpehelp"><summary>${t('rpe_what')}</summary><p>${t('rpe_help')}</p></details>
+      ${notes ? `<div class="mynote" data-ex="${e.id}"><label for="exnote">${t('my_note')}</label><small role="status" class="${unsaved(e) ? 'bad' : ''}">${unsaved(e) ? t('note_not_saved') : ''}</small>
+        <textarea class="fld" id="exnote" rows="2" maxlength="500" placeholder="${t('my_note_ph')}">${esc(N[e.id] || '')}</textarea></div>` : ''}
       <div class="navr">${i > 0 ? `<button type="button" class="btn ghost" data-go="${i - 1}">${icon('back')} ${t('prev')}</button>` : ''}
         <button type="button" class="btn" data-go="${i + 1}">${i + 1 < ex.length ? t('next_ex', { name: ex[i + 1].name }) : t('finish')}</button></div>
 `;
   }
   function finishView() {
     const n = doneCount();
-    return `<div class="top"><a href="#/today">${icon('back')} ${esc(wName(a.workout))}</a><span></span></div>
-      <div class="pg"><i style="width:${total ? n / total * 100 : 0}%"></i></div>
+    return `<div class="top"><a href="#/today">${icon('back')} ${esc(wName(a.workout))}</a></div>
+      ${rings()}
       <div class="finish"><div class="big">${n}/${total}</div><p>${t('sets_logged')}</p>
       ${a.completed_at ? `<p class="ok">${t('completed_on', { d: relDay(ymd(dayOf(a.completed_at))) })}</p>` : ''}
       <label class="lbl" for="note">${t('note_for_coach')}</label>
@@ -657,18 +700,25 @@ async function vDo(id, q) {
       ${ex.length ? `<button type="button" class="link" data-go="0">${t('back_to_ex')}</button>` : ''}</div>`;
   }
   function paint(el) {
-    const m = $('.main', el); m.innerHTML = (api.demo ? `<div class="demo">${t('demo_banner')}</div>` : '') + view();
+    const m = $('.main', el), at = $('.rs', m)?.scrollLeft; m.innerHTML = (api.demo ? `<div class="demo">${t('demo_banner')}</div>` : '') + view();
     history.replaceState(null, '', `#/do/${id}?e=${i}`);
-    bind(m);
+    bind(m); centerRing(m, at);
+  }
+  const bindGo = m => $$('[data-go]', m).forEach(b => b.onclick = () => { i = +b.dataset.go; if (i >= ex.length) Timer.stop(); paint($('#app')); window.scrollTo(0, 0); });
+  function redrawRings(m) {
+    const at = $('.rs', m)?.scrollLeft, r = $('.rings', m); if (!r) return;
+    r.outerHTML = rings(); $('.rs', m).scrollLeft = at; bindGo($('.rings', m));
   }
   function bind(m) {
-    $$('[data-go]', m).forEach(b => b.onclick = () => { i = +b.dataset.go; if (i >= ex.length) Timer.stop(); paint($('#app')); window.scrollTo(0, 0); });
+    bindGo(m);
     const e = ex[i];
-    // remember whether the client likes the coach note open or closed
-    const cn = $('.cnote', m);
-    const flip = () => { const o = cn.classList.toggle('open'); cn.setAttribute('aria-expanded', o); store.set('coach-note', o ? 'open' : 'closed'); };
-    cn?.addEventListener('click', flip);
-    cn?.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); flip(); } });
+    $$('[data-time]', m).forEach(b => b.onclick = () => Timer.free(+b.dataset.time));
+    const xn = $('#exnote', m);
+    if (xn) {
+      const push = () => saveNote(e).catch(() => {});
+      xn.oninput = () => { N[e.id] = xn.value; noteState(e.id, ''); clearTimeout(noteTimer[e.id]); noteTimer[e.id] = setTimeout(push, 800); };
+      xn.onchange = push;
+    }
     $('#hold', m)?.addEventListener('click', () => Timer.hold(holdSecs(e.reps), e.name));
     $$('tr[data-n]', m).forEach(tr => {
       const n = +tr.dataset.n, key = `${e.id}:${n}`, btn = $('.ck', tr);
@@ -681,9 +731,9 @@ async function vDo(id, q) {
         const row = { assignment_id: id, workout_exercise_id: e.id, exercise_name: e.name, set_no: n, ...read(), done };
         const prev = L[key]; L[key] = row;
         tr.classList.toggle('dn', done); btn.classList.toggle('on', done); btn.setAttribute('aria-pressed', done);
-        $('.pg i', m).style.width = `${total ? doneCount() / total * 100 : 0}%`;
+        redrawRings(m);
         try { await api.saveSet(row); } catch (err) {
-          L[key] = prev; tr.classList.toggle('dn', !!prev?.done); btn.classList.toggle('on', !!prev?.done); toast(niceErr(err));
+          L[key] = prev; tr.classList.toggle('dn', !!prev?.done); btn.classList.toggle('on', !!prev?.done); redrawRings(m); toast(niceErr(err));
         }
       };
       btn.onclick = () => {
@@ -698,6 +748,7 @@ async function vDo(id, q) {
       $$('input,select', tr).forEach(inp => inp.onchange = () => { if (L[key]?.done) persist(true); });
     });
     $('#fin', m)?.addEventListener('click', ev => busy(ev.currentTarget, async () => {
+      if (notes) await Promise.all(ex.map(saveNote));
       await api.complete(id, $('#note').value);
       if (a.completed_at) { toast(t('saved')); return go('#/today'); }
       Timer.stop();
@@ -711,7 +762,7 @@ async function vDo(id, q) {
       celebrate({ name: (S.me.full_name || '').split(' ')[0], sets: doneCount(), total, volume, bests, onDone: () => go('#/today') });
     }));
   }
-  return { tabs: false, body: view(), after: el => { bind($('.main', el)); Wake.on(); } };
+  return { tabs: false, body: view(), after: el => { bind($('.main', el)); centerRing($('.main', el)); Wake.on(); } };
 }
 
 // ───────── CLIENT: progress ─────────
@@ -872,7 +923,7 @@ async function vClients() {
 // ───────── COACH: one client ─────────
 async function vClient(id) {
   const t0 = today();
-  const [c, asg, logs] = await Promise.all([api.client(id), api.assignmentsRange(ymd(addDays(t0, -60)), ymd(addDays(t0, 60)), id), api.logsForClient(id)]);
+  const [c, asg, logs, exNotes] = await Promise.all([api.client(id), api.assignmentsRange(ymd(addDays(t0, -60)), ymd(addDays(t0, 60)), id), api.logsForClient(id), api.exNotesForClient(id)]);
   if (!c) throw new Error(t('not_found'));
   const { bestSet } = analyse(logs);
   // colour by date: done, missed (date passed, not done), today, upcoming
@@ -882,14 +933,15 @@ async function vClient(id) {
   const upcoming = asg.filter(a => a.scheduled_on > ymd(t0) && !a.completed_at);
   const recent = asg.filter(a => a.scheduled_on <= ymd(t0) || a.completed_at).sort((x, y) => y.scheduled_on.localeCompare(x.scheduled_on)).slice(0, 10);
   const block = a => {
-    const al = logs.filter(l => l.assignment_id === a.id);
+    const al = logs.filter(l => l.assignment_id === a.id), an = exNotes.filter(n => n.assignment_id === a.id), who = esc((c.full_name || '').split(' ')[0]);
     const lines = a.workout.exercises.map(e => {
       const ls = al.filter(l => (l.workout_exercise_id === e.id || (!l.workout_exercise_id && l.exercise_name === e.name)) && l.done);
       const top = ls.filter(l => l.weight != null).sort((x, y) => y.weight - x.weight || (y.reps || 0) - (x.reps || 0))[0] || ls[0];
-      return `<div class="lg"><span>${esc(e.name)}</span><b>${top ? esc(setText(top) + rpeTag(top.rpe)) : '—'}${top && bestSet[`${a.id}:${e.name}`] ? `<span class="pb">${t('best')}</span>` : ''}</b><em>${ls.length}/${e.sets}</em></div>`;
+      const en = an.find(n => n.workout_exercise_id === e.id || (!n.workout_exercise_id && n.exercise_name === e.name));
+      return `<div class="lg"><span>${esc(e.name)}</span><b>${top ? esc(setText(top) + rpeTag(top.rpe)) : '—'}${top && bestSet[`${a.id}:${e.name}`] ? `<span class="pb">${t('best')}</span>` : ''}</b><em>${ls.length}/${e.sets}</em>${en ? `<p><b>${who}:</b> ${esc(en.note)}</p>` : ''}</div>`;
     }).join('');
     const status = a.completed_at ? `<span class="tag st-done">${t('done')}</span>` : a.scheduled_on < ymd(t0) ? `<span class="tag st-missed">${t('missed')}</span>` : al.length ? `<span class="tag st-today">${t('in_progress')}</span>` : `<span class="tag st-today">${t('today')}</span>`;
-    const inner = `<div class="blkh"><b>${esc(a.workout.name)}</b>${status}</div>${al.length || a.completed_at ? lines : ''}
+    const inner = `<div class="blkh"><b>${esc(a.workout.name)}</b>${status}</div>${al.length || an.length || a.completed_at ? lines : ''}
       ${a.client_note ? `<div class="note"><b>${esc((c.full_name || '').split(' ')[0])}:</b> ${esc(a.client_note)}</div>` : ''}`;
     return `<div class="wlist rlist di"><div class="wcard bcard st-${stOf(a)}" data-id="${a.id}"><div class="wacts"><button type="button" class="wact mv" data-mv="${a.id}" tabindex="-1" aria-label="${esc(t('reschedule'))}: ${esc(a.workout.name)}">${icon('cal')}<span>${t('reschedule')}</span></button></div><div class="wrow blk st-${stOf(a)}">${inner}</div></div></div>`;
   };

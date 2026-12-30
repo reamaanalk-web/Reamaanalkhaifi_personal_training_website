@@ -141,6 +141,12 @@
       async logsFor(id) { return chk(await sb.from('set_logs').select('*').eq('assignment_id', id)); },
       async myLogs() { return chk(await sb.from('set_logs').select('*,assignment:assignments(scheduled_on)').eq('client_id', uid).order('updated_at', { ascending: false }).limit(5000)).map(normLog); },
       async saveSet(row) { chk(await sb.from('set_logs').upsert({ ...row, client_id: uid, updated_at: new Date().toISOString() }, { onConflict: 'assignment_id,workout_exercise_id,set_no' })); },
+      // A client's own note on each exercise. null = the setup hasn't been run yet, so the apps hide the note box.
+      async exNotesFor(id) { const r = await sb.from('exercise_notes').select('*').eq('assignment_id', id); return r.error ? null : r.data; },
+      async saveExNote(row) {
+        if (!row.note) { chk(await sb.from('exercise_notes').delete().eq('assignment_id', row.assignment_id).eq('workout_exercise_id', row.workout_exercise_id)); return; }
+        chk(await sb.from('exercise_notes').upsert({ ...row, client_id: uid, updated_at: new Date().toISOString() }, { onConflict: 'assignment_id,workout_exercise_id' }));
+      },
       async complete(id, note) { chk(await sb.rpc('complete_assignment', { p_id: id, p_note: note })); },
 
       // coach
@@ -154,6 +160,7 @@
       async assignmentsRange(from, to, clientId) {
         return chk(await tryX(x => { let q = sb.from('assignments').select(AS_(x)).gte('scheduled_on', from).lte('scheduled_on', to).order('scheduled_on'); if (clientId) q = q.eq('client_id', clientId); return q; })).map(norm);
       },
+      async exNotesForClient(id) { const r = await sb.from('exercise_notes').select('*').eq('client_id', id).order('updated_at', { ascending: false }).limit(1000); return r.error ? [] : r.data; },
       async logsForClient(id) { return chk(await sb.from('set_logs').select('*,assignment:assignments(scheduled_on)').eq('client_id', id).limit(5000)).map(normLog); },
       async workouts() {
         const q = () => sb.from('workouts').select('*,exercises:workout_exercises(*)').eq('archived', false);
@@ -242,6 +249,7 @@
     let D = null, uid = null;
     try { D = JSON.parse(localStorage.getItem(KEY) || 'null'); uid = localStorage.getItem(UKEY); } catch (e) {}
     if (!D) D = seed();
+    D.exNotes = D.exNotes || [];
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); if (uid) localStorage.setItem(UKEY, uid); else localStorage.removeItem(UKEY); } catch (e) {} };
     const clone = v => v === undefined ? v : JSON.parse(JSON.stringify(v));
     const wait = v => new Promise(r => setTimeout(() => r(clone(v)), 80));
@@ -257,7 +265,7 @@
       async session() { return uid && D.profiles.some(p => p.id === uid) ? { demo: true } : null; },
       onSignOut() {},
       async demoLogin(role) { uid = role === 'coach' ? 'coach' : 'sara'; save(); },
-      async resetDemo() { D = seed(); save(); },
+      async resetDemo() { D = seed(); D.exNotes = D.exNotes || []; save(); },
       async signOut() { const ids = JSON.parse(localStorage.getItem('bbr_demo_acc') || '[]').filter(x => x !== uid); localStorage.setItem('bbr_demo_acc', JSON.stringify(ids)); uid = null; save(); },
       accounts() { const ids = JSON.parse(localStorage.getItem('bbr_demo_acc') || '[]'); return ids.map(id => { const p = D.profiles.find(x => x.id === id); return p && { id, name: p.full_name, email: p.email, role: p.role, current: id === uid }; }).filter(Boolean); },
       async saveAccount(me) { const ids = JSON.parse(localStorage.getItem('bbr_demo_acc') || '[]'); if (me && !ids.includes(me.id)) { ids.push(me.id); localStorage.setItem('bbr_demo_acc', JSON.stringify(ids)); } },
@@ -274,6 +282,13 @@
         const i = D.logs.findIndex(l => l.assignment_id === row.assignment_id && l.workout_exercise_id === row.workout_exercise_id && l.set_no === row.set_no);
         const r = { ...row, client_id: uid, updated_at: new Date().toISOString() };
         if (i >= 0) D.logs[i] = { ...D.logs[i], ...r }; else D.logs.push({ id: id(), ...r });
+        save(); return wait();
+      },
+      async exNotesFor(aid) { return wait(D.exNotes.filter(n => n.assignment_id === aid)); },
+      async exNotesForClient(cid) { return wait(D.exNotes.filter(n => n.client_id === cid)); },
+      async saveExNote(row) {
+        D.exNotes = D.exNotes.filter(n => !(n.assignment_id === row.assignment_id && n.workout_exercise_id === row.workout_exercise_id));
+        if (row.note) D.exNotes.push({ ...row, client_id: uid, updated_at: new Date().toISOString() });
         save(); return wait();
       },
       async complete(aid, note) { const a = D.assignments.find(a => a.id === aid && a.client_id === uid); if (!a) fail('not_found'); a.completed_at = a.completed_at || new Date().toISOString(); a.client_note = (note || '').trim() || null; save(); return wait(); },
