@@ -2,6 +2,7 @@
 // Same queries as app/api.js so the web app and the phone app always agree.
 import { chk, supabase } from './supabase';
 import type { Profile } from './auth';
+import type { ExNote } from './workouts';
 
 export type ClientProfile = Profile & { created_at?: string | null };
 export type Consultation = Record<string, any> & { created_at: string };
@@ -53,6 +54,12 @@ export async function assignmentsRange(from: string, to: string, clientId?: stri
 export async function logsForClient(id: string): Promise<CLog[]> {
   const rows = chk(await supabase.from('set_logs').select('*,assignment:assignments(scheduled_on)').eq('client_id', id).limit(5000)) as (CLog & { assignment?: { scheduled_on: string } })[];
   return rows.map(l => ({ ...l, scheduled_on: l.assignment?.scheduled_on }));
+}
+
+// the client's notes on single exercises (empty until the database setup is run)
+export async function exNotesForClient(id: string): Promise<ExNote[]> {
+  const r = await supabase.from('exercise_notes').select('assignment_id,workout_exercise_id,exercise_name,note').eq('client_id', id).order('updated_at', { ascending: false }).limit(1000);
+  return r.error ? [] : (r.data as ExNote[]);
 }
 
 export async function moveAssignment(id: string, day: string) { chk(await supabase.from('assignments').update({ scheduled_on: day }).eq('id', id)); }
