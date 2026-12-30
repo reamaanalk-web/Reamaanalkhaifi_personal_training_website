@@ -80,12 +80,26 @@ textarea.fld{resize:vertical;line-height:1.4}
 /* doing a workout */
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mut);margin:0 0 10px;min-height:28px}
 .top a{color:var(--red);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pg{height:6px;background:var(--soft);border-radius:9px;overflow:hidden;margin-bottom:10px}
-.pg i{display:block;height:100%;background:var(--red);transition:width .3s}
-.pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
-.pills button{flex:none;width:34px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;font-size:13px;cursor:pointer;color:var(--mut)}
-.pills .ok{background:var(--tint);color:var(--red);border-color:var(--tint)}
-.pills .on{border-color:var(--red);color:var(--red)}
+/* workout strip: a ring per exercise, filled by its ticked sets */
+.rings{margin:6px 0 12px}
+.rs{position:relative;display:flex;overflow-x:auto;margin:0 -18px;padding:0 10px;scrollbar-width:none}.rs::-webkit-scrollbar{display:none}
+.rs button{position:relative;flex:none;width:88px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.rs button::before{content:"";position:absolute;top:25px;inset-inline:0;height:2px;background:var(--line)}
+.rs button:first-child::before{inset-inline-start:50%}
+.rs button:last-child::before{inset-inline-end:50%}
+.xrg{position:relative;display:grid;place-items:center;width:52px;height:52px}
+.xrg svg{position:absolute;inset:0;fill:none}
+.xrg b{position:relative;font-size:15px;font-weight:700}
+.xrg .ha{fill:var(--bg);stroke:var(--bg);stroke-width:2.5}
+.xrg .tr{fill:var(--bg);stroke:var(--line);stroke-width:4}
+.xrg .fi{stroke:var(--red);stroke-width:4}
+.xrg .tk{stroke:var(--mut);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.rs .on .ha{stroke:var(--ink)}
+.rs .ok .tr{fill:var(--red);stroke:var(--red)}
+.rs .ok .tk{stroke:#fff}
+.rs .nm{padding:0 4px;font-size:12px;line-height:15px;font-weight:500;color:var(--mut);text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.rs .on .nm{font-weight:800;color:var(--ink)}
+.rings p{display:flex;justify-content:space-between;margin:10px 0 0;font-size:14px;font-weight:600;color:var(--mut)}
 .vid{display:flex;align-items:flex-end;justify-content:space-between;height:170px;border-radius:18px;background:linear-gradient(160deg,#3a2a2c,#141414) center/cover;margin-bottom:12px;padding:12px;color:#fff;position:relative;overflow:hidden}
 .vid .play{position:absolute;inset:0;margin:auto;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--red);display:grid;place-items:center;font-size:20px;padding-inline-start:4px}
 .vid .vt{font-size:13px;font-weight:600;background:rgba(0,0,0,.5);border-radius:8px;padding:3px 8px}
@@ -235,7 +249,7 @@ textarea.fld{resize:vertical;line-height:1.4}
 .cnote:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .sets td.last{white-space:normal;min-width:58px}
 @media (prefers-reduced-motion:reduce){.cb2,.cb3{animation:none;stroke-dashoffset:0}.celebrate.in .cbadge{animation:none}.cbox{transition:none}}
-@media (prefers-reduced-motion:reduce){.pg i,.btn{transition:none}}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
 @media (min-width:600px){body{padding:24px 0}#app{border-radius:28px;min-height:calc(100vh - 48px);box-shadow:0 20px 50px -30px rgba(60,20,25,.4);overflow:hidden}.tb{bottom:24px;border-radius:0 0 28px 28px}}
 
 /* On phones the app fills the screen: use its own background everywhere, including behind the status bar */
