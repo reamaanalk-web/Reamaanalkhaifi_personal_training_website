@@ -24,7 +24,7 @@ window.STRINGS = {
     in_this_workout: 'In this workout', in_these_workouts: 'In these workouts', rest_day: 'Rest day', rest_day_sub: 'Nothing planned. Recover well: walk, stretch, sleep.',
     coming_up: 'Coming up',
     ex_x_of_y: 'Exercise {x} of {y}', n_left: '{n} left', all_done: 'All done', watch_how: 'Watch how', sets_meta: '{s} sets · {r} reps · rest {rest} s',
-    coach_note: 'Coach note', set: 'Set', last_time: 'Last time', kg: 'kg', reps: 'Reps', mark_done: 'Mark set {n} done',
+    coach_note: 'Coach note', set: 'Set', last_time: 'Previous', kg: 'kg', reps: 'Reps', mark_done: 'Mark set {n} done',
     prev: 'Back', next_ex: 'Next: {name}', finish: 'Finish', skip: 'Skip',
     sets_logged: 'sets logged', completed_on: 'Completed {d}', note_for_coach: 'Anything to tell your coach?',
     note_ph: 'How did it feel? Any pain or problems?', save_note: 'Save note', finish_workout: 'Finish workout',

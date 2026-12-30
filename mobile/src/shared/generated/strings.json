@@ -53,7 +53,7 @@
   "sets_meta": "{s} sets · {r} reps · rest {rest} s",
   "coach_note": "Coach note",
   "set": "Set",
-  "last_time": "Last time",
+  "last_time": "Previous",
   "kg": "kg",
   "reps": "Reps",
   "mark_done": "Mark set {n} done",
