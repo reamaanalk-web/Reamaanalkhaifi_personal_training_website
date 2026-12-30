@@ -9,7 +9,7 @@ import { GearChips } from '../../components/Gear';
 import { Icon } from '../../components/Icon';
 import { toast } from '../../components/Toast';
 import { LIBRARY, isFav, libFavs, libWorkout, saveWorkout, setLibFav } from '../../lib/coachWorkouts';
-import { fonts, useTheme } from '../../lib/theme';
+import { fonts, useTheme, radius } from '../../lib/theme';
 import { estMin } from '../../shared/logic';
 import { t } from '../../shared/strings';
 
@@ -27,7 +27,7 @@ export default function LibWorkout() {
     try { await setLibFav(L.id, !on); toast(t(!on ? 'faved' : 'unfaved')); } catch { setFavs(f => ({ ...f, [L.id]: on })); toast(t('err_needs_setup')); }
   };
   const stat = (v: string | number, label: string) => (
-    <View style={{ flex: 1, backgroundColor: c.tint, borderRadius: 16, paddingVertical: 12, alignItems: 'center' }}>
+    <View style={{ flex: 1, backgroundColor: c.tint, borderRadius: radius.box, paddingVertical: 12, alignItems: 'center' }}>
       <Text style={{ fontFamily: fonts.bold, fontSize: 20, color: c.ink }}>{v}</Text>
       <Text style={{ fontSize: 12, color: c.mut, fontFamily: fonts.body }}>{label}</Text>
     </View>
@@ -35,7 +35,7 @@ export default function LibWorkout() {
   return (
     <DetailScreen back={t('library')} right={
       <Pressable onPress={heart} hitSlop={10} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={t(on ? 'unfav' : 'fav')}
-        style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.red + '18' : c.soft }}>
+        style={{ width: 36, height: 36, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.red + '18' : c.soft }}>
         <Icon name="heart" size={20} color={on ? c.red : c.mut} filled={on} />
       </Pressable>}>
       <Text style={{ fontSize: 11, fontFamily: fonts.bold, letterSpacing: 0.5, textTransform: 'uppercase', color: c.red, marginTop: 8 }}>{t('cat_' + L.cat)} · {t('lvl_' + L.level)} · {t('eq_' + L.equip)}</Text>
@@ -44,14 +44,14 @@ export default function LibWorkout() {
       <View style={{ flexDirection: 'row', gap: 8, marginVertical: 14 }}>
         {stat(w.exercises.length, t('exercises'))}{stat(w.exercises.reduce((s, e) => s + e.sets, 0), t('sets'))}{stat(estMin(w.exercises), t('minutes'))}
       </View>
-      <View style={{ backgroundColor: c.tint, borderRadius: 16, padding: 14, marginBottom: 14, gap: 12 }}>
+      <View style={{ backgroundColor: c.tint, borderRadius: radius.box, padding: 14, marginBottom: 14, gap: 12 }}>
         <Text style={{ color: c.ink, fontFamily: fonts.body, fontSize: 14 }}><Text style={{ fontFamily: fonts.bold }}>{t('notes_label')} </Text>{w.notes}</Text>
         <GearChips exercises={w.exercises} />
       </View>
-      <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: 18, overflow: 'hidden', marginBottom: 16 }}>
+      <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, overflow: 'hidden', marginBottom: 16 }}>
         {w.exercises.map((e, k) => (
           <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderTopWidth: k ? 1 : 0, borderTopColor: c.soft }}>
-            <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.bold, fontSize: 13, color: c.ink }}>{k + 1}</Text></View>
+            <View style={{ width: 28, height: 28, borderRadius: radius.round, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.bold, fontSize: 13, color: c.ink }}>{k + 1}</Text></View>
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: fonts.semibold, fontSize: 15, color: c.ink }}>{e.name}</Text>
               {e.note ? <Muted style={{ fontSize: 12 }}>{e.note}</Muted> : null}

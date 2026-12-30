@@ -15,7 +15,7 @@ import { useAuth } from '../../lib/auth';
 import { loadClient, type ClientProfile } from '../../lib/clients';
 import { BM_KEYS, deleteMeasurement, fmtNum, fromUnit, lengthUnit, measurements, pickProgressPhoto, progressPhotoUrls, saveMeasurement, setLengthUnit, toUnit, uploadProgressPhoto,
   type BmKey, type Measurement, type Unit } from '../../lib/measurements';
-import { fonts, useTheme } from '../../lib/theme';
+import { fonts, useTheme, radius } from '../../lib/theme';
 import { parseDay, today, ymd } from '../../shared/logic';
 import { t } from '../../shared/strings';
 
@@ -59,17 +59,17 @@ export default function BodyMeasurements() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4, marginBottom: 10 }}>
           <Muted style={{ flex: 1, fontSize: 13 }}>{latest ? t('bm_latest', { d: day(latest.taken_on), who: who(latest) }) : t('bm_none')}</Muted>
           {coach ? (
-            <View style={{ flexDirection: 'row', backgroundColor: c.soft, borderRadius: 12, padding: 3, width: 112 }} accessibilityLabel={t('bm_units')}>
+            <View style={{ flexDirection: 'row', backgroundColor: c.soft, borderRadius: radius.ctl, padding: 4, width: 112 }} accessibilityLabel={t('bm_units')}>
               {(['cm', 'in'] as Unit[]).map(u => (
                 <Pressable key={u} onPress={async () => { if (u === unit) return; Haptics.selectionAsync(); setUnit(u); try { await setLengthUnit(u); } catch (e) { toast(String((e as Error)?.message || e)); } }}
-                  accessibilityRole="button" accessibilityState={{ selected: u === unit }} style={{ flex: 1, paddingVertical: 6, borderRadius: 9, alignItems: 'center', backgroundColor: u === unit ? c.bg : 'transparent' }}>
+                  accessibilityRole="button" accessibilityState={{ selected: u === unit }} style={{ flex: 1, paddingVertical: 6, borderRadius: radius.tag, alignItems: 'center', backgroundColor: u === unit ? c.bg : 'transparent' }}>
                   <Text style={{ fontFamily: fonts.bold, fontSize: 13, color: u === unit ? c.ink : c.mut }}>{u}</Text>
                 </Pressable>
               ))}
             </View>
           ) : null}
         </View>
-        <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: 20, padding: 6, alignItems: 'center' }}>
+        <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, padding: 6, alignItems: 'center' }}>
           <BodyFigure latest={latest} prev={prev} unit={unit} onPick={k => { Haptics.selectionAsync(); setSheet({ entry: null, focus: k }); }} />
         </View>
         <Button title={`+ ${t('add_measurements')}`} onPress={() => setSheet({ entry: null })} />
@@ -80,7 +80,7 @@ export default function BodyMeasurements() {
             <View style={{ flexDirection: 'row', gap: 8 }}>
               {photos.map(v => (
                 <View key={v} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
-                  <Image source={{ uri: urls[latest![`photo_${v}`]!] }} style={{ width: '100%', aspectRatio: 3 / 4, borderRadius: 14 }} />
+                  <Image source={{ uri: urls[latest![`photo_${v}`]!] }} style={{ width: '100%', aspectRatio: 3 / 4, borderRadius: radius.ctl }} />
                   <Muted style={{ fontSize: 12 }}>{t('photo_' + v)}</Muted>
                 </View>
               ))}
@@ -91,14 +91,14 @@ export default function BodyMeasurements() {
         {list.length ? (
           <>
             <Label>{t('bm_history')}</Label>
-            <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: 18, overflow: 'hidden' }}>
+            <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, overflow: 'hidden' }}>
               {list.map((m, i) => (
                 <Pressable key={m.id} disabled={!canEdit(m)} onPress={() => setSheet({ entry: m })} style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderTopWidth: i ? 1 : 0, borderTopColor: c.soft, backgroundColor: pressed ? c.tint : c.bg })}>
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontFamily: fonts.semibold, fontSize: 15, color: c.ink }}>{day(m.taken_on)}</Text>
                     <Muted style={{ fontSize: 13 }}>{BM_KEYS.filter(k => m[`${k}_cm`] != null).slice(0, 3).map(k => `${t('bm_' + k)} ${fmtNum(toUnit(m[`${k}_cm`], unit)!)}`).join(' · ')}</Muted>
                   </View>
-                  <Text style={{ fontSize: 12, fontFamily: fonts.bold, color: c.mut, backgroundColor: c.soft, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, overflow: 'hidden' }}>{who(m)}</Text>
+                  <Text style={{ fontSize: 12, fontFamily: fonts.bold, color: c.mut, backgroundColor: c.soft, paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.tag, overflow: 'hidden' }}>{who(m)}</Text>
                   {canEdit(m) ? <Chevron dir="right" color={c.mut} strokeWidth={3} size={16} /> : null}
                 </Pressable>
               ))}
@@ -139,11 +139,11 @@ function EntrySheet({ client, entry, focus, unit, uid, coach, onClose }: { clien
     } catch (x) { setErr(String((x as Error)?.message) === 'needs_setup' ? t('err_needs_setup') : String((x as Error)?.message || x)); }
     finally { setBusy(false); }
   };
-  const field = { borderWidth: 1, borderColor: c.line, borderRadius: 14, paddingLeft: 14, paddingRight: 40, height: 48, fontSize: 16, color: c.ink, fontFamily: fonts.body } as const;
+  const field = { borderWidth: 1, borderColor: c.line, borderRadius: radius.ctl, paddingLeft: 14, paddingRight: 40, height: 48, fontSize: 16, color: c.ink, fontFamily: fonts.body } as const;
   return (
     <Modal transparent animationType="slide" onRequestClose={() => onClose(false)}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: 'rgba(10,6,7,.5)', justifyContent: 'flex-end' }}>
-        <View style={{ backgroundColor: c.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '92%' }}>
+        <View style={{ backgroundColor: c.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, maxHeight: '92%' }}>
           <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 16 }} keyboardShouldPersistTaps="handled">
             <Text style={{ fontFamily: fonts.heading, fontSize: 22, color: c.ink }}>{t(e ? 'edit_measurements' : 'add_measurements')}</Text>
             <Label>{t('bm_date')}</Label>
@@ -169,7 +169,7 @@ function EntrySheet({ client, entry, focus, unit, uid, coach, onClose }: { clien
               {VIEWS.map(v => (
                 <Pressable key={v} onPress={async () => { const p = await pickProgressPhoto().catch(() => null); if (p) setPhotos(s => ({ ...s, [v]: p })); }} accessibilityRole="button" accessibilityLabel={`${t('photo_add')}: ${t('photo_' + v)}`}
                   style={{ flex: 1, alignItems: 'center', gap: 4 }}>
-                  <View style={{ width: '100%', aspectRatio: 3 / 4, borderRadius: 14, borderWidth: 1.5, borderStyle: src(photos[v]) ? 'solid' : 'dashed', borderColor: c.line, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: '100%', aspectRatio: 3 / 4, borderRadius: radius.ctl, borderWidth: 1, borderStyle: src(photos[v]) ? 'solid' : 'dashed', borderColor: c.line, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
                     {src(photos[v]) ? <Image source={{ uri: src(photos[v])! }} style={{ width: '100%', height: '100%' }} /> : <Text style={{ color: c.mut, fontSize: 22 }}>＋</Text>}
                   </View>
                   <Muted style={{ fontSize: 12 }}>{t('photo_' + v)}</Muted>

@@ -14,7 +14,7 @@ import { pickAndSaveAvatar, removeAvatar } from '../lib/photo';
 import { Icon } from '../components/Icon';
 import { Bell } from '../components/Bell';
 import { toast } from '../components/Toast';
-import { fonts, useTheme } from '../lib/theme';
+import { fonts, useTheme, radius } from '../lib/theme';
 import { t } from '../shared/strings';
 
 export default function ProfileScreen() {
@@ -52,7 +52,7 @@ export default function ProfileScreen() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <Pressable onPress={() => me && photo(() => pickAndSaveAvatar(me.id), t('photo_saved'))} accessibilityRole="button" accessibilityLabel={t('change_photo')} disabled={photoBusy}>
             <Avatar name={me?.full_name || me?.email || ''} id={me?.id} url={me?.avatar_url} size={64} />
-            <View style={{ position: 'absolute', right: -2, bottom: -2, width: 26, height: 26, borderRadius: 13, backgroundColor: c.red, borderWidth: 2, borderColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ position: 'absolute', right: -2, bottom: -2, width: 26, height: 26, borderRadius: radius.round, backgroundColor: c.red, borderWidth: 2, borderColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
               {photoBusy ? <ActivityIndicator size="small" color="#fff" /> : <Icon name="cam" size={14} color="#fff" strokeWidth={2} />}
             </View>
           </Pressable>
@@ -67,7 +67,7 @@ export default function ProfileScreen() {
       {coach || accounts.length > 1 ? (
         <>
           <Label>{t('accounts')}</Label>
-          <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: 18, overflow: 'hidden', marginBottom: 10 }}>
+          <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, overflow: 'hidden', marginBottom: 10 }}>
             {accounts.map((a, k) => (
               <View key={a.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderTopWidth: k ? 1 : 0, borderTopColor: c.soft }}>
                 <Avatar name={a.name} id={a.id} url={a.avatar} size={36} />
@@ -77,7 +77,7 @@ export default function ProfileScreen() {
                 </View>
                 {a.current
                   ? <Text style={{ color: '#2E9E6A', fontFamily: fonts.semibold, fontSize: 13 }}>{t('acc_current')}</Text>
-                  : <Pressable onPress={() => switchTo(a)} accessibilityRole="button" accessibilityLabel={`${t('acc_switch')}: ${a.name}`} style={({ pressed }) => ({ backgroundColor: pressed ? c.red2 : c.red, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 8 })}>
+                  : <Pressable onPress={() => switchTo(a)} accessibilityRole="button" accessibilityLabel={`${t('acc_switch')}: ${a.name}`} style={({ pressed }) => ({ backgroundColor: pressed ? c.red2 : c.red, borderRadius: radius.ctl, paddingHorizontal: 14, paddingVertical: 8 })}>
                       <Text style={{ color: '#fff', fontFamily: fonts.semibold, fontSize: 13 }}>{t('acc_switch')}</Text>
                     </Pressable>}
               </View>

@@ -11,7 +11,7 @@ import { toast } from '../../components/Toast';
 import { Chevron } from '../../components/Icon';
 import { loadClient, type ClientProfile } from '../../lib/clients';
 import { chk, supabase } from '../../lib/supabase';
-import { fonts, useTheme } from '../../lib/theme';
+import { fonts, useTheme, radius } from '../../lib/theme';
 import { addDays, today, ymd } from '../../shared/logic';
 import { t } from '../../shared/strings';
 
@@ -59,17 +59,17 @@ export default function YearPlan() {
 
   const cell = (on: boolean, kind: Parameters<typeof onCol>[0], label: string, onPress: () => void, dim = false) => (
     <Pressable key={label} onPress={() => { Haptics.selectionAsync(); onPress(); }} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={label} hitSlop={1}
-      style={({ pressed }) => ({ flex: 1, height: 28, borderRadius: 7, borderWidth: 1, borderColor: on ? onCol(kind) : c.line, backgroundColor: on ? onCol(kind) : c.bg, opacity: dim ? 0.35 : 1, transform: [{ scale: pressed ? 0.92 : 1 }] })} />
+      style={({ pressed }) => ({ flex: 1, height: 28, borderRadius: radius.tag, borderWidth: 1, borderColor: on ? onCol(kind) : c.line, backgroundColor: on ? onCol(kind) : c.bg, opacity: dim ? 0.35 : 1, transform: [{ scale: pressed ? 0.92 : 1 }] })} />
   );
   const phBadge = (n: string) => (
-    <View style={{ width: 22, height: 22, borderRadius: 6, backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.bold, fontSize: 12, color: c.ink }}>{n}</Text></View>
+    <View style={{ width: 22, height: 22, borderRadius: radius.round, backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.bold, fontSize: 12, color: c.ink }}>{n}</Text></View>
   );
 
   // the weeks that touch the chosen month (weeks start on Sunday, like the rest of the app)
   const first = new Date(yr, m - 1, 1), last = new Date(yr, m, 0);
   const weeks: Date[] = []; for (let w = addDays(first, -first.getDay()); w <= last; w = addDays(w, 7)) weeks.push(w);
   const ROWS: [string, string, Parameters<typeof onCol>[0]][] = [...PHASES.map(ph => [`p${ph}`, String(ph), LEVEL[ph]] as [string, string, 'stab' | 'str' | 'pow']), ['cardio', t('cardio'), 'cardio'], ['reassess', t('reassess_short'), 'reassess']];
-  const field = { borderWidth: 1, borderColor: c.line, borderRadius: 14, paddingHorizontal: 14, height: 48, fontSize: 16, color: c.ink, fontFamily: fonts.body } as const;
+  const field = { borderWidth: 1, borderColor: c.line, borderRadius: radius.ctl, paddingHorizontal: 14, height: 48, fontSize: 16, color: c.ink, fontFamily: fonts.body } as const;
 
   return (
     <DetailScreen back={cl?.full_name || t('back')} right={<Text style={{ color: c.mut, fontFamily: fonts.medium, fontSize: 13 }} accessibilityLiveRegion="polite">{status}</Text>}>
@@ -78,7 +78,7 @@ export default function YearPlan() {
         {[-1, 1].map(d => {
           const btn = (
             <Pressable key={d} onPress={() => { Haptics.selectionAsync(); setYr(y => y + d); }} accessibilityRole="button" accessibilityLabel={String(yr + d)}
-              style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center' }}>
+              style={{ width: 36, height: 36, borderRadius: radius.round, backgroundColor: c.tint, alignItems: 'center', justifyContent: 'center' }}>
               <Chevron dir={d < 0 ? 'left' : 'right'} color={c.red} strokeWidth={3} size={20} />
             </Pressable>
           );
@@ -116,7 +116,7 @@ export default function YearPlan() {
             onChangeText={v => change({ ...P, months: { ...P.months, [m]: { ...month, note: v } } })} />
 
           {weeks.map((w, wi) => (
-            <View key={ymd(w)} style={{ borderWidth: 1, borderColor: c.line, borderRadius: 18, padding: 12, marginTop: 12 }}>
+            <View key={ymd(w)} style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, padding: 12, marginTop: 12 }}>
               <Text style={{ fontFamily: fonts.semibold, color: c.ink, fontSize: 14, marginBottom: 8 }}>{t('week_n', { n: wi + 1 })}  <Text style={{ color: c.mut, fontFamily: fonts.body }}>{w.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</Text></Text>
               <View style={{ gap: 4 }}>
                 <View style={{ flexDirection: 'row', gap: 4, paddingLeft: 78 }}>

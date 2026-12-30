@@ -10,7 +10,7 @@ import { WeekStrip, type DayMark } from '../../components/WeekStrip';
 import { useAuth } from '../../lib/auth';
 import { byDay } from '../../lib/clients';
 import { myAssignments, wName, type MyAssignment } from '../../lib/mine';
-import { fonts, useTheme } from '../../lib/theme';
+import { fonts, useTheme, radius } from '../../lib/theme';
 import { addDays, estMin, relDay, today, ymd } from '../../shared/logic';
 import { Chevron } from '../../components/Icon';
 import { t } from '../../shared/strings';
@@ -67,14 +67,14 @@ export default function Today() {
           })}
         </View>
       ) : (
-        <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: 18, padding: 16, marginBottom: 12 }}>
+        <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, padding: 16, marginBottom: 12 }}>
           <Text style={{ fontFamily: fonts.bold, fontSize: 17, color: c.ink }}>{t('rest_day')}</Text>
           <Muted>{t('rest_day_sub')}</Muted>
         </View>
       )}
 
       {items.length ? (
-        <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: 18, overflow: 'hidden', marginBottom: 6 }}>
+        <View style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, overflow: 'hidden', marginBottom: 6 }}>
           <Pressable onPress={toggleEx} accessibilityRole="button" accessibilityState={{ expanded: showEx }} style={{ flexDirection: 'row', alignItems: 'center', padding: 14 }}>
             <Text style={{ flex: 1, fontFamily: fonts.semibold, fontSize: 15, color: c.ink }}>{t(items.length > 1 ? 'in_these_workouts' : 'in_this_workout')}</Text>
             <Muted style={{ fontSize: 13, marginRight: 8 }}>{t('n_exercises', { n: nEx })}</Muted>
@@ -85,7 +85,7 @@ export default function Today() {
               {items.length > 1 ? <Text style={{ fontFamily: fonts.bold, fontSize: 12, letterSpacing: 0.5, textTransform: 'uppercase', color: c.mut, paddingTop: 10 }}>{wName(a.workout)}</Text> : null}
               {a.workout.exercises.map((e, k) => (
                 <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 }}>
-                  <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.bold, fontSize: 12, color: c.ink }}>{k + 1}</Text></View>
+                  <View style={{ width: 28, height: 28, borderRadius: radius.round, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: fonts.bold, fontSize: 12, color: c.ink }}>{k + 1}</Text></View>
                   <Text style={{ flex: 1, fontFamily: fonts.medium, fontSize: 15, color: c.ink }}>{e.name}</Text>
                   <Text style={{ fontFamily: fonts.semibold, fontSize: 14, color: c.mut }}>{e.sets} × {e.reps}</Text>
                 </View>
@@ -97,7 +97,7 @@ export default function Today() {
 
       {next.length ? <Label>{t('coming_up')}</Label> : null}
       {next.map(([d, as]) => (
-        <View key={d} style={{ borderWidth: 1, borderColor: c.line, borderRadius: 18, padding: 14, marginBottom: 10, backgroundColor: c.tint }}>
+        <View key={d} style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, padding: 14, marginBottom: 10, backgroundColor: c.tint }}>
           <Text style={{ fontFamily: fonts.bold, fontSize: 12, letterSpacing: 0.5, textTransform: 'uppercase', color: c.mut, marginBottom: 4 }}>{relDay(d, t)}</Text>
           {as.map(a => <Text key={a.id} style={{ fontFamily: fonts.semibold, fontSize: 15, color: c.ink, paddingVertical: 4 }}>{wName(a.workout)}</Text>)}
         </View>
@@ -107,7 +107,7 @@ export default function Today() {
 }
 
 const styles = StyleSheet.create({
-  hero: { borderRadius: 20, padding: 16, marginBottom: 12 },
+  hero: { borderRadius: radius.box, padding: 16, marginBottom: 12 },
   sep: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,.2)', marginTop: 14, paddingTop: 14 },
   heroKicker: { color: '#E6CFCC', fontSize: 12, fontFamily: fonts.body },
   heroTitle: { color: '#fff', fontFamily: fonts.heading, fontSize: 23, marginTop: 4, marginBottom: 4 },

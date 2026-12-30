@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { Button } from './ui';
 import { addDays, today, ymd } from '../shared/logic';
-import { fonts, useTheme } from '../lib/theme';
+import { fonts, useTheme, radius } from '../lib/theme';
 import { t } from '../shared/strings';
 
 export type DayPickRequest = { title: string; text: string; current: string; resolve: (d: string | null) => void; past?: boolean; around?: boolean; ok?: string } | null;
@@ -25,7 +25,7 @@ export function DayPicker({ req, onClose }: { req: DayPickRequest; onClose: () =
   return (
     <Modal transparent animationType="slide" onRequestClose={() => done(null)}>
       <Pressable style={{ flex: 1, backgroundColor: 'rgba(10,6,7,.5)', justifyContent: 'flex-end' }} onPress={() => done(null)}>
-        <Pressable onPress={() => {}} style={{ backgroundColor: c.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: insets.bottom + 16 }}>
+        <Pressable onPress={() => {}} style={{ backgroundColor: c.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, padding: 20, paddingBottom: insets.bottom + 16 }}>
           <Text style={{ fontFamily: fonts.heading, fontSize: 22, color: c.ink }}>{req.title}</Text>
           <Text style={{ fontFamily: fonts.body, color: c.mut, marginTop: 4, marginBottom: 14 }}>{req.text}</Text>
           <ScrollView ref={sv as never} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}
@@ -35,7 +35,7 @@ export function DayPicker({ req, onClose }: { req: DayPickRequest; onClose: () =
               return (
                 <Pressable key={s} onPress={() => { Haptics.selectionAsync(); setPick(s); }} accessibilityRole="button" accessibilityState={{ selected: on }}
                   accessibilityLabel={d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
-                  style={{ width: 58, alignItems: 'center', paddingVertical: 10, borderRadius: 14, borderWidth: 1.5, borderColor: on ? c.red : cur ? c.mut : c.line, backgroundColor: on ? c.red : c.bg }}>
+                  style={{ width: 58, alignItems: 'center', paddingVertical: 10, borderRadius: radius.ctl, borderWidth: 1, borderColor: on ? c.red : cur ? c.mut : c.line, backgroundColor: on ? c.red : c.bg }}>
                   <Text style={{ fontSize: 11, color: on ? '#fff' : c.mut, fontFamily: fonts.body }}>{d.toLocaleDateString('en-GB', { weekday: 'short' })}</Text>
                   <Text style={{ fontSize: 18, color: on ? '#fff' : c.ink, fontFamily: fonts.bold }}>{d.getDate()}</Text>
                   <Text style={{ fontSize: 10, color: on ? '#fff' : c.mut, fontFamily: fonts.body }}>{d.toLocaleDateString('en-GB', { month: 'short' })}</Text>

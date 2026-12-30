@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { Chevron } from './Icon';
-import { fonts, useTheme } from '../lib/theme';
+import { fonts, useTheme, radius } from '../lib/theme';
 
 export function Screen({ title, kicker, children, refreshing, onRefresh, right, scrollEnabled = true }: { title?: string; kicker?: string; children: ReactNode; refreshing?: boolean; onRefresh?: () => void; right?: ReactNode; scrollEnabled?: boolean }) {
   const c = useTheme();
@@ -92,8 +92,8 @@ const styles = StyleSheet.create({
   brand: { fontFamily: fonts.brand, fontSize: 15, letterSpacing: 4.8 },
   kicker: { fontFamily: fonts.body, fontSize: 14, marginTop: 4 },
   title: { fontFamily: fonts.heading, fontSize: 30, lineHeight: 34, marginTop: 2, marginBottom: 14 },
-  card: { borderWidth: 1, borderRadius: 16, padding: 14, marginBottom: 8 },
-  btn: { paddingHorizontal: 14, borderRadius: 14, paddingVertical: 14, alignItems: 'center', justifyContent: 'center', marginTop: 10, minHeight: 50 },
+  card: { borderWidth: 1, borderRadius: radius.box, padding: 14, marginBottom: 8 },
+  btn: { paddingHorizontal: 14, borderRadius: radius.ctl, paddingVertical: 14, alignItems: 'center', justifyContent: 'center', marginTop: 10, minHeight: 50 },
   btnText: { textAlign: 'center', fontFamily: fonts.semibold, fontSize: 16 },
   label: { fontFamily: fonts.semibold, fontSize: 14, marginTop: 14, marginBottom: 6 },
 });

@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { fonts } from '../lib/theme';
+import { fonts, radius } from '../lib/theme';
 import { loadTimerSounds, playTimerSound, setTimerSoundOn, stopTimerSounds, timerSoundOn } from '../lib/timerSound';
 import { mmss } from '../lib/workouts';
 import { Icon } from './Icon';
@@ -86,7 +86,7 @@ function Sheet({ request, onClose }: { request: NonNullable<TimerRequest>; onClo
 }
 
 const styles = StyleSheet.create({
-  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: '#1d1416', borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 18, paddingTop: 16, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 20, elevation: 20 },
+  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: '#1d1416', borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingHorizontal: 18, paddingTop: 16, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 20, elevation: 20 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   dial: { width: 120, height: 120, alignItems: 'center', justifyContent: 'center' },
   time: { position: 'absolute', color: '#fff', fontFamily: fonts.bold, fontSize: 30, fontVariant: ['tabular-nums'] },
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
   close: { position: 'absolute', top: 8, right: 8, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   closeText: { color: '#fff', fontFamily: fonts.bold, fontSize: 18 },
   btns: { flexDirection: 'row', gap: 8, marginTop: 12 },
-  btn: { flex: 1, backgroundColor: '#2b2224', borderRadius: 12, paddingVertical: 12, alignItems: 'center' },
+  btn: { flex: 1, backgroundColor: '#2b2224', borderRadius: radius.ctl, paddingVertical: 12, alignItems: 'center' },
   sound: { flexGrow: 0, flexShrink: 0, flexBasis: 52, justifyContent: 'center' },
   skip: { backgroundColor: '#C8102E' },
   btnText: { color: '#fff', fontFamily: fonts.bold, fontSize: 15 },

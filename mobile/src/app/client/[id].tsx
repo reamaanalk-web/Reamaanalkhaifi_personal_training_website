@@ -14,7 +14,7 @@ import { useAuth } from '../../lib/auth';
 import { assignmentsRange, bestSets, byDay, deleteAssignment, deleteClient, exNotesForClient, loadClient, logsForClient, moveAssignment, setText, updateClient, waLink,
   type CAssignment, type CLog, type ClientProfile } from '../../lib/clients';
 import type { ExNote } from '../../lib/workouts';
-import { fonts, useTheme } from '../../lib/theme';
+import { fonts, useTheme, radius } from '../../lib/theme';
 import { addDays, parseDay, relDay, today, ymd } from '../../shared/logic';
 import { Chevron } from '../../components/Icon';
 import { t } from '../../shared/strings';
@@ -78,13 +78,13 @@ export default function ClientPage() {
   const statusTag = (a: CAssignment, logged: boolean) => {
     const s = stOf(a), label = a.completed_at ? t('done') : s === 'missed' ? t('missed') : logged ? t('in_progress') : t('today');
     const k = a.completed_at ? 'done' : s === 'missed' ? 'missed' : 'today';
-    return <Text style={{ fontSize: 11, fontFamily: fonts.bold, color: col[k], backgroundColor: col[k] + '22', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, overflow: 'hidden' }}>{label}</Text>;
+    return <Text style={{ fontSize: 11, fontFamily: fonts.bold, color: col[k], backgroundColor: col[k] + '22', paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.tag, overflow: 'hidden' }}>{label}</Text>;
   };
 
   const block = (a: CAssignment) => {
     const al = logs.filter(l => l.assignment_id === a.id), an = exNotes.filter(n => n.assignment_id === a.id), s = stOf(a);
     const inner = (
-      <View style={{ backgroundColor: c.bg, borderRadius: 14, borderWidth: 1, borderColor: c.line, overflow: 'hidden', padding: 12, paddingLeft: 16 }}>
+      <View style={{ backgroundColor: c.bg, borderRadius: radius.ctl, borderWidth: 1, borderColor: c.line, overflow: 'hidden', padding: 12, paddingLeft: 16 }}>
         <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 5, backgroundColor: col[s] }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Text style={{ flex: 1, fontFamily: fonts.bold, fontSize: 15, color: c.ink }} numberOfLines={2}>{a.workout.name}</Text>
@@ -99,21 +99,21 @@ export default function ClientPage() {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 7 }}>
               <Text style={{ flex: 1, color: c.mut, fontSize: 13, fontFamily: fonts.body }} numberOfLines={1}>{e.name}</Text>
               <Text style={{ color: c.ink, fontSize: 13, fontFamily: fonts.semibold }}>{top ? setText(top) : '—'}</Text>
-              {top && best[`${a.id}:${e.name}`] ? <Text style={{ fontSize: 10, fontFamily: fonts.bold, color: '#fff', backgroundColor: c.red, paddingHorizontal: 5, paddingVertical: 1, borderRadius: 5, overflow: 'hidden' }}>{t('best')}</Text> : null}
+              {top && best[`${a.id}:${e.name}`] ? <Text style={{ fontSize: 10, fontFamily: fonts.bold, color: '#fff', backgroundColor: c.red, paddingHorizontal: 5, paddingVertical: 1, borderRadius: radius.tag, overflow: 'hidden' }}>{t('best')}</Text> : null}
               <Text style={{ color: c.mut, fontSize: 12, fontFamily: fonts.body, width: 30, textAlign: 'right' }}>{ls.length}/{e.sets}</Text>
             </View>
-            {en ? <Text style={{ marginTop: 5, fontSize: 13, lineHeight: 18, color: c.ink, fontFamily: fonts.body, backgroundColor: c.tint, padding: 8, borderRadius: 10, overflow: 'hidden' }}><Text style={{ fontFamily: fonts.bold }}>{first}: </Text>{en.note}</Text> : null}
+            {en ? <Text style={{ marginTop: 5, fontSize: 13, lineHeight: 18, color: c.ink, fontFamily: fonts.body, backgroundColor: c.tint, padding: 8, borderRadius: radius.ctl, overflow: 'hidden' }}><Text style={{ fontFamily: fonts.bold }}>{first}: </Text>{en.note}</Text> : null}
             </View>
           );
         }) : null}
-        {a.client_note ? <Text style={{ marginTop: 8, fontSize: 13, color: c.ink, fontFamily: fonts.body, backgroundColor: c.tint, padding: 8, borderRadius: 10, overflow: 'hidden' }}><Text style={{ fontFamily: fonts.bold }}>{first}: </Text>{a.client_note}</Text> : null}
+        {a.client_note ? <Text style={{ marginTop: 8, fontSize: 13, color: c.ink, fontFamily: fonts.body, backgroundColor: c.tint, padding: 8, borderRadius: radius.ctl, overflow: 'hidden' }}><Text style={{ fontFamily: fonts.bold }}>{first}: </Text>{a.client_note}</Text> : null}
       </View>
     );
     return <SwipeRow key={a.id} actions={[{ label: t('reschedule'), color: c.upcoming, icon: 'cal', onPress: () => reschedule(a) }]}>{inner}</SwipeRow>;
   };
 
   const dayBox = (d: string, children: React.ReactNode) => (
-    <View key={d} style={{ borderWidth: 1, borderColor: c.line, borderRadius: 18, padding: 10, marginBottom: 10, gap: 8, backgroundColor: c.tint }}>
+    <View key={d} style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, padding: 10, marginBottom: 10, gap: 8, backgroundColor: c.tint }}>
       <Text style={{ fontFamily: fonts.bold, fontSize: 12, letterSpacing: 0.5, textTransform: 'uppercase', color: c.mut, paddingLeft: 16, paddingTop: 2 }}>{relDay(d, t)}</Text>
       {children}
     </View>
@@ -156,7 +156,7 @@ export default function ClientPage() {
               <>
                 {byDay(upcoming).map(([d, as]) => dayBox(d, as.map(a => (
                   <SwipeRow key={a.id} actions={[{ label: t('reschedule'), color: c.upcoming, icon: 'cal', onPress: () => reschedule(a) }, { label: t('remove'), color: c.red, icon: 'trash', onPress: () => remove(a) }]}>
-                    <View style={{ backgroundColor: c.bg, borderRadius: 14, borderWidth: 1, borderColor: c.line, overflow: 'hidden', paddingVertical: 13, paddingLeft: 16, paddingRight: 12 }}>
+                    <View style={{ backgroundColor: c.bg, borderRadius: radius.ctl, borderWidth: 1, borderColor: c.line, overflow: 'hidden', paddingVertical: 13, paddingLeft: 16, paddingRight: 12 }}>
                       <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 5, backgroundColor: c.upcoming }} />
                       <Text style={{ fontFamily: fonts.semibold, fontSize: 15, color: c.ink }}>{a.workout.name}</Text>
                     </View>
@@ -167,7 +167,7 @@ export default function ClientPage() {
             ) : <Muted>{t('nothing_upcoming_long')}</Muted>}
 
             <Pressable onPress={() => { Haptics.selectionAsync(); setEditOpen(o => !o); }} accessibilityRole="button" accessibilityState={{ expanded: editOpen }}
-              style={{ marginTop: 18, borderWidth: 1, borderColor: c.line, borderRadius: 18, padding: 14, flexDirection: 'row', alignItems: 'center' }}>
+              style={{ marginTop: 18, borderWidth: 1, borderColor: c.line, borderRadius: radius.box, padding: 14, flexDirection: 'row', alignItems: 'center' }}>
               <Text style={{ flex: 1, fontFamily: fonts.semibold, color: c.ink }}>{t('edit_details')}</Text>
               <Chevron dir={editOpen ? 'up' : 'down'} color={c.mut} />
             </Pressable>
@@ -178,7 +178,7 @@ export default function ClientPage() {
                     <Label>{label}</Label>
                     <TextInput value={form[k]} onChangeText={v => setForm(f => ({ ...f, [k]: v }))} keyboardType={kb} maxLength={k === 'goal' ? 200 : 80} placeholderTextColor={c.mut}
                       placeholder={k === 'phone' ? '+968 9…' : undefined}
-                      style={{ borderWidth: 1, borderColor: c.line, borderRadius: 14, paddingHorizontal: 14, height: 48, fontSize: 16, color: c.ink, fontFamily: fonts.body }} />
+                      style={{ borderWidth: 1, borderColor: c.line, borderRadius: radius.ctl, paddingHorizontal: 14, height: 48, fontSize: 16, color: c.ink, fontFamily: fonts.body }} />
                   </View>
                 ))}
                 <Button title={t('save')} busy={busy === 'save'} disabled={!form.full_name.trim()} onPress={() => run('save', async () => {
@@ -189,7 +189,7 @@ export default function ClientPage() {
                   onPress={() => confirmTap('act', async () => { await updateClient(cl.id, { active: !cl.active }); toast(t('saved')); await load(); })} />
                 <Muted style={{ fontSize: 12 }}>{t('remove_explain')}</Muted>
                 <Pressable onPress={() => confirmTap('del', async () => { await deleteClient(cl.id); toast(t('client_deleted')); router.back(); })} accessibilityRole="button"
-                  style={({ pressed }) => ({ marginTop: 14, borderRadius: 16, paddingVertical: 15, alignItems: 'center', borderWidth: 1.5, borderColor: c.red, opacity: pressed ? 0.8 : 1 })}>
+                  style={({ pressed }) => ({ marginTop: 14, borderRadius: radius.ctl, minHeight: 50, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: c.red, opacity: pressed ? 0.8 : 1 })}>
                   <Text style={{ color: c.red, fontFamily: fonts.bold, fontSize: 16 }}>{armed === 'del' ? t('tap_again') : t('delete_client')}</Text>
                 </Pressable>
                 <Muted style={{ fontSize: 12, marginTop: 6 }}>{t('delete_explain')}</Muted>

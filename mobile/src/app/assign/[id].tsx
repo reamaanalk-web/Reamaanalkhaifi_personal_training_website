@@ -11,7 +11,7 @@ import { DayPicker, type DayPickRequest } from '../../components/DayPicker';
 import { toast } from '../../components/Toast';
 import { assignWorkout, listClients, listWorkouts, type Workout } from '../../lib/coachWorkouts';
 import type { Profile } from '../../lib/auth';
-import { fonts, useTheme } from '../../lib/theme';
+import { fonts, useTheme, radius } from '../../lib/theme';
 import { addDays, estMin, parseDay, relDay, today, ymd } from '../../shared/logic';
 import { Chevron } from '../../components/Icon';
 import { t } from '../../shared/strings';
@@ -71,7 +71,7 @@ export default function Assign() {
 
         <Label>{t('workout')}</Label>
         <Pressable onPress={() => { Haptics.selectionAsync(); setSheet(true); }} accessibilityRole="button" accessibilityHint={t('workout')}
-          style={({ pressed }) => ({ borderWidth: 1, borderColor: c.line, borderRadius: 16, padding: 14, flexDirection: 'row', alignItems: 'center', backgroundColor: pressed ? c.tint : c.bg })}>
+          style={({ pressed }) => ({ borderWidth: 1, borderColor: c.line, borderRadius: radius.box, padding: 14, flexDirection: 'row', alignItems: 'center', backgroundColor: pressed ? c.tint : c.bg })}>
           <View style={{ flex: 1 }}>
             <Text style={{ fontFamily: fonts.semibold, fontSize: 16, color: c.ink }}>{w.name}</Text>
             <Muted style={{ fontSize: 13 }}>{t('n_exercises', { n: w.exercises.length })} · {t('about_min', { n: estMin(w.exercises) })}</Muted>
@@ -106,12 +106,12 @@ export default function Assign() {
       {sheet ? (
         <Modal transparent animationType="slide" onRequestClose={() => setSheet(false)}>
           <Pressable style={{ flex: 1, backgroundColor: 'rgba(10,6,7,.5)', justifyContent: 'flex-end' }} onPress={() => setSheet(false)}>
-            <Pressable onPress={() => {}} style={{ backgroundColor: c.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 18, maxHeight: '75%', paddingBottom: insets.bottom + 10 }}>
+            <Pressable onPress={() => {}} style={{ backgroundColor: c.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: 18, maxHeight: '75%', paddingBottom: insets.bottom + 10 }}>
               <Text style={{ fontFamily: fonts.heading, fontSize: 22, color: c.ink, paddingHorizontal: 20, marginBottom: 8 }}>{t('workout')}</Text>
               <ScrollView contentContainerStyle={{ paddingHorizontal: 16, gap: 8, paddingBottom: 10 }}>
                 {ws.map(x => (
                   <Pressable key={x.id} onPress={() => { Haptics.selectionAsync(); setSel(x.id); setSheet(false); }} accessibilityRole="radio" accessibilityState={{ selected: x.id === sel }}
-                    style={({ pressed }) => ({ borderWidth: 1.5, borderColor: x.id === sel ? c.red : c.line, borderRadius: 16, padding: 14, backgroundColor: pressed || x.id === sel ? c.tint : c.bg })}>
+                    style={({ pressed }) => ({ borderWidth: 1, borderColor: x.id === sel ? c.red : c.line, borderRadius: radius.box, padding: 14, backgroundColor: pressed || x.id === sel ? c.tint : c.bg })}>
                     <Text style={{ fontFamily: fonts.semibold, fontSize: 16, color: c.ink }}>{x.name}</Text>
                     <Muted style={{ fontSize: 13 }}>{t('n_exercises', { n: x.exercises.length })} · {t('about_min', { n: estMin(x.exercises) })}</Muted>
                   </Pressable>

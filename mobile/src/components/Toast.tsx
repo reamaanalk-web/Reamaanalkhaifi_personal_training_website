@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { fonts } from '../lib/theme';
+import { fonts, radius } from '../lib/theme';
 
 let show: ((m: string) => void) | null = null;
 export const toast = (m: string) => show?.(m);
@@ -23,7 +23,7 @@ export function ToastHost() {
   return (
     <Animated.View pointerEvents="none" accessibilityLiveRegion="polite"
       style={{ position: 'absolute', alignSelf: 'center', bottom: insets.bottom + 96, opacity: a, transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [20, 0] }) }],
-        backgroundColor: '#1C1416', paddingHorizontal: 18, paddingVertical: 11, borderRadius: 14, maxWidth: '86%' }}>
+        backgroundColor: '#1C1416', paddingHorizontal: 18, paddingVertical: 11, borderRadius: radius.ctl, maxWidth: '86%' }}>
       <Text style={{ color: '#fff', fontFamily: fonts.semibold, fontSize: 14, textAlign: 'center' }}>{msg}</Text>
     </Animated.View>
   );

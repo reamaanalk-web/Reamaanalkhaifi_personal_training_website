@@ -10,7 +10,7 @@ import { toast } from '../../components/Toast';
 import { chk, supabase } from '../../lib/supabase';
 import { listInvites, removeInvite, type Invite } from '../../lib/consults';
 import type { Profile } from '../../lib/auth';
-import { fonts, useTheme } from '../../lib/theme';
+import { fonts, useTheme, radius } from '../../lib/theme';
 import { Chevron } from '../../components/Icon';
 import { t } from '../../shared/strings';
 
@@ -59,8 +59,8 @@ export default function Clients() {
         <>
           <Label>{t('waiting_login')}</Label>
           {pending.map(i => (
-            <View key={i.email} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: c.line, borderRadius: 18, padding: 12, marginBottom: 10 }}>
-              <View style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, borderColor: c.line, alignItems: 'center', justifyContent: 'center' }}>
+            <View key={i.email} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderStyle: 'dashed', borderColor: c.line, borderRadius: radius.box, padding: 12, marginBottom: 10 }}>
+              <View style={{ width: 44, height: 44, borderRadius: radius.round, borderWidth: 1, borderColor: c.line, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ color: c.mut, fontFamily: fonts.bold }}>{(i.full_name || '?').split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase()}</Text>
               </View>
               <View style={{ flex: 1 }}>
@@ -68,7 +68,7 @@ export default function Clients() {
                 <Muted style={{ fontSize: 13 }}>{i.email}</Muted>
               </View>
               <Pressable onPress={() => dropInvite(i.email)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`${t('remove')}: ${i.full_name}`}
-                style={{ paddingHorizontal: armed === i.email ? 10 : 0, minWidth: 34, height: 34, borderRadius: 10, borderWidth: 1, borderColor: armed === i.email ? c.red : c.line, alignItems: 'center', justifyContent: 'center' }}>
+                style={{ paddingHorizontal: armed === i.email ? 10 : 0, minWidth: 36, height: 36, borderRadius: radius.round, borderWidth: 1, borderColor: armed === i.email ? c.red : c.line, alignItems: 'center', justifyContent: 'center' }}>
                 <Text style={{ color: c.red, fontFamily: fonts.bold, fontSize: armed === i.email ? 12 : 14 }}>{armed === i.email ? t('tap_again') : '✕'}</Text>
               </Pressable>
             </View>
