@@ -15,7 +15,7 @@ To go live, do the steps below once. It takes about 15 minutes.
 
 ## 2. Create the database and security rules
 1. In your project open **SQL Editor → New query**.
-2. Copy everything in `supabase/schema.sql`, paste it, and click **Run**.
+2. Copy everything in `supabase/schema.sql`, paste it, and click **Run**. When an update adds something to the database, run the file again: it's safe to re-run and keeps your data.
 3. Make yourself the coach. Run this one line, with **your** email:
    ```sql
    insert into public.invites (email, full_name, role) values ('you@example.com', 'Rea''maan', 'coach');
@@ -66,8 +66,19 @@ Supabase's built-in email is only for testing (a few login emails per hour). If 
 - Login uses emailed one-time codes, so there are no passwords to leak.
 - Only invited emails can create an account.
 - The database rules (in `supabase/schema.sql`) mean each client can only read and write **their own** workouts and logs. Only the coach account can see everyone, build workouts and assign them. This is enforced on the server, not just hidden in the app.
-- **Remove client** (on a client's page) blocks their access immediately and keeps their history.
-- Keep health details minimal (no medical records or body photos in the app).
+- **Pause client** (on a client's page) blocks their access immediately and keeps their history. **Delete client permanently** removes their login, workouts, logged sets, notes, ratings and measurements.
+- **Photos aren't deleted with the client.** Before you delete a client, copy their ID from **Table Editor → profiles**. Afterwards open **Storage** and delete the folder with that ID in both `avatars` (profile photo) and `progress` (progress photos). The privacy policy promises this within 30 days.
+- Progress photos and body measurements are private: only that client and the coach can see them. Profile photos have a public web link.
+- Clients' exercise notes, workout ratings and comments can be read by the coach. Keep other health details minimal (no medical records in the app).
+
+## What a workout looks like in the app
+The web app and the iPhone app work the same way.
+- **Client, during a workout:** every exercise is on one scrolling page, with a thin progress line at the top. The table shows Previous (tap it for the date and RPE), kg, Set reps (your target), Actual reps (what the client did) and RPE. Your note shows as **Coach note**, and the note icon on each exercise opens a **My note** box.
+- **Timer:** starts after a ticked set, or any time from the clock icon: every 30 seconds up to 5:00, or a custom time. It beeps for the last 3 seconds and once at the end. ✕ closes it.
+- **Client, after a workout:** **Finish workout**, then an optional rating out of 10 and a comment.
+- **Coach:** the client's page shows Set reps next to Actual reps, their note on each exercise, their rating and their comment. Slide any workout left to reschedule it, including completed ones.
+
+If the note icon is missing, or the app says the rating couldn't be saved, run `supabase/schema.sql` again.
 
 ## Files
 | File | What it is |
@@ -75,11 +86,13 @@ Supabase's built-in email is only for testing (a few login emails per hour). If 
 | `app/index.html` | The app page |
 | `app/app.js` | All the screens |
 | `app/api.js` | Talking to the database (plus demo mode) |
+| `app/library.js` | The ready-made workouts |
+| `app/body.js` | The body figure for measurements |
 | `app/strings.js` | Every piece of text, in English and Arabic |
 | `app/style.css` | Look and feel |
 | `app/config.js` | Your Supabase address and public key |
 | `app/sw.js`, `app/manifest.webmanifest`, `app/icons/` | Home-screen install and offline support |
-| `supabase/schema.sql` | Database tables and security rules |
+| `supabase/schema.sql` | Database tables, functions, photo storage and security rules |
 
 
 ---
