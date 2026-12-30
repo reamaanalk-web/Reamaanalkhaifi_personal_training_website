@@ -1,4 +1,4 @@
-// "Move this workout": pick a new day from the next 9 weeks. Bottom sheet; resolves with YYYY-MM-DD or null.
+// "Move this workout": pick a new day from the next 9 weeks (a completed one can also go back in time). Bottom sheet; resolves with YYYY-MM-DD or null.
 import { useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,7 +8,7 @@ import { addDays, today, ymd } from '../shared/logic';
 import { fonts, useTheme } from '../lib/theme';
 import { t } from '../shared/strings';
 
-export type DayPickRequest = { title: string; text: string; current: string; resolve: (d: string | null) => void; past?: boolean; ok?: string } | null;
+export type DayPickRequest = { title: string; text: string; current: string; resolve: (d: string | null) => void; past?: boolean; around?: boolean; ok?: string } | null;
 
 export function DayPicker({ req, onClose }: { req: DayPickRequest; onClose: () => void }) {
   const c = useTheme();
@@ -17,8 +17,9 @@ export function DayPicker({ req, onClose }: { req: DayPickRequest; onClose: () =
   const sv = useRef<{ scrollTo: (o: { x: number; animated: boolean }) => void } | null>(null);
   useEffect(() => { setPick(req?.current ?? null); }, [req]);
   if (!req) return null;
-  // future days (rescheduling) or the last half year (dating a measurement)
-  const days = req.past ? Array.from({ length: 181 }, (_, i) => addDays(today(), i - 180)) : Array.from({ length: 63 }, (_, i) => addDays(today(), i));
+  // future days (rescheduling), 60 days either side (moving a completed workout; the client page loads the same range)
+  // or the last half year (dating a measurement)
+  const days = req.around ? Array.from({ length: 121 }, (_, i) => addDays(today(), i - 60)) : req.past ? Array.from({ length: 181 }, (_, i) => addDays(today(), i - 180)) : Array.from({ length: 63 }, (_, i) => addDays(today(), i));
   const curIdx = Math.max(0, days.findIndex(d => ymd(d) === req.current));
   const done = (v: string | null) => { req.resolve(v); onClose(); };
   return (
