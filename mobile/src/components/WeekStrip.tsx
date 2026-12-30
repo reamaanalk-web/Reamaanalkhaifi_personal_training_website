@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { addDays, parseDay, today, ymd } from '../shared/logic';
-import { fonts, useTheme } from '../lib/theme';
+import { fonts, radius, useTheme } from '../lib/theme';
 
 export type DayMark = 'done' | 'missed' | 'today' | 'up';
 const weekStart = (d: Date) => addDays(d, -d.getDay());
@@ -34,10 +34,12 @@ export function WeekStrip({ selected, marks, onPick, inset = 18 }: { selected: s
               const d = addDays(ws, i), s = ymd(d), m = marks[s], sel = s === selected;
               return (
                 <Pressable key={s} disabled={!onPick} onPress={() => onPick?.(s)} accessibilityLabel={d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
-                  style={{ flex: 1, alignItems: 'center', paddingTop: 6, paddingBottom: 5, borderRadius: 12, backgroundColor: sel ? c.red : 'transparent' }}>
-                  <Text style={{ fontSize: 11, color: sel ? '#fff' : c.mut, fontFamily: fonts.body }}>{d.toLocaleDateString('en-GB', { weekday: 'short' })}</Text>
-                  <Text style={{ fontSize: 16, fontFamily: fonts.bold, color: sel ? '#fff' : s === now ? c.red : c.ink, marginTop: 1 }}>{d.getDate()}</Text>
-                  <View style={{ width: 6, height: 6, borderRadius: 3, marginTop: 3, backgroundColor: m ? col[m] : 'transparent', borderWidth: m && sel ? 1.5 : 0, borderColor: '#fff' }} />
+                  style={{ flex: 1, alignItems: 'center', paddingTop: 6, paddingBottom: 5 }}>
+                  <Text style={{ fontSize: 11, color: c.mut, fontFamily: fonts.body }}>{d.toLocaleDateString('en-GB', { weekday: 'short' })}</Text>
+                  <View style={{ width: 36, height: 36, borderRadius: radius.round, marginTop: 2, alignItems: 'center', justifyContent: 'center', backgroundColor: sel ? c.red : 'transparent' }}>
+                    <Text style={{ fontSize: 16, fontFamily: fonts.bold, color: sel ? '#fff' : s === now ? c.red : c.ink }}>{d.getDate()}</Text>
+                  </View>
+                  <View style={{ width: 6, height: 6, borderRadius: 3, marginTop: 3, backgroundColor: m ? col[m] : 'transparent' }} />
                 </Pressable>
               );
             })}
