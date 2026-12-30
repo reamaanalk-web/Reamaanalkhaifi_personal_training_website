@@ -11,8 +11,9 @@ import { MarkLegend, WeekStrip, type DayMark } from '../../components/WeekStrip'
 import { SwipeRow } from '../../components/SwipeRow';
 import { toast } from '../../components/Toast';
 import { useAuth } from '../../lib/auth';
-import { assignmentsRange, bestSets, byDay, deleteAssignment, deleteClient, loadClient, logsForClient, moveAssignment, setText, updateClient, waLink,
+import { assignmentsRange, bestSets, byDay, deleteAssignment, deleteClient, exNotesForClient, loadClient, logsForClient, moveAssignment, setText, updateClient, waLink,
   type CAssignment, type CLog, type ClientProfile } from '../../lib/clients';
+import type { ExNote } from '../../lib/workouts';
 import { fonts, useTheme } from '../../lib/theme';
 import { addDays, parseDay, relDay, today, ymd } from '../../shared/logic';
 import { Chevron } from '../../components/Icon';
@@ -29,6 +30,7 @@ export default function ClientPage() {
   const [cl, setCl] = useState<ClientProfile | null | undefined>(undefined);
   const [asg, setAsg] = useState<CAssignment[]>([]);
   const [logs, setLogs] = useState<CLog[]>([]);
+  const [exNotes, setExNotes] = useState<ExNote[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [pickReq, setPickReq] = useState<DayPickRequest>(null);
   const [photo, setPhoto] = useState(false);
@@ -39,8 +41,8 @@ export default function ClientPage() {
 
   const load = useCallback(async () => {
     const t0 = today();
-    const [p, a, l] = await Promise.all([loadClient(String(id)), assignmentsRange(ymd(addDays(t0, -60)), ymd(addDays(t0, 60)), String(id)), logsForClient(String(id))]);
-    setCl(p); setAsg(a); setLogs(l);
+    const [p, a, l, xn] = await Promise.all([loadClient(String(id)), assignmentsRange(ymd(addDays(t0, -60)), ymd(addDays(t0, 60)), String(id)), logsForClient(String(id)), exNotesForClient(String(id))]);
+    setExNotes(xn); setCl(p); setAsg(a); setLogs(l);
     if (p) setForm({ full_name: p.full_name || '', phone: p.phone || '', goal: p.goal || '' });
   }, [id]);
   useFocusEffect(useCallback(() => { if (me?.role === 'coach') load().catch(() => setCl(null)); }, [load, me?.role]));
@@ -80,7 +82,7 @@ export default function ClientPage() {
   };
 
   const block = (a: CAssignment) => {
-    const al = logs.filter(l => l.assignment_id === a.id), s = stOf(a);
+    const al = logs.filter(l => l.assignment_id === a.id), an = exNotes.filter(n => n.assignment_id === a.id), s = stOf(a);
     const inner = (
       <View style={{ backgroundColor: c.bg, borderRadius: 14, borderWidth: 1, borderColor: c.line, overflow: 'hidden', padding: 12, paddingLeft: 16 }}>
         <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 5, backgroundColor: col[s] }} />
@@ -88,15 +90,19 @@ export default function ClientPage() {
           <Text style={{ flex: 1, fontFamily: fonts.bold, fontSize: 15, color: c.ink }} numberOfLines={2}>{a.workout.name}</Text>
           {statusTag(a, al.length > 0)}
         </View>
-        {al.length || a.completed_at ? a.workout.exercises.map(e => {
+        {al.length || an.length || a.completed_at ? a.workout.exercises.map(e => {
           const ls = al.filter(l => (l.workout_exercise_id === e.id || (!l.workout_exercise_id && l.exercise_name === e.name)) && l.done);
           const top = ls.filter(l => l.weight != null).sort((x, y) => Number(y.weight) - Number(x.weight) || (y.reps || 0) - (x.reps || 0))[0] || ls[0];
+          const en = an.find(n => n.workout_exercise_id === e.id || (!n.workout_exercise_id && n.exercise_name === e.name));
           return (
-            <View key={e.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 7 }}>
+            <View key={e.id}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 7 }}>
               <Text style={{ flex: 1, color: c.mut, fontSize: 13, fontFamily: fonts.body }} numberOfLines={1}>{e.name}</Text>
               <Text style={{ color: c.ink, fontSize: 13, fontFamily: fonts.semibold }}>{top ? setText(top) : '—'}</Text>
               {top && best[`${a.id}:${e.name}`] ? <Text style={{ fontSize: 10, fontFamily: fonts.bold, color: '#fff', backgroundColor: c.red, paddingHorizontal: 5, paddingVertical: 1, borderRadius: 5, overflow: 'hidden' }}>{t('best')}</Text> : null}
               <Text style={{ color: c.mut, fontSize: 12, fontFamily: fonts.body, width: 30, textAlign: 'right' }}>{ls.length}/{e.sets}</Text>
+            </View>
+            {en ? <Text style={{ marginTop: 5, fontSize: 13, lineHeight: 18, color: c.ink, fontFamily: fonts.body, backgroundColor: c.tint, padding: 8, borderRadius: 10, overflow: 'hidden' }}><Text style={{ fontFamily: fonts.bold }}>{first}: </Text>{en.note}</Text> : null}
             </View>
           );
         }) : null}
