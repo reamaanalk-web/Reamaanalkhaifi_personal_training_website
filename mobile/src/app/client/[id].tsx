@@ -71,7 +71,7 @@ export default function ClientPage() {
     title: t('move_title'), text: t('move_text', { w: a.workout.name, d: longDay(a.scheduled_on) }), current: a.scheduled_on, around: !!a.completed_at,
     resolve: d => { resolve(); if (d) run('mv', async () => { await moveAssignment(a.id, d); toast(t('moved_to', { d: longDay(d) })); await load(); }); },
   }));
-  const remove = (a: CAssignment) => run('rm', async () => { await deleteAssignment(a.id); toast(t('removed')); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); await load(); });
+  const remove = (a: CAssignment) => run('rm', async () => { await deleteAssignment(a.id); smooth(); setAsg(list => list.filter(x => x.id !== a.id)); toast(t('removed')); Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); await load(); });
 
   const first = (cl?.full_name || '').split(' ')[0];
   // a missed workout asks first, and says so when the client's own entries go with it
