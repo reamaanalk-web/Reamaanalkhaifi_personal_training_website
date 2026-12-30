@@ -31,16 +31,18 @@ export function DayPicker({ req, onClose }: { req: DayPickRequest; onClose: () =
           <Text style={{ fontFamily: fonts.heading, fontSize: 22, color: c.ink }}>{req.title}</Text>
           <Text style={{ fontFamily: fonts.body, color: c.mut, marginTop: 4, marginBottom: 14 }}>{req.text}</Text>
           <ScrollView ref={sv as never} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}
-            onLayout={() => sv.current?.scrollTo({ x: Math.max(0, curIdx * 66 - 120), animated: false })}>
+            onLayout={() => sv.current?.scrollTo({ x: Math.max(0, curIdx * 56 - 120), animated: false })}>
             {days.map(d => {
               const s = ymd(d), on = s === pick, cur = s === req.current;
               return (
                 <Pressable key={s} onPress={() => { Haptics.selectionAsync(); setPick(s); }} accessibilityRole="button" accessibilityState={{ selected: on }}
                   accessibilityLabel={d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
-                  style={{ width: 58, alignItems: 'center', paddingVertical: 10, borderRadius: radius.ctl, borderWidth: 1, borderColor: on ? c.red : cur ? c.mut : c.line, backgroundColor: on ? c.red : c.bg }}>
-                  <Text style={{ fontSize: 11, color: on ? '#fff' : c.mut, fontFamily: fonts.body }}>{d.toLocaleDateString('en-GB', { weekday: 'short' })}</Text>
-                  <Text style={{ fontSize: 18, color: on ? '#fff' : c.ink, fontFamily: fonts.bold }}>{d.getDate()}</Text>
-                  <Text style={{ fontSize: 10, color: on ? '#fff' : c.mut, fontFamily: fonts.body }}>{d.toLocaleDateString('en-GB', { month: 'short' })}</Text>
+                  style={{ width: 48, alignItems: 'center', paddingVertical: 4 }}>
+                  <Text style={{ fontSize: 11, color: c.mut, fontFamily: fonts.body }}>{d.toLocaleDateString('en-GB', { weekday: 'short' })}</Text>
+                  <View style={{ width: 40, height: 40, borderRadius: radius.round, marginVertical: 2, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: on ? c.red : cur ? c.mut : 'transparent', backgroundColor: on ? c.red : 'transparent' }}>
+                    <Text style={{ fontSize: 17, color: on ? '#fff' : c.ink, fontFamily: fonts.bold }}>{d.getDate()}</Text>
+                  </View>
+                  <Text style={{ fontSize: 11, color: c.mut, fontFamily: fonts.body }}>{d.toLocaleDateString('en-GB', { month: 'short' })}</Text>
                 </Pressable>
               );
             })}
