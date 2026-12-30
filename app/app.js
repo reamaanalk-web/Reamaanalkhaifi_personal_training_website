@@ -214,9 +214,10 @@ function askConfirm({ title, text, ok, danger }) {
   });
 }
 // Pick a new day for an assigned workout: the next three weeks as day chips, or any date.
-function pickDay({ title, text, current }) {
+// `around` (a completed workout) also shows the last three weeks, so it can go back to the day it was really done.
+function pickDay({ title, text, current, around }) {
   return new Promise(resolve => {
-    const t0 = today(), days = Array.from({ length: 21 }, (_, i) => addDays(t0, i));
+    const t0 = today(), back = around ? 20 : 0, days = Array.from({ length: 21 + back }, (_, i) => addDays(t0, i - back));
     let pick = current;
     const wrap = document.createElement('div');
     wrap.className = 'cfm';
@@ -238,6 +239,7 @@ function pickDay({ title, text, current }) {
     document.addEventListener('keydown', key);
     document.body.appendChild(wrap);
     const cur = wrap.querySelector('.pdays .cur'); if (cur) cur.scrollIntoView({ inline: 'center', block: 'nearest' });
+    else if (around) wrap.querySelector(`[data-d="${ymd(t0)}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest' });
   });
 }
 function armed(btn, fn) {
@@ -889,7 +891,6 @@ async function vClient(id) {
     const status = a.completed_at ? `<span class="tag st-done">${t('done')}</span>` : a.scheduled_on < ymd(t0) ? `<span class="tag st-missed">${t('missed')}</span>` : al.length ? `<span class="tag st-today">${t('in_progress')}</span>` : `<span class="tag st-today">${t('today')}</span>`;
     const inner = `<div class="blkh"><b>${esc(a.workout.name)}</b>${status}</div>${al.length || a.completed_at ? lines : ''}
       ${a.client_note ? `<div class="note"><b>${esc((c.full_name || '').split(' ')[0])}:</b> ${esc(a.client_note)}</div>` : ''}`;
-    if (a.completed_at) return `<div class="blk st-done di">${inner}</div>`;
     return `<div class="wlist rlist di"><div class="wcard bcard st-${stOf(a)}" data-id="${a.id}"><div class="wacts"><button type="button" class="wact mv" data-mv="${a.id}" tabindex="-1" aria-label="${esc(t('reschedule'))}: ${esc(a.workout.name)}">${icon('cal')}<span>${t('reschedule')}</span></button></div><div class="wrow blk st-${stOf(a)}">${inner}</div></div></div>`;
   };
   const wa = waLink(c.phone, t('wa_hello', { name: (c.full_name || '').split(' ')[0] }));
@@ -917,7 +918,7 @@ async function vClient(id) {
     $$('.ulist, .rlist', el).forEach(bindSwipe);
     $$('[data-mv]', el).forEach(b => { b.onclick = async () => {
       const a = asg.find(x => x.id === b.dataset.mv); if (!a) return;
-      const d = await pickDay({ title: t('move_title'), text: t('move_text', { w: a.workout.name, d: fmt(a.scheduled_on, { weekday: 'long', day: 'numeric', month: 'short' }) }), current: a.scheduled_on });
+      const d = await pickDay({ title: t('move_title'), text: t('move_text', { w: a.workout.name, d: fmt(a.scheduled_on, { weekday: 'long', day: 'numeric', month: 'short' }) }), current: a.scheduled_on, around: !!a.completed_at });
       if (!d) return;
       busy(b, async () => { await api.moveAssignment(a.id, d); toast(t('moved_to', { d: fmt(d, { weekday: 'long', day: 'numeric', month: 'short' }) })); route(); });
     }; });
