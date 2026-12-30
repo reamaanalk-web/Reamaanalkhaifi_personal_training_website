@@ -133,7 +133,80 @@ const kg = w => w == null || w === '' ? '' : `${+w} ${t('kg')}`;
 const rpeTag = r => r != null && r !== '' ? ` @${+r}` : '';
 const RPES = [5, 6, 7, 7.5, 8, 8.5, 9, 9.5, 10];
 const setText = l => l.weight != null && l.weight !== '' ? `${kg(l.weight)} × ${l.reps ?? '–'}` : `${l.reps ?? '–'}`;
-function toast(msg) { const el = $('#toast'); el.textContent = msg; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 2800); }
+// ───────── movement ─────────
+// One speed and one curve for everything that opens, closes or slides (the CSS uses the same: --mo and --ease).
+// The tap itself always counts straight away; only the picture catches up. Nothing moves with "Reduce Motion" on.
+const REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MO = { duration: 240, easing: 'cubic-bezier(.2,.7,.2,1)' };
+document.addEventListener('touchstart', () => {}, { passive: true });   // lets iPhones show the pressed look of buttons
+// Changes a box's height smoothly around `change`. scrollAlong: the box sits above what the person is looking at, so the page follows it.
+function grow(box, change, { scrollAlong, done } = {}) {
+  const h0 = box.getBoundingClientRect().height, y0 = window.scrollY;
+  box._mo?.cancel(); change();
+  const h1 = box.getBoundingClientRect().height;
+  if (REDUCE || Math.abs(h1 - h0) < 1) { if (scrollAlong) window.scrollTo(0, y0 + h1 - h0); done?.(); return; }
+  const a = box._mo = box.animate([{ height: `${h0}px`, overflow: 'hidden' }, { height: `${h1}px`, overflow: 'hidden' }], MO);
+  a.onfinish = () => { if (box._mo === a) { box._mo = null; done?.(); } };
+  if (!scrollAlong) return;
+  let moved = 0;
+  const follow = () => {
+    if (!box.isConnected) return;
+    const by = Math.round(box.getBoundingClientRect().height - h0) - moved;
+    if (by) { window.scrollBy(0, by); moved += by; }
+    if (box._mo === a) requestAnimationFrame(follow);
+  };
+  requestAnimationFrame(follow);
+}
+// Opens or closes a box whose content is hidden when it's closed. set(open) applies the real state; while closing, the content stays until the end.
+function slide(box, open, set) {
+  box.classList.toggle('closing', !open);
+  if (open || REDUCE) { grow(box, () => set(open)); if (REDUCE) box.classList.remove('closing'); return; }
+  const h0 = box.getBoundingClientRect().height;
+  box._mo?.cancel(); set(false);
+  const h1 = box.getBoundingClientRect().height; set(true);
+  const a = box._mo = box.animate([{ height: `${h0}px`, overflow: 'hidden' }, { height: `${h1}px`, overflow: 'hidden' }], { ...MO, fill: 'forwards' });
+  a.onfinish = () => { if (box._mo !== a) return; box._mo = null; set(false); box.classList.remove('closing'); a.cancel(); };
+}
+// Shows or hides one part of a page (a note, the timer lengths): it unfolds in place and what's below makes room.
+function reveal(el, open) {
+  const flat = { height: '0px', marginTop: '0px', marginBottom: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0, overflow: 'hidden' };
+  const size = () => { const c = getComputedStyle(el); return { height: `${el.getBoundingClientRect().height}px`, marginTop: c.marginTop, marginBottom: c.marginBottom, paddingTop: c.paddingTop, paddingBottom: c.paddingBottom, opacity: c.opacity, overflow: 'hidden' }; };
+  const from = el.hidden ? flat : size();
+  el._mo?.cancel(); el._mo = null; el._shut = !open;
+  if (REDUCE) { el.hidden = !open; return; }
+  el.hidden = false;
+  const a = el._mo = el.animate([from, open ? size() : flat], { ...MO, fill: open ? 'none' : 'forwards' });
+  a.onfinish = () => { if (el._mo !== a) return; el._mo = null; if (!open) { el.hidden = true; a.cancel(); } };
+}
+const isOpen = el => !el.hidden && !el._shut;
+// Things that float over the page (the timer, the small message) slide in and out.
+function slideIn(el, fresh, away, home = 'none') {
+  const leaving = el._out; leaving?.cancel(); el._out = null;
+  if (!REDUCE && (fresh || leaving)) el.animate([{ translate: away, transform: 'none', opacity: 0 }, { translate: home, transform: 'none', opacity: 1 }], MO);
+}
+function slideOut(el, away, home = 'none') {
+  if (el.hidden || el._out) return;
+  if (REDUCE) { el.hidden = true; return; }
+  const a = el._out = el.animate([{ translate: home, transform: 'none', opacity: 1 }, { translate: away, transform: 'none', opacity: 0 }], { duration: 200, easing: 'ease-in', fill: 'forwards' });
+  a.onfinish = () => { if (el._out !== a) return; el._out = null; el.hidden = true; a.cancel(); };
+}
+// After a list is redrawn in a new order, each item glides from where it was. key(el) says which item is which.
+function glide(els, key, redraw) {
+  const was = new Map(els().map(e => [key(e), e.getBoundingClientRect().top]));
+  redraw();
+  if (REDUCE) return;
+  els().forEach(e => {
+    const a = was.get(key(e)), d = a - e.getBoundingClientRect().top;
+    if (a === undefined) e.animate([{ opacity: 0 }, { opacity: 1 }], MO);
+    else if (d) e.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], MO);
+  });
+}
+// "In these workouts", "More answers", "Edit details" and the other folding lines
+document.addEventListener('click', e => {
+  const sum = e.target.closest('summary'), d = sum?.parentElement; if (!d || d.tagName !== 'DETAILS' || REDUCE) return;
+  e.preventDefault(); slide(d, !d.open || d.classList.contains('closing'), on => { d.open = on; });
+});
+function toast(msg) { const el = $('#toast'); el.textContent = msg; slideIn(el, el.hidden, '-50% -16px', '-50% 0'); el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => slideOut(el, '-50% -16px', '-50% 0'), 2800); }
 function niceErr(e) {
   const m = String(e?.message || e || '');
   if (/not_invited|database error saving new user/i.test(m)) return t('err_not_invited');
@@ -175,8 +248,8 @@ document.addEventListener('click', e => { if (Date.now() < eatClickUntil && onPr
 const isMin = k => store.get('min-' + k) === '1';
 document.addEventListener('click', e => {
   const h = e.target.closest('.dbox.fold > .dh'); if (!h) return;
-  const box = h.parentElement, min = !box.classList.contains('min');
-  box.classList.toggle('min', min); h.setAttribute('aria-expanded', String(!min));
+  const box = h.parentElement, min = !box.classList.contains('min') && !box.classList.contains('closing');
+  slide(box, !min, on => box.classList.toggle('min', !on)); h.setAttribute('aria-expanded', String(!min));
   if (box.dataset.fold) store.set('min-' + box.dataset.fold, min ? '1' : '0');
 });
 // Tap someone's photo to see it big (not your own, which opens the photo picker). Tap anywhere or swipe to close.
@@ -427,7 +500,7 @@ const Timer = (() => {
     el.innerHTML = `<div class="tsheet t-${m}"><button type="button" data-t="skip" class="tclose" aria-label="${t('close')}">✕</button><div class="tdial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="tbg"/><circle cx="60" cy="60" r="52" class="tfg" stroke-dasharray="${C}" transform="rotate(-90 60 60)"/></svg><span class="tnum"></span></div>
       <div class="tinfo"><b class="tl">${esc(label)}</b><small>${esc(next || '')}</small>
       <div class="tbtns"><button type="button" data-t="snd" class="tsnd"></button><button type="button" data-t="-15">−15</button><button type="button" data-t="15">+15</button><button type="button" data-t="skip" class="tskip">${t(m === 'rest' ? 'skip' : 'stop')}</button></div></div></div>`;
-    el.hidden = false; el.classList.remove('over'); last = sec; paintSnd();
+    slideIn(el, el.hidden, '-50% 60%', '-50% 0'); el.hidden = false; el.classList.remove('over'); last = sec; paintSnd();
     buzz(80);
     iv = setInterval(tick, 250); tick();
   }
@@ -444,7 +517,7 @@ const Timer = (() => {
     $('.tl', el).textContent = t(mode + '_over');
     hideT = setTimeout(stop, 4000);
   }
-  function stop() { clearInterval(iv); iv = null; clearTimeout(hideT); if (el) el.hidden = true; }
+  function stop() { clearInterval(iv); iv = null; clearTimeout(hideT); if (el) slideOut(el, '-50% 60%', '-50% 0'); }
   return { rest: (s, next) => start(s, t('rest'), next, 'rest'), hold: (s, label) => start(s, label, t('hold_go'), 'hold'), free: s => start(s, t('timer'), '', 'timer'), stop };
 })();
 
@@ -488,7 +561,6 @@ async function route() {
 // Smooth screen changes: opening a detail screen slides in from the side, going back slides
 // the other way, switching tabs cross-fades. Updates within the same screen don't animate.
 const DETAIL = ['do', 'body', 'client', 'card', 'consults', 'plan', 'invite', 'lib', 'edit', 'assign'];
-const REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 let lastScreen = null;
 function render(v, tab) {
   const tabs = v.tabs === false ? '' : `<nav class="tb">${TABS[S.me.role].map(([r, ic]) => `<a href="#/${r}" class="${r === tab ? 'on' : ''}">${r === 'profile' && S.me.avatar_url ? `<img class="tbav" src="${esc(S.me.avatar_url)}" alt="" onerror="this.replaceWith(document.createRange().createContextualFragment(window.__meIcon))">` : icon(ic)}<span>${t('tab_' + r)}</span></a>`).join('')}</nav>`;
@@ -508,7 +580,7 @@ function render(v, tab) {
   if (dir === 'none' || REDUCE) {
     paint();
     // filters on the same screen (exercise chips, library categories): the part that changed eases in
-    if (!REDUCE && v.keepScroll && now === S.prevRoute) app.querySelectorAll('[data-soft]').forEach(e => e.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }));
+    if (!REDUCE && now === S.prevRoute) app.querySelectorAll('[data-soft]').forEach(e => e.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }));
     return;
   }
   document.documentElement.dataset.nav = dir;
@@ -591,9 +663,9 @@ async function vToday(_, q) {
   const body = `<p class="hi">${esc(fmt(t0, { weekday: 'long', day: 'numeric', month: 'short' }))}</p>
     <h1 class="h">${esc(greet)}</h1>
     ${weekStrip(sel, marks, s => `#/today?d=${s}`)}
-    ${items.length ? `<div class="card">${items.map(card).join('')}</div>` : `<div class="rest"><b>${t('rest_day')}</b><p>${t('rest_day_sub')}</p></div>`}
+    <div data-soft>${items.length ? `<div class="card">${items.map(card).join('')}</div>` : `<div class="rest"><b>${t('rest_day')}</b><p>${t('rest_day_sub')}</p></div>`}
     ${exList}
-    ${next.length ? `<div class="lbl">${t('coming_up')}</div>${next.map(([d, as]) => `<div class="dbox"><div class="dh">${esc(relDay(d))}</div>${as.map(a => `<div class="drow"><span>${esc(wName(a.workout))}</span></div>`).join('')}</div>`).join('')}` : ''}`;
+    ${next.length ? `<div class="lbl">${t('coming_up')}</div>${next.map(([d, as]) => `<div class="dbox"><div class="dh">${esc(relDay(d))}</div>${as.map(a => `<div class="drow"><span>${esc(wName(a.workout))}</span></div>`).join('')}</div>`).join('')}` : ''}</div>`;
   return { body, after: el => { const d = $('.exd', el); if (d) d.addEventListener('toggle', () => store.set('show-ex', d.open ? '1' : '0')); } };
 }
 
@@ -698,7 +770,7 @@ async function vDo(id, q) {
       ${a.rating || a.client_note ? '' : `<button type="button" class="link rskip" id="rskip">${t('rate_skip')}</button>`}</div>`;
   }
   function showRate(m, done) {
-    m.innerHTML = rateView(); window.scrollTo(0, 0);
+    m.innerHTML = rateView(); window.scrollTo(0, 0); stepIn($('.rate', m));
     const picked = () => +$('input[name=rate]:checked', m)?.value || null;
     const paintScale = () => { const v = picked() || 0; $$('.rscale label', m).forEach((x, k) => x.classList.toggle('on', k < v)); $('.rnum b', m).textContent = v || '–'; };
     $$('.rscale input', m).forEach(x => x.onchange = paintScale); paintScale();
@@ -720,15 +792,16 @@ async function vDo(id, q) {
   function byHand(box, e) {
     const on = !box.classList.contains('min'); fold(box, on);
     kept[e.id] = on; store.set('ex-kept', JSON.stringify({ a: id, m: kept }));
-    if (!box.contains(document.activeElement) || document.activeElement.offsetParent === null) $(on ? '.wsum' : 'h2 .wclose', box).focus({ preventScroll: true });
+    $(on ? '.wsum' : 'h2 .wclose', box).focus({ preventScroll: true });
   }
   // finished exercises shrink to one line, without moving what the person is looking at
   function fold(box, on, keep) {
     if (!box || box.classList.contains('finish') || box.classList.contains('min') === on) return;
-    const at = keep?.getBoundingClientRect().top, k = +box.dataset.k;
+    const k = +box.dataset.k, above = keep && box.compareDocumentPosition(keep) & Node.DOCUMENT_POSITION_FOLLOWING;
     if (on) { $('.wsum small', box).textContent = sumText(ex[k]); $('.wsum', box).classList.toggle('part', !full(ex[k])); }
-    box.classList.toggle('min', on);
-    if (keep) window.scrollBy(0, keep.getBoundingClientRect().top - at);
+    // the full card and the one-line card fade into each other while the height changes
+    box.classList.add('mv');
+    grow(box, () => box.classList.toggle('min', on), { scrollAlong: above, done: () => box.classList.remove('mv') });
   }
   function bind(m) {
     ex.forEach((e, k) => bindExercise(m, $(`.wex[data-k="${k}"]`, m), e, k));
@@ -739,16 +812,16 @@ async function vDo(id, q) {
     $$('.wsum,.wclose', box).forEach(b => b.onclick = () => byHand(box, e));
     // touching the card again (to add an RPE, say) keeps it open until the next exercise is started
     ['pointerdown', 'focusin', 'input'].forEach(ev => box.addEventListener(ev, () => clearTimeout(shrink)));
-    const toggle = (btn, el) => { el.hidden = !el.hidden; btn.setAttribute('aria-expanded', !el.hidden); };
+    const toggle = (btn, el) => { const on = !isOpen(el); reveal(el, on); btn.setAttribute('aria-expanded', on); return on; };
     const tb = $('.tbtn', box), nb = $('.nbtn', box), rq = $('.rpeq', box);
     rq.onclick = () => toggle(rq, $('.rpetxt', box));
-    $$('.last,th:nth-child(2)', box).forEach(x => x.onclick = () => $('.sets', box).classList.toggle('full'));
+    $$('.last,th:nth-child(2)', box).forEach(x => x.onclick = () => grow(box, () => $('.sets', box).classList.toggle('full')));
     box.addEventListener('focusin', ev => { if (ev.target.closest('.sets tbody')) mark(m, k); });
     tb.onclick = () => toggle(tb, $('.tbox', box));
-    if (nb) nb.onclick = () => { const n = $('.mynote', box); toggle(nb, n); if (!n.hidden) $('textarea', n).focus(); };
+    if (nb) nb.onclick = () => { const n = $('.mynote', box); if (toggle(nb, n)) $('textarea', n).focus({ preventScroll: true }); };
     $$('[data-time]', box).forEach(b => b.onclick = () => Timer.free(+b.dataset.time));
     const own = $('.town', box), ownBtn = $('.tcustom', box);
-    ownBtn.onclick = () => { own.hidden = !own.hidden; ownBtn.classList.toggle('on', !own.hidden); ownBtn.setAttribute('aria-expanded', !own.hidden); };
+    ownBtn.onclick = () => ownBtn.classList.toggle('on', toggle(ownBtn, own));
     $$('input', own).forEach(x => x.onfocus = () => x.select());
     own.onsubmit = ev => {
       ev.preventDefault();
@@ -787,9 +860,9 @@ async function vDo(id, q) {
         const allDone = full(e);
         clearTimeout(shrink);
         if (allDone && !(e.id in kept)) shrink = setTimeout(() => {
-          if (!box.isConnected || !full(e)) return;
+          if (!box.isConnected || !full(e) || box.classList.contains('min')) return;
           fold(box, true);
-          const gone = headH(m) + 10 - box.getBoundingClientRect().top; if (gone > 0) window.scrollBy(0, -gone);
+          const gone = headH(m) + 10 - box.getBoundingClientRect().top; if (gone > 0) window.scrollBy({ top: -gone, behavior: REDUCE ? 'auto' : 'smooth' });
         }, 1500);
         const nextUp = !allDone ? t('next_set', { n: Array.from({ length: e.sets }, (_, s) => s + 1).find(s => !L[`${e.id}:${s}`]?.done), of: e.sets })
           : k + 1 < ex.length ? t('next_ex', { name: ex[k + 1].name }) : t('last_set_done');
@@ -1625,16 +1698,18 @@ async function vEdit(id, q) {
     ${w.id ? `<button type="button" class="link danger" id="arc">${t('delete_workout')}</button>` : ''}`;
   return { body, after: el => {
     const gear = () => { const g = $('#gearbox', el); if (g) g.innerHTML = gearChips(collect(el).exercises.filter(e => e.name)); };
-    const redraw = () => { $('#exl', el).innerHTML = list(); gear(); };
+    let order = w.exercises.map((_, k) => k), seq = order.length;   // which card is which, so they can glide when the order changes
+    const redraw = () => glide(() => $$('.exc', el), c => order0[+c.dataset.k], () => { $('#exl', el).innerHTML = list(); order0 = [...order]; gear(); });
+    let order0 = [...order];
     $('#exl', el).addEventListener('input', e => { if (e.target.classList.contains('en')) gear(); });
     $('#exl', el).addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       w = collect(el); const k = +b.closest('.exc').dataset.k;
-      if (b.dataset.mv) { const j = k + +b.dataset.mv; [w.exercises[k], w.exercises[j]] = [w.exercises[j], w.exercises[k]]; }
-      if (b.hasAttribute('data-rmx')) w.exercises.splice(k, 1);
+      if (b.dataset.mv) { const j = k + +b.dataset.mv; [w.exercises[k], w.exercises[j]] = [w.exercises[j], w.exercises[k]]; [order[k], order[j]] = [order[j], order[k]]; }
+      if (b.hasAttribute('data-rmx')) { w.exercises.splice(k, 1); order.splice(k, 1); }
       redraw();
     });
-    $('#addx', el).onclick = () => { w = collect(el); const prev = w.exercises[w.exercises.length - 1]; w.exercises.push({ name: '', sets: prev?.sets || 3, reps: prev?.reps || '10', rest_sec: prev?.rest_sec ?? 60, video_url: '', note: '' }); redraw(); $$('.en', el).pop().focus(); };
+    $('#addx', el).onclick = () => { w = collect(el); const prev = w.exercises[w.exercises.length - 1]; w.exercises.push({ name: '', sets: prev?.sets || 3, reps: prev?.reps || '10', rest_sec: prev?.rest_sec ?? 60, video_url: '', note: '' }); order.push(seq++); redraw(); $$('.en', el).pop().focus(); };
     const doSave = async then => {
       const d = collect(el); d.exercises = d.exercises.filter(e => e.name);
       if (!d.name) { $('#wn', el).focus(); return toast(t('need_name')); }
@@ -1670,17 +1745,27 @@ async function vAssign(wid, q) {
     <p class="hi" id="sum"></p>
     <button type="button" class="btn" id="send"></button>`;
   return { body, after: el => {
-    const draw = () => {
+    // the chips are made once; after that only their state changes, so the colour can fade
+    const paintChips = () => {
+      const on = (b, v) => { b.classList.toggle('on', v); if (b.dataset.c) b.setAttribute('aria-pressed', v); };
+      $$('#who [data-c]', el).forEach(b => on(b, picked.has(b.dataset.c)));
+      $$('#day [data-d]', el).forEach(b => on(b, b.dataset.d === date));
+      $$('#rep [data-r]', el).forEach(b => on(b, +b.dataset.r === repeat));
+    };
+    const makeChips = () => {
       $('#who', el).innerHTML = active.length ? active.map(c => `<button type="button" class="chip ${picked.has(c.id) ? 'on' : ''}" data-c="${c.id}" aria-pressed="${picked.has(c.id)}">${esc(c.full_name)}</button>`).join('') + (active.length > 1 ? `<button type="button" class="chip" data-all>${t('everyone')}</button>` : '') : `<p class="hi">${t('no_clients')}</p>`;
       $('#day', el).innerHTML = days.map(d => `<button type="button" class="chip ${d === date ? 'on' : ''}" data-d="${d}">${esc(relDay(d))}</button>`).join('');
       $('#rep', el).innerHTML = [1, 4, 8].map(n => `<button type="button" class="chip ${n === repeat ? 'on' : ''}" data-r="${n}">${n === 1 ? t('just_once') : t('weekly_x', { n })}</button>`).join('');
+    };
+    const draw = () => {
+      paintChips();
       $('#other', el).value = date;
       const k = picked.size;
       $('#send', el).textContent = k ? t('send_n', { n: k }) : t('pick_client');
       $('#send', el).disabled = !k;
       $('#sum', el).textContent = k ? t('summary', { n: k * repeat, d: relDay(date) }) : '';
     };
-    draw();
+    makeChips(); draw();
     $('#aw', el).onchange = e => { sel = e.target.value; };
     $('#who', el).onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-all')) { const all = picked.size === active.length; picked.clear(); if (!all) active.forEach(c => picked.add(c.id)); } else picked.has(b.dataset.c) ? picked.delete(b.dataset.c) : picked.add(b.dataset.c); draw(); };
     $('#day', el).onclick = e => { const b = e.target.closest('button'); if (!b) return; date = b.dataset.d; draw(); };

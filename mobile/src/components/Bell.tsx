@@ -1,6 +1,7 @@
 // Bell in the top corner for the coach (like Instagram): a red badge with the number of new consultation requests.
 import { useCallback, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Pressable } from './motion';
 import { router, useFocusEffect } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Icon } from './Icon';

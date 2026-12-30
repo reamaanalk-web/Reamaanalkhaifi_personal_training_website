@@ -1,7 +1,8 @@
 // Week strip: swipe sideways week by week (4 back, 8 ahead), month above, coloured dot per day (done / missed / today / upcoming).
 // Same as the web app's week strip.
 import { useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { FlatList, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable } from './motion';
 import * as Haptics from 'expo-haptics';
 import { addDays, parseDay, today, ymd } from '../shared/logic';
 import { fonts, radius, useTheme } from '../lib/theme';

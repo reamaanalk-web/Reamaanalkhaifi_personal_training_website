@@ -1,7 +1,8 @@
 // Coach: one library workout — what it is, equipment, every exercise. "Copy & adjust" opens the editor;
 // "Use as is & assign" saves it to your workouts and goes straight to Assign. Mirrors #/lib/<id>.
 import { useCallback, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Pressable } from '../../components/motion';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Button, DetailScreen, Muted } from '../../components/ui';

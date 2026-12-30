@@ -1,7 +1,8 @@
 // Client: Progress. Workouts done, week streak and new bests; a chart of the heaviest weight per workout for each
 // exercise (tap a chip to switch); recent workouts grouped by date with "New best". Mirrors #/progress in the web app.
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
+import { Pressable, smooth } from '../../components/motion';
 import { router, useFocusEffect } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Button, Label, Loading, Muted, Screen } from '../../components/ui';
@@ -75,7 +76,7 @@ export default function Progress() {
       {names.length ? (
         <>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -18 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 18, paddingBottom: 12 }}>
-            {names.map(n => <Chip key={n} label={n} on={n === cur} onPress={() => { Haptics.selectionAsync(); setPick(n); }} />)}
+            {names.map(n => <Chip key={n} label={n} on={n === cur} onPress={() => { Haptics.selectionAsync(); smooth(); setPick(n); }} />)}
           </ScrollView>
           <View style={{ backgroundColor: c.bg, borderRadius: radius.box, padding: 14, marginBottom: 6 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 6 }}>

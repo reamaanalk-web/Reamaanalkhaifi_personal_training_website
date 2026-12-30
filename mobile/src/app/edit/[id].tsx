@@ -2,7 +2,8 @@
 // Name, the name clients see, notes, equipment, and each exercise: sets, reps, target RPE, rest, video, coaching tip.
 // Mirrors #/edit/<id> in the web app and saves the same way.
 import { useEffect, useState } from 'react';
-import { LayoutAnimation, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, Text, TextInput, View } from 'react-native';
+import { Pressable, smooth } from '../../components/motion';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Button, DetailScreen, Label, Loading, Muted } from '../../components/ui';
@@ -45,11 +46,10 @@ export default function EditWorkout() {
     })().catch(e => toast(String((e as Error)?.message || e)));
   }, [id, copy, lib]);
 
-  const anim = () => LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
   const setRow = (k: string, patch: Partial<Row>) => setRows(rs => rs.map(r => (r.key === k ? { ...r, ...patch } : r)));
-  const move = (i: number, d: number) => { Haptics.selectionAsync(); anim(); setRows(rs => { const x = [...rs]; [x[i], x[i + d]] = [x[i + d], x[i]]; return x; }); };
-  const removeRow = (k: string) => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); anim(); setRows(rs => rs.filter(r => r.key !== k)); };
-  const addRow = () => { anim(); setRows(rs => { const p = rs[rs.length - 1]; return [...rs, { name: '', sets: p?.sets || 3, reps: p?.reps || '10', rest_sec: p?.rest_sec ?? 60, video_url: '', note: '', key: key() }]; }); };
+  const move = (i: number, d: number) => { Haptics.selectionAsync(); smooth(); setRows(rs => { const x = [...rs]; [x[i], x[i + d]] = [x[i + d], x[i]]; return x; }); };
+  const removeRow = (k: string) => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); smooth(); setRows(rs => rs.filter(r => r.key !== k)); };
+  const addRow = () => { smooth(); setRows(rs => { const p = rs[rs.length - 1]; return [...rs, { name: '', sets: p?.sets || 3, reps: p?.reps || '10', rest_sec: p?.rest_sec ?? 60, video_url: '', note: '', key: key() }]; }); };
 
   const save = async (then: boolean) => {
     if (!w) return;

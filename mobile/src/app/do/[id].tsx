@@ -2,7 +2,8 @@
 // Log weight / reps / RPE per set, tick it off, rest timer starts, finished exercises shrink to one line. Finish leads to
 // the rating screen, then the celebration. Same data and rules as the web app's player (vDo in app/app.js).
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Appear, Backdrop, Pressable, smooth } from '../../components/motion';
 import { router, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useKeepAwake } from 'expo-keep-awake';
@@ -115,14 +116,15 @@ export default function Player() {
   const open = (j: number) => !!ex[j] && !full(ex[j]);
   const now = open(act) ? act : ex.findIndex((_, j) => j > act && open(j)) >= 0 ? ex.findIndex((_, j) => j > act && open(j)) : ex.findIndex(x => !full(x));   // where the next set is
   const byHand = (exId: string, closed: boolean) => {
-    clearTimeout(shrink.current); Haptics.selectionAsync(); setSmall(m => ({ ...m, [exId]: closed }));
+    clearTimeout(shrink.current); Haptics.selectionAsync(); smooth(); setSmall(m => ({ ...m, [exId]: closed }));
     kept.current = { ...kept.current, [exId]: closed }; AsyncStorage.setItem('ex-kept', JSON.stringify({ a: id, m: kept.current })).catch(() => {});
   };
-  const toggle = (k: string) => { clearTimeout(shrink.current); setFold(f => (f === k ? null : k)); };
+  const toggle = (k: string) => { clearTimeout(shrink.current); smooth(); setFold(f => (f === k ? null : k)); };
 
   const tick = (key: string, e: (typeof ex)[number], k: number, n: number) => {
     const d = draftOf(key, e.id, n, e.reps), on = !L[key]?.done;
     Haptics.impactAsync(on ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light);
+    smooth();   // the line fills, the highlight moves to the next set, and other finished exercises shrink
     persist(key, e.id, e.name, n, on, d);
     setAct(k); clearTimeout(shrink.current);
     if (!on) return;
@@ -130,7 +132,7 @@ export default function Player() {
     const allDone = Array.from({ length: e.sets }, (_, s) => s + 1).every(doneNow);
     // other finished exercises shrink now; this one after a moment, unless something in it is touched first
     setSmall(m => { const o = { ...m }; ex.forEach(x => { if (x.id !== e.id && full(x) && !(x.id in kept.current)) o[x.id] = true; }); return o; });
-    if (allDone && !(e.id in kept.current)) shrink.current = setTimeout(() => { setSmall(m => ({ ...m, [e.id]: true })); if ((tops.current[k] ?? 0) < scrollY.current) scroller.current?.scrollTo({ y: Math.max(0, (tops.current[k] ?? 0) - 10), animated: false }); }, 1500);
+    if (allDone && !(e.id in kept.current)) shrink.current = setTimeout(() => { smooth(); setSmall(m => ({ ...m, [e.id]: true })); if ((tops.current[k] ?? 0) < scrollY.current) scroller.current?.scrollTo({ y: Math.max(0, (tops.current[k] ?? 0) - 10), animated: true }); }, 1500);
     if (allDone && k + 1 >= ex.length) { setErr(''); setTimer(null); return; }
     const nextUp = !allDone ? t('next_set', { n: Array.from({ length: e.sets }, (_, s) => s + 1).find(s => !doneNow(s)) ?? n, of: e.sets }) : t('next_ex', { name: shortName(ex[k + 1].name) });
     if (e.rest_sec) setTimer({ mode: 'rest', seconds: e.rest_sec, label: t('rest'), next: nextUp, key: Date.now() });
@@ -174,7 +176,7 @@ export default function Player() {
   // a closed exercise in one line: "42.5 × 12, 42.5 × 11", or "1 of 3 sets" while it isn't finished
   const sumText = (e: (typeof ex)[number]) => !full(e) ? t('sets_of', { d: setsDone(e), n: e.sets }) : Array.from({ length: e.sets }, (_, j) => L[`${e.id}:${j + 1}`]).filter(l => l?.done).map(l => `${l!.weight != null ? `${Number(l!.weight)} × ` : ''}${l!.reps ?? '–'}`).join(', ');
 
-  if (rate) return <RateWorkout name={a.workout.name} rating={a.rating ?? null} note={a.client_note || ''} busy={busy} error={err} onBack={() => { setErr(''); setRate(false); }} onSave={saveRating} onSkip={a.rating || a.client_note ? undefined : rated} />;
+  if (rate) return <Appear key="rate" x={40} fade style={{ flex: 1, backgroundColor: c.page }}><RateWorkout name={a.workout.name} rating={a.rating ?? null} note={a.client_note || ''} busy={busy} error={err} onBack={() => { smooth(); setErr(''); setRate(false); }} onSave={saveRating} onSkip={a.rating || a.client_note ? undefined : rated} /></Appear>;
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.page }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -189,8 +191,10 @@ export default function Player() {
           const name = shortName(e.name), kind = kindOf(e.name), more = fold === 'more:' + e.id, hasNote = !!exNotes.texts[e.id]?.trim();
           const nextSet = x === now ? Array.from({ length: e.sets }, (_, k) => k + 1).find(n => !L[`${e.id}:${n}`]?.done) : 0;
           const prevDay = Object.values(last[e.id] || {}).map(p => p.scheduled_on).filter(Boolean).sort().pop();
+          // the outer card stays the same view open or closed, so it can grow and shrink while its content fades
           if (small[e.id]) return (
-            <Pressable key={e.id} onLayout={place(x)} onPress={() => byHand(e.id, false)} style={[styles.card, styles.sum, { backgroundColor: c.bg }]} accessibilityRole="button" accessibilityState={{ expanded: false }}>
+            <View key={e.id} onLayout={place(x)} style={[styles.card, { backgroundColor: c.bg }]}>
+            <Pressable key="closed" onPress={() => byHand(e.id, false)} style={styles.sum} accessibilityRole="button" accessibilityState={{ expanded: false }}>
               {full(e) ? <Svg width={28} height={28} viewBox="0 0 28 28"><Circle cx={14} cy={14} r={14} fill={c.red} /><Path d="M8.5 14.5l3.6 3.6 7.4-8" fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" /></Svg>
                 : <View style={[styles.badge, { backgroundColor: c.soft }]}><Text style={{ fontFamily: fonts.bold, fontSize: 13, color: c.mut }}>{x + 1}</Text></View>}
               <View style={{ flex: 1 }}>
@@ -199,9 +203,11 @@ export default function Player() {
               </View>
               <Chevron dir="down" color={c.mut} />
             </Pressable>
+            </View>
           );
           return (
           <View key={e.id} onLayout={place(x)} style={[styles.card, { backgroundColor: c.bg }]}>
+            <View key="open" style={styles.full}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
               <Pressable onPress={() => byHand(e.id, true)} hitSlop={{ top: 10, bottom: 10 }} style={{ flex: 1 }} accessibilityRole="button" accessibilityState={{ expanded: true }}><Text style={[styles.h, { color: c.ink }]}>{name}</Text></Pressable>
               <Pressable onPress={() => toggle('timer:' + e.id)} style={[styles.ico, fold === 'timer:' + e.id && { backgroundColor: c.soft }]} accessibilityRole="button" accessibilityLabel={t('timer')} accessibilityState={{ expanded: fold === 'timer:' + e.id }}>
@@ -247,8 +253,8 @@ export default function Player() {
                   </Pressable>
                   {rpeFor === key ? (
                     <Modal transparent animationType="fade" onRequestClose={() => setRpeFor(null)}>
-                      <Pressable style={styles.backdrop} onPress={() => setRpeFor(null)}>
-                        <View style={[styles.rpeSheet, { backgroundColor: c.bg, paddingBottom: insets.bottom + 16 }]}>
+                      <Backdrop style={styles.backdrop} onPress={() => setRpeFor(null)}>
+                        <Appear y={300}><View style={[styles.rpeSheet, { backgroundColor: c.bg, paddingBottom: insets.bottom + 16 }]}>
                           <Text style={{ fontFamily: fonts.bold, fontSize: 17, color: c.ink, marginBottom: 10 }}>RPE · {t('set')} {n}</Text>
                           <View style={styles.rpeGrid}>
                             {[null, ...RPES].map(v => (
@@ -259,8 +265,8 @@ export default function Player() {
                             ))}
                           </View>
                           <Muted style={{ marginTop: 10, fontSize: 13 }}>{t('rpe_help')}</Muted>
-                        </View>
-                      </Pressable>
+                        </View></Appear>
+                      </Backdrop>
                     </Modal>
                   ) : null}
                 </View>
@@ -276,7 +282,7 @@ export default function Player() {
                       <Text style={{ color: c.ink, fontFamily: fonts.semibold, fontSize: 15 }}>{mmss(s)}</Text>
                     </Pressable>
                   ))}
-                  <Pressable onPress={() => setOwn(o => ({ ...o, open: !o.open }))} style={[styles.timerBtn, { flexBasis: '31%', flexGrow: 2, borderColor: own.open ? c.red : c.line, backgroundColor: own.open ? c.red : 'transparent' }]} accessibilityRole="button" accessibilityState={{ expanded: own.open }}>
+                  <Pressable onPress={() => { smooth(); setOwn(o => ({ ...o, open: !o.open })); }} style={[styles.timerBtn, { flexBasis: '31%', flexGrow: 2, borderColor: own.open ? c.red : c.line, backgroundColor: own.open ? c.red : 'transparent' }]} accessibilityRole="button" accessibilityState={{ expanded: own.open }}>
                     <Text style={{ color: own.open ? '#fff' : c.ink, fontFamily: fonts.semibold, fontSize: 15 }}>{t('timer_custom')}</Text>
                   </Pressable>
                 </View>
@@ -302,6 +308,7 @@ export default function Player() {
                   onFocus={() => setTimeout(reveal, 300)} />
               </View>
             ) : null}
+            </View>
           </View>
           );
         })}
@@ -339,8 +346,9 @@ const COL = [{ width: 24 }, { flex: 1.8, minWidth: 0 }, { flex: 1.1, minWidth: 0
 const styles = StyleSheet.create({
   head: { paddingHorizontal: 18 },
   line: { height: 4, marginHorizontal: -18, overflow: 'hidden' },
-  card: { borderRadius: radius.box, paddingHorizontal: 12, paddingTop: 14, paddingBottom: 12, marginBottom: 10 },
-  sum: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 8, paddingBottom: 8, minHeight: 56 },
+  card: { borderRadius: radius.box, marginBottom: 10, overflow: 'hidden' },
+  full: { paddingHorizontal: 12, paddingTop: 14, paddingBottom: 12 },
+  sum: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingTop: 8, paddingBottom: 8, minHeight: 56 },
   ico: { width: 44, height: 44, marginVertical: -8, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center' },
   arrow: { width: 34, height: 44, marginVertical: -8, alignItems: 'flex-end', justifyContent: 'center' },
   badge: { width: 28, height: 28, borderRadius: radius.round, alignItems: 'center', justifyContent: 'center' },

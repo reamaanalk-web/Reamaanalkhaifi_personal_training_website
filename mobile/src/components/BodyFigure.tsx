@@ -1,7 +1,8 @@
 // The body figure for body measurements: a red line where each measurement is taken, with its latest value and the
 // change since the entry before (green when it went down, orange when it went up). Tap a line or label to fill it in.
 // Figure drawings: react-native-body-highlighter, MIT (see THIRD_PARTY.md).
-import { Pressable, View, useWindowDimensions } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
+import { Pressable } from './motion';
 import Svg, { G, Path, Text as SvgText } from 'react-native-svg';
 import body from '../shared/generated/body.json';
 import { BM_KEYS, fmtNum, toUnit, type BmKey, type Measurement, type Unit } from '../lib/measurements';

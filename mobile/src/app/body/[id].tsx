@@ -2,7 +2,8 @@
 // is taken with the latest value and change; add or edit an entry (date, seven sizes, optional private photos);
 // history with who added each. Units (cm / in) are the coach's choice. Mirrors #/body in the web app.
 import { useCallback, useState } from 'react';
-import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Modal, Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import { Appear, Pressable, smooth } from '../../components/motion';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
@@ -61,7 +62,7 @@ export default function BodyMeasurements() {
           {coach ? (
             <View style={{ flexDirection: 'row', backgroundColor: c.soft, borderRadius: radius.ctl, padding: 4, width: 112 }} accessibilityLabel={t('bm_units')}>
               {(['cm', 'in'] as Unit[]).map(u => (
-                <Pressable key={u} onPress={async () => { if (u === unit) return; Haptics.selectionAsync(); setUnit(u); try { await setLengthUnit(u); } catch (e) { toast(String((e as Error)?.message || e)); } }}
+                <Pressable key={u} onPress={async () => { if (u === unit) return; Haptics.selectionAsync(); smooth(); setUnit(u); try { await setLengthUnit(u); } catch (e) { toast(String((e as Error)?.message || e)); } }}
                   accessibilityRole="button" accessibilityState={{ selected: u === unit }} style={{ flex: 1, paddingVertical: 6, borderRadius: radius.tag, alignItems: 'center', backgroundColor: u === unit ? c.bg : 'transparent' }}>
                   <Text style={{ fontFamily: fonts.bold, fontSize: 13, color: u === unit ? c.ink : c.mut }}>{u}</Text>
                 </Pressable>
@@ -141,9 +142,10 @@ function EntrySheet({ client, entry, focus, unit, uid, coach, onClose }: { clien
   };
   const field = { borderWidth: 1, borderColor: c.line, borderRadius: radius.ctl, backgroundColor: c.bg, paddingLeft: 14, paddingRight: 40, height: 48, fontSize: 16, color: c.ink, fontFamily: fonts.body } as const;
   return (
-    <Modal transparent animationType="slide" onRequestClose={() => onClose(false)}>
+    <Modal transparent animationType="fade" onRequestClose={() => onClose(false)}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: 'rgba(10,6,7,.5)', justifyContent: 'flex-end' }}>
-        <View style={{ backgroundColor: c.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, maxHeight: '92%' }}>
+        <Appear y={500} style={{ maxHeight: '92%' }}>
+        <View style={{ backgroundColor: c.bg, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, flexShrink: 1 }}>
           <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 16 }} keyboardShouldPersistTaps="handled">
             <Text style={{ fontFamily: fonts.heading, fontSize: 22, color: c.ink }}>{t(e ? 'edit_measurements' : 'add_measurements')}</Text>
             <Label>{t('bm_date')}</Label>
@@ -190,6 +192,7 @@ function EntrySheet({ client, entry, focus, unit, uid, coach, onClose }: { clien
             ) : null}
           </ScrollView>
         </View>
+        </Appear>
       </KeyboardAvoidingView>
       <DayPicker req={pickReq} onClose={() => setPickReq(null)} />
     </Modal>

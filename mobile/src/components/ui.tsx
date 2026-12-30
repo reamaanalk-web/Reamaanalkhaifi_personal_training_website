@@ -1,7 +1,8 @@
 // Shared building blocks in the BBR style: screen with the BBR mark and a large serif title,
 // rounded cards, brand buttons. Matches the web app's look, with native iOS scrolling and safe areas.
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View, type ViewStyle, Image } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View, type ViewStyle, Image } from 'react-native';
+import { Pressable } from './motion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
