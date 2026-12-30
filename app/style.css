@@ -165,14 +165,15 @@ textarea.fld{resize:vertical;line-height:1.4}
 .card .cnote,.note p{unicode-bidi:plaintext}
 /* rest timer: pops up after each set */
 .timer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:calc(100% - 24px);max-width:536px;z-index:8}
-.tsheet{display:flex;align-items:center;gap:16px;background:#141414;color:#fff;border-radius:24px;padding:16px;box-shadow:0 18px 40px -12px rgba(0,0,0,.55)}
+.tsheet{position:relative;display:flex;align-items:center;gap:16px;background:#141414;color:#fff;border-radius:24px;padding:16px;box-shadow:0 18px 40px -12px rgba(0,0,0,.55)}
 .tdial{position:relative;width:112px;height:112px;flex:none}
 .tdial svg{width:100%;height:100%;display:block}
 .tbg{fill:none;stroke:#3a2a2d;stroke-width:9}
 .tfg{fill:none;stroke:var(--red);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
 .tnum{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr}
 .tinfo{flex:1;display:flex;flex-direction:column;gap:2px}
-.tinfo b{font-size:18px}.tinfo small{color:#E6CFCC;font-size:13px}
+.tclose{position:absolute;top:4px;inset-inline-end:4px;width:44px;height:44px;border:0;background:none;color:#fff;font-size:18px;font-weight:700;cursor:pointer}
+.tinfo b{font-size:18px;padding-inline-end:30px}.tinfo small{color:#E6CFCC;font-size:13px}
 .tbtns{display:flex;gap:6px;margin-top:10px}
 .tbtns button{flex:1;border:0;border-radius:12px;padding:11px 4px;font-weight:700;font-size:15px;cursor:pointer;background:#2b2224;color:#fff;direction:ltr}
 .tbtns .tskip{background:var(--red)}
@@ -181,6 +182,9 @@ textarea.fld{resize:vertical;line-height:1.4}
 .timer.over .tinfo small{color:#fff}
 .timer.over .tbtns button{background:rgba(0,0,0,.25)}
 .btn.hold{margin-top:12px}
+.tstart{display:flex;align-items:center;gap:8px;margin:14px 0 4px}
+.tstart b{font-size:14px;margin-inline-end:4px}
+.tstart .chip{flex:1;min-height:44px;padding:7px 4px;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
 /* library */
 .wseg{margin-bottom:12px}
 .seg a{flex:1;text-align:center;border-radius:9px;padding:9px;font-weight:600;color:var(--mut)}
