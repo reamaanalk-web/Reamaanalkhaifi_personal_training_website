@@ -279,7 +279,7 @@ textarea.fld{resize:vertical;line-height:1.4}
 /* set table: plain numbers. Previous and set reps are for reading; kg, actual reps and RPE are the client's */
 .wcardx .sets{table-layout:fixed;margin-top:8px;border-collapse:separate;border-spacing:0 2px}
 .wcardx .sets th{padding:4px 2px;text-align:center;line-height:1.15;vertical-align:bottom}.wcardx .sets th:nth-child(2),.wcardx .sets td:nth-child(2){text-align:start}.wcardx .sets th small{display:block;font-weight:400;font-size:11px}
-.wcardx .sets th:nth-child(1){width:8%}.wcardx .sets th:nth-child(2){width:25%}.wcardx .sets th:nth-child(3){width:15%}.wcardx .sets th:nth-child(4){width:13%}.wcardx .sets th:nth-child(5){width:14%}.wcardx .sets th:nth-child(6){width:12%}
+.wcardx .sets th:nth-child(1){width:8%}.wcardx .sets th:nth-child(2){width:28%}.wcardx .sets th:nth-child(3){width:15%}.wcardx .sets th:nth-child(4){width:13%}.wcardx .sets th:nth-child(5){width:13%}.wcardx .sets th:nth-child(6){width:10%}
 .wcardx .sets td{padding:2px;border:0;text-align:center}.wcardx .sets td:first-child{border-radius:var(--r-ctl,12px) 0 0 var(--r-ctl,12px)}.wcardx .sets td:last-child{border-radius:0 var(--r-ctl,12px) var(--r-ctl,12px) 0}
 .wcardx .sets td.last{min-width:0;font-size:13px}.wcardx .sets td.last small{display:inline;color:inherit;font-weight:400;font-size:11px;white-space:nowrap}
 .wcardx .sets td.goal{color:var(--mut);font-size:15px;line-height:1.15}
