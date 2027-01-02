@@ -717,12 +717,13 @@ async function vDo(id, q) {
   const linePart = () => total() ? doneCount() / total() * 100 : 0;
   const paintLine = m => { const b = $('.dline', m); if (b) { b.firstElementChild.style.width = `${linePart()}%`; b.setAttribute('aria-valuenow', Math.round(linePart())); } };
 
-  // reps the client did: starts at the coach's number, or at last time's when the coach set a range or no number
-  const repsStart = (e, p) => /^\s*\d+\s*$/.test(e.reps) ? parseInt(e.reps) : p?.reps ?? (parseInt(e.reps) || '');
+  // Actual reps starts empty. Ticking a set without typing them means "as set", so the coach's number goes in;
+  // a range ("8-12"), "12+" or an added set has no single number and stays empty
+  const repsAsSet = (e, n) => n > e.sets ? '' : (/^\s*(\d+)[^\d+]*$/.exec(e.reps) || [])[1] || '';
   // one line of the table. from: what the set above says, the starting point for a set the client just added
   function setRow(e, n, from) {
       const mine = n > e.sets, l = L[`${e.id}:${n}`], p = last[e.id][n];
-      const w = l?.weight ?? p?.weight ?? from?.weight ?? '', r = l ? l.reps ?? '' : mine ? p?.reps ?? from?.reps ?? '' : repsStart(e, p), rp = l?.rpe ?? '';
+      const w = l?.weight ?? p?.weight ?? from?.weight ?? '', r = l?.reps ?? '', rp = l?.rpe ?? '';
       const lastTxt = p ? `${p.weight != null ? `${+p.weight} × ` : ''}${p.reps ?? '–'}` : '–';
       return `<tr class="${l?.done ? 'dn' : ''}" data-n="${n}"><td><b>${n}</b></td><td class="last">${esc(lastTxt)}${p?.rpe != null ? ` <small class="more">RPE ${+p.rpe}</small>` : ''}</td>
         <td><input class="kg" inputmode="decimal" placeholder="–" value="${esc(w)}" aria-label="${t('set')} ${n} ${t('kg')}"></td>
@@ -859,7 +860,9 @@ async function vDo(id, q) {
         }
       };
       btn.onclick = () => {
-        const d = !L[key]?.done; persist(d);
+        const d = !L[key]?.done, rp = $('.rp', tr);
+        if (d && !rp.value.trim()) rp.value = repsAsSet(e, n);
+        persist(d);
         if (!d) return mark(m, k);
         mark(m, k);
         ex.forEach((x, j) => { if (j !== k && full(x) && !(x.id in kept)) fold($(`.wex[data-k="${j}"]`, m), true, box); });
@@ -885,7 +888,7 @@ async function vDo(id, q) {
       if (nSets(e) >= 20) return;
       const up = body.lastElementChild;
       extra[e.id] = (extra[e.id] || 0) + 1;
-      grow(box, () => { body.insertAdjacentHTML('beforeend', setRow(e, nSets(e), up && { weight: $('.kg', up).value, reps: $('.rp', up).value })); bindRow(body.lastElementChild); resized(); });
+      grow(box, () => { body.insertAdjacentHTML('beforeend', setRow(e, nSets(e), up && { weight: $('.kg', up).value })); bindRow(body.lastElementChild); resized(); });
     };
     let asked = 0;
     const calm = () => { asked = 0; rm.textContent = t('remove_set'); };
