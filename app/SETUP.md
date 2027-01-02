@@ -73,7 +73,7 @@ Supabase's built-in email is only for testing (a few login emails per hour). If 
 
 ## What a workout looks like in the app
 The web app and the iPhone app work the same way.
-- **Client, during a workout:** every exercise is on one scrolling page, with a thin progress line at the top. The table shows Previous (tap it for the date and RPE), kg, Set reps (your target), Actual reps (what the client did) and RPE. Your note shows as **Coach note**, and the note icon on each exercise opens a **My note** box.
+- **Client, during a workout:** every exercise is on one scrolling page, with a thin progress line at the top. The table shows Previous (tap it for the date and RPE), kg, Set reps (your target), Actual reps (what the client did; it starts empty, and ticking a set without typing a number fills in your Set reps) and RPE. Your note shows as **Coach note**, and the note icon on each exercise opens a **My note** box.
 - **Timer:** starts after a ticked set, or any time from the clock icon: every 30 seconds up to 5:00, or a custom time. It beeps for the last 3 seconds and once at the end. ✕ closes it.
 - **Client, after a workout:** **Finish workout**, then an optional rating out of 10 and a comment.
 - **Coach:** the client's page shows Set reps next to Actual reps, their note on each exercise, their rating and their comment. Slide any workout left to reschedule it, including completed ones.
