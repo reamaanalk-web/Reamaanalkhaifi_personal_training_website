@@ -28,6 +28,10 @@ const shortName = (n: string) => n.replace(/^[A-Z][A-Z &/]+\s*[-–:]\s*/, ''); 
 const kindOf = (n: string) => n.slice(0, n.length - shortName(n).length).replace(/[\s\-–:]+$/, '');   // → "PULL"
 type Draft = { weight: string; reps: string; rpe: number | null };
 
+// Ticking a set without typing Actual reps means "as set", so the coach's number goes in;
+// a range ("8-12"), "12+" or an added set has no single number and stays empty
+const repsAsSet = (reps: string) => /^\s*(\d+)[^\d+]*$/.exec(reps)?.[1] ?? '';
+
 export default function Player() {
   useKeepAwake(); // the screen stays on during a workout
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -90,10 +94,10 @@ export default function Player() {
     return out;
   }, [history, a]);
 
-  const draftOf = useCallback((key: string, exId: string, n: number, repsText: string): Draft => {
+  const draftOf = useCallback((key: string, exId: string, n: number): Draft => {
     if (drafts[key]) return drafts[key];
     const l = L[key], p = last[exId]?.[n];
-    const w = l?.weight ?? p?.weight, r = l ? l.reps : /^\s*\d+\s*$/.test(repsText) ? parseInt(repsText) : p?.reps ?? (parseInt(repsText) || null);   // starts at the coach's number, or at last time's for a range
+    const w = l?.weight ?? p?.weight, r = l?.reps;   // Actual reps starts empty: nothing from last time or from the coach's number
     return { weight: w != null ? String(w) : '', reps: r != null ? String(r) : '', rpe: l?.rpe ?? null };
   }, [drafts, L, last]);
 
@@ -129,7 +133,9 @@ export default function Player() {
   const toggle = (k: string) => { clearTimeout(shrink.current); smooth(); setFold(f => (f === k ? null : k)); };
 
   const tick = (key: string, e: (typeof ex)[number], k: number, n: number) => {
-    const d = draftOf(key, e.id, n, n > e.sets ? '' : e.reps), on = !L[key]?.done;
+    const on = !L[key]?.done;
+    let d = draftOf(key, e.id, n);
+    if (on && !d.reps.trim()) { d = { ...d, reps: repsAsSet(n > e.sets ? '' : e.reps) }; setDrafts(m => ({ ...m, [key]: d })); }
     Haptics.impactAsync(on ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light);
     smooth();   // the line fills, the highlight moves to the next set, and other finished exercises shrink
     persist(key, e.id, e.name, n, on, d);
@@ -145,12 +151,12 @@ export default function Player() {
     if (e.rest_sec) setTimer({ mode: 'rest', seconds: e.rest_sec, label: t('rest'), next: nextUp, key: Date.now() });
   };
 
-  // "Add set" goes under the last set and starts from last time's numbers, or the set above's
+  // "Add set" goes under the last set and starts from last time's weight, or the set above's
   const addSet = (e: (typeof ex)[number], k: number) => {
-    const n = nSets(e) + 1, p = last[e.id]?.[n], up = n > 1 ? draftOf(`${e.id}:${n - 1}`, e.id, n - 1, n - 1 > e.sets ? '' : e.reps) : null;
+    const n = nSets(e) + 1, p = last[e.id]?.[n], up = n > 1 ? draftOf(`${e.id}:${n - 1}`, e.id, n - 1) : null;
     if (n > 20) return;
     clearTimeout(shrink.current); Haptics.selectionAsync(); smooth();
-    setDrafts(m => ({ ...m, [`${e.id}:${n}`]: { weight: p?.weight != null ? String(p.weight) : up?.weight ?? '', reps: p?.reps != null ? String(p.reps) : up?.reps ?? '', rpe: null } }));
+    setDrafts(m => ({ ...m, [`${e.id}:${n}`]: { weight: p?.weight != null ? String(p.weight) : up?.weight ?? '', reps: '', rpe: null } }));
     setExtra(m => ({ ...m, [e.id]: (m[e.id] || 0) + 1 })); setAct(k);
   };
   // takes away the last set the client added, never the coach's; a ticked one asks for a second tap
@@ -264,7 +270,7 @@ export default function Player() {
                 : <Text key={k} style={[styles.th, COL[k], { color: c.mut }, k > 1 && { textAlign: 'center' }]}>{h}{k === 1 && more && prevDay ? `\n${parseDay(prevDay).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''}</Text>)}
             </View>
             {Array.from({ length: nSets(e) }, (_, k) => {
-              const n = k + 1, key = `${e.id}:${n}`, target = n > e.sets ? '' : e.reps, d = draftOf(key, e.id, n, target), done = !!L[key]?.done, p = last[e.id]?.[n], next = n === nextSet;
+              const n = k + 1, key = `${e.id}:${n}`, target = n > e.sets ? '' : e.reps, d = draftOf(key, e.id, n), done = !!L[key]?.done, p = last[e.id]?.[n], next = n === nextSet;
               const setD = (patch: Partial<Draft>) => { clearTimeout(shrink.current); setDrafts(m => ({ ...m, [key]: { ...d, ...patch } })); };
               const saveIfDone = (nd: Draft) => { if (done) persist(key, e.id, e.name, n, true, nd); };
               return (
