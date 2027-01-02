@@ -717,14 +717,14 @@ async function vDo(id, q) {
   const linePart = () => total() ? doneCount() / total() * 100 : 0;
   const paintLine = m => { const b = $('.dline', m); if (b) { b.firstElementChild.style.width = `${linePart()}%`; b.setAttribute('aria-valuenow', Math.round(linePart())); } };
 
-  // Actual reps starts empty. Ticking a set without typing them means "as set", so the coach's number goes in;
-  // a range ("8-12"), "12+" or an added set has no single number and stays empty
+  // kg and Actual reps start empty. Ticking a set without typing reps means "as set", so the coach's number goes in;
+  // a range ("8-12"), "12+" or an added set has no single number and stays empty. An empty kg stays empty: there is no set weight to go by
   const repsAsSet = (e, n) => n > e.sets ? '' : (/^\s*(\d+)[^\d+]*$/.exec(e.reps) || [])[1] || '';
-  // one line of the table. from: what the set above says, the starting point for a set the client just added
-  function setRow(e, n, from) {
+  // one line of the table
+  function setRow(e, n) {
       const mine = n > e.sets, l = L[`${e.id}:${n}`], p = last[e.id][n];
-      const w = l?.weight ?? p?.weight ?? from?.weight ?? '', r = l?.reps ?? '', rp = l?.rpe ?? '';
-      const lastTxt = p ? `${p.weight != null ? `${+p.weight} × ` : ''}${p.reps ?? '–'}` : '–';
+      const w = l?.weight ?? '', r = l?.reps ?? '', rp = l?.rpe ?? '';
+      const lastTxt = p ? `${p.weight != null ? `${+p.weight}\u00a0${t('kg')} ×\u00a0` : ''}${p.reps ?? '–'}` : '–';
       return `<tr class="${l?.done ? 'dn' : ''}" data-n="${n}"><td><b>${n}</b></td><td class="last">${esc(lastTxt)}${p?.rpe != null ? ` <small class="more">RPE ${+p.rpe}</small>` : ''}</td>
         <td><input class="kg" inputmode="decimal" placeholder="–" value="${esc(w)}" aria-label="${t('set')} ${n} ${t('kg')}"></td>
         <td class="goal">${mine ? '–' : esc(e.reps || '–')}</td>
@@ -886,9 +886,8 @@ async function vDo(id, q) {
     const resized = () => { add.hidden = nSets(e) >= 20; rm.hidden = !extra[e.id]; paintLine(m); mark(m, k); };
     add.onclick = () => {
       if (nSets(e) >= 20) return;
-      const up = body.lastElementChild;
       extra[e.id] = (extra[e.id] || 0) + 1;
-      grow(box, () => { body.insertAdjacentHTML('beforeend', setRow(e, nSets(e), up && { weight: $('.kg', up).value })); bindRow(body.lastElementChild); resized(); });
+      grow(box, () => { body.insertAdjacentHTML('beforeend', setRow(e, nSets(e))); bindRow(body.lastElementChild); resized(); });
     };
     let asked = 0;
     const calm = () => { asked = 0; rm.textContent = t('remove_set'); };
