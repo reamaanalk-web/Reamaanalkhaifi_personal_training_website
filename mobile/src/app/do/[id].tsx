@@ -29,7 +29,7 @@ const kindOf = (n: string) => n.slice(0, n.length - shortName(n).length).replace
 type Draft = { weight: string; reps: string; rpe: number | null };
 
 // Ticking a set without typing Actual reps means "as set", so the coach's number goes in;
-// a range ("8-12"), "12+" or an added set has no single number and stays empty
+// a range ("8-12"), "12+" or an added set has no single number and stays empty. An empty kg stays empty: there is no set weight to go by
 const repsAsSet = (reps: string) => /^\s*(\d+)[^\d+]*$/.exec(reps)?.[1] ?? '';
 
 export default function Player() {
@@ -94,12 +94,11 @@ export default function Player() {
     return out;
   }, [history, a]);
 
-  const draftOf = useCallback((key: string, exId: string, n: number): Draft => {
+  const draftOf = useCallback((key: string): Draft => {
     if (drafts[key]) return drafts[key];
-    const l = L[key], p = last[exId]?.[n];
-    const w = l?.weight ?? p?.weight, r = l?.reps;   // Actual reps starts empty: nothing from last time or from the coach's number
+    const l = L[key], w = l?.weight, r = l?.reps;   // kg and Actual reps start empty: last time's numbers are only in "Previous"
     return { weight: w != null ? String(w) : '', reps: r != null ? String(r) : '', rpe: l?.rpe ?? null };
-  }, [drafts, L, last]);
+  }, [drafts, L]);
 
   // keep the box being typed in above the keyboard: exercises can sit anywhere on the page now
   const reveal = useCallback(() => {
@@ -134,7 +133,7 @@ export default function Player() {
 
   const tick = (key: string, e: (typeof ex)[number], k: number, n: number) => {
     const on = !L[key]?.done;
-    let d = draftOf(key, e.id, n);
+    let d = draftOf(key);
     if (on && !d.reps.trim()) { d = { ...d, reps: repsAsSet(n > e.sets ? '' : e.reps) }; setDrafts(m => ({ ...m, [key]: d })); }
     Haptics.impactAsync(on ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light);
     smooth();   // the line fills, the highlight moves to the next set, and other finished exercises shrink
@@ -151,12 +150,11 @@ export default function Player() {
     if (e.rest_sec) setTimer({ mode: 'rest', seconds: e.rest_sec, label: t('rest'), next: nextUp, key: Date.now() });
   };
 
-  // "Add set" goes under the last set and starts from last time's weight, or the set above's
+  // "Add set" goes under the last set and starts empty
   const addSet = (e: (typeof ex)[number], k: number) => {
-    const n = nSets(e) + 1, p = last[e.id]?.[n], up = n > 1 ? draftOf(`${e.id}:${n - 1}`, e.id, n - 1) : null;
+    const n = nSets(e) + 1;
     if (n > 20) return;
     clearTimeout(shrink.current); Haptics.selectionAsync(); smooth();
-    setDrafts(m => ({ ...m, [`${e.id}:${n}`]: { weight: p?.weight != null ? String(p.weight) : up?.weight ?? '', reps: '', rpe: null } }));
     setExtra(m => ({ ...m, [e.id]: (m[e.id] || 0) + 1 })); setAct(k);
   };
   // takes away the last set the client added, never the coach's; a ticked one asks for a second tap
@@ -270,14 +268,14 @@ export default function Player() {
                 : <Text key={k} style={[styles.th, COL[k], { color: c.mut }, k > 1 && { textAlign: 'center' }]}>{h}{k === 1 && more && prevDay ? `\n${parseDay(prevDay).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''}</Text>)}
             </View>
             {Array.from({ length: nSets(e) }, (_, k) => {
-              const n = k + 1, key = `${e.id}:${n}`, target = n > e.sets ? '' : e.reps, d = draftOf(key, e.id, n), done = !!L[key]?.done, p = last[e.id]?.[n], next = n === nextSet;
+              const n = k + 1, key = `${e.id}:${n}`, target = n > e.sets ? '' : e.reps, d = draftOf(key), done = !!L[key]?.done, p = last[e.id]?.[n], next = n === nextSet;
               const setD = (patch: Partial<Draft>) => { clearTimeout(shrink.current); setDrafts(m => ({ ...m, [key]: { ...d, ...patch } })); };
               const saveIfDone = (nd: Draft) => { if (done) persist(key, e.id, e.name, n, true, nd); };
               return (
                 <View key={key} style={[styles.row, next && { backgroundColor: c.pale, paddingVertical: 6 }]}>
                   <Text style={[styles.td, COL[0], { textAlign: 'center', color: next ? c.ink : c.mut, fontFamily: next ? fonts.heading : fonts.medium }]}>{n}</Text>
-                  <Pressable style={[COL[1], { minHeight: 44, justifyContent: 'center' }]} onPress={() => toggle('more:' + e.id)} accessibilityLabel={`${t('last_time')} ${p ? `${p.weight != null ? `${Number(p.weight)} × ` : ''}${p.reps ?? '–'}` : '–'}`}>
-                    <Text style={[styles.td, { color: c.mut, fontSize: 13 }]} numberOfLines={1} adjustsFontSizeToFit>{p ? `${p.weight != null ? `${Number(p.weight)} × ` : ''}${p.reps ?? '–'}` : '–'}</Text>
+                  <Pressable style={[COL[1], { minHeight: 44, justifyContent: 'center' }]} onPress={() => toggle('more:' + e.id)} accessibilityLabel={`${t('last_time')} ${p ? `${p.weight != null ? `${Number(p.weight)}\u00a0${t('kg')} ×\u00a0` : ''}${p.reps ?? '–'}` : '–'}`}>
+                    <Text style={[styles.td, { color: c.mut, fontSize: 13 }]} numberOfLines={1} adjustsFontSizeToFit>{p ? `${p.weight != null ? `${Number(p.weight)}\u00a0${t('kg')} ×\u00a0` : ''}${p.reps ?? '–'}` : '–'}</Text>
                     {more && p?.rpe != null ? <Text style={[styles.td, { color: c.mut, fontSize: 11 }]}>RPE {Number(p.rpe)}</Text> : null}
                   </Pressable>
                   <TextInput style={[styles.num, COL[2], { color: next ? c.ink : c.mut, backgroundColor: focus === key + ':kg' ? c.soft : 'transparent' }, next && styles.numNow]} onFocus={() => { clearTimeout(shrink.current); setFocus(key + ':kg'); setTimeout(reveal, 300); }} onBlur={() => setFocus(null)} placeholder="–" placeholderTextColor={c.mut} value={d.weight} keyboardType="decimal-pad" onChangeText={v => setD({ weight: v })} onEndEditing={() => saveIfDone({ ...d })} accessibilityLabel={`${t('set')} ${n} ${t('kg')}`} />
@@ -383,7 +381,7 @@ export default function Player() {
 }
 
 // Column widths for the set table: set no · previous · kg · set reps · actual reps · RPE · tick. minWidth 0 lets them shrink.
-const COL = [{ width: 24 }, { flex: 1.8, minWidth: 0 }, { flex: 1.1, minWidth: 0 }, { flex: 0.9, minWidth: 0 }, { flex: 1, minWidth: 0 }, { flex: 0.8, minWidth: 0 }, { width: 40 }] as const;
+const COL = [{ width: 24 }, { flex: 2, minWidth: 0 }, { flex: 1.1, minWidth: 0 }, { flex: 0.9, minWidth: 0 }, { flex: 0.95, minWidth: 0 }, { flex: 0.7, minWidth: 0 }, { width: 40 }] as const;
 
 const styles = StyleSheet.create({
   head: { paddingHorizontal: 18 },
